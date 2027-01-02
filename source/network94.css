@@ -1,0 +1,22 @@
+@media(min-width:801px){.graph94 .net{height:clamp(425px,calc(100vh - 316px),780px)}}
+.graph94 .desk-side .field{display:block}
+.graph94 .desk-side .field input{display:block;margin-top:7px;width:100%;box-sizing:border-box;border:1px solid var(--line);padding:9px 10px;background:var(--card);border-radius:3px;font-size:14px;color:var(--text)}
+.graph94 .desk-side{min-width:0;overflow-wrap:anywhere;max-height:clamp(530px,calc(100vh - 198px),890px)}
+.graph94 .chosen94 h3{font-size:14px;margin:15px 0 5px}
+.graph94 .chosen94 .term-h{flex-wrap:wrap}
+.graph94 .chosen94 .term-h b{line-height:1.4}
+.graph94 .netlink94{display:block;text-align:left;color:var(--link);width:100%;font-size:14px;line-height:1.55;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.graph94 .netlink94:hover{color:var(--accent,#c4321c);text-decoration:underline}
+.graph94 .netlink94 small,.graph94 .chosen94 small{display:block;font-size:12px;color:var(--text2)}
+.graph94 .actions94{display:flex;gap:13px;flex-wrap:wrap;align-items:center;font-size:14px;margin:14px 0}
+.graph94 summary,.docs93 summary{cursor:pointer}
+.graph94 .idx94,.graph94 .start94,.graph94 .foot94{font-size:14px;margin:18px 0 0;line-height:1.7}
+.graph94 .foot94{padding-top:12px;border-top:1px solid var(--line)}
+.graph94 .found{max-height:55vh;overflow-y:auto}
+.graph94 .found button{overflow-wrap:anywhere;text-align:left}
+.graph94 .desk-main{min-width:0}
+.graph94 .net canvas,.docs93 .net canvas{touch-action:none;display:block;cursor:grab}
+.graph94 .legend.gl{flex-wrap:wrap;row-gap:6px}
+.docs93 .net{height:clamp(260px,44vh,480px);border:1px solid var(--line);margin:12px 0}
+.docs93 select{max-width:100%}
+@media(max-width:800px){.graph94 .desk.two{grid-template-columns:minmax(0,1fr)}.graph94 .net{height:clamp(288px,52svh,480px)}.graph94 .desk-side{max-height:none;border-left:0;border-top:1px solid var(--line)}.graph94 .desk-bar{gap:9px;padding:8px}.graph94 .desk-bar .inl{flex-wrap:wrap}.graph94 .desk-bar input[type=range]{width:90px}.graph94 .legend.gl{font-size:12px;padding:8px;column-gap:12px}.graph94 .desk-side .field{margin-top:8px}}

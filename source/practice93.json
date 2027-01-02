@@ -1,0 +1,443 @@
+{
+ "biz.4": {
+  "intro": "两笔小程序采购的价差从哪里来？",
+  "parts": [
+   [
+    "动火审批，14.7 万元",
+    "六盘水市消防救援支队 2025 年动火审批微信小程序研发项目公布的成交总额为 147,000 元。拆需求时，先找审批角色、状态变更与历史记录的验收要求。公告标题本身不能证明具体包含哪些模块。"
+   ],
+   [
+    "虚拟策展，17.8 万元",
+    "中央美术学院虚拟策展实验室手机微信小程序设计项目公布的成交总额为 178,000 元。要判断制作成本，首先查图像素材由谁提供，是否需要单独交付三维资产，以及谁负责后续内容更新。"
+   ],
+   [
+    "3.1 万元的差额能说明什么",
+    "只有项目名和总额，不能把差价分摊给某个功能。两份公告都不能证明承接方净利润。把含税合同、外购服务、团队实际工时和维护期分列，缺数据时保留空项。"
+   ],
+   [
+    "自己能承接哪一块",
+    "先拿现有商城的订单页演示一次状态变更。把自己改动的组件、接口、失败用例和部署说明放在一起。询价时约定包含几种角色、几次修改、谁提供测试账号。平台上的人工服务挂牌只代表销售意向。"
+   ]
+  ],
+  "links": [
+   [
+    "六盘水市消防救援支队 · 成交公告",
+    "https://www.ccgp.gov.cn/cggg/zygg/cjgg/202509/t20250911_25334145.htm"
+   ],
+   [
+    "中央美术学院 · 成交公告",
+    "https://www.ccgp.gov.cn/cggg/zygg/cjgg/202505/t20250506_24544748.htm"
+   ],
+   [
+    "腾讯云市场 · 定制开发服务",
+    "https://market.cloud.tencent.com/products/31949"
+   ]
+  ],
+  "more": [
+   "eng.18",
+   "biz.8",
+   "biz.9"
+  ]
+ },
+ "biz.8": {
+  "intro": "用实际范围校准一次报价",
+  "parts": [
+   [
+    "一笔完整订单",
+    "先从课内商城目录确认用户端、后台、接口和部署四部分。若只改后台筛选，把其他三项是否联调、提供谁的环境写清。再估开发工时及售后返工。"
+   ],
+   [
+    "怎么核对",
+    "对照两笔小程序公告，再看云市场的人工服务商品。页面没有可靠成交数时只拿它拆服务范围。不能把采购项目总额换算成个人日薪。"
+   ]
+  ],
+  "links": [
+   [
+    "腾讯云市场 · 定制开发服务",
+    "https://market.cloud.tencent.com/products/31949"
+   ],
+   [
+    "六盘水市消防救援支队 · 成交公告",
+    "https://www.ccgp.gov.cn/cggg/zygg/cjgg/202509/t20250911_25334145.htm"
+   ],
+   [
+    "中央美术学院 · 成交公告",
+    "https://www.ccgp.gov.cn/cggg/zygg/cjgg/202505/t20250506_24544748.htm"
+   ]
+  ],
+  "more": [
+   "biz.4",
+   "eng.17"
+  ]
+ },
+ "sec.48": {
+  "intro": "一份运维需求的采购边界",
+  "parts": [
+   [
+    "采购事实",
+    "国家计算机网络与信息安全管理中心江苏分中心 2025 年地市网安平台运维服务项目公布的成交总额是 84.87 万元。这是机构级采购，未给出单人工日成本或团队利润。"
+   ],
+   [
+    "如何判断能否参与",
+    "从需求公告或招标文件核对供应商条件、服务地点、值守时间、人员要求和验收条款。结果公示不能替代资格审查。个人可用自己维护的开源服务做版本清单和恢复记录，申请维护、合规或安全运营岗位。"
+   ],
+   [
+    "服务样件",
+    "以已授权的部署目录为范围，用软件物料清单对照运行镜像。交付版本差异、维护人、修复依据、复核日期及未核实项。估价单独计算首次盘点与后续复查。"
+   ]
+  ],
+  "links": [
+   [
+    "江苏分中心 · 地市网安平台运维成交公示",
+    "https://www.ccgp.gov.cn/cggg/zygg/cjgg/202509/t20250908_25311863.htm"
+   ],
+   [
+    "政府采购法 · 供应商资格",
+    "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_47b5807c40c040368eb5f13b489d6c43.html"
+   ],
+   [
+    "GitHub · 参与开源项目",
+    "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+   ]
+  ],
+  "more": [
+   "sec.46",
+   "sec.47",
+   "linux.28",
+   "biz.8"
+  ]
+ },
+ "research.10": {
+  "intro": "研究原型和可供同行评审的软件差在哪里？",
+  "parts": [
+   [
+    "先看历史",
+    "JOSS 的投稿要求包括公开开发超过六个月及持续活动。临投稿才公开的仓库很难用一次代码导入证明持续维护。核对版本发布、公开问题和外部参与记录。"
+   ],
+   [
+    "再看证据",
+    "打开本课论文样稿，在研究需求和已有工具对比处停下。用课内评审清单反查仓库能否独立安装、测试、复现实例。生成出相同形状的图表仍需核对数据划分和运行编号。"
+   ]
+  ],
+  "links": [
+   [
+    "JOSS · 投稿要求",
+    "https://joss.readthedocs.io/en/latest/submitting.html#substantial-scholarly-effort"
+   ],
+   [
+    "GitHub · 参与开源项目",
+    "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+   ]
+  ],
+  "more": [
+   "research.9",
+   "research.4"
+  ]
+ },
+ "research.11": {
+  "intro": "国内开源项目如何筛选申请材料？",
+  "parts": [
+   [
+    "2026 年开源之夏",
+    "当届 FAQ 要求年满 18 周岁且在校，需核对开发期学籍和升学例外。同一时间最多承担或申请一个任务。经典项目两档结项税前报酬为 3,500 元和 5,000 元，领航项目为 6,000、8,000 和 10,000 元。需通过结项考核。不同届次请重查规则。"
+   ],
+   [
+    "导师可复查的材料",
+    "查看目标仓库的贡献说明、近期合并的 PR 与未解决问题。首次联系附上版本、最小复现和一个具体疑问。申请书把已有代码、个人计划和需要导师决策的边界分开。不要把未合并的补丁写成已采纳成果。"
+   ]
+  ],
+  "links": [
+   [
+    "开源之夏 2026 · 学生常见问题",
+    "https://blog2026.summer-ospp.ac.cn/help/FAQ"
+   ],
+   [
+    "GitHub · 参与开源项目",
+    "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+   ]
+  ],
+  "more": [
+   "career.3",
+   "biz.10"
+  ]
+ },
+ "career.3": {
+  "intro": "怎样让别人核对一项个人贡献？",
+  "parts": [
+   [
+    "从已有任务入手",
+    "查看项目的贡献规范和 help wanted 或 good first issue。确认维护者还需要这项改动，先给出可复现的失败输入。提交时附前后差异及对应测试，标明 PR 当前状态。"
+   ],
+   [
+    "选证据",
+    "硬件项目给出板卡版本和测量图，软件给出提交号和测试入口，设计给出可授权展示的原图和实现差异。公开仓库前检查客户素材、个人信息和密钥。"
+   ]
+  ],
+  "links": [
+   [
+    "GitHub · 参与开源项目",
+    "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+   ],
+   [
+    "开源之夏 2026 · 学生常见问题",
+    "https://blog2026.summer-ospp.ac.cn/help/FAQ"
+   ]
+  ],
+  "more": [
+   "eng.17",
+   "research.11"
+  ]
+ },
+ "hw.30": {
+  "intro": "把 Micropad 的生产文件方法迁移到 ESP32-S3",
+  "parts": [
+   [
+    "先分清器件",
+    "本课原件是 STM32 键盘。另做采集板时，对照乐鑫 KiCad 10 元件库中的 ESP32-S3-WROOM-1 模组封装，检查符号、焊盘编号、器件外形和禁布区。开发板排针与模组焊盘不能互换。"
+   ],
+   [
+    "检查实物边界",
+    "对照乐鑫指南核对叠层、参考平面与天线附近布局，按实际料号选芯片或模组章节。把板框与外壳叠合，再用独立查看器复核铜层、钻孔和板框。"
+   ],
+   [
+    "可重复出图",
+    "在 KiCad 的 Jobsets 里组织规则检查、绘图与导出任务，固定工程版本和输出目录。分别核对原理图与版图检查结果、钻孔文件和物料清单。用相同设置重跑，对比换件前后的差异。"
+   ]
+  ],
+  "links": [
+   [
+    "Espressif · 元件库",
+    "https://github.com/espressif/kicad-libraries"
+   ],
+   [
+    "ESP32-S3-WROOM-1 封装文件",
+    "https://github.com/espressif/kicad-libraries/blob/main/footprints/Espressif.pretty/ESP32-S3-WROOM-1.kicad_mod"
+   ],
+   [
+    "ESP32-S3 · PCB 设计指南",
+    "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html"
+   ],
+   [
+    "KiCad 10 · Jobsets",
+    "https://docs.kicad.org/10.0/en/kicad/kicad.html"
+   ]
+  ],
+  "more": [
+   "hw.32",
+   "art.10",
+   "hw.33"
+  ]
+ },
+ "hw.33": {
+  "intro": "技术交底材料怎样落到图纸上？",
+  "parts": [
+   [
+    "以外壳改孔为例",
+    "并排查看板框、开孔参数和连接器实物。先交代旧结构何处干涉，再定位涉及的尺寸和约束。保留改前改后图、测量条件与失败样件。单次试装成功无法证明公差范围。"
+   ],
+   [
+    "区分工程记录和申请资料",
+    "国家知识产权局答复列出实用新型请求书、说明书、权利要求书、说明书附图、说明书摘要。本站底稿只整理技术事实。现有技术检索、发明人和权属核实、申请类型与保护范围应单独复核。不会凭样机或自动生成的文本判断可授权性。"
+   ]
+  ],
+  "links": [
+   [
+    "国家知识产权局 · 实用新型申请答复",
+    "https://www.cnipa.gov.cn/art/2025/11/21/art_707_444.html"
+   ],
+   [
+    "KiCad 10 · Jobsets",
+    "https://docs.kicad.org/10.0/en/kicad/kicad.html"
+   ]
+  ],
+  "more": [
+   "hw.30",
+   "art.10"
+  ]
+ },
+ "eng.17": {
+  "intro": "从组件改动到可复查的 PR",
+  "parts": [
+   [
+    "沿一笔退款查工程",
+    "在项目说明中辨认后台、接口与小程序模块。把管理端按钮绑定的请求与服务端订单方法对照，确认调用路径、状态值和异常返回。组件测试只能验证界面行为。"
+   ],
+   [
+    "交给维护者",
+    "按锁文件选择包管理工具，在工程实际定义的脚本中找测试和构建入口。提交里分开依赖升级和业务变化，保留重复提交时的回归结果。"
+   ]
+  ],
+  "links": [
+   [
+    "litemall · 项目说明",
+    "https://github.com/linlinjava/litemall/blob/master/README.md?plain=1"
+   ],
+   [
+    "GitHub · 参与开源项目",
+    "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+   ]
+  ],
+  "more": [
+   "eng.18",
+   "db.8",
+   "eng.19"
+  ]
+ },
+ "art.9": {
+  "intro": "从 Figma 交接到真实组件",
+  "parts": [
+   [
+    "先取一个选区",
+    "在设计稿选中订单状态组件，读取框架、布局、变体与变量。在项目里找到对应的组件名、属性和值域。有 Code Connect 映射时检查它是否指向正在使用的组件版本。"
+   ],
+   [
+    "从前端反查数据",
+    "在下面的看板入口搜索 DataTable、SectionCards 和 ChartAreaInteractive。只有 DataTable 的这一处调用显式传了 data。其余组件的输入仍需查实现，不能只凭相邻摆放就认定它们共享筛选条件。"
+   ]
+  ],
+  "links": [
+   [
+    "Figma · MCP 与组件映射",
+    "https://developers.figma.com/docs/figma-mcp-server/mcp-vs-agent/"
+   ],
+   [
+    "litemall · 项目说明",
+    "https://github.com/linlinjava/litemall/blob/master/README.md?plain=1"
+   ]
+  ],
+  "more": [
+   "eng.17",
+   "webdev.21"
+  ]
+ },
+ "art.11": {
+  "intro": "图标进入实际产品后还要交什么？",
+  "parts": [
+   [
+    "分层原件",
+    "在 Icon Composer 工作流里区分前景、背景与材质。用自己有权使用的矢量资产分别检查遮挡边界和光照变化。微软示例用于尺寸比较，不能据此判断某个图标采用了 Apple 的制作流程。"
+   ],
+   [
+    "实现核对",
+    "在浅色、深色与高对比背景分别看最小显示尺寸。图标丢失细节时，优先比较轮廓与负形，再决定是否单独交付简化版本。"
+   ]
+  ],
+  "links": [
+   [
+    "Apple · Icon Composer",
+    "https://developer.apple.com/icon-composer/"
+   ],
+   [
+    "Figma · MCP 与组件映射",
+    "https://developers.figma.com/docs/figma-mcp-server/mcp-vs-agent/"
+   ]
+  ],
+  "more": [
+   "art.4",
+   "app.1"
+  ]
+ },
+ "mlsys.32": {
+  "intro": "怎样读一份 vLLM 吞吐报告？",
+  "parts": [
+   [
+    "区分发起速率与在途请求",
+    "vllm bench serve 的 request-rate 约束发起节奏，最大并发约束同时在途的请求。延迟升高时观察实际完成数，不能拿设置的请求率当作吞吐。"
+   ],
+   [
+    "可比较的测量",
+    "固定模型版本、输入和生成长度、采样设置与机器数量。分别保留首字延迟、端到端延迟的分位数以及成功完成的请求数。用同一组问答复查输出质量。"
+   ]
+  ],
+  "links": [
+   [
+    "vLLM · bench serve",
+    "https://docs.vllm.ai/en/stable/cli/bench/serve/"
+   ],
+   [
+    "Lambda · GPU 按需价格",
+    "https://lambda.ai/instances"
+   ]
+  ],
+  "more": [
+   "mlsys.33",
+   "aiapp.16"
+  ]
+ },
+ "mlsys.33": {
+  "intro": "一台八卡机器空转一小时也要计费",
+  "parts": [
+   [
+    "公开标价快照",
+    "Lambda 的八卡配置按单卡小时标价。B300 SXM6 288 GB 为 9.50 美元，HGX B200 180 GB 为 7.69 美元，HGX H100 80 GB 为 4.59 美元。其他机型、卡数和税费另查。"
+   ],
+   [
+    "核算",
+    "八卡 H100 整机每小时按此表是 36.72 美元。若运行两小时，计算费用是 73.44 美元。分母取通过质量和延迟要求的实际完成量。算例没有覆盖存储、带宽、运维或税费。"
+   ]
+  ],
+  "links": [
+   [
+    "Lambda · GPU 按需价格",
+    "https://lambda.ai/instances"
+   ],
+   [
+    "vLLM · bench serve",
+    "https://docs.vllm.ai/en/stable/cli/bench/serve/"
+   ]
+  ],
+  "more": [
+   "mlsys.32",
+   "mlsys.34"
+  ]
+ },
+ "mlsys.34": {
+  "intro": "设备公告怎样影响项目选型？",
+  "parts": [
+   [
+    "历史政策节点",
+    "美国 BIS 在 2026 年 1 月 13 日说明，H200、MI325X 和同类产品向中国出口的许可申请在符合指定安全条件时逐案审查。这份历史公告无法证明当前某个客户或订单符合条件。"
+   ],
+   [
+    "工程侧核实",
+    "项目排期以供应商的书面可用区、合规确认、显存和实测性能为准。把公开价格、可订购性和项目可用性分开核实。涉及具体交易时复核最新正式规定。"
+   ]
+  ],
+  "links": [
+   [
+    "BIS · 2026 年 1 月 13 日公告",
+    "https://www.bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china"
+   ],
+   [
+    "Lambda · GPU 按需价格",
+    "https://lambda.ai/instances"
+   ]
+  ],
+  "more": [
+   "mlsys.32"
+  ]
+ },
+ "aiapp.16": {
+  "intro": "知识库更新后怎样判断检索仍然可靠？",
+  "parts": [
+   [
+    "区分引用和相似",
+    "Obsidian 支持双链与 Markdown 文件链接。把明确链接、共同标签、同一课号和内容提及分开显示。片段相同不能证明两个文档相互引用。"
+   ],
+   [
+    "复查授权",
+    "用一组可回答与缺证据的问题测试检索。对照返回的文档、版本和原文位置。删除授权后再查同一问题，不能在检索或关联结果中沿用失效权限。"
+   ]
+  ],
+  "links": [
+   [
+    "Obsidian · 内部链接",
+    "https://help.obsidian.md/links"
+   ]
+  ],
+  "more": [
+   "aiapp.14",
+   "aiapp.15"
+  ]
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "c-datastruct": {
+  "file": "src/list.c",
+  "match": "void list_reverse",
+  "guide": "比较 list.h 和 Linux 的 list_head。先确认头节点是否承载业务数据，再判断翻转时哪些指针需要变化。",
+  "ref": [
+   "Linux 内核双向链表",
+   "https://docs.kernel.org/core-api/list.html"
+  ]
+ },
+ "stm32-bare": {
+  "file": "src/command.c",
+  "match": "bool line_feed",
+  "guide": "串口收到的字节先进入环形缓冲区。查看读取字符的循环和 line_feed 的返回条件，分清取到一个字节与拼完一行的时刻。",
+  "ref": [
+   "Zephyr 环形缓冲区",
+   "https://docs.zephyrproject.org/latest/kernel/data_structures/ring_buffers.html"
+  ]
+ },
+ "arduino-car": {
+  "file": "car/Sonar.cpp",
+  "match": "pulseIn(echo_",
+  "guide": "测距代码给 pulseIn 设定了 25,000 微秒的超时。沿着返回值读到 Pilot.cpp，确认没有收到回波时采用的距离值和停车阈值。",
+  "ref": [
+   "Arduino 的 pulseIn 超时返回值",
+   "https://docs.arduino.cc/language-reference/en/functions/advanced-io/pulseIn/"
+  ]
+ },
+ "os-sim": {
+  "file": "scheduling.py",
+  "match": "def round_robin",
+  "guide": "固定作业到达时间和执行时长，分别看第一个作业等多久才开始运行，以及最后一个作业何时结束。两项指标对时间片的变化未必有相同反应。",
+  "ref": [
+   "OSTEP 的处理器调度章节",
+   "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf"
+  ]
+ },
+ "fastapi-shop": {
+  "file": "app/services.py",
+  "match": "def place_order",
+  "guide": "请求从 app/routers/shop.py 进入 place_order。对照路由收到的入参和服务层使用的数据库会话，定位库存不足时应该在哪里停止写入。",
+  "ref": [
+   "FastAPI 多文件应用与 APIRouter",
+   "https://fastapi.tiangolo.com/tutorial/bigger-applications/"
+  ]
+ },
+ "ml-scratch": {
+  "file": "test_ml.py",
+  "match": "def test_mlp_gradient",
+  "guide": "先找到测试使用的输入和误差容限，再看 numeric 如何扰动单个参数。与 PyTorch 的梯度检查对照时要保留相同的数值精度。",
+  "ref": [
+   "PyTorch 的 gradcheck",
+   "https://docs.pytorch.org/docs/main/generated/torch.autograd.gradcheck.gradcheck.html"
+  ]
+ },
+ "agent-cli": {
+  "file": "test_agent.py",
+  "match": "def test_claiming_done",
+  "guide": "从 test_claiming_done_is_not_enough 开始读。把模型返回的文字和测试最终检查的状态分开，再去 loop.py 对照终止条件。",
+  "ref": [
+   "pytest 断言与错误报告",
+   "https://docs.pytest.org/en/stable/how-to/assert.html"
+  ]
+ },
+ "react-todo": {
+  "file": "src/state/todos.ts",
+  "match": "function reducer",
+  "guide": "在 app.test.tsx 找到 toggled 动作所带的 id。回到 reducer 后看匹配项发生了什么变化，以及其他待办是否保持原状。",
+  "ref": [
+   "React 的 reducer 状态管理",
+   "https://react.dev/learn/extracting-state-logic-into-a-reducer"
+  ]
+ },
+ "canvas-game": {
+  "file": "src/loop.ts",
+  "match": "function createStepper",
+  "guide": "从 world.test.ts 里传给步进器的时间间隔开始，核对 update 收到的次数和每次的步长。渲染帧数和物理更新次数要分开计算。",
+  "ref": [
+   "MDN 的 requestAnimationFrame 时间戳",
+   "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
+  ]
+ },
+ "nextjs-board": {
+  "file": "app/actions.ts",
+  "match": "function remove(",
+  "guide": "对照帖子详情页显示删除按钮的条件和 remove 执行删除时的检查。检查两处分别从哪里取当前账号和帖子作者。",
+  "ref": [
+   "Next.js 数据访问与服务端操作",
+   "https://nextjs.org/docs/app/guides/data-security"
+  ]
+ },
+ "three-viewer": {
+  "file": "src/stage.ts",
+  "match": "function disposeAll",
+  "guide": "沿着退出场景的调用找到 disposeAll。对照测试覆盖的几何体与材质，再看模型新增贴图时还需要释放什么资源。",
+  "ref": [
+   "Three.js 资源回收",
+   "https://threejs.org/manual/pages/cleanup.html"
+  ]
+ },
+ "sql-lab": {
+  "file": "test_sql.py",
+  "match": "def test_last_seat",
+  "guide": "测试模拟对最后一个名额的竞争。核对成功返回的次数，再查询选课表实存记录，最后回到 lab.py 找事务起止位置。",
+  "ref": [
+   "SQLite 读写事务",
+   "https://www.sqlite.org/lang_transaction.html"
+  ]
+ },
+ "esp32-station": {
+  "file": "tests/test_station.py",
+  "match": "def test_alarm_needs",
+  "guide": "看测试里温度先后跨过哪两条阈值，再核对持续时间。一次尖峰和持续超温需要分开检查。",
+  "ref": [
+   "MicroPython 的计时与时差",
+   "https://docs.micropython.org/en/latest/library/time.html"
+  ]
+ },
+ "net-http": {
+  "file": "test_net.py",
+  "match": "def test_request_split",
+  "guide": "从把一次请求拆开发送的测试开始，跟到 connection.py 中保留未消费字节的位置。对照同一连接连续处理两次请求的用例。",
+  "ref": [
+   "Python 的 Socket 编程指南",
+   "https://docs.python.org/3/howto/sockets.html"
+  ]
+ }
+}

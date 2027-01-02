@@ -1,8 +1,33 @@
 import {Directory7, sourceRows7} from "./originals7";
 export {Preview7,Track7,Related7,Reading7} from "./originals7";
+import "./extra.js";
+import { Wait as Loading, three, part, routeNeeds, prefetch } from "./data.js";
+export { three, part, routeNeeds, prefetch };
+// 离线包超过 Cloudflare 单文件 25 MiB 上限，只放在 GitHub Pages
+export const offlineUrl = (/\.github\.io$|^localhost$/.test(location.hostname) ? "" : site.static) + "offline.html";
+import site from "./site.json";
+export { Backup } from "./store.js";
+export { AccountChip } from "./account.jsx";
+export { Clip } from "./knowledge.jsx";
+import { Login } from "./account.jsx";
+import { Knowledge } from "./knowledge.jsx";
+import {Work93} from './hub93.jsx'
+import {Network94} from './network94.jsx'
+export {Force94,groupOf94} from './force94.jsx'
+export {Lesson93,Next93} from './hub93.jsx'
+function Replaced({to,D}){
+ React.useEffect(()=>{location.replace('#'+to.slice(1).replace('/','-'))},[to])
+ return <div className="vsite ed-section"><D to={to}>打开关联资料</D></div>
+}
+import { Drift } from "./paper.jsx";
+import { saveFile } from "./store.js";
 import { Library, Reader, LandingShelf as Shelf0, libIndex, fieldOf, FIELDS } from "./lib";
-import { Eyes, EyeWall, DIRS, dirsOf, eyesIndex } from "./eyes";
-import { Studio, Kit, studioIndex } from "./studio";
+import {Commercial} from "./modern.jsx";
+import designResearch from './design-research.json'
+export {Evidence,TrackPlan,StageHead,FocusMap} from './program.jsx'
+
+
+
 import { features as F } from "./features";
 import { designs, papers } from "./catalog";
 import { repos } from "./opensource";
@@ -10,20 +35,11 @@ import { works as W } from "./readings";
 import { Bench } from "./bench";
 const React = window.React,
   { useState: S, useEffect: E } = React;
-const AX = [
-  "前景遮挡与尺度参照",
-  "留白中的视线与月色",
-  "剪影和画外空间",
-  "白色织物的冷暖反光",
-  "桥面斜线与雨丝方向",
-  "远近景的笔触密度",
-  "双鸟的呼应与间距",
-  "肩颈的轮廓与重心",
-  "海浪的运动方向",
-  "彩纸、文字与轮廓",
-  "连续纹样的疏密变化",
-  "对称与枝叶的走向",
-];
+// 路由需要的正文还没到时先占位，读到后由外层重新渲染
+export function Gate({ need, done }) {
+  return <Loading tall key={need.key} deps={[need.key]} ready={need.ready} load={need.load}>{() => <Ready done={done} />}</Loading>;
+}
+function Ready({ done }) { E(() => { done(); }, []); return null; }
 const image = (w) => window.__ART[w.id],
   link = (a) => (a.kind === "example" ? "/x/" : "/a/") + a.id;
 const A = ({ url, children }) => (
@@ -51,7 +67,7 @@ const areas = {
   aiapp: [4, 6],
 };
 const shortcuts = [
-  ["/art", "馆藏作品解析"],
+  ["/art", "商业视觉与产品设计"],
   ["/design", "商业设计案例"],
   ["/oss", "开源项目"],
   ["/top", "学生论文"],
@@ -71,7 +87,7 @@ export function Strip({ id, D }) {
         ))}
         {(!id || ["art", "ui", "film", "anim"].includes(id)) && (
           <>
-            <D to="/art">馆藏作品解析</D>
+            <D to="/art">商业视觉与产品设计</D>
             <D to="/design">商业设计案例</D>
           </>
         )}
@@ -81,50 +97,6 @@ export function Strip({ id, D }) {
     </section>
   );
 }
-const more = [
-  [
-    "/art/wave",
-    "葛饰北斋《神奈川冲浪里》",
-    "浪尖内侧的浅色空间决定了浪头的动势。原图上的三处标注分别讨论弧线、相似形与船身的暖色。",
-    "馆藏解析",
-    0,
-  ],
-  [
-    "/art/shower",
-    "歌川广重《大桥安宅骤雨》",
-    "桥面与远岸的倾斜方向不同。两层雨丝穿过画面，把远处的船、行人和岸线置于同一次骤雨里。",
-    "馆藏解析",
-    4,
-  ],
-  [
-    "/art/divan",
-    "劳特累克《日本沙龙》",
-    "台上表演者的头部消失在纸面以外。前景的观众、栏杆和乐器说明了这张海报选择的视点。",
-    "海报设计",
-    2,
-  ],
-  [
-    "/art/pitcher",
-    "维米尔《持水壶的年轻女子》",
-    "画面上方的头巾靠蓝灰色转折表现体积。沿窗框和手臂可以追踪光线怎样进入室内。",
-    "馆藏解析",
-    3,
-  ],
-  [
-    "/art/cypress",
-    "梵高《麦田与柏树》",
-    "树冠、天空与麦田使用了不同方向的笔触。远山的细窄色带把卷曲的云层和起伏的麦田分开。",
-    "馆藏解析",
-    5,
-  ],
-  [
-    "/art/garden",
-    "威廉·莫里斯《花园》",
-    "织物图案中的花叶覆盖了整个表面。追踪重复单元的边缘可以看到设计者怎样分配疏密。",
-    "图案设计",
-    10,
-  ],
-];
 const ft = (i) => [
   "/topic/" + F[i].id,
   F[i].title,
@@ -157,16 +129,7 @@ function Pane({ title, rows, D, number, all }) {
 function Rail({ D }) {
   return (
     <aside className="ed-rail">
-      <section className="ed-box ed-pane">
-        <h3>
-          作品解析<D to="/art">全部 ›</D>
-        </h3>
-        <D className="ed-cover" to="/art/shower">
-          <img src={image(W[4])} alt={W[4].name} />
-          <b>歌川广重《大桥安宅骤雨》</b>
-          <small>版画　·　构图与动势</small>
-        </D>
-      </section>
+      <Pane title="设计研究" D={D} all="/learn/art" rows={artRows.slice(0,5)} number/>
       <Pane
         title="项目索引"
         D={D}
@@ -197,8 +160,8 @@ function ListRow({ D, row: [to, t, s, cat, i] }) {
         <p>{s}</p>
         <small>
           {cat}　·　
-          {to.startsWith("/art")
-            ? "作品标注"
+          {to.startsWith("/l/art.")
+            ? "论文与案例"
             : to.startsWith("/paper")
               ? "论文导读"
               : to.startsWith("/topic")
@@ -251,12 +214,12 @@ function Home({ D, data, feed }) {
     ...artRows,
     ...ar,
   ];
-  const tags = ["全部", "进阶专栏", "作品解析", "论文导读", "技术文章"];
+  const tags = ["全部", "进阶专栏", "设计研究", "论文导读", "技术文章"];
   const match = (r) =>
     [
       true,
       r[0].startsWith("/topic/"),
-      r[0].startsWith("/art/"),
+      r[0].startsWith("/l/art."),
       r[0].startsWith("/paper/"),
       r[0].startsWith("/a/"),
     ][tags.indexOf(cat)] &&
@@ -268,7 +231,7 @@ function Home({ D, data, feed }) {
         <section className="ed-box ed-menu">
           <h3>专栏分类</h3>
           {[
-            ["/now", "全部专题"],
+            ["/now", "工作流"],
             ...F.map((t) => ["/topic/" + t.id, t.cat]),
           ].map(([to, t], i) => (
             <D key={to} to={to}>
@@ -364,7 +327,7 @@ function Topic({ D, f }) {
     <div className="vsite ed-reading">
       <article className="ed-box ed-post">
         <div className="ed-path">
-          <D to="/now">进阶专栏</D>　/　{f.cat}
+          <D to="/learn">课程</D>　/　{f.cat}
         </div>
         <h1>{f.title}</h1>
         <p className="ed-lead">{f.summary}</p>
@@ -437,7 +400,7 @@ function Topic({ D, f }) {
           <p>{f.audit[2]}</p>
         </section>
         <div className="ed-source">
-          审稿案例　<D to={"/review/" + f.id}>{decisions[F.indexOf(f)][0]} ›</D>
+          {F.indexOf(f)<3?<D to={f.related[0]}>查看项目原件与研究记录 ›</D>:<>审稿案例　<D to={"/review/" + f.id}>{decisions[F.indexOf(f)][0]} ›</D></>}
         </div>
         <div className="ed-source">
           参考资料　<A url={f.source[1]}>{f.source[0]}</A>
@@ -458,7 +421,7 @@ function Topic({ D, f }) {
         <Pane
           title="关联资料"
           rows={[
-            ["/review/" + f.id, decisions[F.indexOf(f)][0]],
+            F.indexOf(f)<3?f.related:["/review/" + f.id, decisions[F.indexOf(f)][0]],
             f.related,
             f.next,
           ]}
@@ -476,167 +439,6 @@ function Topic({ D, f }) {
     </div>
   );
 }
-function Art({ D, id }) {
-  const ix = W.findIndex((w) => w.slug === id?.split(".")[0]),
-    w = W[ix];
-  const pic = React.useRef(),
-    [mark, markAt] = S(null);
-  const [sel, U] = S(-1),
-    [gray, G] = S(false),
-    [scale, T] = S(false),
-    [lines, L] = S(false);
-  if (!w)
-    return (
-      <Section
-        D={D}
-        title="馆藏作品解析"
-        sub="大都会艺术博物馆开放馆藏 · 12 件原作 · 36 处局部标注"
-      >
-        <div className="ed-box ed-strip">
-          <D to="/topic/painting">绘画专栏</D>
-          <D to="/topic/design">艺术设计专栏</D>
-          <D to="/design">商业设计案例</D>
-        </div>
-        <div className="ed-works">
-          {W.map((w, i) => (
-            <D className="ed-box" key={w.id} to={"/art/" + w.slug}>
-              <img src={image(w)} alt={w.alt} />
-              <small>
-                {w.maker} · {w.year}
-              </small>
-              <h2>{w.name}</h2>
-              <p>{AX[i]}</p>
-            </D>
-          ))}
-        </div>
-      </Section>
-    );
-
-  return (
-    <Section
-      D={D}
-      back="/art"
-      label="馆藏作品解析"
-      title={w.name + " · " + AX[ix]}
-      sub={[w.maker, w.year, w.type].join("　")}
-    >
-      <div className="ed-box ed-study">
-        <div>
-          <div className="ed-tabs">
-            <button aria-pressed={!gray} onClick={() => G(false)}>
-              原色
-            </button>
-            <button aria-pressed={gray} onClick={() => G(true)}>
-              灰度
-            </button>
-            <button aria-pressed={lines} onClick={() => L(!lines)}>
-              构图线
-            </button>
-            <button aria-pressed={scale} onClick={() => T(!scale)}>
-              {scale ? "适应窗口" : "放大原图"}
-            </button>
-          </div>
-          <div className="ed-mat">
-            <div
-              className={"ed-print" + (scale ? " ed-zoom" : "")}
-              style={{
-                width: scale ? "155%" : "min(100%, " + w.ratio * 68 + "vh)",
-              }}
-            >
-              <img
-                ref={pic}
-                onClick={(e) => {
-                  const el = e.currentTarget,
-                    r = el.getBoundingClientRect();
-                  markAt(
-                    readPatch(
-                      el,
-                      ((e.clientX - r.left) * 100) / r.width,
-                      ((e.clientY - r.top) * 100) / r.height,
-                    ),
-                  );
-                }}
-                src={image(w)}
-                alt={w.alt}
-                style={{
-                  cursor: "crosshair",
-                  filter: gray ? "grayscale(1)" : "none",
-                }}
-              />
-              {lines && (
-                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                  {w.points.map(
-                    (a, k) =>
-                      (sel === -1 || sel === k) && (
-                        <path
-                          vectorEffect="non-scaling-stroke"
-                          d={a[2]}
-                          key={k}
-                        />
-                      ),
-                  )}
-                </svg>
-              )}
-              {lines &&
-                w.points.map(([x, y], k) => (
-                  <button
-                    key={k}
-                    className={k === sel ? "chosen" : ""}
-                    onClick={() => U(k)}
-                    style={{ left: x + "%", top: y + "%" }}
-                  >
-                    {k + 1}
-                  </button>
-                ))}
-              {mark && (
-                <i
-                  className="v-cross"
-                  style={{ left: mark.x + "%", top: mark.y + "%" }}
-                />
-              )}
-            </div>
-          </div>
-          <Tones pic={pic} mark={mark} setMark={markAt} work={w} />
-        </div>
-        <aside>
-          <h3>画面分析</h3>
-          <p>{w.palette}</p>
-          {w.points.map((a, k) => (
-            <div key={k}>
-              <button
-                className="ed-caption"
-                aria-pressed={sel === k}
-                onClick={() => {
-                  U(sel === k ? -1 : k);
-                  L(sel !== k);
-                }}
-              >
-                {k + 1}. {a[3]}
-              </button>
-              <p>{a[4]}</p>
-            </div>
-          ))}
-          <A url={"https://www.metmuseum.org/art/collection/search/" + w.id}>
-            The Met · 原始馆藏记录
-          </A>
-        </aside>
-      </div>
-      <div className="ed-box ed-strip">
-        <h3>关联作品</h3>
-        {[1, 4, 7]
-          .map((a) => W[(a + ix) % W.length])
-          .map((x) => (
-            <D key={x.slug} to={"/art/" + x.slug}>
-              {x.name}
-            </D>
-          ))}
-        <D to="/art">全部原作</D>
-      </div>
-    </Section>
-  );
-}
-export { F };
-
 function Table({ D, kind, id }) {
   const art = kind === "design",
     items = art ? designs : repos;
@@ -661,7 +463,7 @@ function Table({ D, kind, id }) {
           : "40 个开源项目 · 小型工程与成熟产品的功能分析。仓库中的源码、构建方式和许可随项目更新。"
       }
       back={art ? "/art" : "/x"}
-      label={art ? "馆藏作品解析" : "范例工程"}
+      label={art ? "商业视觉与产品设计" : "范例工程"}
     >
       <div className="ed-box ed-catalog">
         <div className="ed-bar">
@@ -759,10 +561,11 @@ function Papers({ D, id }) {
           <A url={t.url}>论文或作者项目页</A>　<A url={t.school}>校方报道</A>　
           {t.repo && (
             <A url={t.repo}>
-              {t.slug === "cluecart" ? "项目主页" : "开源代码"}
+              {t.slug === "cluecart" ? "项目主页" : "论文代码（未附许可）"}
             </A>
           )}
         </div>
+        {t.slug === "codesync" && <Drift save={saveFile} D={D} />}
         <h2>可单独验证的部分</h2>
         <p>{t.review}</p>
         <p className="ed-quiet">
@@ -858,10 +661,13 @@ function Jobs({ D, data }) {
     <Section
       D={D}
       title="岗位与工程参考"
-      sub="按工作内容查阅技术资料和作品说明。"
+      sub="从岗位要求查找可以公开展示的代码、设计稿或复现材料。"
       back="/learn"
       label="课程"
     >
+      <div className="ed-box kb9-pad"><h2>项目机会和参与条件</h2>
+       <p><D to="/l/research.11">开源之夏　·　学籍条件、申请材料与结项报酬</D>　<D to="/l/career.3">GitHub　·　从 issue 到可核对的贡献</D></p>
+       <p><D to="/l/research.10">JOSS　·　研究软件与评审要求</D>　<D to="/l/biz.4">软件开发服务　·　成交公告与范围</D>　<D to="/l/sec.48">安全运维　·　交付和供应商条件</D></p></div>
       <div className="ed-box ed-catalog">
         {data.roles.map((r, i) => (
           <section key={r.id} className="ed-item">
@@ -936,19 +742,13 @@ function Samples({ D, data }) {
 }
 export const index = () =>
   [
-    ...libIndex(), ...eyesIndex(), ...studioIndex(), ...sourceRows7(),
+    ...sourceRows7(), ...Object.entries(designResearch).map(([k,p])=>[p.title,p.by+" "+p.name+" "+p.q,"设计研究","/l/"+k]),
     ...F.map((f) => [f.title, f.summary, f.cat, "/topic/" + f.id]),
-    ...F.map((f, k) => [
+    ...F.map((f, k) => k<3 ? [f.title,f.summary,f.cat,"/l/art."+[2,9,4][k]] : [
       decisions[k][0],
       decisions[k][1],
       f.cat + " · 审稿案例",
       "/review/" + f.id,
-    ]),
-    ...W.map((w, i) => [
-      w.name,
-      w.maker + " · " + AX[i],
-      "艺术审美",
-      "/art/" + w.slug,
     ]),
     ...papers.map((p) => [
       p.name,
@@ -969,6 +769,9 @@ export const index = () =>
       "/oss/" + a.repo.split("/")[1],
     ]),
     ...shortcuts.map(([to, t]) => [t, "专题目录", "索引", to]),
+    ["知识库", (__VCS_STATIC__?"课程资料 私人 本机笔记 检索":"精选 私人 公共 企业 资料 检索 登录 账号"), "工具", "/kb"],
+    ["工作流", "项目流程 工程源码 交付", "项目", "/now"],["概念网络","知识网络 课程和资料关联","图谱","/graph"],["思维导图","按技术栈查知识点","图谱","/mind"],["工程选型图","技术方案","图谱","/atlas"],
+    ["AI 访问", (__VCS_STATIC__?"Markdown llms.txt CLI":"MCP llms.txt 令牌 接口 Claude"), "工具", "/kb/ai"],
     [
       "固件仿真台",
       "Arduino Uno ATmega328P AVR8js Three.js 接线",
@@ -989,9 +792,9 @@ const aliases = {
   "no-ai": 6,
   "rebuild-method": 4,
 };
-export const handles = (o, r) => o==="sources" ||
+export const handles = (o, r) => ["sources","plan","make","contribute","prompts","resources","map","graph","desk"].includes(o) ||
   [
-    "lib", "read", "eyes", "kit",
+    "lib", "read", "eyes", "kit", "kb", "flow", "login",
     "columns",
     "feed",
     "now",
@@ -1014,15 +817,24 @@ export function Page(props) {
   const { route: o, id, D } = props;
   if (o === "sources") return <Directory7 D={D} id={id}/>;
   if (o === "sim") return <Bench {...props} />;
-  if (o === "lib") return <Library {...props} F={F} />;
-  if (o === "eyes") return <Eyes D={D} id={id} />;
-  if (o === "studio") return <Studio D={D} id={id} />;
-  if (o === "kit") return <Kit D={D} id={id} />;
+  if (o === "kb") return <Knowledge {...props} />;
+  if (o==="a"&&props.data.redirect93?.[id])return <Replaced D={D} to={props.data.redirect93[id]}/>
+  if(o==='graph')return <Network94 {...props}/>
+  if (['now','flow','plan','desk','studio','kit'].includes(o))return <Work93 {...props}/>
+  if (['prompts','map','resources','eyes','make','contribute'].includes(o))return <Replaced D={D} to={o==='prompts'?'/l/aiapp.8':o==='map'?'/learn':o==='eyes'?'/design':'/kb'}/>
+
+  if (o === "login" && __VCS_STATIC__) return <Replaced D={D} to="/kb/private"/>;
+  if (o === "login") return <Login {...props} />;
+  if (o === "lib")return <Replaced D={D} to={id==="wen"||id==="hua"?"/learn/art":"/kb"}/>;
+
+
+
   if (o === "read") return <Reader {...props} image={image} W={W} />;
-  if (o === "art") return <Art {...props} />;
+  if (o === "art") return <Section title="商业视觉与产品设计" sub="设计研究与实际工程" D={D} back="/learn/art" label="设计课程"><div className="links92"><D to="/l/art.4">插画配色研究</D><D to="/l/art.6">眼动实验与构图</D><D to="/l/art.9">看板交接</D><D to="/l/art.11">视觉审稿</D></div><Commercial D={D}/></Section>;
   if (["work", "career", "job"].includes(o))
     return <Jobs {...props} />;
   if (o === "feed") return <Feed {...props} />;
+  if (o === "review" && ["design","painting","writing"].includes(id))return <Page {...props} route="topic" id={id}/>;
   if (o === "review")
     return <Comparison D={D} i={F.findIndex((f) => f.id === id)} />;
   if (o === "lab") return <Experiments {...props} />;
@@ -1033,7 +845,7 @@ export function Page(props) {
   if (o === "topic" && !id) return <Page {...props} route="now"/>;
   if (o === "topic")
     return <Topic D={D} f={F.find((a) => a.id === id) || F[0]} />;
-  if (o === "now")
+  if (o === "archiveTopics")
     return (
       <Section
         D={D}
@@ -1046,7 +858,7 @@ export function Page(props) {
           {F.map((a, i) => (
             <section className="ed-pair" key={i}>
               <ListRow D={D} row={ft(i)} />
-              <D to={"/review/" + a.id}>审稿案例　{decisions[i][0]} ›</D>
+              {i<3?<D to={a.related[0]}>课内研究与项目材料 ›</D>:<D to={"/review/" + a.id}>审稿案例　{decisions[i][0]} ›</D>}
             </section>
           ))}
         </div>
@@ -1063,20 +875,14 @@ function Comparison({ D, i }) {
     <div className="vsite ed-reading">
       <article className="ed-box ed-post">
         <div className="ed-path">
-          <D to="/now">进阶专栏</D>　/　<D to={"/topic/" + f.id}>{f.cat}</D>
+          <D to="/learn">课程</D>　/　<D to={"/topic/" + f.id}>{f.cat}</D>
           　/　审稿案例
         </div>
         <h1>{a[0]}</h1>
         <p className="ed-lead">
-          {a[1]}　·　{f.id === "painting" ? "馆藏数字图分析" : "示例情境"}
+          {a[1]}　·　{"示例情境"}
         </p>
         <p>{a[2]}</p>
-        {f.id === "painting" && (
-          <D className="ed-figure" to="/art/pitcher">
-            <img alt={W[3].name} src={image(W[3])} />
-            <small>维米尔《持水壶的年轻女子》　查看馆藏标注 ›</small>
-          </D>
-        )}
         <h2>待审方案</h2>
         <blockquote>{a[3]}</blockquote>
         <p>{a[4]}</p>
@@ -1108,19 +914,13 @@ function Comparison({ D, i }) {
     </div>
   );
 }
-const artRows = W.map((w, i) => [
-  "/art/" + w.slug,
-  w.maker + "《" + w.name + "》",
-  w.palette,
-  "馆藏作品",
-  i,
-]);
+const artRows=Object.entries(designResearch).map(([at,p])=>['/l/'+at,p.title,p.q,p.topic])
 function Feed({ D, data }) {
   const [q, Q] = S(""),
     [cat, C] = S("全部"),
     [n, N] = S(16);
   const h = F.map((t, i) => ft(i)),
-    a = F.map((t, i) => [
+    a = F.map((t, i) => i<3 ? artRows[[7,0,10][i]] : [
       "/review/" + t.id,
       decisions[i][0],
       decisions[i][2],
@@ -1141,7 +941,7 @@ function Feed({ D, data }) {
       .flat()
       .filter(Boolean),
     审稿案例: a,
-    作品解析: artRows,
+    设计研究: artRows,
     论文导读: b,
     进阶专栏: h,
     开源拆解: other,
@@ -1225,83 +1025,6 @@ function Experiments({ data, D }) {
         ))}
       </div>
     </Section>
-  );
-}
-
-function readPatch(img, x, y) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 7;
-  const ctx = c.getContext("2d", { willReadFrequently: true });
-  const px = Math.max(
-    0,
-    Math.min(
-      img.naturalWidth - 7,
-      Math.round((x * img.naturalWidth) / 100) - 3,
-    ),
-  );
-  const py = Math.max(
-    0,
-    Math.min(
-      img.naturalHeight - 7,
-      Math.round((y * img.naturalHeight) / 100) - 3,
-    ),
-  );
-  ctx.drawImage(img, px, py, 7, 7, 0, 0, 7, 7);
-  const data = ctx.getImageData(0, 0, 7, 7).data,
-    acc = [0, 0, 0];
-  for (let i = 0; i < data.length; i += 4)
-    for (let j = 0; j < 3; j++) acc[j] += data[i + j];
-  const color =
-    "#" +
-    acc
-      .map((n) =>
-        Math.round(n / 49)
-          .toString(16)
-          .padStart(2, "0"),
-      )
-      .join("")
-      .toUpperCase();
-  return { x, y, color };
-}
-function Tones({ pic, work, setMark, mark }) {
-  const [colors, C] = S([]);
-  E(() => {
-    let el = pic.current;
-    const load = () => C(work.points.map(([x, y]) => readPatch(el, x, y)));
-    if (el.complete && el.naturalWidth) load();
-    else el.addEventListener("load", load);
-    return () => el.removeEventListener("load", load);
-  }, [work]);
-  return (
-    <div className="v-tones">
-      <div>
-        <b>原图取色</b>
-        {colors.map((s, i) => (
-          <button
-            key={i}
-            aria-label={"标注 " + (i + 1) + " 的颜色"}
-            onClick={() => setMark(s)}
-          >
-            <i style={{ background: s.color }} />
-            {s.color}
-          </button>
-        ))}
-      </div>
-      {mark ? (
-        <div>
-          <i style={{ background: mark.color }} />
-          <strong>{mark.color}</strong>
-          <small>
-            横向 {mark.x.toFixed(1)}%　纵向 {mark.y.toFixed(1)}%
-          </small>
-          <button onClick={() => setMark(null)}>清除</button>
-        </div>
-      ) : null}
-      <small>
-        色样取自三个标注点。点击画面可查看任意位置的原色。数值为馆藏数字图上 7 ×
-        7 像素的平均值。
-      </small>
-    </div>
   );
 }
 
@@ -1448,4 +1171,4 @@ export function SoftLanding({ scene, items, shot, sample }) {
   );
 }
 
-export const LandingShelf = (p) => <><EyeWall {...p} /><Shelf0 {...p} /></>;
+export const LandingShelf = () => null;

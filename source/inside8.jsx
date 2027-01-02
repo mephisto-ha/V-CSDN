@@ -1,7 +1,18 @@
+import {LessonPoint} from './study.jsx'
+import {Interfaces,Modern} from './modern.jsx'
+import {Practice} from './practice.jsx'
+import {Estimate} from './estimate.jsx'
 import {Review8} from './review8'
 import {Read8,Project8,Trail8} from './notes8.jsx'
 import {Schematic} from './schematic8.jsx'
-import db from './inside8.json'
+import {db,loadPage,pageReady,loadExtra,extraReady,loadCode,codeReady,notice,url as webUrl,Wait,useReady} from './data.js'
+import {labs,tabKey} from './extra.js'
+import {saveNote} from './store.js'
+import {Finder,ObjectMap} from './trace.jsx'
+import {Refund} from './refund.jsx'
+import {Encoder,Connector} from './hardware.jsx'
+import {Evidence} from './evidence.jsx'
+import {Layout} from './layout.jsx'
 import catalog from './sources7.json'
 import {works} from './readings.js'
 const React=window.React,{useState:state,useRef,useEffect,useLayoutEffect,useMemo}=React
@@ -11,11 +22,11 @@ const fmt=x=>x.toLocaleString('en-US'),gbp=x=>'£'+(x/10000).toLocaleString('en-
 function save(name,data,type='text/plain;charset=utf-8'){
  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([data],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
-function download(k){let m=meta[k];save(m.repo.split('/').pop().trim()+'-selection.zip',Uint8Array.from(atob(m.bytes),c=>c.charCodeAt(0)),'application/zip')}
+function download(k){let m=meta[k];if(m.zip){const a=document.createElement('a');a.href=webUrl(m.zip);a.download='';a.click();return}save(m.repo.split('/').pop().trim()+'-selection.zip',Uint8Array.from(atob(m.bytes),c=>c.charCodeAt(0)),'application/zip')}
 function Ref({id,children,url}){return <a className="e8-ref" href={url||cards[id].url} target="_blank" rel="noopener noreferrer">{children||cards[id].name} ↗</a>}
 function Table({labels,rows}){return <div className="e8-table"><table><thead><tr>{labels.map((a,i)=><th key={i}>{a}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v||v===0?v:'—'}</td>)}</tr>)}</tbody></table></div>}
-function Trace({selected='S1',active='14',choose,layer=''}){
- return <svg className="e8-svg" viewBox="27 19 52 84" aria-label="Micropad PCB 焊盘与铜线">
+export function Trace({box='27 19 52 84',selected='S1',active='14',choose,layer=''}){
+ return <svg className="e8-svg" viewBox={box} aria-label="Micropad PCB 焊盘与铜线">
  <rect x="30.5" y="22.6" width="45" height="76.6" fill="#0a433c" rx="2.3"/>
  {pcb.routes.map(([x,y,u,v,l,w,n],i)=>layer&&l!==layer&&n?null:<line key={i} x1={x} y1={y} x2={u} y2={v} stroke={!n?'#91b5a4':n===active?'#ffef7a':l==='F.Cu'?'#eea86b':'#4dbbc8'} strokeWidth={n===active?w+.2:Math.max(w,.12)} strokeLinecap="round" opacity={n&&active&&n!==active?.64:1}/>)}
  {pcb.components.map(c=><g key={c.ref} style={{cursor:choose?'pointer':'default'}} onClick={()=>choose?.(c.ref)}>
@@ -29,8 +40,8 @@ function Trace({selected='S1',active='14',choose,layer=''}){
  </svg>
 }
 const {components,parts,nets}=pcb
-function Board({tabs,go}){
- const [ref,pick]=state('S1'),[active,set]=state('14'),[layer,show]=state('')
+function Board({tabs,go,seed}){
+ const [ref,pick]=state(seed||'S1'),[active,set]=state(()=>seed&&seed!=='S1'?(components.find(t=>t.ref===seed)?.pads.find(a=>+a[6]>2)?.[6]||''):'14'),[layer,show]=state('')
  const c=components.find(x=>x.ref===ref),part=parts[c.row]
  function choose(x){pick(x);const pads=components.find(t=>t.ref===x).pads;set((pads.find(a=>+a[6]>2)||pads.find(a=>a[6]))?.[6]||'')}
  const iomap=tabs.findIndex(([a,t])=>page8(t).f==='firmware/src/main.rs'),sc=tabs.findIndex(([a,t])=>t.mode==='sch')
@@ -53,7 +64,7 @@ function Bom(){
 }
 let cachedSales
 function Retail(){
- const r=db.retail,rows=cachedSales??=JSON.parse(r.rows),[q,search]=state(''),[mode,filter]=state('all'),[index,jump]=state(0),[month,select]=state('')
+ const r=db.retail,rows=cachedSales??=JSON.parse(db.rows??r.rows),[q,search]=state(''),[mode,filter]=state('all'),[index,jump]=state(0),[month,select]=state('')
  const months=[...new Set(Object.keys(r.tab).map(d=>d.slice(0,7)))].sort()
  const sum=m=>Object.entries(r.tab).filter(([d])=>d.startsWith(m)).reduce((a,[,b])=>b.map((x,i)=>x+a[i]),[0,0,0,0,0,0])
  const totals=sum(month),values=months.map(m=>sum(m)).map(a=>a[1]+a[2])
@@ -116,29 +127,39 @@ function Compare({go}){
  <small>微信支付的三个标签来自官方 Go SDK，可与商城的 Java 客户端对照。StockTest 调用了库存方法，未断言库存结果，也未覆盖整笔退款。</small></div>
 }
 function Code({file,focus=1,loc}){
- const data=file.data,all=useMemo(()=>data.split('\n'),[data]),[q,find]=state(''),[line,at]=state(loc||focus),[num,set]=state(loc||focus),box=useRef(null)
+ const data=file.data,all=useMemo(()=>data.split('\n'),[data]),[q,find]=state(''),[line,at]=state(+loc||focus),[num,set]=state(+loc||focus),box=useRef(null)
  const hits=useMemo(()=>q?all.reduce((o,l,i)=>{if(l.toLowerCase().includes(q.toLowerCase()))o.push(i+1);return o},[]):[],[q,all])
  function go(i){const a=Math.min(all.length,Math.max(1,Math.floor(+i)||1));at(a);set(a);if(box.current){box.current.scrollTop=(a-4)*24;box.current.scrollLeft=0}}
- useLayoutEffect(()=>{go(loc||focus)},[file,loc,focus])
+ useLayoutEffect(()=>{go(+loc||focus)},[file.id,loc,focus])
  return <div><div className="e8-tools"><input aria-label="搜索代码" type="search" placeholder="在文件中查找" value={q} onChange={e=>find(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&hits.length)go(hits.find(i=>i>line)||hits[0])}}/>{q&&<><small>{hits.length} 处</small><button disabled={!hits.length} onClick={()=>go(hits.find(i=>i>line)||hits[0])}>下一处</button></>}<form onSubmit={e=>{e.preventDefault();go(num)}}><input type="number" aria-label="代码行号" value={num} onChange={e=>set(e.target.value)}/><button>跳至行</button></form><button onClick={()=>go(focus)}>原定位</button></div>
- <Review8 {...{file,line,go,save}}/><div className="e8-code" ref={box} tabIndex={0}><div>{all.map((l,i)=><div key={i} data-row={i+1} className={line===i+1?'now8':q&&l.toLowerCase().includes(q.toLowerCase())?'hit8':''} onClick={()=>{at(i+1);set(i+1)}}><span>{i+1}</span>{l}</div>)}</div></div></div>
+ <Review8 key={file.id} repo={meta[file.k]} {...{file,line,go,save}}/><div className="e8-code" ref={box} tabIndex={0}><div>{all.map((l,i)=><div key={i} data-row={i+1} className={line===i+1?'now8':q&&l.toLowerCase().includes(q.toLowerCase())?'hit8':''} onClick={()=>{at(i+1);set(i+1)}}><span>{i+1}</span>{l}</div>)}</div></div></div>
 }
-function Reader({file,go,loc,tabs}){
+const keep=(body,title,source)=>saveNote({title,body,source:source||{name:'V-CSDN 课程'}})
+function Reader({file,go,loc,tabs,D}){
  let {mode,k,i,j,ids,focus}=file
  switch(mode){
- case 'code':return <Code {...{file,focus,loc}}/>
- case 'md':return <Read8 file={file} loc={loc}/>
+ case 'code':return <Wait tall key={file.id} deps={[file.id]} ready={()=>pageReady(file.id)} load={()=>loadPage(file.id)}>{()=><Code {...{file:page8(file),focus,loc}}/>}</Wait>
+ case 'md':return <Wait tall key={file.id} deps={[file.id]} ready={()=>pageReady(file.id)} load={()=>loadPage(file.id)}>{()=><Read8 file={page8(file)} loc={loc}/>}</Wait>
  case 'sch':return <Schematic/>
- case 'retail':return <Retail/>
+ case 'retail':return <Wait tall deps={[]} ready={()=>extraReady('rows')} load={()=>loadExtra('rows')}>{()=><Retail/>}</Wait>
  case 'diff':return <Compare go={go}/>
- case 'pcb':return <Board {...{tabs,go}}/>
+ case 'pcb':return <Board {...{tabs,go}} seed={loc?.ref}/>
+ case 'objects':return <ObjectMap {...{tabs,go,Trace}}/>
+ case 'refund':return <Refund {...{go,save,keep}}/>
+ case 'encoder':return <Encoder {...{go,tabs}}/>
+ case 'connector':return <Connector {...{go,tabs,save,keep}}/>
+ case 'evidence':return <Evidence {...{go,save,keep}}/>
+ case 'layout':return <Layout {...{save,keep}}/>
  case 'bom':return <Bom/>
  case 'market':return <Procure go={go}/>
  case 'components':let b=db.boms[i];return <><p>CycloneDX {b.version}　·　{b.path}</p><Table labels={['名称','版本','类型','组','包标识符']} rows={b.rows}/></>
+ case 'modern':return file.at==='art.9'?<Interfaces D={D}/>:<Modern D={D}/>
+ case 'practice':return <Practice at={file.at} save={save} keep={keep}/>
+ case 'estimate':return <Estimate {...{save,go,keep}}/>
  case 'cost':return <Listing ids={ids}/>
  case 'reports':return <Reports/>
  case 'art':return <Art i={i} j={j}/>
- case 'lit':return <Lit i={i}/>
+ case 'lit':return <Wait tall deps={[]} ready={()=>extraReady('lit')} load={()=>loadExtra('lit')}>{()=><Lit i={i}/>}</Wait>
  case 'law':return <div className="e8-md"><h3>《中华人民共和国专利法》节选　·　2020 年修正</h3>{db.articles.map(([title,...r],n)=><section key={n}><h4>{title}</h4>{r.map((v,t)=><p key={t}>{v}</p>)}</section>)}<Ref id="hg0"/></div>
  case 'events':return <><h3>芯片供应相关公开记录</h3><Table labels={['日期','对象','公告事项']} rows={[[<Ref id="li0">2025.07.31</Ref>,'NVIDIA H20','中国国家网信办就安全风险约谈英伟达。'],[<Ref id="gd0">2026.01.13</Ref>,'NVIDIA H200、AMD MI325X 等','美国商务部工业与安全局公布对华出口许可申请附条件逐案审查的政策调整。']]}/><p>这里记录公告发布时的事项。具体采购还需核实适用日期、供货渠道和当期规定。</p></>
  }
@@ -159,53 +180,58 @@ const takeaways={
  aiapp:'AgentScope 会话与辩论示例分别带有依赖文件。模型服务的凭证和调用费用由实际使用环境决定。',
  mlsys:'vLLM 按 0.8.5 版收录。计费和供应记录保留当时口径。',
  game:'脚本来自 Godot 官方示例，文档为 4.3 版。包内未收录游戏美术和音频。',
- art:'作品可在站内对读。纸本年代与馆藏号随原件标出。',
+ art:'研究方法和数据出处见每课论文。',
  llm:'模型结构和开销来自 MiniMind 作者说明。另附 micrograd 的实现和梯度测试。'
 }
 function page8(t){return {...pages[t.id],...t}}
+function Copy({k}){const r=useReady(()=>notice(k)!=null,()=>loadExtra('notices'),[k]);return <pre>{r.ok?notice(k):r.error||'正在读取许可原文……'}</pre>}
 function Origin({file}){
- const m=meta[file.k];if(!m)return null
+ const m=meta[file.k],[open,see]=state(false);if(!m)return null
  const ver=m.commit?.slice(0,8)||m.ref
  return <div className="e8-origin"><div><b>{m.repo}</b>　<small>{ver}</small>{file.f&&<div className="e8-path">{file.f}{file.end?'　L'+file.focus+'–'+file.end:''}</div>}</div>
- <div className="e8-transfer"><button onClick={()=>download(file.k)}>下载项目资料 · {m.count} 项</button><details><summary>{m.lic} · 出处</summary><div><Ref url={m.url}>{m.repo}</Ref><p>按章节节选并重排，部分链接和图片省略。资料包仅含选取的文件，SOURCE.txt 内列出出处和校验值。</p><pre>{m.copy}</pre></div></details></div></div>
+ <div className="e8-transfer"><button onClick={()=>download(file.k)}>下载项目资料 · {m.count} 项</button><details onToggle={e=>see(e.currentTarget.open)}><summary>{m.lic} · 出处</summary>{open&&<div><Ref url={m.url}>{m.repo}</Ref><p>按章节节选并重排，部分链接和图片省略。资料包仅含选取的文件，SOURCE.txt 内列出出处和校验值。</p><Copy k={file.k}/></div>}</details></div></div>
 }
 export function Course8({D,at}){
  const u=units[at],key=at.split('.')[0],chapter=chapters[key],tabs=u.tabs,
- [[n,loc],choose]=state([0,0]),top=useRef(null),file=page8(tabs[n][1])
+ [[n,loc],choose]=state([Math.max(0,tabs.findIndex(([,x])=>x.mode==='modern')),0]),top=useRef(null),file=page8(tabs[n][1])
+ const [told,tell]=state('')
  const all=[...new Set(tabs.map(([l,t])=>page8(t).k).filter(Boolean))]
+ const extra=labs(at),order=tabs.map((_,i)=>i).sort((a,b)=>Number(tabs[b][1].mode==='modern')-Number(tabs[a][1].mode==='modern')),pos=order.indexOf(n)
  const go=(i,l=0)=>{choose([i,l]);if(typeof l!=='string'&&top.current?.getBoundingClientRect().top<30)top.current.scrollIntoView({block:'start'})}
- useEffect(()=>{try{let jump=JSON.parse(sessionStorage.getItem('vc8jump'));if(jump?.at===at&&tabs[jump.n]){sessionStorage.removeItem('vc8jump');go(jump.n,jump.loc)}}catch{}},[at])
+ useEffect(()=>{try{let jump=JSON.parse(sessionStorage.getItem('vc8jump'));if(jump?.at===at&&tabs[jump.n]){sessionStorage.removeItem('vc8jump');tell(jump.msg||'');go(jump.n,jump.loc)}}catch{}},[at])
  const next=(paths8[at]||chapter.units.filter(t=>t!==at)).slice(0,4)
  return <section className="e8" ref={top}>
- <Trail8 at={at} go={go}/><div className="e8-tabs">{tabs.map(([a,t],i)=><button key={i} aria-pressed={i===n} onClick={()=>go(i)}>{a}</button>)}</div>
+ <Trail8 at={at} go={go} extra={extra}/><LessonPoint D={D} at={at} go={go}/><div className="e8-tabs">{order.map(i=><button key={i} className={tabs[i][1].lab?'lab9':''} aria-pressed={i===n} onClick={()=>go(i)}>{tabs[i][0]}</button>)}</div>
+ <Finder at={at} go={go} tabs={tabs} here={n}/>
+ {told&&<p className="warn9" role="status">{told}<button onClick={()=>tell('')}>知道了</button></p>}
  <Origin file={file} key={'o'+n}/>
- <div className="e8-core" key={n+'-'+loc}><Reader {...{file,go,loc,tabs}}/></div>
- <div className="e8-nav"><button disabled={n===0} onClick={()=>go(n-1)}>‹ {tabs[n-1]?.[0]||'上一项'}</button><small>{n+1} / {tabs.length}</small><button disabled={n===tabs.length-1} onClick={()=>go(n+1)}>{tabs[n+1]?.[0]||'下一项'} ›</button></div>
- <Project8 at={at} n={n} save={save} go={go}/>
+ <div className="e8-core" key={n+'-'+(typeof loc==='object'?JSON.stringify(loc):loc)}><Reader {...{file,go,loc,tabs,D}}/></div>
+ <div className="e8-nav"><button disabled={pos<=0} onClick={()=>go(order[pos-1])}>‹ {tabs[order[pos-1]]?.[0]||'上一项'}</button><small>{pos+1} / {tabs.length}</small><button disabled={pos===tabs.length-1} onClick={()=>go(order[pos+1])}>{tabs[order[pos+1]]?.[0]||'下一项'} ›</button></div>
+ <div className="e8-tools guide9"><small>本课查阅顺序、文件位置与来源</small>{db.projectGuides?.[at]?<button onClick={()=>save(at+'.md',db.projectGuides[at])}>下载课内索引</button>:<a className="e8-ref" download={at+'.md'} href={webUrl('ai/projects/'+at+'.md')}>下载课内索引</a>}</div>
+ <Project8 key={at} at={at} n={n} save={save} go={go} keep={keep}/>
  {!!all.length&&<details className="e8-packs"><summary>本课文件与使用说明　·　{all.length} 个来源</summary><p>{at==='art.10'?takeaways.hw:takeaways[key]}</p>{all.map(k=><div className="e8-tools" key={k}><b>{meta[k].repo}</b><small>{meta[k].lic}</small><button onClick={()=>download(k)}>下载 {meta[k].count} 项</button></div>)}</details>}
  <div className="e8-more">{next.map(t=><D key={t} to={'/l/'+t}>{units[t].title} ›</D>)}</div>
  </section>
 }
 function thumb(k){
  if(k==='hw.28')return <div className="e8-cover pcb8"><Trace/></div>
- if(k==='art.11')return <div className="e8-cover"><img alt="" src={window.__ART[works[2].id]}/></div>
+ if(k==='art.9')return <div className="e8-cover"><img alt="" src={window.__MODERN?.['ui-tasks-light.png']||'assets/modern/ui-tasks-light.png'}/></div>
  if(k==='biz.7'){
  const sums=Object.values(db.retail.tab).map(x=>x[1]+x[2]),m=Math.max(...sums)
  return <div className="e8-cover cash8"><span>Online Retail　·　GBP</span><svg viewBox="0 0 310 90" preserveAspectRatio="none">{sums.map((v,j)=><line key={j} x1={j} y1={80} x2={j} y2={80-v*90/m} stroke={v<0?'#fa8863':'#52e4c8'} strokeWidth="1.1"/>)}</svg></div>
  }
- const page=pages[k==='eng.18'?'mall/doc/database.md:186:305':'mina/README.md:587:646']
- return <div className="e8-cover diagram8"><img src={page.data.match(/src="([^"]+)"/)?.[1]} alt=""/></div>
+ return <div className="e8-cover diagram8"><img src={db.covers[k==='eng.18'?'eng.18':'llm.37']} alt="" loading="lazy"/></div>
 }
 export function Start8({D}){
  const [filter,set]=state(''),[q,find]=state('')
- const query=q.toLowerCase().trim(), hits={}
+ const query=q.toLowerCase().trim(), hits={},deep=query.length>1,text=useReady(()=>!deep||codeReady(),loadCode,[deep])
  const list=Object.entries(units).filter(([i,u])=>{
   if(filter&&i.split('.')[0]!==filter)return false
   if(!query||u.title.toLowerCase().includes(query))return true
   for(let n=0;n<u.tabs.length;n++){
    const [label,tab]=u.tabs[n],f=page8(tab)
    const title=f.headings?.find(h=>h.toLowerCase().includes(query))
-   const pos=query.length>1&&f.mode==='code'?f.data.toLowerCase().indexOf(query):-1
+   const pos=query.length>1&&f.mode==='code'&&f.data?f.data.toLowerCase().indexOf(query):-1
    if(!title&&pos<0&&![label,f.f,meta[f.k]?.repo].join(' ').toLowerCase().includes(query))continue
    const loc=title||(pos>=0?f.data.slice(0,pos).split('\n').length:0)
    hits[i]={at:i,n,loc,caption:[label,f.f?.split('/').pop(),title||(loc?'L'+loc:'')].filter(Boolean).join(' · ')}
@@ -216,14 +242,14 @@ export function Start8({D}){
  if(key&&hits[key])try{sessionStorage.setItem('vc8jump',JSON.stringify(hits[key]))}catch{}}
 
  return <section className="rv7 rv7-home e8-start">
- <div className="rv7-head"><h2>项目与原著</h2><input type="search" placeholder="查课程、文件、函数名或术语" aria-label="查课内文件" value={q} onChange={e=>find(e.target.value)}/></div>
- <div className="e8-filter"><button aria-pressed={!filter} onClick={()=>set('')}>精选</button>{Object.values(chapters).map(c=><button key={c.key} aria-pressed={c.key===filter} onClick={()=>set(c.key)}>{({hw:'硬件',research:'科研',eng:'软件工程',biz:'商业',sec:'安全',llm:'大模型',aiapp:'智能体与 RAG',mlsys:'AI Infra',game:'游戏',art:'文学艺术'})[c.key]}</button>)}</div>
- {filter||q?<div className="e8-results" onClickCapture={traceHit}>{list.length?list.map(([i,u])=><D key={i} to={'/l/'+i}><b data-course81={i}>{u.title}</b><small>{hits[i]?.caption||u.tabs.map(t=>t[0]).join('　/　')}</small></D>):<p>没有对应课程。</p>}</div>:<div className="e8-grid">
- {[['hw.28','Micropad','STM32 键盘电路'],['eng.18','litemall','商城的退款流程'],['biz.7','UCI · 541,909 行','英国网店销售账本'],['llm.37','MiniMind','大模型架构与实现'],['art.11','大都会艺术博物馆','商业海报原作对照']].map(([i,src,t])=><D to={'/l/'+i} key={i}>{thumb(i)}<small>{src}</small><b>{t}</b></D>)}
+ <div className="rv7-head"><h2>项目与研究案例</h2><input type="search" placeholder="查课程、文件、函数名或术语" aria-label="查课内文件" value={q} onChange={e=>find(e.target.value)}/></div>
+ <div className="e8-filter"><button aria-pressed={!filter} onClick={()=>set('')}>精选</button>{Object.values(chapters).map(c=><button key={c.key} aria-pressed={c.key===filter} onClick={()=>set(c.key)}>{({hw:'硬件',research:'科研',eng:'软件工程',biz:'商业',sec:'安全',llm:'大模型',aiapp:'智能体与 RAG',mlsys:'AI Infra',game:'游戏',art:'设计与写作'})[c.key]}</button>)}</div>
+ {filter||q?<div className="e8-results" onClickCapture={traceHit}>{list.length?list.map(([i,u])=><D key={i} to={'/l/'+i}><b data-course81={i}>{u.title}</b><small>{hits[i]?.caption||u.tabs.map(t=>t[0]).join('　/　')}</small></D>):<p>{text.ok?'没有对应课程。':text.error?'文件内容没有读取到，只查了课程和文件名。':'正在读取文件内容……'}</p>}</div>:<div className="e8-grid">
+ {[['hw.28','Micropad','STM32 键盘电路'],['eng.18','litemall','商城的退款流程'],['biz.7','UCI · 541,909 行','英国网店销售账本'],['llm.37','MiniMind','大模型架构与实现'],['art.9','shadcn/ui · IEEE TVCG','图表与界面交接']].map(([i,src,t])=><D to={'/l/'+i} key={i}>{thumb(i)}<small>{src}</small><b>{t}</b></D>)}
  </div>}
  <div className="e8-foot"><D to="/l/aiapp.16">知识库采购与实现</D><D to="/l/research.10">JOSS 软件论文与评审表</D><D to="/l/biz.10">开源之夏申请材料</D><D to="/sources">全部 38 课 ›</D></div></section>
 }
 export function Menu8({D,id}){
  const arr=id&&chapters[id]?[chapters[id]]:Object.values(chapters)
- return <div className="e8-menu">{arr.map(g=><div key={g.key}><h3>{g.track}</h3>{g.units.map(at=><D key={at} to={'/l/'+at}><b>{units[at].title}</b><small>{units[at].tabs.map(t=>t[0]).slice(0,5).join('　·　')}</small></D>)}</div>)}</div>
+ return <div className="e8-menu">{arr.map(g=><div key={g.key}><h3>{g.track}</h3>{g.units.map(at=><D key={at} to={'/l/'+at}><b>{units[at].title}</b><small>{units[at].tabs.filter(t=>!t[1].lab).map(t=>t[0]).slice(0,5).join('　·　')}</small></D>)}</div>)}</div>
 }

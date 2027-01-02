@@ -6,7 +6,7 @@ const series=Object.values(chapters), order=Object.values(units), refs=Object.va
 const destinations={};
 order.forEach(unit=>unit.refs.forEach(k=>(destinations[k]??=[]).push(unit.at)));
 const cardTags=x=>[...(x.anchors||[]).map(a=>a[1]),...(x.episodes||[]).map(a=>a[1]),x.by,x.type,x.basis,x.host,x.name,x.price,x.url].filter(Boolean).join(' ');
-const coverNames={research:'lab_double_descent',hw:'pcb3d',game:'gd_editor',art:'metwave'};
+const coverNames={research:'lab_double_descent',hw:'pcb3d',game:'gd_editor',art:'uiTasks'};
 const idList=Object.keys(cards);
 const memoKey='vckb:sources7';
 function readSaved(){
@@ -33,11 +33,13 @@ export function sourceRows7(){
 export function Preview7({D}){return <Start8 D={D}/>}
 export function Track7({D,id}){
  const c=chapters[id];if(!c)return null;
- return <div className="rv7 rv7-track"><D to={'/l/'+c.units[0]}><b>项目与原著</b>　{c.title}</D><D to={'/sources/'+id}>查看 {c.units.length} 课 ›</D></div>
+ if(id==='art')return <div className="rv7 rv7-track"><D to="/art"><b>商业视觉与产品设计</b>　界面原图、前端实现和多端素材交付</D><D to="/design">设计委托与品牌系统 ›</D></div>
+ if(['llm','mlsys','aiapp'].includes(id))return <div className="rv7 rv7-track"><D to="/l/llm.37"><b>LLM / AI</b>　模型结构</D><D to="/l/aiapp.14">智能体</D><D to="/l/aiapp.16">知识库</D><D to="/l/mlsys.32">推理部署</D><D to="/l/mlsys.34">成本估算</D></div>
+ return <div className="rv7 rv7-track"><D to={'/l/'+c.units[0]}><b>项目与研究案例</b>　{c.title}</D><D to={'/sources/'+id}>查看 {c.units.length} 课 ›</D></div>
 }
 export function Related7({D,at}){
  let related=bridge[at];if(!related)return null;
- return <div className="rv7 rv7-next" onClickCapture={e=>{const a=e.target.closest('a'),v=a?.querySelector('[data-link81]')?.dataset.link81,link=catalog.focus81?.[at]?.[v];if(link)try{sessionStorage.setItem("vc8jump",JSON.stringify({at:v,n:link[0],loc:link[1]}))}catch{}}}><b>相关项目与原著</b>{related.map(i=><D key={i} to={'/l/'+i}><span data-link81={i}>{catalog.focus81?.[at]?.[i]?.[2]||units[i].title} ›</span></D>)}</div>
+ return <div className="rv7 rv7-next" onClickCapture={e=>{const a=e.target.closest('a'),v=a?.querySelector('[data-link81]')?.dataset.link81,link=catalog.focus81?.[at]?.[v];if(link)try{sessionStorage.setItem("vc8jump",JSON.stringify({at:v,n:link[0],loc:link[1]}))}catch{}}}><b>相关项目与研究案例</b>{related.map(i=><D key={i} to={'/l/'+i}><span data-link81={i}>{catalog.focus81?.[at]?.[i]?.[2]||units[i].title} ›</span></D>)}</div>
 }
 function Item({D,x,shelf,idx,back=false}){
  const saved=shelf.saved.includes(x.id);
@@ -83,15 +85,15 @@ const nativeWorks={
  'game.21':['/x/canvas-game','Canvas 平台跳跃'],
  'game.22':['/oss/godot','Godot'],
  'game.23':['/oss/audacity','Audacity'],
- 'art.8':['/a/writing-gap','《孔乙己》里的消息是怎样传到读者耳中的'],
- 'art.9':['/art/wave','葛饰北斋《神奈川冲浪里》'],
+ 'art.8':['/l/art.1','设计需求与提案'],
+ 'art.9':['/l/art.6','构图与视线顺序'],
  'art.10':['/l/hw.31','外壳与 PCB 板框'],
  'art.11':['/design/the-public-theater','The Public Theater · Pentagram']
 };
 export function Reading7({D,at}){
  const u=units[at],c=chapters[u.key],shelf=useShelf();
  return <article className="rv7 rv7-reading">
- <div className="rv7-crumb"><D to="/learn">课程</D> / <D to={'/learn/'+u.key}>{c.track}</D> / <D to={'/sources/'+c.key}>项目与原著</D></div>
+ <div className="rv7-crumb"><D to="/learn">课程</D> / <D to={'/learn/'+u.key}>{c.track}</D> / <D to={'/sources/'+c.key}>项目与研究案例</D></div>
  <h1>{u.title}</h1>
  <div className="rv7-sub"><span>{c.title}　·　{c.units.indexOf(at)+1} / {c.units.length}</span></div>
  <Course8 at={at} D={D}/><details className="e8-fold e81-credit"><summary>课内出处与延伸阅读</summary>
@@ -115,7 +117,7 @@ export function Directory7({D,id}){
  const heading=prices?'报价与经营数据':mine?'我的收藏':group?group.track:'补充来源与视频';
  const simple=prices||mine||q.trim()||type!=='全部';
  return <div className="rv7 rv7-dir">
-  <div className="rv7-crumb"><D to="/learn">全部课程</D> / <D to="/sources">项目与原著</D>{group&&<> / <D to={'/learn/'+id}>{group.track}</D></>}</div>
+  <div className="rv7-crumb"><D to="/learn">全部课程</D> / <D to="/sources">项目与研究案例</D>{group&&<> / <D to={'/learn/'+id}>{group.track}</D></>}</div>
   <div className="rv7-layout"><aside><D to="/sources" className={!id?'rv7-active':''}>课程目录</D>
   {series.map(c=><D key={c.key} to={'/sources/'+c.key} className={id===c.key?'rv7-active':''}>{c.track}</D>)}
   <D to="/sources/cost" className={prices?'rv7-active':''}>报价与经营数据</D><D to="/sources/saved" className={mine?'rv7-active':''}>我的收藏</D></aside>

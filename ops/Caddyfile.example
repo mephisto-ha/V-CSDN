@@ -1,0 +1,9 @@
+# 仅为示例。使用真实域名替换 courses.example.org，并让 VC_PUBLIC_ORIGIN 与其一致。
+courses.example.org {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8787 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}

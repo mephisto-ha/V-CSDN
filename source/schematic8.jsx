@@ -1,4 +1,4 @@
-import db from './inside8.json'
+import {db} from './data.js'
 const React=window.React,{useState}=React
 const {symbols,wires,labels,joints,nc,cache}=db.schematic
 const view={
@@ -32,6 +32,11 @@ function Symbol8({s}){
  return null
  })}
  {fields.map(([t,fx,fy,n,orient,align],i)=>{const [px,py]=pt(fx-x,fy-y), vertical=a===0?!orient:orient;let u=px,v=py;if(ref==='S1'){u=8615;v=i?4585:4470;align='C'}return <text key={i} x={u} y={v} textAnchor={({C:'middle',R:'end',L:'start'})[align]} dominantBaseline="middle" stroke="none" fill={i?'#1b695e':'#982d36'} fontSize={n} transform={vertical&&ref!=='S1'?'rotate(-90 '+u+' '+v+')':undefined}>{t}</text>})}</g>
+}
+export function Sketch({box,mark=[]}){
+ return <svg className="sk9" viewBox={box} aria-label="电路图局部"><g stroke="#24765d" strokeWidth="6">{wires.map(([x,y,u,v],i)=><line key={i} x1={x} y1={y} x2={u} y2={v}/>)}{joints.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="17" fill="#24765d"/>)}</g>
+ <g fill="none" stroke="#93363d" strokeWidth="6" fontFamily="Consolas,monospace">{symbols.map((s,i)=><Symbol8 key={i} s={s}/>)}</g>
+ {labels.map(([x,y,a,t],i)=><g key={i}>{mark.includes(t)&&<circle cx={x} cy={y} r="150" fill="#ffd84d" fillOpacity=".35" stroke="#d43d1a" strokeWidth="12"/>}<text x={x} y={y-10} transform={a%2?'rotate(-90 '+x+' '+y+')':undefined} textAnchor={a>1?'end':'start'} fontFamily="Consolas,monospace" fontSize="58" fontWeight={mark.includes(t)?700:400} fill={mark.includes(t)?'#d43d1a':'#233c90'}>{t}</text></g>)}</svg>
 }
 export function Schematic(){
  const [region,select]=useState('旋转编码器')

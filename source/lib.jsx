@@ -1,6 +1,6 @@
-import wen1 from "./lib/wen1.txt";
+import papers from "./design-research.json";
 import { cards } from "./lib/cards";
-import { links, shelf } from "./lib/links";
+import { links as originalLinks, shelf } from "./lib/links";
 import { checked } from "./lib/checked";
 const React = window.React, { useState: S, useMemo: M, useRef: R, useEffect: E } = React;
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem("vckb:" + k)) ?? d; } catch { return d; } };
@@ -8,33 +8,23 @@ const put = (k, v) => { try { localStorage.setItem("vckb:" + k, JSON.stringify(v
 
 /* 每个领域围着一个绕不开的取舍来排：q 是那个问题，parts 是把它拆开后的四步 */
 export const FIELDS = {
-  wen: { n: "文学", q: "读者该在什么时候，从谁那里，知道多少？", parts: ["谁在说，他知道多少", "写什么，不写什么", "句子怎么走", "怎么改，怎么判断好坏"] },
-  hua: { n: "绘画与书法", q: "眼睛看到的太多，画面放得下的太少。留哪些，凭什么？", parts: ["先看懂", "怎么摆", "怎么下笔", "毛病和评判"] },
-  dong: { n: "动画与影像", q: "张数有限，重量和时间却要让人信。力气花在哪几张上？", parts: ["动起来", "讲清楚", "故事的骨架", "一部片子怎么做完"] },
-  she: { n: "设计与审美", q: "东西要被用，也要被看。两头冲突时，先保哪一头？", parts: ["合用", "合眼", "字、版和说明", "练眼"] },
-  you: { n: "游戏", q: "玩家要觉得是自己赢的，可路是你铺的。放手到哪里为止？", parts: ["规则和选择", "手感和实现", "关卡和叙事", "做完和复盘"] },
-  ke: { n: "科研", q: "你想证明自己对，方法却要你先找自己错。", parts: ["选什么题", "读和查证", "实验和统计", "写出来"] },
-  shang: { n: "商业与工作", q: "钱先出去后回来，事情每个人只知道一半。先弄清哪一样？", parts: ["看清生意", "算账和取舍", "把人组织起来", "出错以后"] },
-  ji: { n: "技术书架", q: "照着做能入门。要到从业者的水平，得读源头。", parts: [] },
+  wen: { n: "写作与编辑研究", q: "需求、协作编辑与选题", parts: ["谁在说，他知道多少", "写什么，不写什么", "句子怎么走", "怎么改，怎么判断好坏"] },
+  hua: { n: "视觉与交付研究", q: "配色、构图、视觉评审和交接", parts: ["先看懂", "怎么摆", "怎么下笔", "毛病和评判"] },
+  dong: { n: "动画与影像", q: "关键帧、镜头、叙事与制作流程", parts: ["动起来", "讲清楚", "故事的骨架", "一部片子怎么做完"] },
+  she: { n: "设计与审美", q: "可用性、字体、版式与案例", parts: ["可用性", "视觉", "字体、版式与说明", "案例积累"] },
+  you: { n: "游戏", q: "规则、手感、关卡与复盘", parts: ["规则和选择", "手感和实现", "关卡和叙事", "做完和复盘"] },
+  ke: { n: "科研", q: "选题、查证、实验与写作", parts: ["选什么题", "读和查证", "实验和统计", "写出来"] },
+  shang: { n: "商业与工作", q: "生意模式、核算、组织与复盘", parts: ["看清生意", "算账和取舍", "把人组织起来", "出错以后"] },
+  ji: { n: "技术书架", q: "官方文档、论文与原作者教程", parts: [] },
 };
 export const fieldOf = { write: "wen", art: "hua", film: "dong", anim: "dong", ui: "she", game: "you", unity: "you", ue: "you", research: "ke", sci: "ke", biz: "shang", career: "shang", plan: "shang" };
 const KIND = { 文: "文章", 访: "访谈", 影: "影片", 课: "书和课", 库: "资料库", 练: "资料" };
 
-const texts = wen1.split("\n===\n").map((b) => {
-  const [h, body] = b.split("\n---\n"), x = { f: "wen", look: [], body: body.trim() };
-  for (const l of h.split("\n")) {
-    const m = /^@(\w+) (.*)$/.exec(l);
-    if (!m) continue;
-    if (m[1] === "look") x.look.push(m[2]); else x[{ id: "id", t: "t", by: "by", y: "era", k: "kind", p: "p", ck: "ck", from: "from", src: "src" }[m[1]]] = m[2];
-  }
-  x.p = +x.p; x.ck = +x.ck;
-  const [sn, su] = x.src.split("|");
-  x.sn = sn; x.url = su.includes("wikisource") ? find(x.t) : su;
-  return x;
-});
+const selected=(k)=>Object.entries(papers).filter(([at])=>k==="wen"?+at.slice(4)<=3:+at.slice(4)>3)
+const links={...originalLinks,wen:[],hua:[]}
 function find(q) { return "https://zh.wikisource.org/w/index.php?search=" + encodeURIComponent(q); }
 const deck = cards.map(([id, f, p, t, by, era, kind, q, look]) => ({ id, f, p, t, by, era, kind, look, url: /^https?:/.test(q) ? q : find(q), sn: /gutenberg/.test(q) ? "古登堡计划" : /archive\.org/.test(q) ? "互联网档案馆" : /^https?:/.test(q) ? "英文维基文库" : "维基文库" }));
-const all = [...texts, ...deck];
+const all = deck.filter(x=>!["wen","hua"].includes(x.f));
 const mine = () => get("mine", []);
 const own = (id) => get("own", {})[id];
 const words = (s) => s.replace(/\s/g, "").length;
@@ -112,7 +102,6 @@ export function Reader({ D, id, image, W }) {
         ) : <Paste x={x} done={() => again((n) => n + 1)} />}
       </article>
       <aside>
-        {art !== undefined && <section className="ed-box ed-pane"><h3>对着画读</h3><D to={"/art/" + W[art].slug} className="ed-cover"><img src={image(W[art])} alt={W[art].name} /><b>{W[art].maker}《{W[art].name}》</b><small>看局部标注</small></D></section>}
         {x.look?.length > 0 && <section className="ed-box ed-pane b-look"><h3>读的时候看</h3>{x.look.map((l) => <p key={l}>{l}</p>)}</section>}
         {group.length > 0 && <section className="ed-box ed-pane"><h3>{F.parts[x.p - 1]}<D to={"/lib/" + x.f}>全部 ›</D></h3>{group.slice(0, 7).map((a) => <D key={a.id} to={"/read/" + a.id}>{a.t}</D>)}</section>}
         {!user && <p className="ed-quiet b-note">导读由本站整理。</p>}
@@ -141,6 +130,7 @@ function Add({ D }) {
 export function Library({ D, id, F: lec }) {
   const f = FIELDS[id] ? id : null;
   if (!f) return <Hall D={D} />;
+  if(f==="wen"||f==="hua")return <div className="vsite ed-home b-lib two"><Side D={D} f={f}/><div><section className="ed-box b-head"><h1>{FIELDS[f].n}</h1></section>{selected(f).map(([at,p])=><section className="ed-box ed-pad" key={at}><h2><D to={'/l/'+at}>{p.title}</D></h2><p>{p.q}</p><div className="cite92"><small>{p.by} · {p.loc}</small><Out u={p.url}>{p.name}</Out></div></section>)}</div></div>
   return f === "ji" ? <Shelf D={D} /> : <Field key={f} D={D} f={f} lec={lec} />;
 }
 const Side = ({ D, f }) => (
@@ -177,7 +167,7 @@ function Field({ D, f, lec }) {
       </div>
       <aside className="ed-rail">
         <section className="ed-box ed-pane"><h3>先读这几篇</h3>{mineT.slice(0, 6).map((x, i) => <D key={x.id} to={"/read/" + x.id}><em>{i + 1}</em>{x.t.replace(/（.*）/, "")}</D>)}</section>
-        {(f === "hua" || f === "she") && <section className="ed-box ed-pane"><h3>看原作</h3><D to="/art">馆藏作品解析，12 件</D><D to="/design">商业设计案例，31 个</D></section>}
+        {(f === "hua" || f === "she") && <section className="ed-box ed-pane"><h3>看原作</h3><D to="/art">商业界面与资产</D><D to="/design">商业设计案例，31 个</D></section>}
         {t && <section className="ed-box ed-pane"><h3>站内讲义</h3><D to={"/topic/" + t.id}>{t.title}</D><D to={"/review/" + t.id}>审稿案例</D><small className="ed-quiet">AI 起草，供对照，不当范文。</small></section>}
       </aside>
     </div>
@@ -196,14 +186,14 @@ function Shelf({ D }) {
   );
 }
 function Hall({ D }) {
-  const n = texts.length, m = deck.length;
+  const m = all.length;
   return (
     <div className="vsite b-hall">
-      <section className="ed-box b-head"><h1>书库</h1><p>收录 {m} 篇作品导读、{outer} 条外部资料。可离线阅读的原文共 {n} 篇。</p></section>
+      <section className="ed-box b-head"><h1>书库</h1><p>设计与写作研究 {Object.keys(papers).length} 篇，其他导读 {m} 篇，外部资料 {outer} 条。</p></section>
       {Object.entries(FIELDS).map(([k, x]) => (
         <section className="ed-box b-wing" key={k}>
-          <div><h2><D to={"/lib/" + k}>{x.n}</D></h2><p>{x.q}</p><small>{k === "ji" ? shelf.length + " 个方向" : `原著 ${all.filter((a) => a.f === k).length}　外部 ${links[k].length}`}</small></div>
-          {k === "ji" ? <div className="b-chips">{shelf.slice(0, 14).map(([a]) => <D key={a} to="/lib/ji">{a}</D>)}</div> : <div className="b-shelf">{all.filter((a) => a.f === k).slice(0, 11).map((a) => <Slip key={a.id} x={a} D={D} on={!!(a.body || own(a.id))} />)}</div>}
+          <div><h2><D to={"/lib/" + k}>{x.n}</D></h2><p>{x.q}</p><small>{["wen","hua"].includes(k)?selected(k).length+" 篇研究":k === "ji" ? shelf.length + " 个方向" : `原著 ${all.filter((a) => a.f === k).length}　外部 ${links[k].length}`}</small></div>
+          {["wen","hua"].includes(k)?<div className="b-chips">{selected(k).map(([at,p])=><D key={at} to={'/l/'+at}>{p.title}</D>)}</div>:k === "ji" ? <div className="b-chips">{shelf.slice(0, 14).map(([a]) => <D key={a} to="/lib/ji">{a}</D>)}</div> : <div className="b-shelf">{all.filter((a) => a.f === k).slice(0, 11).map((a) => <Slip key={a.id} x={a} D={D} on={!!(a.body || own(a.id))} />)}</div>}
         </section>
       ))}
       <Add D={D} />
@@ -211,17 +201,4 @@ function Hall({ D }) {
   );
 }
 
-/* 首页的一段：左边是画，右边是竖排书签 */
-export function LandingShelf({ D }) {
-  return (
-    <section className="l-lib">
-      <D to="/art/moon" className="p"><img src={window.__ART[44638]} alt="马远《月下赏梅图》" loading="lazy" /></D>
-      <div>
-        <h2>看高手怎么做取舍</h2>
-          <p>{all.length} 篇作品导读 · {outer} 条外部资料</p>
-        <div className="b-shelf">{["guxiang", "kongyiji", "shanshuixun", "jiegou", "yuanye", "dama", "huozhi"].map((id) => all.find((a) => a.id === id)).map((x) => <Slip key={x.id} x={x} D={D} on={!!x.body} />)}</div>
-        <D to="/lib" className="l-b">进书库</D>
-      </div>
-    </section>
-  );
-}
+export function LandingShelf(){return null}

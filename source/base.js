@@ -9836,7 +9836,7 @@ window.__go = function() {
       return e.createElement("div", { className: "term" }, e.createElement("p", { className: "term-h" }, e.createElement("b", null, i.n), e.createElement("span", null, i.c)), e.createElement("p", null, i.d, "。"), i.p ? e.createElement("dl", { className: "plain" }, e.createElement("dt", null, "生活里像什么"), e.createElement("dd", null, i.p.like, "。"), e.createElement("dt", null, "它其实是什么"), e.createElement("dd", null, i.p.real, "。"), e.createElement("dt", null, "在哪里能看到"), e.createElement("dd", null, i.p.see, "。", i.p.img && e.createElement("img", { src: o(i.p.img), alt: i.n + "的实际样子", loading: "lazy" })), e.createElement("dt", null, "常见误解"), e.createElement("dd", null, i.p.wrong, "。")) : e.createElement("p", { className: "more" }, i.m, "。"), i.al.length > 0 && e.createElement("p", { className: "hint" }, "也叫：", i.al.join("、")), e.createElement("div", { className: "chips" }, e.createElement("span", null, "相关"), i.r.map((r) => e.createElement("button", { key: r, onClick: () => t(r) }, a0.get(r).n))), i.arts.length > 0 && e.createElement("ul", { className: "term-a" }, i.arts.slice(0, 3).map((r) => e.createElement("li", { key: r }, e.createElement(D, { to: Ve(ze.get(r)) }, ze.get(r).title)))), s && e.createElement(D, { to: "/graph/" + n, className: "all" }, "在概念网络里看"));
     }
     function T0({ html: n }) {
-      let { shot: t, pic: s } = ae(), { go: i, href: o } = Se(), [r, l] = (0, nt.useState)(null), a = (0, nt.useRef)(null), [h, d] = (0, nt.useState)(null), u = (0, nt.useMemo)(() => ({ __html: n.replace(/href="(\/(?:[ax]\/|c\/|lab|hw|sim|prompts|plan|career|exam|code|graph|mind|atlas|feed)[^"]*)"/g, (y, b) => `href="${o(b)}" data-to="${b}"`).replace(/data-l="([\w.]+)"/g, (y, b) => `src="${s(b)}" tabindex="0"`).replace(/data-shot="(\w+)"/g, (y, b) => `src="${t(b)}" tabindex="0" role="button"`) }), [n, o, t, s]), c = (0, nt.useMemo)(() => e.createElement("div", { className: "md", dangerouslySetInnerHTML: u }), [u]), m = (y = false) => d((b) => (y && b?.from.focus(), null)), p = (y) => {
+      let { shot: t, pic: s } = ae(), { go: i, href: o } = Se(), [r, l] = (0, nt.useState)(null), a = (0, nt.useRef)(null), [h, d] = (0, nt.useState)(null), u = (0, nt.useMemo)(() => ({ __html: n.replace(/href="(\/(?:[axl]\/|c\/|lab|hw|sim|prompts|plan|career|exam|code|graph|mind|atlas|feed|learn)[^"]*)"/g, (y, b) => `href="${o(b)}" data-to="${b}"`).replace(/data-l="([\w.]+)"/g, (y, b) => `src="${s(b)}" tabindex="0"`).replace(/data-shot="(\w+)"/g, (y, b) => `src="${t(b)}" tabindex="0" role="button"`) }), [n, o, t, s]), c = (0, nt.useMemo)(() => e.createElement("div", { className: "md", dangerouslySetInnerHTML: u }), [u]), m = (y = false) => d((b) => (y && b?.from.focus(), null)), p = (y) => {
         let b = y.getBoundingClientRect(), x = a.current.getBoundingClientRect(), v = Math.min(340, x.width);
         d({ id: y.dataset.t, x: Math.max(0, Math.min(b.left - x.left, x.width - v)), y: b.bottom - x.top + 6, from: y });
       }, f = async (y) => {
@@ -10015,7 +10015,7 @@ window.__go = function() {
     g();
     var bn = ie(le());
     g();
-    var xn = [{ n: "前端与图形", cats: ["前端", "图形"], light: "#2f6fd0", dark: "#7fb0ff" }, { n: "后端与网络", cats: ["后端", "数据库", "架构", "网络"], light: "#0b7a75", dark: "#5fd0c5" }, { n: "编程与工程", cats: ["编程", "工程"], light: "#5a6472", dark: "#b4bdc9" }, { n: "安全", cats: ["安全"], light: "#b3261e", dark: "#ff8f85" }, { n: "AI 与科研", cats: ["AI", "机器学习", "科研"], light: "#7a3fb5", dark: "#c9a0f5" }, { n: "计算机基础", cats: ["数据结构", "算法", "操作系统", "组成原理"], light: "#9a5b00", dark: "#f0b35a" }, { n: "硬件", cats: ["硬件"], light: "#2c7a2f", dark: "#7fd08a" }, { n: "创作与设计", cats: ["设计", "动画", "影视", "绘画"], light: "#b0306f", dark: "#f49ac4" }], Zr = (n) => xn.findIndex((t) => t.cats.includes(n));
+    var Fs=Editorial.Force94, Zr=Editorial.groupOf94;
     function b1(n) {
       let t = j.terms.filter((l) => !n.off?.has(Zr(l.c))), s = new Set(t.map((l) => l.id)), i = t.map((l) => ({ id: l.id, label: l.n, kind: "term", g: Zr(l.c) })), o = /* @__PURE__ */ new Map(), r = (l, a) => {
         let h = l < a ? l + " " + a : a + " " + l;
@@ -10038,170 +10038,6 @@ window.__go = function() {
       let o = new Set(t), r = t;
       for (let l = 0; l < s; l++) r = r.flatMap((a) => i.get(a) ?? []).filter((a) => !o.has(a)), r.forEach((a) => o.add(a));
       return { nodes: n.nodes.filter((l) => o.has(l.id)), links: n.links.filter(([l, a]) => o.has(l) && o.has(a)) };
-    }
-    var Qr = (n) => !!n && a0.has(n);
-    g();
-    var Ie = ie(le());
-    g();
-    function Rr(n) {
-      return n.map((t, s) => {
-        let i = 14 * Math.sqrt(s + 0.5), o = s * 2.39996;
-        return { ...t, x: (t.hx ?? 0) + i * Math.cos(o), y: (t.hy ?? 0) + i * Math.sin(o), vx: 0, vy: 0 };
-      });
-    }
-    function js(n, t, s, i = 1) {
-      for (let r = 0; r < n.length; r++) for (let l = r + 1; l < n.length; l++) {
-        let a = n[r], h = n[l], d = h.x - a.x, u = h.y - a.y, c = d * d + u * u;
-        if (c > 16e4 * i) continue;
-        c < 1 && (d = 0.5 + r * 0.01, u = 0.5 - l * 0.01, c = 1);
-        let m = Math.sqrt(c), p = a.r + h.r + 8, f = (900 * i / c + (m < p ? (p - m) * 0.25 : 0)) * s, y = d / m * f, b = u / m * f;
-        a.vx -= y, a.vy -= b, h.vx += y, h.vy += b;
-      }
-      let o = new Array(n.length).fill(0);
-      t.forEach((r) => {
-        o[r.a]++, o[r.b]++;
-      });
-      for (let r of t) {
-        let l = n[r.a], a = n[r.b], h = a.x - l.x, d = a.y - l.y, u = Math.hypot(h, d) || 1, c = (u - 62 * i) / u * 0.32 * s / Math.sqrt(Math.min(o[r.a], o[r.b]) || 1);
-        l.vx += h * c, l.vy += d * c, a.vx -= h * c, a.vy -= d * c;
-      }
-      for (let r of n) {
-        if (r.fixed) {
-          r.vx = r.vy = 0;
-          continue;
-        }
-        r.vx = (r.vx - (r.x - (r.hx ?? 0)) * 0.014 * s) * 0.62, r.vy = (r.vy - (r.y - (r.hy ?? 0)) * 0.014 * s) * 0.62;
-        let l = Math.hypot(r.vx, r.vy), a = l > 24 ? 24 / l : 1;
-        r.x += r.vx * a, r.y += r.vy * a;
-      }
-    }
-    var w1 = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), x2 = [0, 1, 3, 4, 7, 6, 5, 2], b2 = () => getComputedStyle(document.documentElement).colorScheme.includes("dark");
-    function Fs({ net: n, sel: t, onPick: s, wheel: i = true, labels: o = "auto" }) {
-      let r = (0, Ie.useRef)(null), l = (0, Ie.useRef)(null), a = (0, Ie.useRef)({ sel: t, onPick: s }), h = (0, Ie.useRef)(null);
-      return a.current = { sel: t, onPick: s }, (0, Ie.useEffect)(() => {
-        let d = r.current, u = l.current, c = u.getContext("2d"), m = new Map(n.nodes.map((L, U) => [L.id, U])), p = n.links.map(([L, U]) => ({ a: m.get(L), b: m.get(U) })), f = n.nodes.map(() => 0), y = n.nodes.map(() => /* @__PURE__ */ new Set());
-        p.forEach((L) => {
-          f[L.a]++, f[L.b]++, y[L.a].add(L.b), y[L.b].add(L.a);
-        });
-        let b = n.nodes.length < 60, x = b ? 2.4 : 1.7, v = b ? 0 : 400, E = (L) => {
-          let U = n.nodes[L], se = U.g >= 0 ? U.g : n.nodes[[...y[L]][0]]?.g ?? 0, ue = x2.indexOf(se) / xn.length * 6.283 - 1.2;
-          return { hx: Math.cos(ue) * v * 1.45, hy: Math.sin(ue) * v * 0.85 };
-        }, $ = Rr(n.nodes.map((L, U) => ({ id: L.id, r: L.kind === "art" ? 3.5 : (b ? 6 : 5) + Math.sqrt(f[U]) * 2, ...E(U) })));
-        for (let L = 0; L < 320; L++) js($, p, 1 - L / 360, x);
-        let S = 0, A = 0, w = 0, _ = 0, G = -1, z = { x: 0, y: 0, k: 1 }, X = false, P = () => {
-          let L = $.map((ne) => ne.x), U = $.map((ne) => ne.y), se = Math.min(...L) - 40, ue = Math.max(...L) + 40, J = Math.min(...U) - 30, te = Math.max(...U) + 30, de = Math.min(w / (ue - se), _ / (te - J), 1.7);
-          z = { k: de, x: w / 2 - (se + ue) / 2 * de, y: _ / 2 - (J + te) / 2 * de };
-        }, H = () => {
-          A = 0, S > 0.02 && (js($, p, S, x), S *= 0.985, K());
-          let L = b2(), U = w1("--text"), se = w1("--text2"), ue = w1("--card"), J = devicePixelRatio || 1, te = G >= 0 ? G : m.get(a.current.sel ?? "") ?? -1, de = (pe) => n.nodes[pe].g < 0 ? se : xn[n.nodes[pe].g][L ? "dark" : "light"];
-          c.setTransform(J, 0, 0, J, 0, 0), c.clearRect(0, 0, w, _), c.translate(z.x, z.y), c.scale(z.k, z.k);
-          let ne = (pe) => te < 0 || pe === te || y[te].has(pe);
-          for (let pe of p) {
-            let be = te >= 0 && (pe.a === te || pe.b === te);
-            c.globalAlpha = te < 0 ? 0.3 : be ? 0.9 : b ? 0.35 : 0.07, c.strokeStyle = be ? de(te) : se, c.lineWidth = (be ? 1.6 : 1) / z.k, c.beginPath(), c.moveTo($[pe.a].x, $[pe.a].y), c.lineTo($[pe.b].x, $[pe.b].y), c.stroke();
-          }
-          $.forEach((pe, be) => {
-            c.globalAlpha = ne(be) || b ? 1 : 0.16, c.fillStyle = de(be), c.beginPath(), n.nodes[be].kind === "art" ? c.rect(pe.x - pe.r, pe.y - pe.r, pe.r * 2, pe.r * 2) : c.arc(pe.x, pe.y, pe.r, 0, 7), c.fill(), be === te && (c.lineWidth = 2 / z.k, c.strokeStyle = U, c.stroke());
-          });
-          let ye = Math.max(11, Math.min(14, 12.5 * Math.sqrt(z.k))) / z.k;
-          c.font = `${ye}px ${w1("--font")}`, c.textAlign = "center", c.textBaseline = "top", c.lineJoin = "round";
-          let Ae = [], _e = $.map((pe, be) => be).sort((pe, be) => +(be === te) - +(pe === te) || Number(y[te]?.has(be) ?? 0) - Number(y[te]?.has(pe) ?? 0) || f[be] - f[pe]);
-          for (let pe of _e) {
-            if (!ne(pe) && !b || o === "auto" && te < 0 && n.nodes[pe].kind === "art" && z.k < 1.5) continue;
-            let be = $[pe], hn = n.nodes[pe].label, dn = c.measureText(hn).width, lt = [be.x - dn / 2, be.y + be.r + 2 / z.k, be.x + dn / 2, be.y + be.r + ye + 2 / z.k];
-            pe !== te && Ae.some((mt) => mt[0] < lt[2] && lt[0] < mt[2] && mt[1] < lt[3] && lt[1] < mt[3]) || (Ae.push(lt), c.globalAlpha = 1, c.lineWidth = 3 / z.k, c.strokeStyle = ue, c.strokeText(hn, be.x, lt[1]), c.fillStyle = U, c.fillText(hn, be.x, lt[1]));
-          }
-          c.globalAlpha = 1;
-        }, K = () => {
-          A || (A = requestAnimationFrame(H));
-        }, Pe = (L, U = w / 2, se = _ / 2) => {
-          let ue = Math.min(5, Math.max(0.2, z.k * L));
-          z = { k: ue, x: U - (U - z.x) * ue / z.k, y: se - (se - z.y) * ue / z.k }, X = true, K();
-        };
-        h.current = { fit: () => {
-          P(), K();
-        }, zoom: Pe, wake: K, look: (L) => {
-          let U = $[m.get(L) ?? -1];
-          if (!U) return;
-          let se = Math.max(z.k, 1.1);
-          z = { k: se, x: w / 2 - U.x * se, y: _ / 2 - U.y * se }, X = true, K();
-        } };
-        let me = new ResizeObserver(() => {
-          if (w = d.clientWidth, _ = d.clientHeight, !w || !_) return;
-          let L = devicePixelRatio || 1;
-          u.width = w * L, u.height = _ * L, u.style.width = w + "px", u.style.height = _ + "px", X || P(), K();
-        });
-        me.observe(d);
-        let k = (L) => {
-          let U = u.getBoundingClientRect();
-          return [L.clientX - U.left, L.clientY - U.top];
-        }, C = (L, U) => {
-          let se = (L - z.x) / z.k, ue = (U - z.y) / z.k, J = -1, te = (B ? 16 : 9) / z.k;
-          return $.forEach((de, ne) => {
-            let ye = Math.hypot(de.x - se, de.y - ue) - de.r;
-            ye < te && (te = ye, J = ne);
-          }), J;
-        }, B = null, V = /* @__PURE__ */ new Map(), W = (L) => {
-          let [U, se] = k(L);
-          V.set(L.pointerId, [U, se]), B = { x: U, y: se, i: -1, moved: 0 }, B.i = C(U, se);
-          try {
-            u.setPointerCapture(L.pointerId);
-          } catch {
-          }
-        }, Q = (L) => {
-          let [U, se] = k(L), ue = V.get(L.pointerId);
-          if (!ue) {
-            let J = C(U, se);
-            J !== G && (G = J, u.style.cursor = J >= 0 ? "pointer" : "grab", K());
-            return;
-          }
-          if (V.size === 2) {
-            let J = [...V].find(([ne]) => ne !== L.pointerId)[1], te = Math.hypot(ue[0] - J[0], ue[1] - J[1]), de = Math.hypot(U - J[0], se - J[1]);
-            te && Pe(de / te, (U + J[0]) / 2, (se + J[1]) / 2);
-          } else if (B && (B.moved += Math.hypot(U - ue[0], se - ue[1]), B.moved > 5)) {
-            if (X = true, B.i >= 0) {
-              let J = $[B.i];
-              J.fixed = true, J.x = (U - z.x) / z.k, J.y = (se - z.y) / z.k, matchMedia("(prefers-reduced-motion: reduce)").matches || (S = Math.max(S, 0.35));
-            } else z.x += U - ue[0], z.y += se - ue[1];
-            K();
-          }
-          V.set(L.pointerId, [U, se]);
-        }, Ne = (L) => {
-          B && B.moved <= 5 && B.i >= 0 && V.size === 1 && L.type === "pointerup" && a.current.onPick(n.nodes[B.i].id), B && B.i >= 0 && ($[B.i].fixed = false), V.delete(L.pointerId), B = null;
-        }, Ue = () => {
-          !V.size && G >= 0 && (G = -1, K());
-        }, ot = (L) => {
-          if (!i && !L.ctrlKey && !L.metaKey) return;
-          L.preventDefault();
-          let U = u.getBoundingClientRect();
-          Pe(Math.exp(-L.deltaY * (L.ctrlKey ? 0.01 : 16e-4)), L.clientX - U.left, L.clientY - U.top);
-        }, h1 = new AbortController(), Ft = { signal: h1.signal };
-        u.addEventListener("pointerdown", W, Ft), u.addEventListener("pointermove", Q, Ft), u.addEventListener("pointerup", Ne, Ft), u.addEventListener("pointercancel", Ne, Ft), u.addEventListener("pointerleave", Ue, Ft), u.addEventListener("wheel", ot, { ...Ft, passive: false });
-        let Vt = matchMedia("(prefers-color-scheme: dark)"), M = new MutationObserver(K);
-        return Vt.addEventListener("change", K), M.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }), () => {
-          cancelAnimationFrame(A), me.disconnect(), M.disconnect(), Vt.removeEventListener("change", K), h1.abort();
-        };
-      }, [n, i, o]), (0, Ie.useEffect)(() => {
-        h.current?.wake();
-      }, [t]), e.createElement("div", { className: "net", ref: r }, e.createElement("canvas", { ref: l, role: "img", "aria-label": `概念网络，共 ${n.nodes.length} 个点。右侧列表提供同样的内容` }), e.createElement("div", { className: "zoom" }, e.createElement("button", { "aria-label": "缩小", onClick: () => h.current?.zoom(0.75) }, "−"), e.createElement("button", { onClick: () => h.current?.fit() }, "适应"), e.createElement("button", { "aria-label": "放大", onClick: () => h.current?.zoom(1.33) }, "+")));
-    }
-    function Vs({ id: n }) {
-      let { go: t } = Se(), s = Qr(n) ? n : "", [i, o] = (0, Ie.useState)(s), [r, l] = (0, Ie.useState)(false), [a, h] = (0, Ie.useState)(/* @__PURE__ */ new Set()), [d, u] = (0, Ie.useState)(!!s), [c, m] = (0, Ie.useState)(2), [p, f] = (0, Ie.useState)("");
-      (0, Ie.useEffect)(() => {
-        s && (o(s), u(true));
-      }, [s]);
-      let y = (0, Ie.useMemo)(() => b1({ arts: r, off: a }), [r, a]), b = d && i ? i : "", x = (0, Ie.useMemo)(() => b && y.nodes.some((S) => S.id === b) ? v1(y, [b], c) : y, [y, b, c]), v = (0, Ie.useMemo)(() => {
-        let S = p.trim().toLowerCase();
-        return S ? j.terms.filter((A) => [A.n, ...A.al].some((w) => w.toLowerCase().includes(S))).slice(0, 8) : [];
-      }, [p]), E = (S) => {
-        o(S), f(""), S[0] !== "@" && n && t("/graph/" + S);
-      }, $ = i[0] === "@" ? ze.get(i.slice(1)) : void 0;
-      return e.createElement("div", { className: "full" }, e.createElement("header", { className: "card phead" }, e.createElement("h1", null, "概念网络"), e.createElement("p", null, j.terms.length, " 个名词之间的关系。点一个圆点看解释，拖动可以移动，滚轮缩放。连线多的点更大，说明它牵涉面广。")), e.createElement("div", { className: "desk two" }, e.createElement("section", { className: "desk-main", "aria-label": "网络图" }, e.createElement("div", { className: "desk-bar wrap" }, e.createElement("div", { className: "seg", role: "group", "aria-label": "范围" }, e.createElement("button", { "aria-pressed": !b, onClick: () => u(false) }, "全部"), e.createElement("button", { "aria-pressed": !!b, disabled: !i, onClick: () => u(true) }, "只看选中的周围")), b && e.createElement("label", { className: "inl" }, "距离", e.createElement("input", { type: "range", min: 1, max: 3, value: c, onChange: (S) => m(+S.target.value) }), c, " 步"), e.createElement("label", { className: "inl" }, e.createElement("input", { type: "checkbox", checked: r, onChange: (S) => l(S.target.checked) }), "显示教程")), e.createElement(Fs, { net: x, sel: i, onPick: E }), e.createElement("ul", { className: "legend gl" }, xn.map((S, A) => e.createElement("li", { key: S.n }, e.createElement("button", { "aria-pressed": !a.has(A), onClick: () => h((w) => {
-        let _ = new Set(w);
-        return _.delete(A) || _.add(A), _;
-      }) }, e.createElement("i", { style: { "--l": S.light, "--d": S.dark } }), S.n))))), e.createElement("aside", { className: "desk-side", "aria-label": "名词解释" }, e.createElement("label", { className: "field" }, "查一个名词", e.createElement("input", { value: p, placeholder: "例如 事务、I2C、过拟合", onChange: (S) => f(S.target.value), onKeyDown: (S) => {
-        S.key === "Enter" && v[0] && E(v[0].id);
-      } })), p.trim() && e.createElement("ul", { className: "found" }, v.map((S) => e.createElement("li", { key: S.id }, e.createElement("button", { onClick: () => E(S.id) }, e.createElement("b", null, S.n), S.c))), !v.length && e.createElement("li", { className: "hint" }, "没有这个词")), $ ? e.createElement("div", { className: "term" }, e.createElement("p", { className: "term-h" }, e.createElement("b", null, $.title)), e.createElement("p", null, $.summary), e.createElement(D, { to: Ve($), className: "all" }, "打开这篇")) : i ? e.createElement(Gt, { id: i, onTerm: E, net: false }) : e.createElement("p", { className: "hint pad0" }, "还没有选中名词。可以从这些开始："), !i && e.createElement("div", { className: "chips" }, ["http", "transaction", "agent", "gpio", "process", "state"].map((S) => e.createElement("button", { key: S, onClick: () => E(S) }, j.terms.find((A) => A.id === S).n))))));
     }
     function eo({ id: n, terms: t }) {
       let { go: s } = Se(), [i, o] = (0, bn.useState)(false), [r, l] = (0, bn.useState)(""), a = (0, bn.useMemo)(() => v1(b1({ arts: false }), t, 1), [t]);
@@ -10734,7 +10570,7 @@ f = 1 ÷ (2π R C)` }];
     var st = (n, t, s = "node", i = []) => ({ id: n, text: t, kind: s, children: i }), V2 = { id: "blank", title: "我的工程", group: "我的", one: "从空白开始，先写目标，再长出模块", root: st("r", "我的工程", "root", [st("r-0", "目标", "node", [st("r-0-0", "给谁用"), st("r-0-1", "怎样算做好"), st("r-0-2", "明确不做")]), st("r-1", "界面"), st("r-2", "数据"), st("r-3", "规则"), st("r-4", "上线与维护"), st("r-5", "现实特点", "node", [st("r-5-0", "写下最可能出事的三件事", "limit")])]) }, $n = [...j.maps, V2], vo = [...new Set($n.map((n) => n.group))];
     function Rs({ id: n }) {
       let t = $n.find((s) => s.id === n) ?? $n[0];
-      return e.createElement("div", { className: "full" }, e.createElement(Oe, { title: "工程选型图", lead: "动手做一个工程之前用的图，和讲知识点的思维导图不同。选一张接近的，点节点看说明、换技术方案、增删内容，再复制成提示词交给 AI。" }), e.createElement(G2, { key: t.id, base: t }));
+      return e.createElement("div", { className: "full" }, e.createElement(Oe, { title: "工程选型图", lead: "选择工程类型，查看各模块的依赖和可替换方案。" }), e.createElement(G2, { key: t.id, base: t }));
     }
     function G2({ base: n }) {
       let { go: t } = Se(), [s, i] = Z("atlas:" + n.id, null), o = s ?? n.root, r = { ...n, title: o.text, root: o }, [l, a] = (0, Be.useState)("r"), [h, d] = (0, Be.useState)({}), [u, c] = (0, Be.useState)("map"), [m, p] = (0, Be.useState)(false), f = p0(o, l) ?? o, y = (x, v) => {
@@ -11392,7 +11228,7 @@ $ grep -c "reconcile" today.log
       return { title: t.t, kind: "教程", words: t.w, pics: t.n, code: t.c };
     }
     var zn = (n) => Math.max(1, Math.round(dt(n).reduce((t, s) => t + (Re(s).lines ? Re(s).lines / 6 : Re(s).words / 320 + Re(s).code * 1.5 + 5), 0) / 60));
-    var Mn = { c: "hw_uno", cpp: "w_motor", python: "jupyter", js: "todo", ts: "lamp", rust: "lab_probing", java: "docs1", linux: "ws_list", sec: "ws_all", webdev: "board", db: "docs2", hw: "hw_s3", ml: "lab_reduce_dim", aiapp: "dsh_after", anim: "bl_curve", game: "gd_editor", art: "metwave", eng: "pcb3d", csbase: "lab_quicksort", research: "lab_double_descent", career: "p_fullstack", biz: "lab_peeking", mathai: "lab_label_noise", dl: "lab_diffusion", llm: "lab_ngram", mlsys: "lab_matmul", pyweb: "ws_all", app: "p_excalidraw", unity: "unity_scene", ue: "bl_const" };
+    var Mn = { c: "hw_uno", cpp: "w_motor", python: "jupyter", js: "todo", ts: "lamp", rust: "lab_probing", java: "docs1", linux: "ws_list", sec: "ws_all", webdev: "board", db: "docs2", hw: "hw_s3", ml: "lab_reduce_dim", aiapp: "dsh_after", anim: "bl_curve", game: "gd_editor", art: "uiTasks", eng: "pcb3d", csbase: "lab_quicksort", research: "lab_double_descent", career: "p_fullstack", biz: "lab_peeking", mathai: "lab_label_noise", dl: "lab_diffusion", llm: "lab_ngram", mlsys: "lab_matmul", pyweb: "ws_all", app: "p_excalidraw", unity: "unity_scene", ue: "bl_const" };
     g();
     var Kt = 80, wi = 0.8, ki = 30, $i = 40;
     function Oo(n, t) {
@@ -11643,18 +11479,10 @@ ${n}` }, "复制给 AI 修改"), !h.length && e.createElement(oe, { className: "
           a("这段文字不是本站导出的记录，没有做任何改动");
         }
       }, [z, X] = (0, Ii.useState)("");
-      return e.createElement("div", { className: "narrow me" }, e.createElement("header", { className: "lrn-h" }, e.createElement("h1", null, "学习记录"), e.createElement("p", null, "只存在这台设备的浏览器里，没有上传。可在下方导出备份。")), e.createElement("section", { className: "card pad nums" }, e.createElement("p", null, e.createElement("b", null, Zt(Jt(h[Dt()]))), "今天，目标 ", r, " 分钟"), e.createElement("p", null, e.createElement("b", null, Zt(f)), "本周"), e.createElement("p", null, e.createElement("b", null, Zt(p)), "一共"), e.createElement("p", null, e.createElement("b", null, E, " 天"), "连续学习（每天 5 分钟以上）"), e.createElement("p", null, e.createElement("b", null, A), "学完的课和文章")), e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "最近 ", c, " 周"), e.createElement("div", { className: "heat", role: "img", "aria-label": `最近 ${c} 周的学习热力图` }, m.map((P) => {
+      return e.createElement("div", { className: "narrow me" }, e.createElement("header", { className: "lrn-h" }, e.createElement("h1", null, "学习记录"), e.createElement("p", null, "学习时间、进度、课内修改稿和项目笔记保存在当前浏览器，没有上传。")), e.createElement("section", { className: "card pad nums" }, e.createElement("p", null, e.createElement("b", null, Zt(Jt(h[Dt()]))), "今天，目标 ", r, " 分钟"), e.createElement("p", null, e.createElement("b", null, Zt(f)), "本周"), e.createElement("p", null, e.createElement("b", null, Zt(p)), "一共"), e.createElement("p", null, e.createElement("b", null, E, " 天"), "连续学习（每天 5 分钟以上）"), e.createElement("p", null, e.createElement("b", null, A), "学完的课和文章")), e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "最近 ", c, " 周"), e.createElement("div", { className: "heat", role: "img", "aria-label": `最近 ${c} 周的学习热力图` }, m.map((P) => {
         let H = Jt(h[P.k]) / 60;
         return e.createElement("i", { key: P.k, title: `${P.k}：${Math.round(H)} 分钟`, className: P.f ? "f" : "h" + (H < 1 ? 0 : H < r * 0.34 ? 1 : H < r * 0.67 ? 2 : H < r ? 3 : 4) });
-      })), e.createElement("p", { className: "hint" }, "一列是一周，从周一到周日。颜色越深学得越久，最深表示达到了每日目标。")), b.length > 0 && e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "时间花在哪里"), e.createElement("ul", { className: "spent" }, b.map(([P, H]) => e.createElement("li", { key: P }, e.createElement("span", null, v(P)), e.createElement("i", { style: { width: H / x * 100 + "%" } }), e.createElement("b", null, Zt(H)))))), w.length > 0 && e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "最近学的课"), e.createElement("ul", { className: "req" }, w.map((P) => e.createElement("li", { key: P.k }, e.createElement(D, { to: "/l/" + P.k }, e.createElement("b", null, Re(P.s.id).title), e.createElement("span", null, P.s.t.n)), e.createElement("em", null, Zt(P.v)))))), e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "备份和恢复"), e.createElement("div", { className: "acts" }, e.createElement("button", { className: "btn main", onClick: async () => {
-        let P = _();
-        X(P);
-        try {
-          await navigator.clipboard.writeText(P), a("已复制，存到备忘录里");
-        } catch {
-          a("请手动复制下面的文字");
-        }
-      } }, "导出全部记录"), e.createElement("button", { className: "btn", disabled: !z.trim(), onClick: () => G(z) }, "从下面的文字恢复"), e.createElement("button", { className: "link", onClick: () => t(G0) }, "清空学习时间")), e.createElement("textarea", { "aria-label": "记录文字", rows: 4, value: z, placeholder: "把以前导出的文字粘贴到这里，再点恢复", onChange: (P) => X(P.target.value) }), l && e.createElement("p", { role: "status" }, l)));
+      })), e.createElement("p", { className: "hint" }, "一列是一周，从周一到周日。颜色越深学得越久，最深表示达到了每日目标。")), b.length > 0 && e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "时间花在哪里"), e.createElement("ul", { className: "spent" }, b.map(([P, H]) => e.createElement("li", { key: P }, e.createElement("span", null, v(P)), e.createElement("i", { style: { width: H / x * 100 + "%" } }), e.createElement("b", null, Zt(H)))))), w.length > 0 && e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "最近学的课"), e.createElement("ul", { className: "req" }, w.map((P) => e.createElement("li", { key: P.k }, e.createElement(D, { to: "/l/" + P.k }, e.createElement("b", null, Re(P.s.id).title), e.createElement("span", null, P.s.t.n)), e.createElement("em", null, Zt(P.v)))))), e.createElement(Editorial.Backup, { clearTime: () => t(G0) }));
     }
     g();
     var Ge = ie(le());
@@ -11764,7 +11592,7 @@ __EOF__`)].join(`
     var Ho = [...new Set(j.minds.map((n) => n.group))];
     function Vi({ id: n }) {
       let t = j.minds.find((i) => i.id === n) ?? j.minds[0], { go: s } = Se();
-      return e.createElement("div", { className: "full" }, e.createElement("header", { className: "card phead" }, e.createElement("h1", null, "思维导图"), e.createElement("p", null, "每张图讲一个技术栈：里面有哪些知识点，以及写一个工程时按什么顺序想。要给具体工程选技术方案，用", e.createElement(D, { to: "/atlas" }, "工程选型图"), "；想看模块之间怎么连接，看", e.createElement(D, { to: "/x" }, "范例工程"), "里的架构图。从中间往外读：蓝色是大类，白框是具体知识点，标着数字的一支是动手时的先后顺序。")), e.createElement("div", { className: "desk" }, e.createElement("div", { className: "desk-list" }, e.createElement("label", { className: "desk-pick" }, "选择技术栈", e.createElement("select", { value: t.id, onChange: (i) => s("/mind/" + i.target.value) }, Ho.map((i) => e.createElement("optgroup", { key: i, label: i }, j.minds.filter((o) => o.group === i).map((o) => e.createElement("option", { key: o.id, value: o.id }, o.title)))))), e.createElement("div", { className: "desk-nav" }, Ho.map((i) => e.createElement("div", { key: i }, e.createElement("h2", null, i), e.createElement("ul", null, j.minds.filter((o) => o.group === i).map((o) => e.createElement("li", { key: o.id }, e.createElement("button", { "aria-current": o.id === t.id ? "page" : void 0, onClick: () => s("/mind/" + o.id) }, o.title)))))))), e.createElement(q4, { key: t.id, m: t })));
+      return e.createElement("div", { className: "full" }, e.createElement("header", { className: "card phead" }, e.createElement("h1", null, "思维导图"), e.createElement("p", null, "按技术栈查看知识点与开发顺序。技术方案见", e.createElement(D, { to: "/atlas" }, "工程选型图"), "，模块关系见", e.createElement(D, { to: "/x" }, "范例工程"), "。")), e.createElement("div", { className: "desk" }, e.createElement("div", { className: "desk-list" }, e.createElement("label", { className: "desk-pick" }, "选择技术栈", e.createElement("select", { value: t.id, onChange: (i) => s("/mind/" + i.target.value) }, Ho.map((i) => e.createElement("optgroup", { key: i, label: i }, j.minds.filter((o) => o.group === i).map((o) => e.createElement("option", { key: o.id, value: o.id }, o.title)))))), e.createElement("div", { className: "desk-nav" }, Ho.map((i) => e.createElement("div", { key: i }, e.createElement("h2", null, i), e.createElement("ul", null, j.minds.filter((o) => o.group === i).map((o) => e.createElement("li", { key: o.id }, e.createElement("button", { "aria-current": o.id === t.id ? "page" : void 0, onClick: () => s("/mind/" + o.id) }, o.title)))))))), e.createElement(q4, { key: t.id, m: t })));
     }
     function q4({ m: n }) {
       let [t, s] = (0, Tn.useState)("r"), [i, o] = (0, Tn.useState)(""), [r, l] = (0, Tn.useState)({}), [a, h] = (0, Tn.useState)("map"), d = p0(n.root, t) ?? n.root, u = (c) => {
@@ -11844,11 +11672,11 @@ __EOF__`)].join(`
         c(true), a.k === "work" && u("rest", 5);
       } }, a.k === "work" ? "休息 5 分钟" : "好") : e.createElement("button", { className: "btn", onClick: () => c() }, "停止")) : e.createElement(e.Fragment, null, e.createElement("button", { className: "btn main", onClick: () => u("work", 25) }, "专注 25 分钟"), e.createElement("button", { className: "btn", onClick: () => u("work", 50) }, "50 分钟"))), e.createElement("p", { className: "hint" }, "专注了 ", a.n, " 次。离开页面或两分钟没操作，不计时。"), e.createElement(D, { to: "/me", className: "all" }, "查看学习记录")));
     }
-    var Z4 = [{ n: "首页", to: "/" }, { n: "课程", to: "/learn" }, { n: "仿真台", to: "/sim" }, { n: "刷一刷", to: "/feed" }, { n: "项目", sub: [["/x", "范例工程", "14 个多文件示例与源码"], ["/top", "学生论文", "本科生与研究生的会议论文"], ["/oss", "开源项目", "40 个项目的代码阅读线索"], ["/c/cases", "开源拆解", "架构、参数与源码注释"], ["/design", "商业设计案例", "品牌、海报与数字产品"], ["/art", "馆藏作品解析", "构图、色彩与局部标注"]] }, { n: "硬件", sub: [["/hw", "实物图册", "标注过的板子和接线步骤"], ["/sim/lab", "信号实验", "串口、I2C、滤波的波形"]] }, { n: "图谱", sub: [["/mind", "思维导图", "每个技术栈有什么知识点"], ["/graph", "概念网络", "189 个名词和它们的关系"], ["/atlas", "工程选型图", "动手前选技术方案"]] }, { n: "练习", sub: [["/exam", "模拟考试", "408 与单科试题"]] }, { n: "工作流", to: "/now" }, { n: "工具", sub: [["/lib", "书库", "原著、文章与参考文献"], ["/eyes", "眼界库", "各领域作品与制作技术"], ["/studio", "工作室", "制作手册与分镜表"], ["/job", "岗位参考", "工作内容、课程与范例"], ["/me", "学习记录", "时间、热力图、备份"], ["/make", "共建", "复制写稿标准，检查稿件"], ["/plan", "立项工作台", "排期、风险、立项书"], ["/prompts", "提示词", "体检和需求说明"], ["/resources", "资源", "开源项目和工具"], ["/map", "公开课对照", "南大、清华的课对应哪里"], ["/c", "全部文章", "按专栏浏览"]] }];
+    var Z4 = [{ n: "首页", to: "/" }, { n: "课程", to: "/learn" }, { n: "仿真台", to: "/sim" }, { n: "刷一刷", to: "/feed" }, { n: "项目", sub: [["/x", "范例工程", "14 个多文件示例与源码"], ["/top", "学生论文", "本科生与研究生的会议论文"], ["/oss", "开源项目", "40 个项目的代码阅读线索"], ["/c/cases", "开源拆解", "架构、参数与源码注释"], ["/design", "商业设计案例", "品牌、海报与数字产品"], ["/art", "商业视觉与产品设计", "界面插画、素材交付与视觉规范"]] }, { n: "硬件", sub: [["/hw", "实物图册", "标注过的板子和接线步骤"], ["/sim/lab", "信号实验", "串口、I2C、滤波的波形"]] }, { n: "图谱", sub: [["/mind","思维导图","按技术栈查看知识点"],["/graph","概念网络","概念、课程与工程之间的联系"],["/atlas","工程选型图","比较技术方案与依赖"]]}, { n: "练习", sub: [["/exam","模拟试题","408 与单科试题"]] }, {n:"工作流",to:"/now"}, {n:"工具",sub:[["/kb","知识库","按技术栈、问题、文件检索"],["/kb/ai","Agent 接入","课程索引与本机 CLI"],["/job","岗位参考","岗位要求和对应工程"],["/me","记录与备份","本机学习数据与恢复"]]}];
     function Q4() {
       return (0, Xe.useMemo)(() => {
         let n = j.articles.map((t) => ({ title: t.title, sub: t.summary, tag: `${c0[t.kind]}，${ut.get(t.column).name}`, to: Ve(t), hay: [t.title, t.summary, ...t.tags, ...t.heads].join(" ").toLowerCase(), w: t.kind === "tutorial" ? 2 : t.kind === "example" ? 1 : 0 }));
-        return j.maps.forEach((t) => n.push({ title: t.title, sub: t.one, tag: "工程选型图", to: "/atlas/" + t.id, hay: (t.title + t.one).toLowerCase(), w: 0 })), j.course.tracks.forEach((t) => {
+        return j.course.tracks.forEach((t) => {
           n.push({ title: t.n + " 课程", sub: t.d, tag: "课程", to: "/learn/" + t.id, hay: (t.n + t.d + "课程").toLowerCase(), w: 5 });
           let s = 0;
           t.stages.forEach((i) => i.l.forEach((o) => {
@@ -11856,7 +11684,7 @@ __EOF__`)].join(`
             let r = j.course.meta[o];
             r && n.push({ title: r.t, sub: `${t.n}，${i.n}`, tag: "课", to: `/l/${t.id}.${s}`, hay: (r.t + " " + t.n).toLowerCase(), w: 2 });
           }));
-        }), n.push(...Editorial.index()), j.roles.forEach((t) => n.push({ title: t.n, tag: "岗位", to: "/job", sub: "岗位与工程参考", hay: (t.n + "岗位").toLowerCase(), w: 3 })), j.photos.forEach((t) => n.push({ title: t.t, sub: t.read, tag: "实物图", to: "/hw/" + t.id, hay: [t.t, t.read, ...(t.spots ?? []).map((s) => s[2])].join(" ").toLowerCase(), w: 1 })), j.minds.forEach((t) => n.push({ title: t.title, sub: t.one, tag: "思维导图", to: "/mind/" + t.id, hay: (t.title + t.one + "思维导图").toLowerCase(), w: 1 })), j.terms.forEach((t) => n.push({ title: t.n, sub: t.d, tag: "名词", to: "/graph/" + t.id, hay: [t.n, ...t.al].join(" ").toLowerCase(), w: 3 })), j.resources.forEach((t) => t.items.forEach((s) => n.push({ title: s.name, sub: s.d, tag: "资源", url: s.url, hay: [s.name, s.d, s.repo].join(" ").toLowerCase(), w: 0 }))), n;
+        }), n.push(...Editorial.index()), j.roles.forEach((t) => n.push({ title: t.n, tag: "岗位", to: "/job", sub: "岗位与工程参考", hay: (t.n + "岗位").toLowerCase(), w: 3 })), j.photos.forEach((t) => n.push({ title: t.t, sub: t.read, tag: "实物图", to: "/hw/" + t.id, hay: [t.t, t.read, ...(t.spots ?? []).map((s) => s[2])].join(" ").toLowerCase(), w: 1 })), n;
       }, []);
     }
     function R4() {
@@ -11903,7 +11731,7 @@ __EOF__`)].join(`
       let { path: t } = Se(), s = t.split("/")[1], i = (o) => o === "/c" ? false : t === o || o === "/learn" && s === "l" || o !== "/" && t.startsWith(o + "/") && !(o === "/sim" && t === "/sim/lab");
       return e.createElement("div", { className: t === "/" ? "on-land" : "" }, e.createElement("a", { className: "skip", href: "#main", onClick: (o) => {
         o.preventDefault(), document.getElementById("main")?.focus();
-      } }, "跳到正文"), e.createElement("header", { className: "top" }, e.createElement("div", { className: "top-in" }, e.createElement(D, { to: "/", className: "logo" }, e.createElement(e3, null), "V-CSDN"), e.createElement("nav", { "aria-label": "主导航" }, Z4.map((o) => o.to ? e.createElement(D, { key: o.n, to: o.to, "aria-current": i(o.to) ? "page" : void 0 }, o.n) : e.createElement(t3, { key: o.n, n: o.n, sub: o.sub, on: o.sub.some(([r]) => t === r || t.startsWith(r + "/")) }))), e.createElement(R4, null), e.createElement(Ko, null))), e.createElement("main", { id: "main", tabIndex: -1, className: "main" }, n), e.createElement("footer", { className: "foot" }, e.createElement("p", null, "V-CSDN 是个人学习项目，与 CSDN、OpenAI 无关。头像由站主提供，来自小红书用户 9449095784 的水印图片。教程根据开源资料归纳改写，来源和许可证写在每篇文末。开源项目数据更新于 ", j.synced, "。", e.createElement(D, { to: "/make" }, "投稿"), e.createElement(D, { to: "/atlas" }, "工程选型图"))));
+      } }, "跳到正文"), e.createElement("header", { className: "top" }, e.createElement("div", { className: "top-in" }, e.createElement(D, { to: "/", className: "logo" }, e.createElement(e3, null), "V-CSDN"), e.createElement("nav", { "aria-label": "主导航" }, Z4.map((o) => o.to ? e.createElement(D, { key: o.n, to: o.to, "aria-current": i(o.to) ? "page" : void 0 }, o.n) : e.createElement(t3, { key: o.n, n: o.n, sub: o.sub, on: o.sub.some(([r]) => t === r || t.startsWith(r + "/")) }))), e.createElement(R4, null), e.createElement(Editorial.AccountChip, { D }))), e.createElement("main", { id: "main", tabIndex: -1, className: "main" }, n), e.createElement("footer", { className: "foot" }, e.createElement("p", null, "V-CSDN 是个人学习项目，与 CSDN、OpenAI 无关。头像由站主提供，来自小红书用户 9449095784 的水印图片。教程根据开源资料归纳改写，来源和许可证写在每篇文末。开源项目数据更新于 ", j.synced, "。", window.__WEB && e.createElement("a", { href: Editorial.offlineUrl, download: "V-CSDN.html" }, "下载离线版"), e.createElement(D, { to: "/kb" }, "知识库"), e.createElement(D, { to: "/graph" }, "知识网络"))));
     }
     g();
     var Me = ie(le());
@@ -13057,7 +12885,7 @@ ${o}` }, "复制给 AI 陪练"), e.createElement("p", { className: "hint" }, "�
     var ec = { led: "发光二极管", pushbutton: "按键", potentiometer: "旋钮", servo: "舵机", buzzer: "蜂鸣器", dht22: "DHT22 温湿度", "hc-sr04": "HC-SR04 超声波", lcd1602: "LCD1602 屏幕", ssd1306: "OLED 屏幕", "led-ring": "彩色灯环", "photoresistor-sensor": "光敏模块" }, tc = { red: "红", green: "绿", yellow: "黄", white: "白", blue: "蓝", black: "黑" }, nc = { A: "长脚（正极）", C: "短脚（负极）", "1.l": "左上脚", "2.l": "左下脚", 1: "正极", 2: "负极", AO: "模拟输出 AO", SIG: "中间脚 SIG", DATA: "DATA（SDA）", CLK: "CLK（SCL）" };
     g();
     var Ze = ie(le());
-    var { tracks: Sr } = j.course, sc = Sr.reduce((n, t) => n + dt(t).length, 0), a1 = [{ "img": "hw_uno", "cap": "Arduino UNO 开发板", "to": "/hw/uno", "key": "white" }, { "img": "lab_reduce_dim", "cap": "手写数字的降维投影", "to": "/lab/reduce_dim", "key": "white" }, { "img": "metwave", "cap": "葛饰北斋《神奈川冲浪里》", "to": "/art/wave", "key": "none" }, { "img": "avatar", "cap": "V-CSDN", "to": "/columns", "key": "white" }], ic = [{ "v": "clip_traffic", "h": "Arduino 交通灯控制", "p": "信号灯的切换顺序与程序中的引脚状态、延时参数相对应。", "to": "/sim/uno-traffic", "go": "查看控制程序" }, { "v": "clip_oled", "h": "ESP32 与 OLED 显示", "p": "开发板读取光照传感器的采样值。显示屏上的曲线随输入变化。", "to": "/sim/esp32-oled", "go": "查看接线与程序" }, { "v": "clip_game", "h": "Canvas 平台跳跃", "p": "范例工程中可以查看按键输入、碰撞检测、运动更新和画面绘制的实现。", "to": "/x/canvas-game", "go": "查看游戏源码" }], rc = `attribute vec3 a;attribute vec3 ca;attribute vec3 b;attribute vec3 cb;attribute float r;uniform float m,t,px,asp;uniform vec2 p;uniform float hold,ox;varying vec3 c;varying float al;
+    var { tracks: Sr } = j.course, sc = Sr.reduce((n, t) => n + dt(t).length, 0), a1 = [{ "img": "hw_uno", "cap": "Arduino UNO 开发板", "to": "/hw/uno", "key": "white" }, { "img": "lab_reduce_dim", "cap": "手写数字的降维投影", "to": "/lab/reduce_dim", "key": "white" }, { "img": "uiDash", "cap": "shadcn/ui 经营看板", "to": "/l/art.9", "key": "none" }, { "img": "uiTasks", "cap": "任务列表的状态与配色", "to": "/l/art.5", "key": "none" }], ic = [{ "v": "clip_traffic", "h": "Arduino 交通灯控制", "p": "信号灯的切换顺序与程序中的引脚状态、延时参数相对应。", "to": "/sim/uno-traffic", "go": "查看控制程序" }, { "v": "clip_oled", "h": "ESP32 与 OLED 显示", "p": "开发板读取光照传感器的采样值。显示屏上的曲线随输入变化。", "to": "/sim/esp32-oled", "go": "查看接线与程序" }, { "v": "clip_game", "h": "Canvas 平台跳跃", "p": "范例工程中可以查看按键输入、碰撞检测、运动更新和画面绘制的实现。", "to": "/x/canvas-game", "go": "查看游戏源码" }], rc = `attribute vec3 a;attribute vec3 ca;attribute vec3 b;attribute vec3 cb;attribute float r;uniform float m,t,px,asp;uniform vec2 p;uniform float hold,ox;varying vec3 c;varying float al;
 void main(){float d=clamp(m*1.7-r*.7,0.,1.);d=d*d*(3.-2.*d);vec3 q=mix(a,b,d);float s=sin(3.14159*d);float g=r*6.283+t*.25;q.xy+=s*vec2(cos(g+q.y*3.),sin(g*1.3+q.x*3.))*(.16+.5*r);q.z+=s*(r-.5)*1.6;q.z+=sin(t*.6+q.x*2.2+r*6.)*.02;
 float yw=p.x*.22,pt=-p.y*.16;q.xz=mat2(cos(yw),-sin(yw),sin(yw),cos(yw))*q.xz;q.yz=mat2(cos(pt),-sin(pt),sin(pt),cos(pt))*q.yz;float w=1./(2.1-q.z);vec2 o=q.xy*w*2.1;o.x+=ox;vec2 e=o*vec2(1.,1.)-p*vec2(asp,1.);float l=length(e);o+=normalize(e+1e-4)*hold*.16*exp(-l*l*9.);
 gl_Position=vec4(o.x/asp,o.y,0.,1.);gl_PointSize=px*w*2.1*(1.+s*1.4);c=mix(ca,cb,d);al=1.-s*.35;}`, oc = "precision mediump float;varying vec3 c;varying float al;void main(){vec2 u=gl_PointCoord-.5;float d=dot(u,u);if(d>.25)discard;gl_FragColor=vec4(c,al*smoothstep(.25,.12,d));}";
@@ -13186,19 +13014,19 @@ gl_Position=vec4(o.x/asp,o.y,0.,1.);gl_PointSize=px*w*2.1*(1.+s*1.4);c=mix(ca,cb
     var Ms = (n, t) => t.filter((s) => n[s] || n[s.slice(1)]).length;
     function pc() {
       let { shot: n } = ae(), [t] = Ke();
-      return e.createElement("div", { className: "lrn" }, e.createElement("header", { className: "lrn-h" }, e.createElement("h1", null, "全部课程"), e.createElement("p", null, cn.length, " 个方向 · ", dc-38, " 节常规课程 · 38 节项目与原著")), e.createElement(Editorial.Preview7,{D,shot:n}),e.createElement(Editorial.Strip, { D }), hc.map((s) => e.createElement("section", { key: s }, e.createElement("h2", null, s), e.createElement("div", { className: "trk" }, cn.filter((i) => i.g === s).map((i) => {
+      return e.createElement("div", { className: "lrn" }, e.createElement("header", { className: "lrn-h" }, e.createElement("h1", null, "全部课程"), e.createElement("p", null, cn.length, " 个方向 · ", dc-38, " 节常规课程 · 38 节项目与研究案例")), e.createElement(Editorial.FocusMap,{D,tracks:cn}),e.createElement(Editorial.Preview7,{D,shot:n}), hc.map((s) => e.createElement("section", { key: s }, e.createElement("h2", null, s), e.createElement("div", { className: "trk" }, cn.filter((i) => i.g === s).map((i) => {
         let o = dt(i), r = Ms(t, o);
         return e.createElement(D, { key: i.id, to: "/learn/" + i.id, className: "tk" }, e.createElement("img", { src: n(Mn[i.id]), alt: "", loading: "lazy" }), e.createElement("div", null, e.createElement("b", null, i.n), e.createElement("p", null, i.d), e.createElement("ol", null, i.stages.slice(0, 7).map((l) => e.createElement("li", { key: l.n }, l.n.replace(/^\d+ /, "")))), e.createElement("span", null, o.length, " 课，约 ", zn(i), " 小时", r > 0 && `，学完 ${r}`), r > 0 && e.createElement("i", { style: { width: r / o.length * 100 + "%" } })));
       })))));
     }
     function mc({ id: n }) {
       let t = cn.find((c) => c.id === n), { shot: s, pic: i } = ae(), o = Ra(n), [r] = Ke(), l = dt(t), a = Ms(r, l), h = l.findIndex((c) => !r[c] && !r[c.slice(1)]), d = [...new Set(l.filter((c) => c[0] !== "@").map((c) => j.course.meta[c].s))], u = 0;
-      return e.createElement("div", { className: "lrn trk-p" }, e.createElement("header", { className: "tr-h" }, e.createElement("div", null, e.createElement("p", { className: "crumb" }, e.createElement(D, { to: "/learn" }, "全部课程"), " / ", t.g), e.createElement("h1", null, t.n), e.createElement("p", null, t.d, "。"), e.createElement("p", { className: "nums2" }, e.createElement("b", null, t.stages.length), " 个阶段 ", e.createElement("b", null, l.length), " 课 约 ", e.createElement("b", null, zn(t)), " 小时", a > 0 && e.createElement(e.Fragment, null, " 已学完 ", e.createElement("b", null, a))), e.createElement(D, { className: "btn main big", to: `/l/${t.id}.${Math.max(0, h) + 1}` }, a ? "接着学第 " + (h + 1) + " 课" : "从第一课开始")), e.createElement("img", { src: s(Mn[t.id]), alt: "" })), e.createElement(Editorial.Track7,{D,id:n}),e.createElement(Editorial.Strip, { D, id: n }), e.createElement("nav", { className: "stg", "aria-label": "阶段" }, t.stages.map((c, m) => {
+      return e.createElement("div", { className: "lrn trk-p" }, e.createElement("header", { className: "tr-h" }, e.createElement("div", null, e.createElement("p", { className: "crumb" }, e.createElement(D, { to: "/learn" }, "全部课程"), " / ", t.g), e.createElement("h1", null, t.n), e.createElement("p", null, t.d), e.createElement("p", { className: "nums2" }, e.createElement("b", null, t.stages.length), " 个阶段 ", e.createElement("b", null, l.length), " 课 约 ", e.createElement("b", null, zn(t)), " 小时", a > 0 && e.createElement(e.Fragment, null, " 已学完 ", e.createElement("b", null, a))), e.createElement(D, { className: "btn main big", to: `/l/${t.id}.${Math.max(0, h) + 1}` }, a ? "接着学第 " + (h + 1) + " 课" : "从第一课开始")), e.createElement("img", { src: s(Mn[t.id]), alt: "" })), e.createElement(Editorial.TrackPlan,{t,D}), e.createElement(Editorial.Track7,{D,id:n}), e.createElement("nav", { className: "stg", "aria-label": "阶段" }, t.stages.map((c, m) => {
         let p = Ms(r, c.l);
         return e.createElement("a", { key: m, href: "#st" + m, className: p === c.l.length ? "full" : "", onClick: (f) => {
           f.preventDefault(), document.getElementById("st" + m)?.scrollIntoView({ behavior: "smooth" });
         } }, e.createElement("b", null, c.n), e.createElement("span", null, p, " / ", c.l.length));
-      })), t.stages.map((c, m) => e.createElement("section", { key: m, id: "st" + m, className: "st" }, e.createElement("h2", null, c.n), c.d && e.createElement("p", null, c.d), e.createElement("ol", null, c.l.map((p) => {
+      })), t.stages.map((c, m) => e.createElement("section", { key: m, id: "st" + m, className: "st" }, e.createElement("h2", null, c.n), c.d && e.createElement("p", null, c.d+"。"),e.createElement(Editorial.StageHead,{t,i:m}), e.createElement("ol", null, c.l.map((p) => {
         let f = Re(p), y = ++u, b = j.course.meta[p]?.i, x = p[0] === "@" ? ze.get(p.slice(1)).cover : void 0;
         return e.createElement("li", { key: p, className: r[p] || r[p.slice(1)] ? "ok" : y === h + 1 ? "now" : "" }, e.createElement(D, { to: `/l/${t.id}.${y}` }, e.createElement("em", null, y), e.createElement("span", { className: "lt" }, e.createElement("b", null, f.title), e.createElement("small", null, p.startsWith("ref7-") ? "课内研读 · "+j.course.meta[p].tabCount+" 项" : f.kind === "工程" ? `完整工程，${f.lines} 行代码` : e.createElement(e.Fragment, null, f.words.toLocaleString("en-US"), " 字", f.code > 0 && `，${f.code} 段例子`, f.pics > 0 && `，${f.pics} 张图`))), (b && o || x) && e.createElement("img", { src: b ? i(b) : s(x), alt: "", loading: "lazy" })));
       })))), d.length > 0 && e.createElement("section", { className: "st from" }, e.createElement("h2", null, "教程来源"), e.createElement("p", null, "公开教程及许可见下表。外链资料的访问条件见原站。"), e.createElement("ul", null, d.map((c) => e.createElement("li", { key: c }, e.createElement("a", { href: jt[c].u, target: "_blank", rel: "noreferrer" }, jt[c].n), e.createElement("span", null, jt[c].l), jt[c].mt && e.createElement("span", null, "中文由上游机器翻译"), jt[c].en && e.createElement("span", null, "英文"))))));
@@ -13206,14 +13034,15 @@ gl_Position=vec4(o.x/asp,o.y,0.,1.);gl_PointSize=px*w*2.1*(1.+s*1.4);c=mix(ca,cb
     function e2({ at: n, body: t, lesson: s }) {
       let i = Xt(n), [o, r] = Ke(), l = dt(i.t), a = i.id[0] === "@" ? i.id.slice(1) : i.id, [h, d] = (0, l0.useState)(false), u = Ra(i.t.id), c = 0, m = s && ["js"].includes(s.s), p = (0, l0.useMemo)(() => s ? m ? s.html.replace(/<span>(?:js|javascript)<\/span>/g, '<span>JavaScript</span><button type="button" class="rn">运行</button>') : s.html : "", [s, m]);
       (0, l0.useEffect)(() => {
-        document.querySelector(".syl [aria-current]")?.scrollIntoView({ block: "nearest" });
+        document.querySelector(".syl [aria-current]")?.scrollIntoView({ block: "nearest" }), Editorial.prefetch(l[i.n]);
       }, [n]);
       let f = e.createElement("nav", { className: "ls-n", "aria-label": "课程翻页" }, i.n > 1 ? e.createElement(D, { to: `/l/${i.t.id}.${i.n - 1}` }, e.createElement("span", null, "上一课"), Re(l[i.n - 2]).title) : e.createElement("i", null), e.createElement("button", { className: o[a] ? "btn" : "btn main", onClick: () => r((y) => ({ ...y, [a]: !y[a] })) }, o[a] ? "已学完，点此取消" : "学完了"), i.n < l.length ? e.createElement(D, { to: `/l/${i.t.id}.${i.n + 1}` }, e.createElement("span", null, "下一课"), Re(l[i.n]).title) : e.createElement(D, { to: "/learn/" + i.t.id }, e.createElement("span", null, "这个方向学完了"), "回到目录"));
-      if(!s?.reading7) f=e.createElement(e.Fragment,null,e.createElement(Editorial.Related7,{D,at:n}),f);
+      f=e.createElement(e.Fragment,null,e.createElement(Editorial.Next93,{D,key:n,track:i.t,stage:i.s,at:n,title:s?.t||Re(i.id).title}),f);
+      if(!s?.reading7) f=e.createElement(e.Fragment,null,e.createElement(Editorial.Clip,{at:n,title:s?.t||Re(i.id).title,D}),e.createElement(Editorial.Related7,{D,at:n}),f);
       return e.createElement("div", { className: "ls" }, e.createElement("aside", { className: "syl" + (h ? " open" : "") }, e.createElement("button", { className: "syl-b", "aria-expanded": h, onClick: () => d(!h) }, "目录：第 ", i.n, " / ", l.length, " 课"), e.createElement("div", null, e.createElement(D, { to: "/learn/" + i.t.id, className: "syl-t" }, i.t.n), e.createElement("div", { className: "bar" }, e.createElement("i", { style: { width: Ms(o, l) / l.length * 100 + "%" } })), i.t.stages.map((y, b) => e.createElement("div", { key: b }, e.createElement("h3", null, y.n), e.createElement("ol", null, y.l.map((x) => {
         let v = ++c;
         return e.createElement("li", { key: x }, e.createElement(D, { to: `/l/${i.t.id}.${v}`, "aria-current": v === i.n ? "page" : void 0, className: o[x] || o[x.slice(1)] ? "ok" : "" }, Re(x).title.split("：")[0]));
-      })))))), e.createElement("div", { className: "ls-m" }, s?.reading7 ? e.createElement("div",{className:"card rv7-article"},e.createElement(Editorial.Reading7,{D,at:n,key:n}),f) : s ? e.createElement("article", { className: "card post" }, e.createElement("p", { className: "crumb" }, i.t.n, " / ", i.t.stages[i.s].n), e.createElement("h1", null, s.t), e.createElement("p", { className: "ls-src" }, "来自 ", e.createElement("a", { href: s.o, target: "_blank", rel: "noreferrer" }, jt[s.s].n), "，", jt[s.s].l, jt[s.s].mt && "，中文由上游机器翻译，个别句子不通顺时请看原文", jt[s.s].en && "，英文原文，没有授权清楚的中文版", m && "。代码可以直接点“运行”", s.html.includes("rn-out real") && "。标着“真实输出”的例子由本站实际运行得到"), s.toc.length > 2 && e.createElement("details", { className: "ls-toc" }, e.createElement("summary", null, "本课目录"), e.createElement("ul", null, s.toc.map((y) => e.createElement("li", { key: y.id, className: "t" + y.level }, e.createElement("button", { onClick: () => document.getElementById(y.id)?.scrollIntoView() }, y.text))))), e.createElement(T0, { key: u ? 1 : 0, html: p }), f) : t && e.createElement(e.Fragment, null, t.files ? e.createElement(On, { id: a, body: t }) : e.createElement(kn, { id: a, body: t }), e.createElement("div", { className: "card ls-w" }, f))));
+      })))))), e.createElement("div", { className: "ls-m" }, e.createElement(Editorial.Lesson93,{t:i.t,i:i.s,D,at:n,key:"path"+n}), i.t.id==="art"?e.createElement(e.Fragment,null,e.createElement(Editorial.Evidence,{at:n,D,key:n}),n==='art.10'&&e.createElement("div",{className:"card rv7-article"},e.createElement(Editorial.Reading7,{D,at:n,key:n})),e.createElement("div",{className:"card ls-w"},f)):s?.reading7 ? e.createElement("div",{className:"card rv7-article"},e.createElement(Editorial.Reading7,{D,at:n,key:n}),f) : s ? e.createElement("article", { className: "card post" }, e.createElement("p", { className: "crumb" }, i.t.n, " / ", i.t.stages[i.s].n), e.createElement("h1", null, s.t), e.createElement("p", { className: "ls-src" }, "来自 ", e.createElement("a", { href: s.o, target: "_blank", rel: "noreferrer" }, jt[s.s].n), "，", jt[s.s].l, jt[s.s].mt && "，中文由上游机器翻译，个别句子不通顺时请看原文", jt[s.s].en && "，英文原文，没有授权清楚的中文版", m && "。代码可以直接点“运行”", s.html.includes("rn-out real") && "。标着“真实输出”的例子由本站实际运行得到"), s.toc.length > 2 && e.createElement("details", { className: "ls-toc" }, e.createElement("summary", null, "本课目录"), e.createElement("ul", null, s.toc.map((y) => e.createElement("li", { key: y.id, className: "t" + y.level }, e.createElement("button", { onClick: () => document.getElementById(y.id)?.scrollIntoView() }, y.text))))), e.createElement(T0, { key: u ? 1 : 0, html: p }), f) : t && e.createElement(e.Fragment, null, t.files ? e.createElement(On, { id: a, body: t }) : e.createElement(kn, { id: a, body: t }), e.createElement("div", { className: "card ls-w" }, f))));
     }
     var As = window.__D, uc = As.exam, fc = As.labs, gc = As.lessons, c1 = As.articles, Ar = (n) => "#" + (n === "/" ? "home" : n.slice(1).replace("/", "-")), t2 = (n) => {
       let t = n.replace(/^#/, "");
@@ -13231,7 +13060,7 @@ gl_Position=vec4(o.x/asp,o.y,0.,1.);gl_PointSize=px*w*2.1*(1.+s*1.4);c=mix(ca,cb
       }
       return t;
     }
-    var s2 = () => Promise.reject(new Error("预览版没有后端")), Mr, xc = () => Promise.resolve(window.THREE), bc = { full: false, submit: s2, published: () => Promise.resolve([]), compose: s2, three: xc, shot: (n) => n === "unity_scene" ? window.__PICS["295fa13ee7.avif"] : window.__SHOTS[n], pic: (n) => window.__PICS[n] ?? "", need: (n) => yc(n), exam: () => Promise.resolve(uc), labCode: () => Promise.resolve(fc) };
+    var s2 = () => Promise.reject(new Error("预览版没有后端")), Mr, xc = () => Promise.resolve(window.THREE), bc = { full: false, submit: s2, published: () => Promise.resolve([]), compose: s2, three: () => Editorial.three(), shot: (n) => n === "unity_scene" ? window.__PICS["295fa13ee7.avif"] : n === "uiTasks" ? (window.__MODERN?.["ui-tasks-light.png"]||"assets/modern/ui-tasks-light.png") : n === "uiDash" ? (window.__MODERN?.["ui-dashboard-light.png"]||"assets/modern/ui-dashboard-light.png") : window.__SHOTS[n], pic: (n) => window.__PICS[n] ?? "", need: (n) => yc(n), exam: () => Editorial.part("exam"), labCode: () => Editorial.part("labs") };
     function vc({ to: n, ...t }) {
       return e.createElement("a", { href: Ar(n), ...t });
     }
@@ -13247,7 +13076,8 @@ gl_Position=vec4(o.x/asp,o.y,0.,1.);gl_PointSize=px*w*2.1*(1.+s*1.4);c=mix(ca,cb
       (0, zt.useLayoutEffect)(() => {
         ["atlas", "mind", "graph", "sim"].includes(o) || scrollTo(0, 0);
       }, [n, o]);
-      let l = Editorial.handles(o, r) ? e.createElement(Editorial.Page, { key: n, route: o, id: r, D, data: j }) : o === "a" && ze.has(r) && !c1[r].files ? e.createElement(kn, { key: r, id: r, body: c1[r] }) : o === "x" ? c1[r]?.files ? e.createElement(On, { key: r, id: r, body: c1[r] }) : e.createElement(Go, null) : o === "c" ? e.createElement(ti, { id: r }) : o === "atlas" ? e.createElement(Rs, { id: r }) : o === "mind" ? e.createElement(Vi, { id: r }) : o === "graph" ? e.createElement(Vs, { id: r }) : o === "sim" ? !r || H0.some((a) => a.id === r) ? e.createElement(Cr, { id: r }) : e.createElement(Js, { id: r === "lab" ? void 0 : r }) : o === "me" ? e.createElement(Bi, null) : o === "make" ? e.createElement(Pi, { id: r }) : o === "map" ? e.createElement(_o, null) : o === "learn" ? e.createElement(zr, { id: r }) : o === "l" && Xt(r) ? e.createElement(e2, { key: r, at: r, lesson: gc[Xt(r).id], body: c1[Xt(r).id.slice(1)] }) : o === "exam" ? e.createElement(Fi, null) : o === "hw" ? e.createElement(mi, { id: r }) : o === "lab" ? e.createElement(ui, { id: r }) : o === "plan" ? e.createElement(bi, { id: r }) : o === "prompts" ? e.createElement(Gi, null) : o === "resources" ? e.createElement(Hi, null) : o === "contribute" ? e.createElement(ni, null) : o === "a" ? e.createElement("div", { className: "narrow card pad" }, e.createElement("h1", null, "没有这篇文章"), e.createElement("p", null, "链接可能写错了，可以用上方搜索找一找。")) : e.createElement(Er, null);
+      let k = o==="a" && j.redirect93?.[r]?null:Editorial.routeNeeds(o, r, Xt, ze), [, B] = (0, zt.useState)(0);
+      let l = k ? e.createElement(Editorial.Gate, { key: n, need: k, done: () => B((a) => a + 1) }) : (Editorial.handles(o, r)||o==="a"&&j.redirect93?.[r]) ? e.createElement(Editorial.Page, { key: o==="graph"?"graph":n, route: o, id: r, D, data: j }) : o === "mind" ? e.createElement(Vi,{id:r}) : o === "atlas" ? e.createElement(Rs,{id:r}) : o === "a" && ze.has(r) && c1[r] && !c1[r].files ? e.createElement(kn, { key: r, id: r, body: c1[r] }) : o === "x" ? c1[r]?.files ? e.createElement(On, { key: r, id: r, body: c1[r] }) : e.createElement(Go, null) : o === "c" ? e.createElement(ti, { id: r }) : o === "sim" ? !r || H0.some((a) => a.id === r) ? e.createElement(Cr, { id: r }) : e.createElement(Js, { id: r === "lab" ? void 0 : r }) : o === "me" ? e.createElement(Bi, null) : o === "learn" ? e.createElement(zr, { id: r }) : o === "l" && Xt(r) ? e.createElement(e2, { key: r, at: r, lesson: gc[Xt(r).id], body: c1[Xt(r).id.slice(1)] }) : o === "exam" ? e.createElement(Fi, null) : o === "hw" ? e.createElement(mi, { id: r }) : o === "lab" ? e.createElement(ui, { id: r }) : o === "a" ? e.createElement("div", { className: "narrow card pad" }, e.createElement("h1", null, "没有这篇文章"), e.createElement("p", null, "链接可能写错了，可以用上方搜索找一找。")) : e.createElement(Er, null);
       return e.createElement(_s.Provider, { value: i }, e.createElement(Ls.Provider, { value: bc }, e.createElement(qi, null, l)));
     }
     (0, i2.createRoot)(document.getElementById("root")).render(e.createElement(wc, null));
@@ -13303,14 +13133,3 @@ gl_Position=vec4(o.x/asp,o.y,0.,1.);gl_PointSize=px*w*2.1*(1.+s*1.4);c=mix(ca,cb
      *)
   */
 };
-(async function() {
-  var b = Uint8Array.from(atob(document.getElementById("zip").textContent), function(c) {
-    return c.charCodeAt(0);
-  });
-  window.__D = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
-  document.getElementById("zip").remove();
-  window.__go();
-})().catch(function(e) {
-  document.getElementById("root").innerHTML = '<p style="padding:40px;font:16px sans-serif">这个浏览器太旧，打不开页面。请更新到最新版的 Chrome、Edge、Firefox 或 Safari。</p>';
-  console.error(e);
-});
