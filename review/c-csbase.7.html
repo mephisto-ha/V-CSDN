@@ -397,4 +397,4 @@ def describe(cidr: str) -&gt; dict:
     net = to_int(ip) &amp; mask                                # 与掩码相与，主机位清零，得到网络地址
     cast = net | (~mask &amp; 0xFFFFFFFF)                      # 主机位全部置 1，得到广播地址
     return {"掩码": to_ip(mask), "网络地址": to_ip(net), "广播地址": to_ip(cast),
-</pre><nav><a href="c-csbase.7-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>
+</pre><nav><a href="c-csbase.7-p2.html">下一段</a></nav></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

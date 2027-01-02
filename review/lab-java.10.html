@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>java.10 · 循环里拼接字符串 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>java.10 · 循环里拼接字符串</h1><nav><a href="c-java.10.html">java.10　深入理解 Java String 类型</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/labs/java.lab">源文件</a></nav><p>拼接五万次，+ 和 StringBuilder 分别分配多少内存？</p><pre class="">class Main {
+  static final com.sun.management.ThreadMXBean T = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+  public static void main(String[] a) {
+    long s = T.getCurrentThreadAllocatedBytes(); String x = "";
+    for (int i = 0; i &lt; 50000; i++) x += "a";
+    long m = T.getCurrentThreadAllocatedBytes(); StringBuilder b = new StringBuilder();
+    for (int i = 0; i &lt; 50000; i++) b.append("a");
+    long e = T.getCurrentThreadAllocatedBytes();
+    System.out.printf("+ 分配 %d MB，StringBuilder 分配 %d KB%n", (m - s) &gt;&gt; 20, (e - m) &gt;&gt; 10);
+    String p = "ab", q = new String("ab"); System.out.println((p == q) + " " + (p == q.intern()));
+  }
+}</pre><h2>运行记录</h2><p>OpenJDK 21.0.13.1 · 2027-01-02 · 退出码 0</p><pre class="">+ 分配 1194 MB，StringBuilder 分配 144 KB
+false true</pre><p>每次 + 都复制整个旧字符串，总量按平方增长。一行之内的拼接编译器已经优化，循环里才需要 StringBuilder。</p><pre class="">java Main.java</pre></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

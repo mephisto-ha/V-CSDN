@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>eng.4 · 覆盖率 100% 但没有断言 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>eng.4 · 覆盖率 100% 但没有断言</h1><nav><a href="c-eng.4.html">eng.4　测试覆盖与独立校验</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/labs/linux.lab">源文件</a></nav><p>测试只调用函数、不检查结果，把加号改成减号能被发现吗？</p><pre class="">src = "def add_stock(n, back):\n    return n + back\n"
+weak = lambda f: f(90, 10)
+strict = lambda f: f(90, 10) == 100 or (_ for _ in ()).throw(AssertionError("库存不是 100"))
+for name, code in [("原代码", src), ("改成减号", src.replace("+", "-")), ("写死 100", src.replace("n + back", "100"))]:
+    env = {}; exec(code, env)
+    r = []
+    for t in (weak, strict):
+        try: t(env["add_stock"]); r.append("通过")
+        except AssertionError as e: r.append("失败")
+    print(f"{name}：只调用 {r[0]}，有断言 {r[1]}")</pre><h2>运行记录</h2><p>Python 3.12.3 · 2027-01-02 · 退出码 0</p><pre class="">原代码：只调用 通过，有断言 通过
+改成减号：只调用 通过，有断言 失败
+写死 100：只调用 通过，有断言 通过</pre><p>每行都执行过，覆盖率是 100%，错误却照样通过。litemall 的库存测试就是这种情况。写死 100 也能骗过一条断言，所以要换几组数据。</p><pre class="">python3 main.py</pre></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

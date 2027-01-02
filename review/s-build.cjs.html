@@ -4,7 +4,7 @@ header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-d
 h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
 small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
 ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
-nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/build.cjs</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/build.cjs">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/build.cjs">原始文件</a></p><small>SHA-256　26b7266e20999ac7f581c770d765c80310d024f73c7639d72f6bb4bed50f7690</small><small>第 1 / 2 段　起始行 L1</small><nav><a href="s-build.cjs-p2.html">下一段</a></nav><pre class="">// 构建：node build.cjs [--web] [--offline]，默认两份都生成。只依赖 esbuild。
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/build.cjs</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/build.cjs">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/build.cjs">原始文件</a></p><small>SHA-256　c06a8e7365f11eb8c2ad290e080fba4a5cf0101d45904370d3b81bd7288998b3</small><small>第 1 / 2 段　起始行 L1</small><nav><a href="s-build.cjs-p2.html">下一段</a></nav><pre class="">// 构建：node build.cjs [--web] [--offline]，默认两份都生成。只依赖 esbuild。
 //   网页版   ../index.html + ../web/       首屏之外的课程、原件、资料包按需请求
 //   离线版   ../offline.html               同一份源码和资料，全部内嵌，双击即可打开
 //   AI 可读  ../llms.txt + ../ai/          课程正文的 Markdown 版，附来源与许可
@@ -32,7 +32,7 @@ const app = es.buildSync({
 // 课程数据先到，界面代码后执行，所以包成函数由启动脚本调用
 const appJs = `window.__ed=function(){${app}\nwindow.Editorial=E};`;
 const baseJs = es.transformSync(read("base.js"), { treeShaking: true, minify: true, charset: "utf8" }).code;
-const css = ["base.css", "site.css", "site2.css", "inside8.css", "site9.css","business.css","hub93.css","network94.css"].map((f) =&gt; es.transformSync(read(f), { loader: "css", minify: true, charset: "utf8" }).code).join("");
+const css = ["base.css", "site.css", "site2.css", "inside8.css", "site9.css","business.css","hub93.css","network94.css","labs94.css"].map((f) =&gt; es.transformSync(read(f), { loader: "css", minify: true, charset: "utf8" }).code).join("");
 
 // ---- 内容 ----
 const courses = JSON.parse(read("courses.json")), inside = JSON.parse(read("inside8.json"));
@@ -126,7 +126,7 @@ function web() {
     const zip = "web/zip/" + m.repo.split("/").pop().trim().replace(/[^\w.-]+/g, "-") + "-" + k + ".zip";
     write(zip, Buffer.from(bytes, "base64")); meta[k] = { ...m, zip }; notices[k] = copy;
   }
-  put("code", code); put("notices", notices); put("lit", inside.lit); put("rows", inside.retail.rows);
+  put("labs94", require("./labs94.json")); put("code", code); put("notices", notices); put("lit", inside.lit); put("rows", inside.retail.rows);
   const { rows, ...retail } = inside.retail;
   const covers = Object.fromEntries(Object.entries(COVERS).map(([k, id]) =&gt; [k, img(`src="${firstImage(id)}"`).match(/src="([^"]+)"$/)[1]]));
   const i8 = { ...inside, pages, meta, retail, covers };
@@ -167,6 +167,5 @@ function offline() {
     + script("window.__ART=" + JSON.stringify(media("art", true)))
     + script("window.__SHOTS=" + JSON.stringify(media("shots", true)) + ";window.__SHOTS.metwave=window.__ART[45434]")
     + script("window.__PICS=" + JSON.stringify(media("pics")))
-    + `&lt;script type="text/plain" id="zip"&gt;${gz({ ...courses, toc, catalogue, passages })}&lt;/script&gt;\n&lt;script type="text/plain" id="zip8"&gt;${gz({ ...inside, covers, projectGuides })}&lt;/script&gt;\n`
-    + script(safe(appJs)) + script(safe(baseJs)) + script(safe(es.transformSync(read("boot.js"), { minify: true, charset: "utf8" }).code)) + "&lt;/body&gt;\n&lt;/html&gt;\n";
-</pre><nav><a href="s-build.cjs-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>
+    + `&lt;script type="text/plain" id="zip"&gt;${gz({ ...courses, toc, catalogue, passages, labs94: require("./labs94.json") })}&lt;/script&gt;\n&lt;script type="text/plain" id="zip8"&gt;${gz({ ...inside, covers, projectGuides })}&lt;/script&gt;\n`
+</pre><nav><a href="s-build.cjs-p2.html">下一段</a></nav></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

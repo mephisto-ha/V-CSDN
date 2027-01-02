@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>db.5 · 索引没有被用上 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>db.5 · 索引没有被用上</h1><nav><a href="c-db.5.html">db.5　数据库设计与索引：从建表到查慢查询</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/labs/db.lab">源文件</a></nav><p>对索引列做函数运算后，查询还走索引吗？</p><pre class="">create table o(id int primary key auto_increment, at datetime, key(at));
+insert into o(at) with recursive s(n) as (select 0 union all select n+1 from s where n&lt;999) select date_add('2026-01-01', interval n hour) from s;
+analyze table o;
+explain select id from o where date(at)='2026-01-05';
+explain select id from o where at&gt;='2026-01-05' and at&lt;'2026-01-06';</pre><h2>运行记录</h2><p>MySQL 8.0.46 · 2027-01-02 · 退出码 0</p><pre class="">+-------+---------+----------+----------+
+| Table | Op      | Msg_type | Msg_text |
++-------+---------+----------+----------+
+| lab.o | analyze | status   | OK       |
++-------+---------+----------+----------+
++----+-------------+-------+------------+-------+---------------+------+---------+------+------+----------+--------------------------+
+| id | select_type | table | partitions | type  | possible_keys | key  | key_len | ref  | rows | filtered | Extra                    |
++----+-------------+-------+------------+-------+---------------+------+---------+------+------+----------+--------------------------+
+|  1 | SIMPLE      | o     | NULL       | index | NULL          | at   | 6       | NULL | 1000 |   100.00 | Using where; Using index |
++----+-------------+-------+------------+-------+---------------+------+---------+------+------+----------+--------------------------+
+Note (Code 1003): /* select#1 */ select `lab`.`o`.`id` AS `id` from `lab`.`o` where (cast(`lab`.`o`.`at` as date) = '2026-01-05')
++----+-------------+-------+------------+-------+---------------+------+---------+------+------+----------+--------------------------+
+| id | select_type | table | partitions | type  | possible_keys | key  | key_len | ref  | rows | filtered | Extra                    |
++----+-------------+-------+------------+-------+---------------+------+---------+------+------+----------+--------------------------+
+|  1 | SIMPLE      | o     | NULL       | range | at            | at   | 6       | NULL |   24 |   100.00 | Using where; Using index |
++----+-------------+-------+------------+-------+---------------+------+---------+------+------+----------+--------------------------+
+Note (Code 1003): /* select#1 */ select `lab`.`o`.`id` AS `id` from `lab`.`o` where ((`lab`.`o`.`at` &gt;= TIMESTAMP'2026-01-05 00:00:00') and (`lab`.`o`.`at` &lt; TIMESTAMP'2026-01-06 00:00:00'))</pre><p>看 rows 一列。第一种要把整个索引扫一遍，第二种只读 24 行。把运算放到右边，用范围查询。</p><p>仅限隔离的 MySQL 测试实例。复跑使用 python labs/run.py db --check --mysql 。</p></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

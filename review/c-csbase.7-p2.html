@@ -95,4 +95,4 @@ def test_longest_prefix_wins():
     table = [("0.0.0.0/0", "默认"), ("10.0.0.0/8", "A"), ("10.1.0.0/16", "B"), ("10.1.2.0/24", "C")]
     assert [subnet.longest_match(ip, table) for ip in ("10.1.2.3", "10.1.9.9", "10.9.9.9", "8.8.8.8")] == ["C", "B", "A", "默认"]
 ````
-</pre><nav><a href="c-csbase.7.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>
+</pre><nav><a href="c-csbase.7.html">上一段</a></nav></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

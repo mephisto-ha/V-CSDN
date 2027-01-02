@@ -48,4 +48,4 @@ export function Layout({ save, keep }) {
     &lt;small&gt;对比度按 WCAG 的相对亮度公式计算，取文字区域内亮度第 5 与第 95 百分位中较差的一个。它只能说明能否看清，不能代替对构图的判断。&lt;/small&gt;&lt;/div&gt;;
 }
 function Thumb({ src, dep, w, ratio }) { const r = useRef(null); useEffect(() =&gt; { const c = r.current, s = src.current; if (!s?.width) return; c.width = w * 2; c.height = w * 2 / ratio; c.getContext("2d").drawImage(s, 0, 0, c.width, c.height); }, dep); return &lt;canvas ref={r} style={{ width: w, height: w / ratio }} aria-hidden="true" /&gt;; }
-</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>
+</pre><nav></nav></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

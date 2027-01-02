@@ -4,7 +4,7 @@ header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-d
 h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
 small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
 ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
-nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>枚举的定义</h1><p>课号　rust.14　<a href="../ai/l/rust-7f175a.md">原始 Markdown</a>　<a href="../#l-rust.14">交互版课程</a></p><p>来源与许可　MIT / Apache-2.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 枚举的定义
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>枚举的定义</h1><p>课号　rust.14　<a href="../ai/l/rust-7f175a.md">原始 Markdown</a>　<a href="../#l-rust.14">交互版课程</a></p><p>来源与许可　MIT / Apache-2.0</p><p><a href="lab-rust.14.html">核对实验 · rust.14 · Option 占多少空间</a></p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 枚举的定义
 
 - 课号：rust.14
 - 网页：https://mephisto-ha.github.io/V-CSDN/#l-rust.14
@@ -284,4 +284,4 @@ error: could not compile `enums` (bin "enums") due to 1 previous error
 那么当有一个 `Option&lt;T&gt;` 的值时，如何从 `Some` 变体中取出 `T` 的值来使用它呢？`Option&lt;T&gt;` 枚举拥有大量用于各种情况的方法：你可以查看[它的文档](https://doc.rust-lang.org/std/option/enum.Option.html)。熟悉 `Option&lt;T&gt;` 的方法将对你的 Rust 之旅非常有用。
 
 总的来说，为了使用 `Option&lt;T&gt;` 值，需要编写处理每个变体的代码。你想要一些代码只当拥有 `Some(T)` 值时运行，允许这些代码使用其中的 `T`。也希望一些代码只在值为 `None` 时运行，这些代码并没有一个可用的 `T` 值。`match` 表达式就是这么一个处理枚举的控制流结构：它会根据枚举的变体运行不同的代码，这些代码可以使用匹配到的值中的数据。
-</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>
+</pre><nav></nav></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

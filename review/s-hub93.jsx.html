@@ -4,7 +4,7 @@ header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-d
 h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
 small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
 ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
-nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/hub93.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/hub93.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/hub93.jsx">原始文件</a></p><small>SHA-256　6f82e646c0dec4995227ae570b182dcdcda30038a54c7b4019695b2263efdb70</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">import {part} from './data.js'
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/hub93.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/hub93.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/hub93.jsx">原始文件</a></p><small>SHA-256　80f7a7e29b79b7287cf806d95dd5c24482cc97036809a45327383f8671e863b2</small><small>第 1 / 2 段　起始行 L1</small><nav><a href="s-hub93.jsx-p2.html">下一段</a></nav><pre class="">import {part} from './data.js'
 import {useNotes,saveNote,saveFile} from './store.js'
 import {info,ReviewPoint} from './study.jsx'
 import details from './practice93.json'
@@ -125,10 +125,14 @@ export function Lesson93({t,i,D,at}){
  {related.map(([name,j,k,steps])=&gt;&lt;details key={name}&gt;&lt;summary&gt;{name} · {steps[k][1]}&lt;/summary&gt;&lt;p&gt;{steps[k][2]}&lt;/p&gt;&lt;D to={'/now/'+j}&gt;完整流程&lt;/D&gt;　{k&gt;0&amp;&amp;&lt;D to={'/l/'+steps[k-1][0]}&gt;上一步　{steps[k-1][1]} &lt;/D&gt;}　{steps[k+1]&amp;&amp;&lt;D to={'/l/'+steps[k+1][0]}&gt;下一步　{steps[k+1][1]}&lt;/D&gt;}&lt;/details&gt;)}
  &lt;/div&gt;
 }
-export function Next93({D,at,track,stage}){
- const s=track.stages[stage]
- return &lt;&gt;&lt;Field93 at={at}/&gt;&lt;details className="compare93"&gt;&lt;summary&gt;{'阶段项目 · '+s.n.replace(/^\d+ /,'')}&lt;/summary&gt;&lt;p&gt;{s.question}&lt;/p&gt;&lt;p&gt;{s.d}。&lt;/p&gt;&lt;p&gt;核对方法　{s.accept}。&lt;/p&gt;&lt;D to={'/graph/'+at}&gt;查阅原理与关联项目&lt;/D&gt;&lt;/details&gt;&lt;/&gt;
+function Lab94({at}){
+ const [all]=useLibrary('labs94'),[open,show]=S(false),x=all?.labs[at]
+ E(()=&gt;show(false),[at])
+ if(!x)return null
+ const save=()=&gt;saveFile(at+({c:'.c',cpp:'.cpp',python:'.py',js:'.mjs',ts:'.ts',rust:'.rs',java:'.java',sh:'.sh',mysql:'.sql'})[x.lang],x.code+'\n','text/plain')
+ return &lt;section className="lab94" aria-label="核对实验"&gt;&lt;h3&gt;核对实验 · {x.title}&lt;/h3&gt;{x.lang==='mysql'&amp;&amp;&lt;p&gt;只在独立的 MySQL 测试实例中运行。请使用仓库中的 &lt;code&gt;python labs/run.py db --check --mysql&lt;/code&gt;，每次执行使用独立临时库。&lt;/p&gt;}&lt;p className="q94"&gt;{x.q}&lt;/p&gt;&lt;pre&gt;&lt;code&gt;{x.code}&lt;/code&gt;&lt;/pre&gt;
+ &lt;div className="act94"&gt;&lt;button className="btn main" aria-expanded={open} onClick={()=&gt;show(!open)}&gt;{open?'收起输出':'查看运行结果'}&lt;/button&gt;&lt;button className="link" onClick={save}&gt;下载程序&lt;/button&gt;&lt;/div&gt;
+ {open&amp;&amp;&lt;&gt;&lt;pre className="out94"&gt;{x.out||'（没有输出）'}&lt;/pre&gt;&lt;p className="why94"&gt;{x.why}&lt;/p&gt;&lt;small&gt;{x.engine} · {all.ranAt} 实际运行，退出码 {x.exit}{x.vary?' · 每次运行的数字会变':''}{x.lang!=='mysql'&amp;&amp;&lt;&gt;&lt;br/&gt;运行命令　{x.cmd}&lt;/&gt;}&lt;/small&gt;&lt;/&gt;}&lt;/section&gt;
 }
-
-export {useLibrary, Pin,find}
-</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>
+export function Next93({D,at,track,stage}){
+</pre><nav><a href="s-hub93.jsx-p2.html">下一段</a></nav></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

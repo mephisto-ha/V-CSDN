@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>java.12 · finally 会不会盖掉异常 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>java.12 · finally 会不会盖掉异常</h1><nav><a href="c-java.12.html">java.12　深入理解 Java 异常</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/labs/java.lab">源文件</a></nav><p>try 抛异常、close 也抛异常，最后看到的是哪一个？</p><pre class="">class Main {
+  static class R implements AutoCloseable { public void close() { throw new IllegalStateException("关闭失败"); } }
+  public static void main(String[] a) {
+    try { R r = new R(); try { throw new RuntimeException("扣款失败"); } finally { r.close(); } }
+    catch (Exception e) { System.out.println("finally：" + e.getMessage()); }
+    try (R r = new R()) { throw new RuntimeException("扣款失败"); }
+    catch (Exception e) { System.out.println("try-with-resources：" + e.getMessage() + "，附带 " + e.getSuppressed()[0].getMessage()); }
+  }
+}</pre><h2>运行记录</h2><p>OpenJDK 21.0.13.1 · 2027-01-02 · 退出码 0</p><pre class="">finally：关闭失败
+try-with-resources：扣款失败，附带 关闭失败</pre><p>手写 finally 时真正的原因丢了。try-with-resources 保留主异常，把关闭异常放进 suppressed。</p><pre class="">java Main.java</pre></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

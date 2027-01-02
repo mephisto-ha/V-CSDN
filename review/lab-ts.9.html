@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>ts.9 · 参数少的函数能传给参数多的吗 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>ts.9 · 参数少的函数能传给参数多的吗</h1><nav><a href="c-ts.9.html">ts.9　TypeScript 的函数类型</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/labs/ts.lab">源文件</a></nav><p>需要 (item, index) 的回调，传一个只收 item 的函数可以吗？</p><pre class="">const each = (f: (item: string, index: number) =&gt; void) =&gt; f("a", 0)
+each(item =&gt; item)
+each((item, index, extra: string) =&gt; item)
+const r = ["1", "2", "3"].map(parseInt)
+export { r }</pre><h2>运行记录</h2><p>TypeScript 6.0.3 · 2027-01-02 · 退出码 2</p><pre class="">main.ts(3,6): error TS2345: Argument of type '(item: any, index: any, extra: string) =&gt; any' is not assignable to parameter of type '(item: string, index: number) =&gt; void'.
+  Target signature provides too few arguments. Expected 3 or more, but got 2.
+main.ts(3,7): error TS7006: Parameter 'item' implicitly has an 'any' type.
+main.ts(3,13): error TS7006: Parameter 'index' implicitly has an 'any' type.</pre><p>少收参数没问题，多要参数才报错。最后一行也通过检查，但运行结果是 [1, NaN, NaN]，因为 map 会把下标当作进制传给 parseInt。</p><pre class="">tsc --noEmit --strict --target es2022 --module es2022 --lib es2022 main.ts</pre></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

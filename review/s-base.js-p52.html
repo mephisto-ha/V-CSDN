@@ -67,4 +67,4 @@ u.write("Hi")` }, { id: "i2c", n: "I2C 总线", one: "看清地址、应答和�
 i2c = I2C(0, scl=Pin(22), sda=Pin(21), freq=100_000)
 print([hex(a) for a in i2c.scan()])          # 第一步永远是扫地址
 print(i2c.readfrom_mem(0x76, 0xD0, 1))   # BMP280 的编号寄存器，应读到 0x58` }, { id: "sonar", n: "超声波测距", one: "声音的来回时间变成距离", C: C2, link: "arduino-car", code: `us = time_pulse_us(echo, 1, 30000)      # 必须给超时
-</pre><nav><a href="s-base.js-p51.html">上一段</a><a href="s-base.js-p53.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>
+</pre><nav><a href="s-base.js-p51.html">上一段</a><a href="s-base.js-p53.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.4<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>
