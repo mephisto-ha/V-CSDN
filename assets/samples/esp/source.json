@@ -1,0 +1,6 @@
+{
+  "path": "examples/peripherals/adc/oneshot_read/main/oneshot_read_main.c",
+  "tag": "v5.5.1",
+  "url": "https://github.com/espressif/esp-idf/blob/v5.5.1/examples/peripherals/adc/oneshot_read/main/oneshot_read_main.c",
+  "sha256": "1aada3340b68d84d82ee01657ff943df95bf3c5972c3779bb9eeb0416b228519"
+}
