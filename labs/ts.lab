@@ -1,0 +1,183 @@
+=== ts.1 类型错误会阻止生成代码吗
+? 有类型错误时，tsc 还会输出 JS 文件吗？
+% run tsc --target es2022 --lib es2022 main.ts; echo "退出码 $?"; ls *.js; tsc --noEmitOnError --target es2022 --lib es2022 --outDir strict main.ts >/dev/null; ls strict 2>/dev/null || echo "加 noEmitOnError 后没有输出"
+const n: number = "12"
+export { n }
+! 默认照样输出，退出码是 2。CI 只检查有没有产物是不够的，要看退出码，或打开 noEmitOnError。
+=== ts.2 类型在运行时不存在
+? 用接口标注了接口返回值，后端少给一个字段会报错吗？
+% run tsc --target es2022 --module es2022 --strict --lib es2022 main.ts; mv main.js main.mjs; node main.mjs
+interface Order { id: number; total: number }
+declare const console: { log(...a: unknown[]): void }
+const o = JSON.parse('{"id": 1}') as Order
+console.log("少了 total：", o.total, o.total * 2)
+! as 只是告诉编译器“相信我”，运行时没有检查。接口数据要在入口用 schema 校验，课内任务管理范例就是这样做的。
+=== ts.3 检查目录和检查单个文件
+? 命令行写了文件名，tsconfig.json 里的 strict 还生效吗？
+% kind sh
+echo 'const f = (x) => x; export { f }' > a.ts
+echo '{"compilerOptions":{"strict":true,"noEmit":true},"files":["a.ts"]}' > tsconfig.json
+echo "tsc -p ."; tsc -p .
+echo "tsc a.ts"; tsc --noEmit a.ts
+echo "加上 --ignoreConfig"; tsc --noEmit --ignoreConfig --strict false a.ts; echo "退出码 $?"
+! 直接写文件名时不会读取 tsconfig.json。TypeScript 6 会直接报错提醒，更早的版本是悄悄忽略，严格检查就这样丢了。构建脚本一律用 -p。
+=== ts.4 strict 关掉之后放过了什么
+? 不开 strict，可能为空的值直接取属性会报错吗？
+% run echo "strict:"; tsc --noEmit --strict --lib es2022 --target es2022 main.ts; echo "strict false:"; tsc --noEmit --strict false --lib es2022 --target es2022 main.ts && echo "没有错误"
+const find = (id: number) => [{ id: 1, name: "A" }].find(x => x.id === id)
+export const name = find(9).name
+! 关掉后这段代码一定在运行时崩溃。老项目可以先单独打开 strictNullChecks，逐个文件修。
+=== ts.5 any 会传染
+? 一个 any 参与计算后，结果还有类型检查吗？
+const a: any = "12"
+const b = a * 2
+const c = a.foo.bar
+const s: string = c
+const u: unknown = "12"
+const d = u.length
+export { b, s, d }
+! any 把检查关掉并一路传下去，前四行都不报错。unknown 会强制先判断类型，所以只有它报错。接外部数据用 unknown。
+=== ts.6 结构相同就算同一类型
+? 两个名字不同、字段相同的类型能互相赋值吗？
+type Yuan = { amount: number }
+type Fen = { amount: number }
+const y: Yuan = { amount: 1 }
+const f: Fen = y
+type Cent = number & { readonly _unit: "cent" }
+const cent = (n: number) => n as Cent
+const pay = (x: Cent) => x
+pay(cent(100)); pay(100)
+export { f }
+! TypeScript 只看结构，元和分混用不会报错。加一个不存在的标记字段做成“品牌类型”，裸数字就传不进去。
+=== ts.7 readonly 数组能拦住什么
+? 参数声明成 readonly number[]，函数里还能 sort 吗？
+const top = (a: readonly number[]) => { a.sort(); return a[0] }
+const ok = (a: readonly number[]) => [...a].sort((x, y) => x - y)[0]
+const xs = [3, 1]; top(xs); ok(xs)
+export const first: number = xs[5]
+! readonly 在编译期拦住会改原数组的方法。最后一行没有报错，越界访问默认不提醒，要另开 noUncheckedIndexedAccess。
+=== ts.8 元组的长度
+? [number, string] 能 push 第三个元素吗？
+const p: [number, string] = [1, "a"]
+p.push("b")
+p[2]
+const q: readonly [number, string] = [1, "a"]
+q.push("b")
+! push 没被拦住，读 p[2] 才报错。要固定长度，声明为 readonly 元组。
+=== ts.9 参数少的函数能传给参数多的吗
+? 需要 (item, index) 的回调，传一个只收 item 的函数可以吗？
+const each = (f: (item: string, index: number) => void) => f("a", 0)
+each(item => item)
+each((item, index, extra: string) => item)
+const r = ["1", "2", "3"].map(parseInt)
+export { r }
+! 少收参数没问题，多要参数才报错。最后一行也通过检查，但运行结果是 [1, NaN, NaN]，因为 map 会把下标当作进制传给 parseInt。
+=== ts.10 多写的字段什么时候报错
+? 直接写对象字面量和先存进变量再传，多余字段都会报错吗？
+type Opt = { retry?: number }
+const run = (o: Opt) => o
+run({ retries: 3 })
+const o = { retries: 3, retry: 1 }
+run(o)
+! 只有直接写字面量时才检查多余字段。配置项拼错名字又经过变量传递，就不会被发现。
+=== ts.11 同名 interface 会合并
+? 写了两个同名 interface，会报重复定义吗？
+interface User { id: number }
+interface User { name: string }
+const u: User = { id: 1 }
+type T = { id: number }
+type T = { name: string }
+export { u }
+! interface 自动合并，type 不行。给第三方库补字段用的就是合并，自己代码里意外重名也会因此被掩盖。
+=== ts.12 数字枚举的漏洞
+? 把 99 赋给只有 0 和 1 的枚举，会报错吗？
+enum Pay { None, Paid }
+const a: Pay = 99
+const n: number = 99
+const b: Pay = n
+enum S { A = "a" }
+const c: S = "a"
+type Status = "none" | "paid"
+const d: Status = "pay"
+export { a, b, c, d }
+! 字面量 99 现在会报错，但经过 number 变量就放行了。字符串字面量联合更严格，编译后也不产生额外代码。
+=== ts.13 private 在运行时还私有吗
+? 用 private 声明的字段，JS 里能读到吗？
+% run tsc --target es2022 --module es2022 --strict --lib es2022 main.ts; mv main.js main.mjs; node main.mjs
+declare const console: { log(...a: unknown[]): void }
+class A { private pin = 1234; #real = 5678; get() { return this.#real } }
+const a = new A()
+console.log(JSON.stringify(a), (a as any).pin, a.get())
+! private 只在编译期有效，序列化时照样输出。真正的私有用 #。密码类数据不要放进会被 JSON.stringify 的对象。
+=== ts.14 泛型约束
+? 取对象某个键的值，怎样让拼错的键名直接报错？
+const get = <T, K extends keyof T>(o: T, k: K): T[K] => o[k]
+const order = { id: 1, status: "paid" }
+const s: string = get(order, "status")
+const n: number = get(order, "status")
+get(order, "statu")
+export { s, n }
+! K 受 keyof T 约束，键名和返回类型都能推出来。泛型的价值是保留输入和输出之间的关系，只出现一次的类型参数通常没有用。
+=== ts.15 断言能不能乱写
+? "a" as number 能通过吗？绕两步呢？
+const a = "a" as number
+const b = "a" as unknown as number
+const el = { value: "1" } as { value: string; checked: boolean }
+export const x = b.toFixed(), y = el.checked.valueOf()
+! 两个类型完全不沾边才拦。经过 unknown 中转就什么都放行，运行时 b.toFixed 会崩。代码审查时可以搜索 as unknown as。
+=== ts.16 只导入类型
+? 导入的接口编译后还会留下 import 吗？
+% kind sh
+echo 'export interface A { n: number }' > lib.ts
+printf 'import { A } from "./lib"\nexport const a: A = { n: 1 }\n' > m.ts
+opt="--target es2022 --module es2022 --moduleResolution bundler --lib es2022"
+tsc $opt m.ts; echo "默认生成："; cat m.js
+tsc $opt --noEmit --verbatimModuleSyntax m.ts
+! 默认会删掉只用作类型的导入，对应模块的副作用代码也就不会执行。打开 verbatimModuleSyntax 后必须写 import type，意图清楚。
+=== ts.17 declare 不产生代码
+? declare 一个不存在的全局变量，编译能过吗，运行呢？
+% run tsc --target es2022 --module es2022 --strict --lib es2022 main.ts; echo "编译退出码 $?"; mv main.js main.mjs; node main.mjs 2>&1 | grep Error
+declare const APP_VERSION: string
+declare const console: { log(...a: unknown[]): void }
+console.log(APP_VERSION)
+! declare 只是承诺“运行时会有”。构建工具没有注入这个变量，就在运行时报错。
+=== ts.18 联合类型漏了一种情况
+? 订单状态新增一种，怎样让所有 switch 都报错提醒？
+type Status = "paid" | "refunding" | "refunded"
+const label = (s: Status): string => {
+  switch (s) {
+    case "paid": return "已支付"
+    case "refunding": return "退款中"
+    default: { const rest: never = s; return rest }
+  }
+}
+export { label }
+! 把剩下的情况赋给 never，漏了谁就报谁。加状态时编译器会列出所有要改的地方，比全局搜索可靠。
+=== ts.19 映射类型加可选
+? 只想更新部分字段，能不能从原类型推出来？
+type Order = { id: number; note: string; paid: boolean }
+type Patch = { [K in keyof Order as K extends "id" ? never : K]?: Order[K] }
+const a: Patch = { note: "加急" }
+const b: Patch = { id: 2 }
+const c: Patch = { paid: "yes" }
+export { a, b, c }
+! 源类型改了，Patch 跟着变，不用维护两份。as 子句把 id 去掉，所以更新接口不能改主键。
+=== ts.20 Omit 拼错键名
+? Omit<Order, "ids"> 键名写错了，会报错吗？
+type Order = { id: number; note: string }
+type A = Omit<Order, "ids">
+type B = Pick<Order, "ids">
+const a: A = { id: 1, note: "" }
+type StrictOmit<T, K extends keyof T> = Omit<T, K>
+type C = StrictOmit<Order, "ids">
+export type { A, B, C }; export { a }
+! Pick 会检查，Omit 不检查，拼错时等于什么都没去掉。用它过滤敏感字段时要用带约束的版本。
+=== ts.21,webdev.25 表单数据从哪里来就在哪里校验
+? FormData 取出来的值，TypeScript 认为是什么类型？
+% run tsc --noEmit --strict --target es2022 --lib es2022,dom main.ts
+const save = (title: string) => title
+const f = new FormData()
+save(f.get("title"))
+const t = f.get("title")
+if (typeof t === "string" && t.trim().length > 0 && t.length <= 100) save(t.trim())
+! get 可能返回文件或 null，所以直接传会报错。留言板范例在服务端再校验一次，因为浏览器端的限制可以绕过。

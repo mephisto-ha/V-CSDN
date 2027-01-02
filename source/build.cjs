@@ -26,7 +26,7 @@ const app = es.buildSync({
 // 课程数据先到，界面代码后执行，所以包成函数由启动脚本调用
 const appJs = `window.__ed=function(){${app}\nwindow.Editorial=E};`;
 const baseJs = es.transformSync(read("base.js"), { treeShaking: true, minify: true, charset: "utf8" }).code;
-const css = ["base.css", "site.css", "site2.css", "inside8.css", "site9.css","business.css","hub93.css","network94.css"].map((f) => es.transformSync(read(f), { loader: "css", minify: true, charset: "utf8" }).code).join("");
+const css = ["base.css", "site.css", "site2.css", "inside8.css", "site9.css","business.css","hub93.css","network94.css","labs94.css"].map((f) => es.transformSync(read(f), { loader: "css", minify: true, charset: "utf8" }).code).join("");
 
 // ---- 内容 ----
 const courses = JSON.parse(read("courses.json")), inside = JSON.parse(read("inside8.json"));
@@ -120,7 +120,7 @@ function web() {
     const zip = "web/zip/" + m.repo.split("/").pop().trim().replace(/[^\w.-]+/g, "-") + "-" + k + ".zip";
     write(zip, Buffer.from(bytes, "base64")); meta[k] = { ...m, zip }; notices[k] = copy;
   }
-  put("code", code); put("notices", notices); put("lit", inside.lit); put("rows", inside.retail.rows);
+  put("labs94", require("./labs94.json")); put("code", code); put("notices", notices); put("lit", inside.lit); put("rows", inside.retail.rows);
   const { rows, ...retail } = inside.retail;
   const covers = Object.fromEntries(Object.entries(COVERS).map(([k, id]) => [k, img(`src="${firstImage(id)}"`).match(/src="([^"]+)"$/)[1]]));
   const i8 = { ...inside, pages, meta, retail, covers };
@@ -161,7 +161,7 @@ function offline() {
     + script("window.__ART=" + JSON.stringify(media("art", true)))
     + script("window.__SHOTS=" + JSON.stringify(media("shots", true)) + ";window.__SHOTS.metwave=window.__ART[45434]")
     + script("window.__PICS=" + JSON.stringify(media("pics")))
-    + `<script type="text/plain" id="zip">${gz({ ...courses, toc, catalogue, passages })}</script>\n<script type="text/plain" id="zip8">${gz({ ...inside, covers, projectGuides })}</script>\n`
+    + `<script type="text/plain" id="zip">${gz({ ...courses, toc, catalogue, passages, labs94: require("./labs94.json") })}</script>\n<script type="text/plain" id="zip8">${gz({ ...inside, covers, projectGuides })}</script>\n`
     + script(safe(appJs)) + script(safe(baseJs)) + script(safe(es.transformSync(read("boot.js"), { minify: true, charset: "utf8" }).code)) + "</body>\n</html>\n";
   console.log("离线版 offline.html", size(write("offline.html", html)));
 }

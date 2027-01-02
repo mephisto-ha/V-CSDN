@@ -9,6 +9,7 @@ import { homedir } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import worker from '../cloud/src/worker.js'
 const root=resolve(import.meta.dirname,'..')
+const staticSite=JSON.parse(readFileSync(new URL('../source/site.json',import.meta.url),'utf8')).static
 export function database(path){
  const sql=new DatabaseSync(path)
  sql.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS local_migrations(name TEXT PRIMARY KEY)')
@@ -39,7 +40,7 @@ function asset(req,root,publicOrigin){
  const type=types[extname(file)]||'application/octet-stream'
  const h={'content-type':type+(/text|json|javascript/.test(type)?'; charset=utf-8':''),'x-content-type-options':'nosniff','cache-control':'no-cache','accept-ranges':'bytes'}
  let bytes=readFileSync(file)
- if(publicOrigin&&(rel==='llms.txt'||rel.startsWith('ai/')))bytes=Buffer.from(bytes.toString('utf8').replaceAll('http://127.0.0.1:8787/',publicOrigin+'/'))
+ if(publicOrigin&&(rel==='llms.txt'||rel.startsWith('ai/')))bytes=Buffer.from(bytes.toString('utf8').replaceAll(staticSite,publicOrigin+'/').replaceAll('http://127.0.0.1:8787/',publicOrigin+'/'))
  const m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range')||'')
  if(m){const a=+m[1],b=Math.min(m[2]?+m[2]:bytes.length-1,bytes.length-1);if(a>b)return new Response(null,{status:416});return new Response(bytes.subarray(a,b+1),{status:206,headers:{...h,'content-range':'bytes '+a+'-'+b+'/'+bytes.length}})}
  return new Response(bytes,{headers:h})

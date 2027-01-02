@@ -1,0 +1,188 @@
+=== js.2 同步代码和回调谁先执行
+? setTimeout(f, 0) 里的 f 会插到下一行前面吗？
+setTimeout(() => console.log('定时器'), 0)
+Promise.resolve().then(() => console.log('微任务'))
+console.log('同步代码')
+! 先跑完当前同步代码，再清空微任务，最后才轮到定时器。写 0 毫秒也要排队。
+=== js.3 打印对象看到的是哪一刻
+? 先 console.log 一个对象，再改它，控制台显示改前还是改后？
+const order = { status: 201 }
+console.log(JSON.stringify(order))
+const same = order
+order.status = 203
+console.log(same.status, same === order)
+! Node 立刻输出文本。浏览器控制台展开对象时读的是当前值，常让人误以为“打印的时候就已经变了”。调试时打印 JSON.stringify 或 structuredClone 的结果。
+=== js.4 自动补分号
+? return 后面换行再写对象，函数返回什么？
+function a() {
+  return
+  { ok: true }
+}
+function b() {
+  return { ok: true }
+}
+console.log(a(), b())
+! return 后换行会自动补上分号，返回 undefined。大括号和 return 写在同一行。
+=== js.5 typeof 分得清哪些类型
+? typeof null 和 typeof [] 分别是什么？
+console.log(typeof null, typeof [], typeof NaN, typeof function () {})
+console.log(Array.isArray([]), Object.prototype.toString.call(null))
+! typeof 分不出 null、数组和普通对象。判断数组用 Array.isArray，判断空值写 x === null。
+=== js.6 大整数订单号
+? 后端返回 64 位整数订单号，前端用 JSON.parse 读出来还准吗？
+console.log(JSON.parse('{"id": 9007199254740993}').id)
+console.log(Number.MAX_SAFE_INTEGER, 9007199254740992 === 9007199254740993)
+console.log(0.1 + 0.2, parseInt('08'), parseInt('12px'), Number('12px'))
+! 超过 2^53-1 的整数存不准，订单号末位会变。接口里把长整数当字符串传。
+=== js.7 字符串的长度按什么算
+? '👍'.length 是 1 还是 2？
+const s = '好👍'
+console.log(s.length, [...s].length, s.slice(0, 2))
+console.log('👨‍👩‍👧'.length, [...new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment('👨‍👩‍👧')].length)
+! length 数的是 UTF-16 单元。限制昵称长度或截断摘要时，直接 slice 会切出半个表情。按用户看到的字符数要用 Intl.Segmenter。
+=== js.8 属性顺序
+? 键是 "2"、"b"、"1"，遍历顺序是写入顺序吗？
+console.log(Object.keys({ b: 1, 2: 1, a: 1, 1: 1 }))
+console.log([...new Map([['2', 1], ['b', 1], ['1', 1]]).keys()])
+! 整数样子的键先按大小排，其余按写入顺序。用 ID 当键又需要保持顺序时，用 Map 或数组。
+=== js.9 循环里的 var
+? 三个定时器打印的是 0 1 2 还是 3 3 3？
+for (var i = 0; i < 3; i++) setTimeout(() => console.log('var', i))
+for (let j = 0; j < 3; j++) setTimeout(() => console.log('let', j))
+! var 整个函数共用一个变量，回调执行时它已经是 3。let 每轮循环都是新变量。
+=== js.10 数组的空位
+? new Array(3).map(() => 0) 得到三个 0 吗？
+console.log(new Array(3).map(() => 0))
+console.log(Array.from({ length: 3 }, () => 0))
+const a = [1, 2, 3]; a[5] = 6
+console.log(a.length, 3 in a, a)
+! map 会跳过空位。需要填充时用 Array.from 或 fill。
+=== js.11 加号两边类型不同
+? 1 + '2' 和 '3' - 1 分别是什么？
+console.log(1 + '2', '3' - 1, 1 + 2 + '3', '1' + 2 + 3)
+console.log([] + {}, +[], +{})
+const input = '10'
+console.log('表单数量加一', input + 1, Number(input) + 1)
+! 加号遇到字符串就拼接，减号总是转成数字。表单取到的值都是字符串，先转换再计算。
+=== js.12 == 和 ===
+? 0 == ''、null == 0、NaN === NaN 各是什么？
+console.log(0 == '', null == 0, null == undefined, NaN === NaN)
+console.log(['10', '9', '1'].sort(), [10, 9, 1].sort())
+console.log(Object.is(NaN, NaN), [1, NaN].includes(NaN), [1, NaN].indexOf(NaN))
+! 只用 ===，唯一常见的例外是 x == null 同时判断 null 和 undefined。sort 默认按字符串比，数字要传比较函数。
+=== js.13 默认值用 || 还是 ??
+? 用户把折扣设为 0，discount || 10 得到多少？
+const set = { discount: 0, name: '' }
+console.log(set.discount || 10, set.discount ?? 10)
+console.log(set.name || '匿名', JSON.stringify(set.name ?? '匿名'))
+! || 把 0、空字符串、false 都当成没有值。只想补 null 和 undefined 时用 ??。
+=== js.14 转成布尔和数字
+? 空数组是真还是假？Number(null) 呢？
+console.log(!![], !!'0', !!0, !!NaN)
+console.log(Number(null), Number(undefined), Number(''), Number(' 7 '))
+console.log([] == false)
+! 空数组是真值，但 [] == false 又成立，因为 == 先把两边转成数字。判断数组为空要写 arr.length === 0。
+=== js.15 try 抓不到异步错误
+? 在 try 里启动一个会失败的 Promise，catch 能抓到吗？
+process.on('unhandledRejection', e => console.log('漏到全局：', e.message))
+const fail = async () => { throw new Error('支付接口超时') }
+try { fail() } catch { console.log('抓到了') }
+try { await fail() } catch (e) { console.log('加 await 才抓到：', e.message) }
+await new Promise(r => setTimeout(r, 10))
+! 没有 await，函数立刻返回一个 Promise，try 已经结束。忘写 await 的错误会漏到全局，Node 默认会让进程退出。
+=== js.16 哪些方法会改原数组
+? sort 之后，原来的数组变了吗？
+const a = [3, 1, 2]
+const b = a.sort()
+console.log(a, a === b)
+const c = [3, 1, 2], d = c.toSorted()
+console.log(c, d)
+console.log([1, 2, 3].reduce((s, x) => s + x), (() => { try { [].reduce((s, x) => s + x) } catch (e) { return e.message } })())
+! sort、reverse、splice 直接改原数组。React 里这样做界面不会更新。toSorted 等新方法返回副本。空数组用 reduce 要给初始值。
+=== js.17 replace 只换第一处
+? 'a-b-c'.replace('-', '/') 会换几处？
+console.log('a-b-c'.replace('-', '/'), 'a-b-c'.replaceAll('-', '/'))
+console.log('价格 X 元'.replace('X', '$&100'), '价格 X 元'.replace('X', () => '$&100'))
+! 第一个参数是字符串时只换一处。第二个参数里的 $& 有特殊含义，插入用户输入时传函数。
+=== js.18 月份和时区
+? new Date('2026-03-01') 和 new Date(2026, 3, 1) 是同一天吗？
+console.log(new Date('2026-03-01').toISOString(), new Date(2026, 3, 1).toISOString())
+const t = new Date('2026-03-01T00:30:00+08:00')
+console.log(t.toISOString().slice(0, 10), t.toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' }))
+console.log(new Date(2026, 1, 31).toISOString().slice(0, 10))
+! 月份从 0 开始，只写日期的字符串按 UTC 解析。用 toISOString 截日期，北京时间早上八点之前会少一天。做日报要先定好时区。
+=== js.19 带 g 的正则会记住位置
+? 同一个正则连续 test 同一个字符串，结果会变吗？
+const re = /退款/g
+console.log(re.test('申请退款'), re.test('申请退款'), re.test('申请退款'))
+console.log('2026-03-01'.match(/(?<y>\d+)-(?<m>\d+)/).groups.m)
+console.log('<b>a</b><b>c</b>'.match(/<b>.*<\/b>/)[0], '<b>a</b><b>c</b>'.match(/<b>.*?<\/b>/)[0])
+! 带 g 的正则会保存 lastIndex，第二次从后面找，得到 false。只判断有没有，不要加 g。
+=== js.20 JSON 丢掉了什么
+? 把对象转成 JSON 再转回来，日期、undefined 和 NaN 还在吗？
+const o = { at: new Date(0), note: undefined, n: NaN, big: 1, f() {} }
+console.log(JSON.stringify(o))
+console.log(typeof JSON.parse(JSON.stringify(o)).at)
+const s = structuredClone({ at: new Date(0), note: undefined })
+console.log(s.at instanceof Date, 'note' in s)
+! 日期变成字符串，undefined 和函数直接消失，NaN 变成 null。要复制对象用 structuredClone，要传输就约定好每个字段的格式。
+=== js.21 构造函数忘写 new
+? 在模块里把构造函数当普通函数调用，会得到什么？
+function Order(id) { this.id = id }
+try { Order(1) } catch (e) { console.log(e.message) }
+class Cart { constructor() { this.n = 0 } }
+try { Cart() } catch (e) { console.log(e.message) }
+console.log(new Order(1) instanceof Order)
+! 模块默认是严格模式，this 是 undefined，所以报错。老式脚本里 this 是 window，会悄悄写成全局变量。class 在任何模式下都强制要求 new。
+=== js.22 方法赋给变量之后
+? const f = obj.show; f() 里的 this 还是 obj 吗？
+'use strict'
+const obj = { name: '商城', show() { return this?.name }, later() { return [1].map(() => this.name)[0] } }
+const f = obj.show
+console.log(obj.show(), f(), f.bind(obj)(), obj.later())
+! this 由调用方式决定，不由定义位置决定。箭头函数没有自己的 this，用外层的。事件处理函数丢失 this 就是这个原因。
+=== js.23 原型上的改动影响所有实例
+? 给 A.prototype 加方法，已经创建的实例能用吗？
+class A {}
+const old = new A()
+A.prototype.hi = function () { return 'hi' }
+console.log(old.hi(), Object.hasOwn(old, 'hi'))
+const bad = JSON.parse('{"__proto__": {"admin": true}}')
+console.log(({}).admin, Object.assign({}, bad).admin)
+! 实例通过原型链查找，所以立刻生效。合并用户传来的对象时，__proto__ 键会改掉目标的原型，这是原型污染漏洞的入口。
+=== js.24 长任务卡住定时器
+? 定时器设为 10 毫秒，主线程忙 50 毫秒，它什么时候执行？
+const t = Date.now()
+setTimeout(() => console.log('超过 50 毫秒才执行', Date.now() - t >= 50), 10)
+while (Date.now() - t < 50);
+console.log('忙完了')
+! 定时器只保证“不早于”。主线程被占住，点击和动画都会停。计算量大的工作切片执行，或放进 Worker。
+=== js.25 setInterval 会不会叠起来
+? 每 10 毫秒触发一次，处理要 25 毫秒，会漏掉一些吗？
+% vary
+let n = 0
+const s = Date.now(), id = setInterval(() => { n++; const t = Date.now(); while (Date.now() - t < 25); }, 10)
+setTimeout(() => { clearInterval(id); console.log('约 200 毫秒里本该 20 次，实际', n, '次') }, 200)
+! 浏览器和 Node 都不会补上错过的次数。做倒计时要用当前时间减开始时间，不能靠累加次数。
+=== js.26 一个失败，其他怎么办
+? Promise.all 里有一个失败，其余请求会被取消吗？
+const wait = (ms, v, bad) => new Promise((ok, no) => setTimeout(() => { console.log('完成', v); bad ? no(new Error(v)) : ok(v) }, ms))
+try { await Promise.all([wait(10, 'A', true), wait(20, 'B')]) } catch (e) { console.log('all 已返回失败', e.message) }
+await wait(30, '等一会')
+console.log((await Promise.allSettled([wait(1, 'C', true), wait(2, 'D')])).map(x => x.status))
+! B 照样跑完，只是结果被丢掉。写操作放进 Promise.all 时，要考虑一部分成功、一部分失败。需要逐个知道结果用 allSettled，需要取消用 AbortController。
+=== js.31,webdev.24 直接改 state 为什么不刷新
+? 把新待办 push 进原数组再交给 React，它认为数据变了吗？
+const state = { todos: [{ id: 1 }] }
+const mutate = s => { s.todos.push({ id: 2 }); return s }
+const pure = s => ({ ...s, todos: [...s.todos, { id: 3 }] })
+const a = mutate(state), b = pure(state)
+console.log('push 后引用不变', Object.is(a, state), '，条数', a.todos.length)
+console.log('新对象', Object.is(b, state), '，未改动的条目沿用', b.todos[0] === state.todos[0])
+! React 用 Object.is 比较新旧 state，引用相同就跳过更新。范例工程的 reducer 每次都返回新数组，测试里也检查原数组没有被改。
+=== js.32,game.20 帧率不同，跳得一样高吗
+? 每帧直接加固定速度，60 帧和 144 帧的屏幕上，角色一秒走多远？
+const g = 1800, v0 = -600
+const jump = (fps, fixed) => { let y = 0, v = v0, top = 0, t = 0; const dt = fixed ? 1 / 120 : 1 / fps; while (t < 1) { v += g * dt; y += v * dt; top = Math.min(top, y); t += dt } return (-top).toFixed(1) }
+for (const fps of [30, 60, 144]) console.log(fps + ' 帧', '每帧固定走 5 像素：', 5 * fps, '／ 按 dt 计算跳高：', jump(fps), '／ 固定步长：', jump(fps, true))
+! 乘上 dt 之后速度一致了，但跳跃高度仍随帧率变化，因为积分步长不同。物理用固定步长，画面另外按刷新率绘制。

@@ -1,0 +1,75 @@
+=== db.2 NULL 参与比较
+? note <> '加急' 会查出 note 为 NULL 的行吗？
+create table o(id int, note varchar(20)); insert into o values (1,'加急'),(2,NULL),(3,'普通');
+select id from o where note <> '加急';
+select id from o where not (note <=> '加急');
+select count(*), count(note) from o;
+! NULL 和任何值比较都得到未知，行被过滤掉。count(列) 也会跳过 NULL。用 <=> 或 IS NULL 明确处理。
+=== db.3 左连接后在 where 里过滤右表
+? 条件写在 on 里和写在 where 里，没有订单的用户还在吗？
+create table u(id int, n varchar(9)); create table o(uid int, paid int);
+insert into u values (1,'甲'),(2,'乙'); insert into o values (1,1),(1,0);
+select u.n, count(o.uid) 已付 from u left join o on o.uid=u.id where o.paid=1 group by u.n;
+select u.n, count(o.uid) 已付 from u left join o on o.uid=u.id and o.paid=1 group by u.n;
+! 右表没有匹配时是 NULL，where 把它过滤掉，左连接变成了内连接。统计类查询漏掉“零”的行，多半是这个原因。
+=== db.4 更新忘写 where
+? 打开安全更新模式后，没有带键的 update 还能执行吗？
+create table p(id int primary key, price int); insert into p values (1,100),(2,200);
+set sql_safe_updates=1;
+update p set price=0;
+update p set price=90 where id=1;
+select * from p;
+! 安全模式拦住没有使用索引条件的更新和删除。手工操作线上数据时先开它，再用事务包起来，确认影响行数后才提交。
+=== db.5 索引没有被用上
+? 对索引列做函数运算后，查询还走索引吗？
+create table o(id int primary key auto_increment, at datetime, key(at));
+insert into o(at) with recursive s(n) as (select 0 union all select n+1 from s where n<999) select date_add('2026-01-01', interval n hour) from s;
+analyze table o;
+explain select id from o where date(at)='2026-01-05';
+explain select id from o where at>='2026-01-05' and at<'2026-01-06';
+! 看 rows 一列。第一种要把整个索引扫一遍，第二种只读 24 行。把运算放到右边，用范围查询。
+=== db.7 order by 之前能用别名吗
+? select 里起的别名，在 where 里能直接用吗？
+create table o(a int, b int); insert into o values (2,3),(1,1);
+select a*b as t from o where t > 1;
+select a*b as t from o having t > 1 order by t;
+! where 在 select 之前处理，这时别名还不存在。order by 在后面，所以可以用。这里的 having 写法是 MySQL 扩展，换数据库要改成子查询。
+=== db.8 一条失败，前面的会撤销吗
+? 事务里第二条语句报错，不写 rollback 直接 commit，第一条生效吗？
+create table stock(id int primary key, n int check (n>=0)); insert into stock values (1,1),(2,0);
+begin;
+update stock set n=n+5 where id=1;
+update stock set n=n-1 where id=2;
+commit;
+select * from stock;
+! 语句失败只撤销它自己，事务还开着，commit 会把前面的改动写进去。应用代码必须在捕获异常后 rollback，Spring 的 @Transactional 默认只对运行时异常回滚。
+=== db.9 先查再改
+? 库存 5 件，甲买 2 件、乙买 1 件同时下单，先查出数量再写回，最后剩几件？
+% run mysql -e "create table lab.s(id int primary key, n int); insert into lab.s values (1,5),(2,5)"; (mysql lab -e "set @n=(select n from s where id=1); do sleep(0.6); update s set n=@n-2 where id=1")& (sleep 0.2; mysql lab -e "set @n=(select n from s where id=1); update s set n=@n-1 where id=1"); wait; mysql lab -e "update s set n=n-2 where id=2 and n>=2"; mysql lab -e "update s set n=n-1 where id=2 and n>=1"; mysql -t lab < main.sql
+select if(id=1,'先查再写回','条件更新') 写法, n 剩余 from s;
+! 第一种剩 3 件，乙的扣减被甲盖掉了，卖出 3 件却只少了 2 件。把计算和判断写进 update，再看影响行数是否为 1，litemall 的库存语句就是这种写法。
+=== db.10 联合索引的顺序
+? 索引是 (status, at)，只按 at 查能用上吗？
+create table o(id int primary key auto_increment, status int, at int, memo char(50) default '', key k(status, at));
+insert into o(status, at) with recursive s(n) as (select 0 union all select n+1 from s where n<999) select n%5, n from s;
+analyze table o;
+explain select * from o where status=1 and at>900;
+explain select * from o where at>900;
+! 联合索引先按 status 排，再按 at 排。跳过第一列就要全表扫描，看 type 是 ALL 还是 range。等值条件的列放前面，范围条件的列放后面。
+=== db.11 翻到很后面的页
+? limit 900,10 读了多少行？
+create table o(id int primary key auto_increment, memo char(50) default '');
+insert into o(memo) with recursive s(n) as (select 1 union all select n+1 from s where n<1000) select '' from s;
+flush status; select count(*) from (select id from o order by id limit 900,10) t; show status like 'Handler_read_next';
+flush status; select count(*) from (select id from o where id>900 order by id limit 10) t; show status like 'Handler_read_next';
+! 前一种从头读到第 910 行再丢掉 900 行。记住上一页最后的 id 往后取，只读 10 行。代价是不能直接跳到第 N 页。
+=== db.6,csbase.9 范式分解丢了什么
+? 把表拆成两张再连接回来，会多出不存在的行吗？
+% kind python
+R = {("张", "数据库", "李老师"), ("王", "数据库", "赵老师")}
+ab = {(s, c) for s, c, t in R}; bc = {(c, t) for s, c, t in R}; ac = {(s, t) for s, c, t in R}
+join1 = {(s, c, t) for s, c in ab for c2, t in bc if c == c2}
+print("按课程拆：", len(join1), "行，多出", sorted(join1 - R))
+join2 = {(s, c, t) for s, c in ab for s2, t in ac if s == s2}
+print("按学生拆：", join2 == R)
+! 公共列必须能决定其中一张表的全部内容，连接才不丢信息。这里课程不能决定老师，学生可以。多出来的行看上去很正常，所以更危险。

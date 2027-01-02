@@ -1,0 +1,272 @@
+=== c.1 只装了编译器还是装齐了
+? 写错一个标准库函数名，报错发生在编译阶段还是链接阶段？
+% kind sh
+% run bash main.sh 2>&1 | sed -E 's#/usr/bin/ld:.*/#ld: #; s#/tmp/cc[A-Za-z0-9]+\.o#main.o#'
+printf 'int putz(const char*);\nint main(void){ return putz("hi"); }\n' > main.c
+gcc -c main.c -o main.o && echo "编译通过，已生成 main.o"
+gcc main.o -o app; echo "链接退出码 $?"
+! 声明存在，编译就能过。函数体在库里找不到，由链接器 ld 报 undefined reference。装环境时看到这类错误，要查的是库和函数名，不是语法。
+=== c.3 编辑器显示正常，编译器读到的却是另一种编码
+? 同一行中文，按 UTF-8 和 GBK 保存，编译后的字符串一样长吗？
+% kind sh
+printf '#include <stdio.h>\n#include <string.h>\nint main(void){ printf("%%zu 字节\\n", strlen("退款")); }\n' > utf8.c
+iconv -f utf-8 -t gbk utf8.c > gbk.c
+gcc utf8.c -o a && ./a
+gcc gbk.c -o b && ./b | iconv -f gbk -t utf-8
+! 编译器按文件里的原始字节处理字符串。UTF-8 每个汉字 3 字节，GBK 2 字节。终端乱码时先看文件保存的编码，再看终端用的编码。
+=== c.4 命令失败后，后面的命令还会执行吗
+? 用分号和用 && 连接两条命令，前一条失败时结果相同吗？
+% kind sh
+false ; echo "分号：照样执行，上一条退出码是 $?"
+false && echo "&&：不会看到这一行"
+echo "最终退出码 $?"
+! 退出码 0 表示成功，其他都算失败。写构建脚本要用 && 或 set -e，否则编译失败后会接着运行上一次留下的旧程序。
+=== c.5 一份源码经过四步才变成程序
+? 去掉注释、展开宏、生成汇编、生成机器码，分别留下什么文件？
+% kind sh
+printf '#define N 3\nint main(void){ return N; } // 注释\n' > m.c
+gcc -E -P m.c | tail -1
+gcc -S -O1 m.c -o m.s && grep -E 'movl|ret' m.s
+gcc -c m.c -o m.o && gcc m.o -o m && ./m; echo "退出码 $?"
+! 预处理后宏已经变成 3，注释也没了。汇编里只剩把 3 放进返回寄存器的一条指令。main 的返回值就是进程退出码。
+=== c.6 少写一对花括号
+? if 后面缩进了两行，条件不成立时第二行会执行吗？
+#include <stdio.h>
+int main(void) {
+  int stock = 5;
+  if (stock < 0)
+    puts("库存为负");
+    puts("拒绝下单");
+  return 0;
+}
+! 缩进不影响语法，if 只管紧跟的一条语句。GCC 的 -Wmisleading-indentation 会指出来，所以 -Wall 要一直开着。
+=== c.7 没有初始化的变量
+? 局部变量没有赋值就读取，编译器会拒绝吗？
+% run gcc -std=c17 -Wall -Wextra -O1 main.c -o a.out; echo "编译退出码 $?"
+#include <stdio.h>
+int main(void) {
+  int total;
+  for (int i = 0; i < 3; i++) total += i;
+  printf("%d\n", total);
+}
+! 只有警告，程序照样生成，运行结果无法预期。CI 里加 -Werror，才能让这种代码进不了主干。
+=== c.8 自增和求值顺序
+? i = i++ + 1 的结果是多少？
+% run gcc -std=c17 -Wall main.c -o a.out; echo "编译退出码 $?"
+#include <stdio.h>
+int main(void) {
+  int i = 1;
+  i = i++ + 1;
+  printf("%d\n", i);
+}
+! 同一个变量在一个表达式里改了两次，标准没有规定结果，警告叫 -Wsequence-point。遇到这种题，答案是“未定义”，不要去背某个编译器算出的数。
+=== c.9 switch 漏写 break
+? 状态是 202，会打印几行？
+#include <stdio.h>
+int main(void) {
+  int status = 202;
+  switch (status) {
+    case 201: puts("待发货");
+    case 202: puts("申请退款");
+    case 203: puts("已退款");
+    default: puts("未知");
+  }
+}
+! 命中 202 后一路执行到底。-Wextra 里的 -Wimplicit-fallthrough 会报警。确实想连着执行时，写上 [[fallthrough]] 或注释说明。
+=== c.10 有符号和无符号比较
+? -1 < 1u 成立吗？
+#include <stdio.h>
+int main(void) {
+  int a = -1; unsigned b = 1;
+  printf("-1 < 1u 得到 %d\n", a < b);
+  printf("转换后的 -1 是 %u\n", (unsigned)a);
+  printf("int %zu 字节，最大 %d\n", sizeof(int), __INT_MAX__);
+}
+! 两边类型不同，int 先转成 unsigned，-1 变成最大值。拿有符号数和 strlen、sizeof 的结果比较时最容易踩到，-Wsign-compare 会提示。
+=== c.11 传值还是传地址
+? swap(a, b) 之后，外面的 a 和 b 换了吗？
+#include <stdio.h>
+static void bad(int a, int b) { int t = a; a = b; b = t; (void)a; (void)b; }
+static void good(int *a, int *b) { int t = *a; *a = *b; *b = t; }
+int main(void) {
+  int a = 1, b = 2;
+  bad(a, b);   printf("传值后 %d %d\n", a, b);
+  good(&a, &b); printf("传地址后 %d %d\n", a, b);
+}
+! 参数是副本，bad 换的是两个副本。要改调用者的变量，必须把地址传进去。
+=== c.12 数组传进函数后
+? 函数里对数组参数求 sizeof，得到整个数组的大小吗？
+#include <stdio.h>
+static void show(int a[10]) { printf("函数里 %zu\n", sizeof(a)); }
+int main(void) {
+  int a[10] = {0};
+  printf("定义处 %zu\n", sizeof(a));
+  show(a);
+}
+! 参数写成 int a[10]，实际类型是 int *，所以得到指针的 8 字节。长度要另外传一个参数。
+=== c.13 字符串长度和占用空间
+? char s[5] 放得下 "hello" 吗？
+#include <stdio.h>
+#include <string.h>
+int main(void) {
+  char s[] = "hello";
+  printf("strlen %zu，sizeof %zu\n", strlen(s), sizeof s);
+  char t[5];
+  int need = snprintf(t, sizeof t, "%s", "hello");
+  printf("写入 [%s]，本来需要 %d 个字符\n", t, need);
+}
+! 结尾的 \0 也要占一个字节。snprintf 不会越界，返回值是完整内容的长度，返回值大于等于缓冲区大小就说明被截断了。
+=== c.14 指针加一移动几个字节
+? int *p 加 1，地址增加 1 还是 4？
+#include <stdio.h>
+int main(void) {
+  int a[3] = {10, 20, 30}; int *p = a; char *c = (char *)a;
+  printf("int* 走了 %td 字节\n", (char *)(p + 1) - (char *)p);
+  printf("char* 走了 %td 字节\n", (c + 1) - c);
+  printf("*(p+2) = %d，p[2] = %d，2[p] = %d\n", *(p + 2), p[2], 2[p]);
+}
+! 指针加法以所指类型的大小为单位。p[2] 只是 *(p+2) 的写法，所以 2[p] 也合法。
+=== c.15 释放之后再读
+? free 之后立刻读，程序一定崩溃吗？
+% run gcc -g -fsanitize=address main.c -o a.out && (./a.out 2>&1 | grep -E 'ERROR|READ|#0|freed by' | sed -E 's/0x[0-9a-f]+/0x…/g; s/ \(BuildId.*//; s/==[0-9]+==//' | head -6)
+#include <stdio.h>
+#include <stdlib.h>
+int main(void) {
+  int *p = malloc(sizeof *p);
+  *p = 42; free(p);
+  printf("%d\n", *p);
+}
+! 不加检查时往往还能读到数，错误被掩盖。AddressSanitizer 会指出哪一行读、哪一行释放。学指针阶段请一直带着 -fsanitize=address 编译。
+=== c.16 成员顺序影响结构体大小
+? 同样三个成员，换个顺序，sizeof 会变吗？
+#include <stdio.h>
+#include <stddef.h>
+struct A { char a; int n; char b; };
+struct B { int n; char a; char b; };
+int main(void) {
+  printf("A %zu 字节，n 在偏移 %zu\n", sizeof(struct A), offsetof(struct A, n));
+  printf("B %zu 字节，n 在偏移 %zu\n", sizeof(struct B), offsetof(struct B, n));
+}
+! int 要对齐到 4 的倍数，编译器在 char 后面补了空。所以不能把结构体整块写进文件或网络，再指望另一端原样读出来。
+=== c.17 typedef 和 #define 的差别
+? 用两种办法给 int* 起名，再一行声明两个变量，类型一样吗？
+#include <stdio.h>
+#define PINT int *
+typedef int *pint;
+int main(void) {
+  PINT a, b; pint c, d;
+  printf("宏：a %zu，b %zu\n", sizeof a, sizeof b);
+  printf("typedef：c %zu，d %zu\n", sizeof c, sizeof d);
+  (void)a; (void)b; (void)c; (void)d;
+}
+! 宏只是替换文字，展开成 int *a, b，b 是普通 int。typedef 定义的是类型，两个都是指针。
+=== c.18 union 看字节序
+? 把 0x01020304 放进 union，第一个字节是 01 还是 04？
+#include <stdio.h>
+#include <stdint.h>
+int main(void) {
+  union { uint32_t n; uint8_t b[4]; } u = { .n = 0x01020304 };
+  printf("%zu 字节：%02x %02x %02x %02x\n", sizeof u, u.b[0], u.b[1], u.b[2], u.b[3]);
+}
+! x86 和常见的 ARM 配置都是小端，低位字节在前。网络协议用大端，收发整数要经过 htonl、ntohl。
+=== c.19 enum 挡不住非法值
+? 给枚举变量赋一个没有定义的数，编译器会报错吗？
+#include <stdio.h>
+enum Order { PAID = 201, REFUNDING, REFUNDED };
+int main(void) {
+  enum Order s = 999;
+  printf("REFUNDING=%d，s=%d，sizeof=%zu\n", REFUNDING, s, sizeof s);
+}
+! 一行警告都没有。C 的枚举就是整数，外部传来的状态值要自己检查是否在范围内。
+=== c.20 宏参数没有加括号
+? SQUARE(1 + 2) 等于 9 吗？
+% run gcc -w main.c -o a.out && ./a.out
+#include <stdio.h>
+#define SQUARE(x) x * x
+#define SAFE(x) ((x) * (x))
+int main(void) {
+  int i = 3;
+  printf("SQUARE %d，SAFE %d\n", SQUARE(1 + 2), SAFE(1 + 2));
+  int r = SAFE(i++);
+  printf("SAFE(i++) 之后 i=%d，结果 %d\n", i, r);
+}
+! 替换后是 1 + 2 * 1 + 2，等于 5。加括号能解决优先级，解决不了重复求值，i 被加了两次。能用函数就不用宏。
+=== c.21 scanf 读到不该读的东西
+? 输入 12abc，再读一个整数，第二次会读到什么？
+% run gcc main.c -o a.out 2>/dev/null && printf '12abc\n7\n' | ./a.out
+#include <stdio.h>
+int main(void) {
+  int a = -1, b = -1;
+  int r1 = scanf("%d", &a), r2 = scanf("%d", &b);
+  printf("第一次返回 %d，a=%d\n第二次返回 %d，b=%d\n", r1, a, r2, b);
+}
+! 第二次停在字母 a 上，返回 0，b 没有变。不检查返回值，循环读取时会死在原地。交互程序用 fgets 读整行再用 strtol 解析。
+=== c.22 写完没有关闭就被杀掉
+? 程序写了一行后异常退出，文件里有内容吗？
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+static long size(const char *f) { FILE *p = fopen(f, "rb"); fseek(p, 0, SEEK_END); long n = ftell(p); fclose(p); return n; }
+int main(void) {
+  FILE *f = fopen("log.txt", "w");
+  fprintf(f, "订单已支付\n");
+  printf("写完未刷新：%ld 字节\n", size("log.txt"));
+  fflush(f);
+  printf("fflush 之后：%ld 字节\n", size("log.txt"));
+  fclose(f); return 0;
+}
+! 内容先停在程序的缓冲区里。进程被强杀时，没有刷新的部分会丢。日志和账本类文件在关键位置要 fflush，要防断电还得 fsync。
+=== c.23 static 局部变量
+? 函数返回后，static 局部变量还在吗？
+#include <stdio.h>
+static int next(void) { static int n = 0; return ++n; }
+static int fresh(void) { int n = 0; return ++n; }
+int main(void) {
+  for (int i = 0; i < 3; i++) printf("%d %d\n", next(), fresh());
+}
+! static 变量只初始化一次，整个程序共用一份。多线程同时调用 next 会出现竞争，中断处理函数里也要小心。
+=== c.24 两个文件都定义了同一个变量
+? 把变量定义写进头文件，被两个 .c 包含，能链接成功吗？
+% kind sh
+% run bash main.sh 2>&1 | sed -E 's#/usr/bin/ld: ##; s#/tmp/cc[A-Za-z0-9]+\.o#x.o#g; s#\(\.(data|bss)\+0x[0-9a-f]+\)#(数据段)#'
+echo 'int count = 0;' > a.h
+echo '#include "a.h"
+int inc(void){ return ++count; }' > inc.c
+echo '#include "a.h"
+int inc(void); int main(void){ return inc() - 1; }' > main.c
+gcc inc.c main.c -o app; echo "退出码 $?"
+echo 'extern int count;' > a.h; echo 'int count = 0;' > count.c
+gcc inc.c main.c count.c -o app && ./app; echo "改成 extern 后退出码 $?"
+! 头文件里只放声明，定义放在一个 .c 里。这条规则和模块大小无关，两个文件就会碰到。
+=== c.25 参数里的空格和引号
+? ./app "a b" c 收到几个参数？
+% run gcc main.c -o app && ./app "a b" c && X=1 ./app
+#include <stdio.h>
+#include <stdlib.h>
+int main(int argc, char *argv[]) {
+  printf("argc=%d", argc);
+  for (int i = 1; i < argc; i++) printf(" [%s]", argv[i]);
+  printf("　X=%s\n", getenv("X") ? getenv("X") : "未设置");
+}
+! 拆分参数的是 shell，不是程序。引号里的空格会保留，引号本身不会传进来。密钥放环境变量，不要放参数，参数在 ps 里能看到。
+=== c.26 先加再检查有没有溢出
+? 先算 x + 1，再判断结果是否变小，这种溢出检查在 -O2 下还有效吗？
+% run for o in -O0 -O2; do gcc $o main.c -o a && echo "$o　$(./a)"; done; gcc -fsanitize=undefined main.c -o u && ./u 2>&1 | head -1
+#include <stdio.h>
+#include <limits.h>
+__attribute__((noinline)) static int overflowed(int x) { int y = x + 1; return y < x; }
+int main(void) { printf("发现溢出 %d\n", overflowed(INT_MAX)); return 0; }
+! 溢出是未定义行为，编译器可以假定它不发生，优化时把检查整个删掉。要在相加之前判断 x == INT_MAX，或者用 __builtin_add_overflow。“调试版正常、发布版出错”多半是这一类。
+=== c.28,hw.26 寄存器写成读改写
+? 两处代码各自修改同一个控制寄存器的不同位，中断插进来会丢掉哪一次？
+#include <stdio.h>
+#include <stdint.h>
+static volatile uint32_t CR1;
+static void isr(void) { CR1 |= 1u << 5; }              // 中断里打开接收中断 RXNEIE
+int main(void) {
+  uint32_t t = CR1;      // 主程序：读
+  isr();                 // 恰好在这里进中断
+  CR1 = t | 1u << 3;     // 主程序：改完写回 TE
+  printf("CR1=0x%02X，接收中断位 %s\n", CR1, CR1 >> 5 & 1 ? "还在" : "丢了");
+}
+! CR1 |= x 是读、改、写三步。中断落在中间，它写的位会被旧值盖掉。STM32 给 GPIO 准备了 BSRR 这种一次写入的寄存器，其他寄存器要在改写前关中断。这里在电脑上模拟了插入时刻，没有上板。

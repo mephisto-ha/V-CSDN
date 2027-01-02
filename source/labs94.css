@@ -1,0 +1,6 @@
+.lab94{margin:26px 0;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:16px 18px}
+.lab94 h3{margin:0 0 4px;font-size:17px}.lab94 .q94{font-size:16px;margin:0 0 12px;color:var(--text)}
+.lab94 pre{margin:0;padding:12px 14px;overflow-x:auto;background:#1c222b;color:#e6e9ee;font-size:13px;line-height:1.6;border-radius:3px;white-space:pre;tab-size:2}
+.lab94 pre.out94{background:var(--bg);color:var(--text);border:1px solid var(--line);margin-top:10px}
+.lab94 .act94{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px}.lab94 small{color:var(--text2);overflow-wrap:anywhere}
+.lab94 .why94{margin:12px 0 0;line-height:1.75}.rel94{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}.rel94 button{color:var(--link);text-align:left}.rel94 small{display:block;color:var(--text2);overflow-wrap:anywhere}

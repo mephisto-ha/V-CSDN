@@ -136,6 +136,6 @@ function programme(D,inside){
  const amount=sample.reduce((n,x)=>n+x[8],0)
  if(sample.length!==3108||amount!==586355600)throw Error("复算失败，请检查 Online Retail 原始金额或版本")
  const retail={rows:sample.filter(x=>[2,143,156].includes(x[0])),lines:sample.length,amount}
- return {catalogue:{nodes,edges,retail,network:require('./concepts94.cjs')(c.terms,nodes),archived:[...archived]},passages:body,checks}
+ return {catalogue:{nodes,edges,retail,network:require('./concepts94.cjs').relate(require('./concepts94.cjs')(c.terms,nodes),c.terms,body),archived:[...archived]},passages:body,checks}
 }
 module.exports=programme

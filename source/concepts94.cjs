@@ -69,3 +69,28 @@ module.exports=function concepts(terms,courses){
  }
  return {extend,links}
 }
+// 关系类型由编者在 relations94.txt 逐条标注。依据取自课文里同时出现两个名称的原句，找不到就如实留空。
+const kinds={need:['先弄懂','之后可学'],has:['包含','属于'],vs:['对照','对照'],guard:['用来约束或防止','受它约束']}
+module.exports.relate=function(net,terms,body){
+ const fs=require('node:fs'),path=require('node:path'),pick=new Map()
+ for(const line of fs.readFileSync(path.join(__dirname,'relations94.txt'),'utf8').trim().split(/\r?\n/)){
+  const [k,...pairs]=line.split(' ');for(const p of pairs){const [a,b]=p.split('>');pick.set([a,b].sort().join('/'),[k,a,b])}
+ }
+ const all=[...terms,...net.extend],by=new Map(all.map(t=>[t.id,t])),rows=[]
+ for(const [at,text] of Object.entries(body))for(const s of text.split(/[\n。！？]/)){const v=s.trim();if(v.length>11&&v.length<130&&/[\u4e00-\u9fff]/.test(v)&&!/[{}|]|https?:/.test(v))rows.push([at,v,v.toLowerCase()])}
+ const hit=new Map(),find=id=>{
+  if(!hit.has(id)){const names=[by.get(id).n,...by.get(id).al].map(x=>x.toLowerCase()).filter(x=>x.length>1)
+   hit.set(id,new Set(rows.filter(r=>names.some(n=>{const i=r[2].indexOf(n);return i>=0&&!(/^[a-z0-9]+$/.test(n)&&/[a-z0-9]/.test((r[2][i-1]||'')+(r[2][i+n.length]||'')))}))))}
+  return hit.get(id)}
+ let typed=0,cited=0
+ net.links=net.links.map(l=>{
+  if(l[2]!=='term')return l
+  const r=pick.get([l[0],l[1]].sort().join('/')),B=find(l[1])
+  const q=[...find(l[0])].filter(x=>B.has(x)).sort((a,b)=>Math.abs(a[1].length-45)-Math.abs(b[1].length-45))[0]
+  if(r)typed++;if(q)cited++
+  const [a,b]=r?[r[1],r[2]]:l
+  return [a,b,'term',r?kinds[r[0]][0]:'相关',{k:r?.[0]||'rel',back:r?kinds[r[0]][1]:'相关',...(q?{at:q[0],s:q[1]}:{})}]
+ })
+ console.log('概念连线',net.links.filter(l=>l[2]==='term').length,'条，已定类型',typed,'条，找到课文依据',cited,'条')
+ return net
+}

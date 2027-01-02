@@ -1,0 +1,289 @@
+=== java.1 一条命令运行源文件
+? 没有先执行 javac，java Main.java 能直接运行吗？
+class Main {
+  public static void main(String[] a) {
+    System.out.println("运行时版本 " + Runtime.version().feature());
+  }
+}
+! Java 11 起可以直接运行单个源文件，编译结果放在内存里。正式项目仍然用 Maven 或 Gradle 构建，因为要管理依赖和版本。
+=== java.4 依赖范围写错
+? 编译时有、运行时没有的类，会在哪一步报错？
+% kind sh
+mkdir lib && cat > lib/Pay.java <<'X'
+public class Pay { public static String go() { return "ok"; } }
+X
+javac -d lib lib/Pay.java
+echo 'public class App { public static void main(String[] a) { System.out.println(Pay.go()); } }' > App.java
+javac -cp lib App.java && echo "编译通过"
+java -cp . App 2>&1 | head -2
+java -cp .:lib App
+! 编译通过不代表能运行。Maven 里把依赖误写成 provided，就是这个结果：NoClassDefFoundError。用 mvn dependency:tree 查版本和范围。
+=== java.5 main 之前谁先执行
+? 静态块、构造函数、main，谁先打印？
+class Main {
+  static { System.out.println("静态块"); }
+  Main() { System.out.println("构造函数"); }
+  public static void main(String[] a) { System.out.println("main"); new Main(); }
+}
+! 类加载时先执行静态块。静态块里抛异常，报的是 ExceptionInInitializerError，真正原因在 Caused by 里。
+=== java.6 Integer 比较
+? Integer 127 和 127 用 == 相等，128 呢？
+class Main {
+  public static void main(String[] a) {
+    Integer x = 127, y = 127, m = 128, n = 128;
+    System.out.println((x == y) + " " + (m == n) + " " + m.equals(n));
+    System.out.println(0.1 + 0.2 + " " + new java.math.BigDecimal("0.10").equals(new java.math.BigDecimal("0.1")));
+  }
+}
+! -128 到 127 有缓存，超出就是两个对象。包装类型一律用 equals。BigDecimal 的 equals 还会比较小数位数，比较金额用 compareTo，课内退款代码第 108 行就是这样写的。
+=== java.7 switch 漏掉一种枚举
+? 新写法的 switch 少写一个枚举值，能编译吗？
+% run javac Main.java
+class Main {
+  enum S { PAID, REFUNDING, REFUNDED }
+  static String label(S s) {
+    return switch (s) { case PAID -> "已支付"; case REFUNDING -> "退款中"; };
+  }
+}
+! 作为表达式使用时必须覆盖所有值。旧写法的 switch 语句不会提醒，还可能漏写 break。
+=== java.8 数组的拷贝
+? int[] b = a 之后改 b，a 会变吗？
+import java.util.*;
+class Main {
+  public static void main(String[] x) {
+    int[] a = {1, 2}, b = a, c = a.clone();
+    b[0] = 9;
+    System.out.println(Arrays.toString(a) + " " + Arrays.toString(c));
+    Object[] o = new String[1];
+    try { o[0] = 1; } catch (ArrayStoreException e) { System.out.println(e); }
+  }
+}
+! 数组是引用，赋值不复制。数组还允许把 String[] 当 Object[] 用，类型错误拖到运行时才暴露，集合的泛型没有这个问题。
+=== java.9 参数传的是什么
+? 在方法里给 list 参数重新 new 一个，外面的会变吗？
+import java.util.*;
+class Main {
+  static void f(List<Integer> l) { l.add(1); l = new ArrayList<>(); l.add(2); }
+  public static void main(String[] a) {
+    List<Integer> l = new ArrayList<>(); f(l); System.out.println(l);
+  }
+}
+! Java 只有值传递，传的是引用的副本。通过它改对象有效，让它指向别的对象只影响方法内部。
+=== java.10 循环里拼接字符串
+? 拼接五万次，+ 和 StringBuilder 分别分配多少内存？
+% vary
+class Main {
+  static final com.sun.management.ThreadMXBean T = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+  public static void main(String[] a) {
+    long s = T.getCurrentThreadAllocatedBytes(); String x = "";
+    for (int i = 0; i < 50000; i++) x += "a";
+    long m = T.getCurrentThreadAllocatedBytes(); StringBuilder b = new StringBuilder();
+    for (int i = 0; i < 50000; i++) b.append("a");
+    long e = T.getCurrentThreadAllocatedBytes();
+    System.out.printf("+ 分配 %d MB，StringBuilder 分配 %d KB%n", (m - s) >> 20, (e - m) >> 10);
+    String p = "ab", q = new String("ab"); System.out.println((p == q) + " " + (p == q.intern()));
+  }
+}
+! 每次 + 都复制整个旧字符串，总量按平方增长。一行之内的拼接编译器已经优化，循环里才需要 StringBuilder。
+=== java.11 父类构造时调用了子类方法
+? 父类构造函数里调用被重写的方法，子类字段有值吗？
+class Main {
+  static class Base { Base() { show(); } void show() {} }
+  static class Child extends Base { String name = "商城"; @Override void show() { System.out.println("name=" + name); } }
+  public static void main(String[] a) { new Child().show(); }
+}
+! 先打印 null。父类构造时子类字段还没有赋值。构造函数里不要调用可以被重写的方法。
+=== java.12 finally 会不会盖掉异常
+? try 抛异常、close 也抛异常，最后看到的是哪一个？
+class Main {
+  static class R implements AutoCloseable { public void close() { throw new IllegalStateException("关闭失败"); } }
+  public static void main(String[] a) {
+    try { R r = new R(); try { throw new RuntimeException("扣款失败"); } finally { r.close(); } }
+    catch (Exception e) { System.out.println("finally：" + e.getMessage()); }
+    try (R r = new R()) { throw new RuntimeException("扣款失败"); }
+    catch (Exception e) { System.out.println("try-with-resources：" + e.getMessage() + "，附带 " + e.getSuppressed()[0].getMessage()); }
+  }
+}
+! 手写 finally 时真正的原因丢了。try-with-resources 保留主异常，把关闭异常放进 suppressed。
+=== java.13 用 ordinal 存数据库
+? 在枚举中间插入一个值，旧数据的含义会变吗？
+class Main {
+  enum V1 { PAID, REFUNDED }
+  enum V2 { PAID, REFUNDING, REFUNDED }
+  public static void main(String[] a) {
+    int saved = V1.REFUNDED.ordinal();
+    System.out.println("存的是 " + saved + "，新版本读成 " + V2.values()[saved]);
+    System.out.println(V2.valueOf("REFUNDED"));
+  }
+}
+! 已退款的老订单变成退款中。数据库里存名字或自己定义的编号，litemall 用的是 201、202、203 这样的显式编号。
+=== java.14 List<Object> 收得下 List<String> 吗
+? 类型擦除之后，运行时还能区分两种 List 吗？
+% run javac Main.java 2>&1 | grep -E 'error|错误' ; sed -i '/不通过/d' Main.java; java Main.java
+import java.util.*;
+class Main {
+  static int size(List<?> l) { return l.size(); }
+  public static void main(String[] a) {
+    List<String> s = new ArrayList<>(List.of("x"));
+    List<Object> o = s; // 不通过
+    System.out.println(size(s) + " " + (s.getClass() == new ArrayList<Integer>().getClass()));
+  }
+}
+! 泛型不允许这种赋值，只读时用 List<?>。编译后类型参数被擦掉，所以运行时两个 ArrayList 是同一个类，也不能写 instanceof List<String>。
+=== java.15 动态代理拦不住自己调自己
+? 代理了 pay 方法，对象内部用 this.pay() 调用时，代理会生效吗？
+import java.lang.reflect.*;
+class Main {
+  interface S { void pay(); void batch(); }
+  static class Impl implements S { public void pay() { System.out.println("  pay"); } public void batch() { this.pay(); } }
+  public static void main(String[] a) {
+    S real = new Impl();
+    S p = (S) Proxy.newProxyInstance(Main.class.getClassLoader(), new Class[]{S.class}, (o, m, args) -> { System.out.println("开启事务 " + m.getName()); return m.invoke(real, args); });
+    p.pay(); p.batch();
+  }
+}
+! batch 里的 pay 没有开启事务。Spring 的 @Transactional 默认靠代理实现，同一个类内部调用会失效，就是这个原因。
+=== java.16 注解自己会做事吗
+? 写了 @Max(10) 却没有代码读取它，传 99 会被拦住吗？
+import java.lang.annotation.*;
+class Main {
+  @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.PARAMETER) @interface Max { int value(); }
+  @Retention(RetentionPolicy.SOURCE) @interface Note {}
+  @Note static void buy(@Max(10) int n) { System.out.println("买了 " + n + " 件"); }
+  public static void main(String[] a) throws Exception {
+    buy(99);
+    var m = Main.class.getDeclaredMethod("buy", int.class);
+    System.out.println("运行时能读到：" + ((Max) m.getParameterAnnotations()[0][0]).value() + "，Note 剩 " + m.getAnnotations().length + " 个");
+  }
+}
+! 注解只是标记，要有框架去读才起作用。在没有交给 Spring 管理的对象上写 @Valid，等于没写。
+=== java.17 List.of 能改吗
+? List.of 和 Arrays.asList 得到的列表，能 add 吗，能 set 吗？
+import java.util.*;
+class Main {
+  static String t(Runnable r) { try { r.run(); return "可以"; } catch (Exception e) { return e.getClass().getSimpleName(); } }
+  public static void main(String[] a) {
+    List<Integer> x = List.of(1, 2), y = Arrays.asList(1, 2);
+    System.out.println("List.of add " + t(() -> x.add(3)) + "，set " + t(() -> x.set(0, 9)));
+    System.out.println("asList  add " + t(() -> y.add(3)) + "，set " + t(() -> y.set(0, 9)));
+    System.out.println("List.of(null) " + t(() -> List.of((Object) null)));
+  }
+}
+! 前者完全不可变，后者长度固定但能改元素。需要增删时包一层 new ArrayList<>(...)。
+=== java.18 遍历时删除
+? 在 for-each 里 remove，一定会抛异常吗？
+import java.util.*;
+class Main {
+  static String del(String t) {
+    List<String> l = new ArrayList<>(List.of("a", "b", "c"));
+    try { for (String s : l) if (s.equals(t)) l.remove(s); return l.toString(); } catch (ConcurrentModificationException e) { return "ConcurrentModificationException"; }
+  }
+  public static void main(String[] a) {
+    System.out.println("删 a：" + del("a") + "\n删 b：" + del("b"));
+    List<String> l = new ArrayList<>(List.of("a", "b", "c")); l.removeIf("b"::equals); System.out.println("removeIf：" + l);
+  }
+}
+! 删倒数第二个元素时恰好不报错，还会漏掉最后一个没有检查。测试碰巧通过不代表写对了，用 removeIf。
+=== java.19 只重写 equals
+? 两个内容相同的键，HashMap 里能互相查到吗？
+import java.util.*;
+class Main {
+  static class K { final int id; K(int i) { id = i; } @Override public boolean equals(Object o) { return o instanceof K k && k.id == id; } }
+  record R(int id) {}
+  public static void main(String[] a) {
+    Map<Object, String> m = new HashMap<>();
+    m.put(new K(1), "x"); m.put(new R(1), "y");
+    System.out.println(new K(1).equals(new K(1)) + " " + m.get(new K(1)) + " " + m.get(new R(1)));
+  }
+}
+! equals 相等但 hashCode 不同，落进不同的桶，查不到。两个方法要一起重写，record 会自动生成。
+=== java.20 流能用两次吗
+? 没有终止操作时，map 里的代码会执行吗？
+import java.util.stream.*;
+class Main {
+  public static void main(String[] a) {
+    Stream<Integer> s = Stream.of(1, 2).map(x -> { System.out.println("处理 " + x); return x; });
+    System.out.println("还没有执行");
+    s.forEach(x -> {});
+    try { s.count(); } catch (IllegalStateException e) { System.out.println("第二次：" + e.getMessage()); }
+    System.out.println(Stream.of(1, 2, 3).peek(x -> System.out.print("?")).count());
+  }
+}
+! 中间操作是惰性的，流也只能用一次。最后一行 count 能直接算出数量，peek 一次都没执行，所以不要在 peek 里写业务逻辑。
+=== java.21 读文本时的编码
+? 用 ISO-8859-1 读 UTF-8 的中文，字符数变成多少？
+import java.nio.file.*;
+import java.nio.charset.*;
+class Main {
+  public static void main(String[] a) throws Exception {
+    Path p = Path.of("a.txt"); Files.writeString(p, "退款\n订单");
+    System.out.println(Files.readString(p).length() + " " + Files.readString(p, StandardCharsets.ISO_8859_1).length());
+    try { Files.write(p, "退款".getBytes("GBK")); Files.readString(p); } catch (MalformedInputException e) { System.out.println(e); }
+  }
+}
+! Files.readString 默认 UTF-8，遇到非法字节直接报错。new FileReader 在 Java 18 之前用系统默认编码，Windows 和 Linux 结果不同。
+=== java.22 count++ 是原子的吗
+? 两个线程各加 20 万次，结果是 40 万吗？
+% vary
+import java.util.concurrent.atomic.*;
+class Main {
+  static int n; static final AtomicInteger m = new AtomicInteger();
+  public static void main(String[] a) throws Exception {
+    Runnable r = () -> { for (int i = 0; i < 200000; i++) { int t = n; if (i % 1000 == 0) Thread.yield(); n = t + 1; m.incrementAndGet(); } };
+    Thread x = new Thread(r), y = new Thread(r); x.start(); y.start(); x.join(); y.join();
+    System.out.println("普通变量 " + n + "，AtomicInteger " + m);
+  }
+}
+! 读、加、写是三步，中间可能切到另一个线程。程序里加了 yield 让切换更容易发生。每次结果不同，所以这类错误很难靠测试稳定复现。
+=== java.23 volatile 保证了什么
+? 主线程改了标志位，没有 volatile 的循环一定能停下来吗？
+class Main {
+  static volatile boolean stop;
+  public static void main(String[] a) throws Exception {
+    Thread t = new Thread(() -> { long i = 0; while (!stop) i++; System.out.println("看到了修改，退出"); });
+    t.start(); Thread.sleep(50); stop = true; t.join(2000);
+    System.out.println("线程仍在运行：" + t.isAlive());
+    Thread w = new Thread(() -> { try { Thread.sleep(9999); } catch (InterruptedException e) { System.out.println("被中断，标志位已清除 " + Thread.currentThread().isInterrupted()); } });
+    w.start(); w.interrupt(); w.join();
+  }
+}
+! volatile 保证看得见，不保证 count++ 的原子性。捕获 InterruptedException 后标志位会清掉，外层还要用的话要重新 interrupt。
+=== java.24 线程池什么时候才加线程
+? 核心 1、最大 3、队列 2，连续提交 6 个任务会怎样？
+import java.util.concurrent.*;
+class Main {
+  public static void main(String[] a) throws Exception {
+    var gate = new CountDownLatch(1);
+    var p = new ThreadPoolExecutor(1, 3, 1, TimeUnit.SECONDS, new ArrayBlockingQueue<>(2));
+    for (int i = 1; i <= 6; i++) try { p.execute(() -> { try { gate.await(); } catch (InterruptedException e) {} }); System.out.println("第 " + i + " 个：线程 " + p.getPoolSize() + "，排队 " + p.getQueue().size()); }
+      catch (RejectedExecutionException e) { System.out.println("第 " + i + " 个：被拒绝"); }
+    gate.countDown(); p.shutdown();
+  }
+}
+! 先占核心线程，再排队，队列满了才扩到最大，最后拒绝。Executors.newFixedThreadPool 的队列没有上限，任务堆积时先耗尽内存。
+=== java.25 内存不够时报哪种错
+? 栈溢出和堆溢出分别是什么异常？
+% run java -Xmx16m -Xss256k Main.java 2>&1 | head -4
+import java.util.*;
+class Main {
+  static int d; static void f() { d++; f(); }
+  public static void main(String[] a) {
+    try { f(); } catch (StackOverflowError e) { System.out.println("StackOverflowError，深度上千 " + (d > 1000)); }
+    List<byte[]> l = new ArrayList<>();
+    try { while (true) l.add(new byte[1 << 20]); } catch (OutOfMemoryError e) { int n = l.size(); l = null; System.out.println("OutOfMemoryError，放进 " + (n < 16 ? "不到 16" : "16") + " 个 1 MB 的块：" + e.getMessage()); }
+  }
+}
+! 递归没有出口是栈的问题，调大堆没有用。堆溢出先留下堆转储再看谁占着对象：-XX:+HeapDumpOnOutOfMemoryError。
+=== java.26 弱引用什么时候消失
+? 只剩弱引用的对象，垃圾收集后还在吗？
+import java.lang.ref.*;
+class Main {
+  public static void main(String[] a) throws Exception {
+    Object strong = new Object();
+    var w1 = new WeakReference<>(strong); var w2 = new WeakReference<>(new Object()); var s = new SoftReference<>(new Object());
+    System.gc(); Thread.sleep(50);
+    System.out.println("有强引用 " + (w1.get() != null) + "，只有弱引用 " + (w2.get() != null) + "，软引用 " + (s.get() != null));
+    Reference.reachabilityFence(strong);
+  }
+}
+! 判断能否回收，看从 GC Roots 出发能不能走到，和对象互相引用无关。ThreadLocal 用完要 remove，因为线程池里的线程一直活着，值不会被回收。

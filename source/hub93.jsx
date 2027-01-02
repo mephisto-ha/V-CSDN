@@ -119,9 +119,18 @@ export function Lesson93({t,i,D,at}){
  {related.map(([name,j,k,steps])=><details key={name}><summary>{name} · {steps[k][1]}</summary><p>{steps[k][2]}</p><D to={'/now/'+j}>完整流程</D>　{k>0&&<D to={'/l/'+steps[k-1][0]}>上一步　{steps[k-1][1]} </D>}　{steps[k+1]&&<D to={'/l/'+steps[k+1][0]}>下一步　{steps[k+1][1]}</D>}</details>)}
  </div>
 }
+function Lab94({at}){
+ const [all]=useLibrary('labs94'),[open,show]=S(false),x=all?.labs[at]
+ E(()=>show(false),[at])
+ if(!x)return null
+ const save=()=>saveFile(at+({c:'.c',cpp:'.cpp',python:'.py',js:'.mjs',ts:'.ts',rust:'.rs',java:'.java',sh:'.sh',mysql:'.sql'})[x.lang],x.code+'\n','text/plain')
+ return <section className="lab94" aria-label="核对实验"><h3>核对实验 · {x.title}</h3>{x.lang==='mysql'&&<p>只在独立的 MySQL 测试实例中运行。请使用仓库中的 <code>python labs/run.py db --check --mysql</code>，每次执行使用独立临时库。</p>}<p className="q94">{x.q}</p><pre><code>{x.code}</code></pre>
+ <div className="act94"><button className="btn main" aria-expanded={open} onClick={()=>show(!open)}>{open?'收起输出':'查看运行结果'}</button><button className="link" onClick={save}>下载程序</button></div>
+ {open&&<><pre className="out94">{x.out||'（没有输出）'}</pre><p className="why94">{x.why}</p><small>{x.engine} · {all.ranAt} 实际运行，退出码 {x.exit}{x.vary?' · 每次运行的数字会变':''}{x.lang!=='mysql'&&<><br/>运行命令　{x.cmd}</>}</small></>}</section>
+}
 export function Next93({D,at,track,stage}){
  const s=track.stages[stage]
- return <><Field93 at={at}/><details className="compare93"><summary>{'阶段项目 · '+s.n.replace(/^\d+ /,'')}</summary><p>{s.question}</p><p>{s.d}。</p><p>核对方法　{s.accept}。</p><D to={'/graph/'+at}>查阅原理与关联项目</D></details></>
+ return <><Lab94 at={at}/><Field93 at={at}/><details className="compare93"><summary>{'阶段项目 · '+s.n.replace(/^\d+ /,'')}</summary><p>{s.question}</p><p>{s.d}。</p><p>核对方法　{s.accept}。</p><D to={'/graph/'+at}>查阅原理与关联项目</D></details></>
 }
 
 export {useLibrary, Pin,find}

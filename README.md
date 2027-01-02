@@ -1,4 +1,8 @@
-# V-CSDN 9.3.1
+# V-CSDN 9.4
+
+[9.4 更新说明](UPGRADE-9.4.md) · [实验与课程阅读](https://mephisto-ha.github.io/V-CSDN/review/) · [实验运行器](labs/run.py)
+
+210 个课位附带程序、执行环境与输出记录。数据库实验仅限隔离的 MySQL 测试实例。网页展示已有记录，不会连接读者的数据库。
 
 [在线使用](https://mephisto-ha.github.io/V-CSDN/) · [课程](https://mephisto-ha.github.io/V-CSDN/#learn) · [知识库](https://mephisto-ha.github.io/V-CSDN/#kb-curated) · [知识网络](https://mephisto-ha.github.io/V-CSDN/#graph) · [源码导读](CODEMAP.md) · [审阅指南](REVIEW.md)
 

@@ -1,0 +1,178 @@
+=== cpp.1 忘了返回值
+? main 不写 return，和普通函数不写 return，后果一样吗？
+% run g++ -std=c++20 -Wall main.cpp -o a.out; echo "编译退出码 $?"
+#include <iostream>
+int price() { std::cout << "计算\n"; }
+int main() { std::cout << "main 可以省略 return\n"; }
+! 标准只给 main 开了例外，省略就返回 0。其他函数漏掉返回值是未定义行为，编译器只给警告。
+=== cpp.3 cin 读数字后接 getline
+? 先 cin >> n 再 getline，能读到下一行的名字吗？
+% run g++ main.cpp -o a.out && printf '3\n张三\n' | ./a.out
+#include <iostream>
+#include <string>
+using namespace std;
+int main() {
+  int n; string name;
+  cin >> n; getline(cin, name);
+  cout << "读到 [" << name << "]\n";
+  getline(cin, name); cout << "再读一次 [" << name << "]\n";
+}
+! cin >> 把换行留在缓冲区，第一次 getline 读到的是空行。中间加 cin.ignore 或者统一按行读。
+=== cpp.4 内层变量盖住外层
+? 循环里的 int sum 改的是外面的 sum 吗？
+% run g++ -Wall -Wshadow main.cpp -o a.out && ./a.out
+#include <iostream>
+int main() {
+  int sum = 0;
+  for (int i = 1; i <= 3; i++) { int sum = 0; sum += i; }
+  std::cout << sum << "\n";
+}
+! 里面又声明了一个新的 sum，外面的没有动。-Wall 不包含 -Wshadow，要单独打开。
+=== cpp.5 负数取余
+? -7 % 3 等于 2 还是 -1？
+#include <iostream>
+int main() {
+  std::cout << -7 / 3 << " " << -7 % 3 << "\n";
+  int n = -1, size = 8;
+  std::cout << "环形下标 " << ((n % size) + size) % size << "\n";
+}
+! C++ 的除法向零取整，余数跟被除数同号。Python 得到的是 2。做环形缓冲或日期计算时要先补一个周期。
+=== cpp.6 浮点数直接比较
+? 0.1 + 0.2 == 0.3 成立吗？
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+int main() {
+  double a = 0.1 + 0.2;
+  std::cout << std::boolalpha << (a == 0.3) << " " << std::setprecision(17) << a << "\n";
+  std::cout << (std::abs(a - 0.3) < 1e-9) << "\n";
+}
+! 二进制存不下 0.1。金额用整数分表示，测量值比较差的绝对值。
+=== cpp.7 倒着循环时用了无符号
+? size_t i 从 2 减到 0，循环 i >= 0 什么时候结束？
+#include <iostream>
+int main() {
+  int shown = 0;
+  for (size_t i = 2; i >= 0; i--) {
+    std::cout << i << "\n";
+    if (++shown == 5) { std::cout << "没有停，手动退出\n"; break; }
+  }
+}
+! 无符号数永远大于等于 0，减过头变成最大值。写成 for (size_t i = n; i-- > 0;)，或者用有符号下标。
+=== cpp.8 越界访问会报错吗
+? v[3] 和 v.at(3) 在长度为 3 的 vector 上表现一样吗？
+#include <iostream>
+#include <vector>
+#include <stdexcept>
+int main() {
+  std::vector<int> v{1, 2, 3};
+  try { std::cout << v.at(3); } catch (const std::out_of_range& e) { std::cout << "at 抛出异常：" << e.what() << "\n"; }
+  std::cout << "size " << v.size() << "，v[3] 不检查，读到什么都不奇怪\n";
+}
+! 方括号为了速度不查边界。调试时加 -D_GLIBCXX_ASSERTIONS，方括号也会检查。
+=== cpp.10 二级指针改的是谁
+? 函数里给指针参数重新赋值，外面的指针会变吗？
+#include <iostream>
+int g = 7;
+void a(int* p) { p = &g; }
+void b(int** p) { *p = &g; }
+void c(int*& p) { p = nullptr; }
+int main() {
+  int x = 1; int* p = &x;
+  a(p); std::cout << *p << "\n";
+  b(&p); std::cout << *p << "\n";
+  c(p); std::cout << (p == nullptr) << "\n";
+}
+! 指针本身也按值传递。要改指针指向，传指针的地址或指针的引用。
+=== cpp.11 重载选中了哪一个
+? f(0) 和 f(nullptr) 调用的是同一个函数吗？
+#include <iostream>
+void f(int) { std::cout << "int\n"; }
+void f(const char*) { std::cout << "指针\n"; }
+void f(double) { std::cout << "double\n"; }
+int main() { f(0); f(nullptr); f('a'); f(1.0f); }
+! 0 首先是整数。char 提升为 int，float 提升为 double，都优先于转换。表示空指针一律写 nullptr。
+=== cpp.13 引用绑定到临时值
+? 返回局部变量的引用，编译器拦得住吗？
+% run g++ -Wall main.cpp -o a.out; echo "编译退出码 $?"
+#include <string>
+const std::string& name() { std::string s = "V"; return s; }
+int main() { return name().size() == 1 ? 0 : 1; }
+! 只有警告。函数结束后 s 已经销毁，引用指向失效的内存。返回值直接按值返回，编译器会省掉拷贝。
+=== cpp.14 基类析构函数没有写 virtual
+? 用基类指针 delete 子类对象，子类的资源释放了吗？
+% run g++ -w main.cpp -o a.out && ./a.out
+#include <iostream>
+struct Base { ~Base() { std::cout << "~Base\n"; } };
+struct Conn : Base { ~Conn() { std::cout << "关闭连接\n"; } };
+struct VBase { virtual ~VBase() { std::cout << "~VBase\n"; } };
+struct VConn : VBase { ~VConn() override { std::cout << "关闭连接\n"; } };
+int main() { Base* a = new Conn; delete a; VBase* b = new VConn; delete b; }
+! 第一种没有调用子类析构，连接泄漏。会被继承的类，析构函数要写 virtual。
+=== cpp.16 const 修饰的是谁
+? const int* p 能不能改指向，能不能改内容？
+% run g++ main.cpp -o a.out 2>&1 | grep -E 'error'
+int main() {
+  int x = 1, y = 2;
+  const int* p = &x; p = &y; *p = 3;
+  int* const q = &x; *q = 3; q = &y;
+}
+! 从右往左读。const int* 内容只读，int* const 指向固定。两条报错正好各对应一种。
+=== cpp.18 Lambda 按引用捕获
+? 函数返回后，再调用里面捕获了局部变量的 lambda，结果可靠吗？
+% run g++ -g -fsanitize=address -std=c++20 main.cpp -o a.out && ASAN_OPTIONS=detect_stack_use_after_return=1 ./a.out 2>&1 | grep -E 'ERROR|值捕获|#0' | sed -E 's/0x[0-9a-f]+/0x…/g; s/==[0-9]+==//; s/ on address.*//' | head -3
+#include <functional>
+#include <iostream>
+std::function<int()> ref() { int n = 7; return [&] { return n; }; }
+std::function<int()> val() { int n = 7; return [n] { return n; }; }
+int main() { std::cout << "值捕获 " << val()() << std::endl; std::cout << ref()() << "\n"; }
+! [&] 只记住地址，函数返回后变量没了。回调、线程、定时器里的 lambda 要按值捕获。
+=== cpp.19 auto 去掉了什么
+? auto x = ref 得到的是引用还是副本？
+#include <iostream>
+#include <vector>
+int main() {
+  std::vector<int> v{1, 2, 3};
+  for (auto x : v) x *= 10;
+  std::cout << v[0] << v[1] << v[2] << "\n";
+  for (auto& x : v) x *= 10;
+  std::cout << v[0] << " " << v[1] << " " << v[2] << "\n";
+}
+! auto 会丢掉引用和顶层 const，第一段改的是副本。要原地修改写 auto&，只读遍历大对象写 const auto&。
+=== cpp.20 移动之后原对象还能用吗
+? std::move(a) 之后，a 变成什么？
+#include <iostream>
+#include <string>
+#include <utility>
+int main() {
+  std::string a(32, 'x'); const char* p = a.data();
+  std::string b = std::move(a);
+  std::cout << "b 沿用同一块内存 " << (b.data() == p) << "，a 的长度 " << a.size() << "\n";
+  const std::string c(32, 'y'); std::string d = std::move(c);
+  std::cout << "const 对象移动后长度仍为 " << c.size() << "，实际发生了拷贝\n";
+}
+! move 只是改变类型，真正搬走的是移动构造函数。const 对象搬不动，会悄悄退回拷贝。
+=== cpp.21 开优化能快多少
+? 同一个求和循环，-O0 和 -O2 生成的指令数差多少？
+% kind sh
+cat > s.cpp <<'X'
+int sum(const int* a, int n){ int s = 0; for (int i = 0; i < n; i++) s += a[i]; return s; }
+int ten(){ int s = 0; for (int i = 1; i <= 10; i++) s += i; return s; }
+X
+for o in -O0 -O2; do g++ $o -S s.cpp -o s.s; echo "$o 全部指令 $(grep -cE '^\s+[a-z]' s.s) 条，ten() $(sed -n '/_Z3tenv:/,/\.size/p' s.s | grep -cE '^\s+(mov|add|cmp|j|push|pop|ret|sub|lea)') 条"; done
+sed -n '/_Z3tenv:/,/\.size/p' s.s | grep -E 'movl|ret'
+! -O2 直接把 1 加到 10 算成常数 55。测性能时如果结果没有被使用，整段循环都可能被删掉，量出来的是空气。
+=== cpp.22,hw.25 超声波读数直接拿来控制
+? 偶尔一个回波丢失返回 0，小车会怎样？
+#include <iostream>
+#include <algorithm>
+#include <array>
+int median(std::array<int,3> a) { std::sort(a.begin(), a.end()); return a[1]; }
+int main() {
+  int d[] = {60, 58, 0, 57, 55, 54}; std::array<int,3> w{60, 60, 60};
+  for (int i = 0; i < 6; i++) {
+    w[i % 3] = d[i];
+    std::cout << "读数 " << d[i] << (d[i] < 20 ? "　直接用：急停" : "　直接用：前进") << (median(w) < 20 ? "　中值：急停" : "　中值：前进") << "\n";
+  }
+}
+! 单个 0 让小车无故急停。三点中值挡掉孤立的异常，代价是真有障碍时晚一到两个周期反应。换成实车要用测得的采样间隔和车速算出刹车余量，这里只验证算法。

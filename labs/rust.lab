@@ -1,0 +1,238 @@
+=== rust.1 装的是哪个版本的 Rust
+? 系统软件源里的 rustc 和 rustup 装的是同一个版本吗？
+% kind sh
+rustc -V
+echo 'fn main(){ let a = [1,2,3]; println!("{:?}", a.iter().collect::<Vec<_>>()); }' > a.rs && rustc a.rs && ./a
+echo 'fn main(){ let x = Some(1); if let Some(a) = x && a > 0 { println!("{a}"); } }' > b.rs; rustc --edition 2021 b.rs 2>&1 | head -2
+! 发行版软件源的版本往往落后很多，新语法用不了。教程和依赖要求较新的版本时，用 rustup 安装，并在仓库里放 rust-toolchain.toml 固定版本。
+=== rust.2 println! 为什么有叹号
+? 占位符数量和参数对不上，是编译时报错还是运行时报错？
+fn main() {
+    println!("{} 件，共 {} 元", 3);
+}
+! 它是宏，编译时就展开并检查格式串。C 的 printf 写错只能靠警告。
+=== rust.3 debug 和 release 行为不同
+? 同样的整数溢出，调试版和发布版结果一样吗？
+% run rustc main.rs -o a 2>/dev/null && ./a 2>&1 | grep -v note; rustc -O main.rs -o b && ./b
+fn main() {
+    let n: u8 = std::env::args().count() as u8 + 254;
+    println!("{}", n + 1);
+}
+! 调试版直接 panic，发布版默认绕回 0。对应 cargo build 和 cargo build --release。要固定行为，用 checked_add 或 wrapping_add。
+=== rust.4 解析用户输入
+? 输入 "12\n" 直接 parse 成数字，能成功吗？
+fn main() {
+    let s = "12\n";
+    println!("{:?}", s.parse::<u32>());
+    println!("{:?}", s.trim().parse::<u32>());
+    println!("{:?}", "-1".parse::<u32>());
+}
+! read_line 会保留换行，所以猜数字游戏里必须先 trim。类型选 u32，负数也会被当成错误挡住。
+=== rust.5 遮蔽和 mut
+? let x = x + 1 算不算修改了不可变变量？
+fn main() {
+    let x = 5;
+    let x = x + 1;
+    { let x = x * 2; println!("里层 {x}"); }
+    println!("外层 {x}");
+    let s = "abc"; let s = s.len();
+    println!("换了类型 {s}");
+}
+! 每次 let 都是一个新变量，只是名字相同，所以还能换类型。mut 是同一个变量改值，不能换类型。
+=== rust.6 as 转换会截断
+? 300 转成 u8 是多少？-1 转成 u32 呢？
+fn main() {
+    println!("{} {} {}", 300i32 as u8, -1i32 as u32, 3.99f64 as i32);
+    println!("{:?}", u8::try_from(300i32));
+}
+! as 不报错，直接截断。处理外部数据用 try_from，它会返回错误。
+=== rust.7 多写一个分号
+? 函数最后一行加了分号，返回值还在吗？
+% run rustc main.rs 2>&1 | head -9
+fn add(a: i32, b: i32) -> i32 {
+    a + b;
+}
+fn main() { println!("{}", add(1, 2)); }
+! 没有分号的最后一行才是返回值，加了分号就变成返回 ()。编译器会直接提示删掉哪个分号。
+=== rust.8 if 也有返回值
+? 两个分支类型不同，能赋给同一个变量吗？
+% run rustc main.rs 2>&1 | grep -E 'error|expected' | head -3; sed -i 's/"零"/0/' main.rs; rustc main.rs && ./main
+fn main() {
+    let n = if true { 1 } else { "零" };
+    println!("{n}");
+}
+! if 是表达式，两边类型必须一致。把 else 改成数字就能通过。
+=== rust.9 赋值之后原变量还能用吗
+? let b = a 之后再打印 a，String 和 i32 表现一样吗？
+% run rustc main.rs 2>&1 | grep -E '^error|moved here|borrowed here|has type' ; echo "----"; sed -i 's/= a;/= a.clone();/' main.rs; rustc main.rs 2>/dev/null && ./main
+fn main() {
+    let n = 1; let _m = n;
+    println!("{n}");
+    let a = String::from("订单"); let _b = a;
+    println!("{a}");
+}
+! i32 直接复制。String 有堆内存，赋值会把所有权交出去，原变量不能再用。clone 会真的复制一份，有成本。
+=== rust.10 一边遍历一边修改
+? 遍历 Vec 时往里面 push，能编译吗？
+% run rustc main.rs 2>&1 | grep -E '^error|borrow'
+fn main() {
+    let mut v = vec![1, 2, 3];
+    for x in &v {
+        if *x == 2 { v.push(4); }
+    }
+}
+! 同一时刻要么多个只读借用，要么一个可写借用。C++ 里同样的代码能编译，扩容后迭代器失效才出错。
+=== rust.11 切片按字节切
+? &"退款单"[0..1] 得到“退”吗？
+% run rustc main.rs 2>/dev/null; ./main 2>&1 | grep -v note
+fn main() {
+    let s = "退款单";
+    println!("{} 字节，{} 个字符，前三字节 {}", s.len(), s.chars().count(), &s[0..3]);
+    println!("{}", &s[0..1]);
+}
+! 下标是字节，切在汉字中间会 panic。取前几个字用 chars().take(n)。
+=== rust.12 结构体更新语法会移走字段
+? ..old 之后，old 还能用吗？
+% run rustc main.rs 2>&1 | grep -E '^error|moved|move occurs' | head -3
+#[derive(Debug)]
+struct Order { id: u32, note: String }
+fn main() {
+    let old = Order { id: 1, note: "加急".into() };
+    let new = Order { id: 2, ..old };
+    println!("{:?} {}", new, old.id);
+    println!("{}", old.note);
+}
+! 只有被用到的 String 字段搬走了，old.id 还能读，old.note 不行。需要保留原对象就写 ..old.clone()。
+=== rust.13 打印结构体
+? 没有派生 Debug 的结构体能用 {:?} 打印吗？
+% run rustc main.rs 2>&1 | grep -E '^error|help: consider' ; sed -i '1i #[derive(Debug)]' main.rs; rustc main.rs 2>/dev/null && ./main
+struct Rect { w: u32, h: u32 }
+fn main() { println!("{:?}", Rect { w: 3, h: 4 }); }
+! 加上 #[derive(Debug)] 就行。dbg! 宏还会带上文件名和行号，输出到标准错误。
+=== rust.14 Option 占多少空间
+? Option<&T> 比 &T 大吗？
+use std::mem::size_of;
+fn main() {
+    println!("&u8 {}，Option<&u8> {}", size_of::<&u8>(), size_of::<Option<&u8>>());
+    println!("u32 {}，Option<u32> {}", size_of::<u32>(), size_of::<Option<u32>>());
+}
+! 引用不会是空，编译器用全 0 表示 None，不多占空间。整数没有空闲的值，要多加一个标记并对齐。
+=== rust.15 match 漏了一种情况
+? 枚举新增一个状态，旧的 match 还能编译吗？
+% run rustc main.rs 2>&1 | grep -E '^error|not covered' | head -2
+enum Status { Paid, Refunding, Refunded }
+fn label(s: Status) -> &'static str {
+    match s { Status::Paid => "已支付", Status::Refunding => "退款中" }
+}
+fn main() { println!("{}", label(Status::Refunded)); }
+! 不能。编译器会指出漏了哪一个。随手写 _ => 会让这种提醒失效，状态类枚举不要加通配分支。
+=== rust.16 取不存在的下标
+? v[9] 和 v.get(9) 有什么不同？
+% run rustc main.rs 2>/dev/null; ./main 2>&1 | grep -v note; echo "退出码 ${PIPESTATUS[0]}"
+fn main() {
+    let v = vec![1, 2, 3];
+    println!("{:?}", v.get(9));
+    let i = v.len() + 6;
+    println!("{}", v[i]);
+}
+! 方括号越界会 panic，退出码 101。下标来自外部输入时用 get。
+=== rust.17 统计词频
+? insert 两次同一个键，得到累加还是覆盖？
+use std::collections::BTreeMap;
+fn main() {
+    let mut a = BTreeMap::new(); let mut b = BTreeMap::new();
+    for w in "退款 订单 退款".split(' ') {
+        a.insert(w, 1);
+        *b.entry(w).or_insert(0) += 1;
+    }
+    println!("{:?}\n{:?}", a, b);
+}
+! insert 覆盖。计数用 entry().or_insert()。这里用 BTreeMap 是为了输出顺序固定，HashMap 每次运行顺序都可能不同。
+=== rust.18 问号运算符做了什么
+? main 返回 Result，出错时退出码是 0 吗？
+% run rustc main.rs 2>/dev/null; ./main; echo "退出码 $?"
+use std::fs;
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let n: u32 = fs::read_to_string("count.txt")?.trim().parse()?;
+    println!("{n}");
+    Ok(())
+}
+! ? 遇到错误就提前返回，main 打印错误并以 1 退出。报错里没有文件名，实际项目要补上，例如 map_err 或 anyhow 的 context。
+=== rust.19 泛型会不会变慢
+? 同一个泛型函数用两种类型调用，生成几份代码？
+% kind sh
+cat > m.rs <<'X'
+#[inline(never)] pub fn twice<T: std::ops::Add<Output = T> + Copy>(x: T) -> T { x + x }
+fn main() { println!("{} {}", twice(2i32), twice(1.5f64)); }
+X
+rustc -C debuginfo=0 m.rs -o m && ./m
+nm -C m | grep -c 'm::twice'
+! 两份。编译时按类型各生成一份，运行时不需要判断类型，代价是体积和编译时间。用 dyn Trait 则只有一份，调用时查表。
+=== rust.20 特征约束写在哪里
+? 没有写约束的 T，能直接比较大小吗？
+% run rustc main.rs 2>&1 | grep -E '^error|help: consider' ; sed -i 's/<T>/<T: PartialOrd + Copy>/' main.rs; rustc main.rs && ./main
+fn max<T>(a: &[T]) -> T { let mut m = a[0]; for &x in a { if x > m { m = x; } } m }
+fn main() { println!("{} {}", max(&[3, 9, 4]), max(&[1.5, 0.2])); }
+! 泛型函数在定义处就检查，不等到调用。C++ 模板在没有 concept 时，错误会从调用处深层冒出来。
+=== rust.21 返回哪个参数的引用
+? 返回两个字符串里较长的那个，不写生命周期能通过吗？
+% run rustc main.rs 2>&1 | grep -E '^error|help: consider' ; sed -i "s/longest(a: &str, b: &str) -> &str/longest<'a>(a: \&'a str, b: \&'a str) -> \&'a str/" main.rs; rustc main.rs && ./main
+fn longest(a: &str, b: &str) -> &str { if a.len() > b.len() { a } else { b } }
+fn main() { println!("{}", longest("订单", "退款单")); }
+! 编译器不知道结果借自 a 还是 b，需要你写明。标注不会延长任何变量的寿命，只是说明关系。
+=== rust.22 测试 panic 的函数
+? cargo test 里某个测试失败，其他测试还会跑吗？
+% run rustc --test main.rs 2>/dev/null; ./main --test-threads=1 2>&1 | grep -E '^test |left|right|test result' | sed 's/; finished.*//'; echo "退出码 ${PIPESTATUS[0]}"
+fn refund(total: i64, n: i64) -> i64 { if n > total { panic!("超过实付") } total - n }
+#[test] fn part() { assert_eq!(refund(100, 30), 70); }
+#[test] #[should_panic(expected = "超过实付")] fn over() { refund(100, 101); }
+#[test] fn wrong() { assert_eq!(refund(100, 30), 30); }
+! 都会跑完，最后以 101 退出，CI 据此判定失败。should_panic 带上 expected，才能确认是因为你想的那个原因。
+=== rust.23 第一个参数是什么
+? args 的第 0 个元素是用户输入吗？
+% run rustc main.rs 2>/dev/null; ./main 退款 a.txt; ./main
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    println!("{} 个，第 0 个是 {}，查询词 {:?}", a.len(), a[0], a.get(1));
+}
+! 第 0 个是程序路径。没有参数时直接取 a[1] 会 panic，所以用 get 并给出用法说明。
+=== rust.24 读取不是 UTF-8 的文件
+? 用 read_to_string 读 GBK 文件，会得到乱码还是错误？
+% run printf '退款' | iconv -t gbk > a.txt; rustc main.rs 2>/dev/null; ./main
+use std::fs;
+fn main() {
+    println!("{:?}", fs::read_to_string("a.txt").map_err(|e| e.to_string()));
+    let b = fs::read("a.txt").unwrap();
+    println!("{:?} {}", b, String::from_utf8_lossy(&b));
+}
+! 直接返回错误，不会给出乱码。from_utf8_lossy 能继续运行，但原字节已经丢了，不能再写回去。
+=== rust.25 错误信息该打到哪里
+? 把错误用 println! 打印，重定向输出时会怎样？
+% run rustc main.rs 2>/dev/null; ./main > out.txt; echo "文件里："; cat out.txt
+fn main() {
+    println!("结果 42");
+    eprintln!("警告：第 3 行格式不对");
+}
+! 错误写到标准错误，结果写到标准输出，重定向时才不会混在一起。命令行工具能不能被别的脚本使用，就看这一点。
+=== rust.26 线程里用外面的变量
+? spawn 的闭包直接使用外面的 v，能编译吗？
+% run rustc main.rs 2>&1 | grep -E '^error|help: to force' ; sed -i 's/spawn(||/spawn(move ||/' main.rs; rustc main.rs && ./main
+use std::thread;
+fn main() {
+    let v = vec![1, 2, 3];
+    let h = thread::spawn(|| println!("{:?}", v));
+    h.join().unwrap();
+}
+! 新线程可能比主函数活得久，编译器要求用 move 把所有权交过去。数据竞争在编译时就被挡住，逻辑上的先后顺序仍要自己保证。
+=== rust.27 发送端不释放
+? 所有发送线程都结束了，接收循环为什么可能不退出？
+use std::{sync::mpsc, thread, time::Duration};
+fn main() {
+    let (tx, rx) = mpsc::channel();
+    for id in 0..2 { let tx = tx.clone(); thread::spawn(move || tx.send(id).unwrap()).join().unwrap(); }
+    println!("收到 {:?} {:?}", rx.recv(), rx.recv());
+    println!("原始 tx 还在：{:?}", rx.recv_timeout(Duration::from_millis(50)));
+    drop(tx);
+    println!("drop 之后：{:?}", rx.recv());
+}
+! 只要还有一个发送端没有释放，recv 就会一直等。主线程留着的那个 tx 最容易忘。

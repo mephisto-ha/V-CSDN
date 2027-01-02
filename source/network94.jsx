@@ -9,13 +9,14 @@ function make(lib,data){
  const points=terms.map(t=>({id:t.id,label:t.n,g:groupOf94(t.c),kind:'term',t}))
  for(const r of lib.nodes)points.push({id:r.at,label:r.title,g:categories.findIndex(a=>a.includes(r.tid)),kind:'art',r})
  const dict=new Map(points.map(x=>[x.id,x])),next=new Map(points.map(x=>[x.id,new Map()]))
- function add(a,b,k,s,rev){
+ function add(a,b,k,s,rev,why){
   const m=next.get(a),v=m.get(b)||{node:dict.get(b),reasons:[]}
   const hint=k==='sequence'?(rev?'上一课':'下一课'):k==='file'?'同一文件 · '+s.split('/').pop():k==='workflow'?(rev?'前序 · ':'后续 · ')+s:k==='concept'?'共同术语 · '+s:rev&&['theory','case','practice'].includes(k)?'被引用 · '+s:s
+  if(k==='term'){v.rel=rev?why.back:s;v.why=why}
   if(!v.reasons.includes(hint))v.reasons.push(hint)
   m.set(b,v)
  }
- for(const [a,b,k,s] of [...lib.network.links,...lib.edges]){add(a,b,k,s,false);add(b,a,k,s,true)}
+ for(const [a,b,k,s,why] of [...lib.network.links,...lib.edges]){add(a,b,k,s,false,why);add(b,a,k,s,true,why)}
  return {points,dict,next,terms}
 }
 function graph(index,hidden,show,center,steps){
@@ -87,7 +88,7 @@ function View({lib,id,D,data}){
  {r.abstract&&<details><summary>查看段落与来源</summary><p>{r.abstract}</p>{r.links.map(([n,u])=><p key={u}><a href={u} target="_blank" rel="noreferrer">{n} ↗</a></p>)}</details>}
  {(list||[]).filter(n=>n.source?.at===r.at).map(n=><p key={n.id}><D to={'/kb/private-'+n.id}>{n.title} ›</D></p>)}
  </>}
- {related.length>0&&<><h3>相关概念</h3>{chips(related.map(x=>x.node))}</>}
+ {related.length>0&&<><h3>相关概念 · {related.length}</h3>{t?[...related].sort((a,b)=>(a.rel==='相关')-(b.rel==='相关')).map(x=><div className="rel94" key={x.node.id}>{x.rel||'关联'}　<button onClick={()=>select(x.node.id,true)}>{x.node.label}</button>{x.why?.s?<small>“{x.why.s}” <D to={'/l/'+x.why.at}>{x.why.at}</D></small>:<small>课文里没有同时提到两者的句子，由编者关联</small>}</div>):chips(related.map(x=>x.node))}</>}
  {courses.length>0&&<div className="near94"><h3>关联课程 · {courses.length}</h3>{courses.map(doc)}</div>}
  <div className="actions94"><D to={'/graph/'+sel}>定位到本节点</D><button className="link" onClick={()=>saveFile('network-'+sel+'.json',JSON.stringify({current:r||t,connections:adjacent.map(({node,reasons})=>({id:node.id,title:node.label,reasons}))},null,2),'application/json')}>导出关联</button></div></div>
  return <div className="full graph94">

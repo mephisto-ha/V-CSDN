@@ -1,0 +1,243 @@
+=== c.2,linux.1 Windows 换行符混进脚本
+? 在 Windows 里编辑过的脚本，放进 WSL 运行为什么报找不到命令？
+% kind sh
+printf '#!/bin/bash\r\necho ok\r\n' > a.sh; chmod +x a.sh
+./a.sh; echo "退出码 $?"
+tail -c 4 a.sh | od -c | head -1
+sed -i 's/\r$//' a.sh && ./a.sh
+! 第一行被读成 /bin/bash\r，系统找不到这个解释器。仓库里放 .gitattributes，把 *.sh 固定为 eol=lf。
+=== linux.2 当前用的是哪个 shell
+? echo $SHELL 显示的是正在运行的 shell 吗？
+% kind sh
+echo "SHELL=${SHELL:-未设置}"
+echo "正在运行 $(ps -p $$ -o comm=)"
+sh -c 'echo "sh 里 [[ 1 == 1 ]] 的结果："; [[ 1 == 1 ]] && echo yes' 2>&1
+! SHELL 是登录时的默认值，不一定是当前的。Ubuntu 的 sh 是 dash，不认识 [[ ]]，所以脚本第一行要写清 #!/bin/bash。
+=== linux.3 命令到底是内置、别名还是程序
+? type 和 which 查 cd，结果一样吗？
+% kind sh
+type cd; which cd || echo "which 找不到 cd"
+type -a echo | head -2
+help cd | head -2
+! cd 是 shell 内置命令，man 里未必有，要用 help。排查“命令改了没生效”时，先用 type -a 看有几个同名的。
+=== linux.4 引号决定变量会不会被拆开
+? 文件名带空格，rm $f 会删哪个文件？
+% kind sh
+f="a b.txt"; touch "a b.txt" a b.txt
+ls $f; echo "---"; ls "$f"
+echo '$f' "$f"
+! 不加引号会拆成两个参数，rm 就会删错文件。变量一律加双引号，单引号里不展开变量。
+=== linux.5,sec.5 目录的执行权限管什么
+? 去掉目录的 x 权限，还能读里面的文件吗？
+% kind sh
+% run bash main.sh 2>&1
+chmod 755 .; mkdir d; echo 内容 > d/a.txt; chmod 644 d
+as(){ setpriv --reuid=65534 --regid=65534 --clear-groups "$@"; }
+chmod 644 d/a.txt
+as ls d; as cat d/a.txt
+chmod 711 d; as ls d; as cat d/a.txt
+! 目录的 r 决定能不能列出名字，x 决定能不能进入和访问里面的文件。网站返回 403 时，要检查从根目录到文件的每一级是否有 x。这里用 nobody 身份读取。
+=== linux.6 日志文件被轮转之后
+? tail -f 正在看的文件被改名，新日志还看得到吗？
+% kind sh
+echo 1 > a.log
+timeout 2 tail -f a.log > f.txt 2>/dev/null & timeout 2 tail -F a.log > F.txt 2>/dev/null &
+sleep 0.5; mv a.log a.log.1; echo 2 > a.log; sleep 1.2; wait
+echo "-f: $(tr '\n' ' ' < f.txt)"; echo "-F: $(tr '\n' ' ' < F.txt)"
+! -f 跟的是原来那个文件，-F 跟的是文件名。看线上日志用 -F。
+=== linux.8,sec.6 删除文件要什么权限
+? 文件本身是只读的，能不能删掉？
+% kind sh
+% run bash main.sh 2>&1
+mkdir d; echo x > d/a; chown 0:0 d/a; chmod 444 d/a; chmod 755 .; chmod 777 d
+setpriv --reuid=65534 --regid=65534 --clear-groups rm -f d/a && echo "nobody 删掉了 root 的只读文件"
+echo y > d/b; chmod 1777 d
+setpriv --reuid=65534 --regid=65534 --clear-groups rm -f d/b; ls d
+! 删除改的是目录，看的是目录的写权限。/tmp 加了粘滞位，所以只能删自己的文件。777 的上传目录就是这样被别人清空的。
+=== linux.9 从哪里装的软件
+? 一个命令是哪个软件包提供的，怎样反查？
+% kind sh
+dpkg -S "$(readlink -f /usr/bin/gcc)" | sed 's/:.*//' | head -1
+apt-cache policy nginx-light | sed -n '1,3p' | sed 's/^ *//'
+! 服务器上出现来历不明的程序，先反查软件包。查不到的，就是手工拷进去的，升级和漏洞扫描都覆盖不到它。
+=== linux.10 磁盘满了但找不到大文件
+? 删掉一个正在被写的日志，磁盘空间会马上释放吗？
+% kind sh
+exec 3> big.log; head -c 5M /dev/zero >&3
+rm big.log; ls big.log 2>&1
+echo "进程仍占用 $(stat -Lc %s /proc/$$/fd/3) 字节，链接指向 $(readlink /proc/$$/fd/3 | sed 's#.*/##')"
+exec 3>&-
+! 进程没有关闭文件，空间就不会释放。用 lsof +L1 找出这种文件，让进程重新打开日志，或者清空而不是删除：> big.log。
+=== linux.11 CPU 核数和负载
+? 负载 4 算不算高？
+% kind sh
+echo "cpuinfo 里的核数与 nproc 一致：$([ "$(grep -c ^processor /proc/cpuinfo)" = "$(nproc --all)" ] && echo 是)"
+awk '{print "负载有 " NF " 个字段，前三个是 1、5、15 分钟平均"}' /proc/loadavg
+free -b | awk '/Mem/{print "available 大于等于 free：" ($7>=$4 ? "是" : "否")}'
+! 负载要和核数比。4 核上的 4 刚好用满，单核上的 4 说明有三个在排队。内存看 available，free 小是因为系统拿空闲内存做了缓存。
+=== linux.12,sec.7 端口只监听本机
+? 服务监听 127.0.0.1，同一台机器的另一个地址能访问吗？
+% kind sh
+python3 -m http.server 18081 --bind 127.0.0.1 >/dev/null 2>&1 & p=$!; sleep 0.7
+ss -ltn | awk '/18081/{print $4}'
+curl -s -o /dev/null -w "127.0.0.1 %{http_code}\n" http://127.0.0.1:18081/
+curl -s -o /dev/null -m 2 -w "127.0.0.2 %{http_code}\n" http://127.0.0.2:18081/; echo "curl 退出码 $?"
+kill $p
+! 只监听 127.0.0.1 时，别的地址被拒绝连接（退出码 7）。数据库和管理端口应当这样绑定。外面访问不到自己的服务时，先看 ss -ltn 的监听地址，再看防火墙。
+=== linux.13 一个进程的 CPU 能超过 100% 吗
+? 死循环脚本在 top 里显示多少？
+% kind sh
+% vary
+yes > /dev/null & p=$!; sleep 1.5
+top -b -n1 -p $p | tail -1 | awk '{print $12, "CPU", $9 "%"}'
+kill $p
+! 100% 表示占满一个核，多线程程序可以超过 100%。整机看第三行的 us、sy、wa，wa 高说明在等磁盘。
+=== linux.14 grep 找不到也会让脚本停下
+? set -e 的脚本里，grep 没有匹配会发生什么？
+% kind sh
+printf '订单 1 paid\n订单 10 refund\n' > a.log
+grep -c '订单 1' a.log; grep -cw '订单 1' a.log
+bash -ec 'grep -c 失败 a.log; echo 不会执行到这里'; echo "退出码 $?"
+bash -ec 'n=$(grep -c 失败 a.log || true); echo "失败 $n 条"'
+! grep 没有匹配时退出码是 1，set -e 会当成错误退出。“订单 1”也会匹配到“订单 10”，要加 -w 或写清边界。
+=== linux.15,sec.8 脚本在哪个目录运行
+? 脚本里写相对路径 ./config，从别的目录调用还找得到吗？
+% kind sh
+mkdir app && echo v1 > app/config
+echo 'cat ./config' > app/a.sh
+echo 'cd "$(dirname "$0")" && cat ./config' > app/b.sh
+bash app/a.sh; bash app/b.sh
+! 相对路径按调用者当前目录解析，不是按脚本位置。定时任务里尤其明显，因为它的工作目录是用户主目录。
+=== linux.16 变量没有传给子进程
+? 脚本里给变量赋值，运行的程序能读到吗？
+% kind sh
+% run bash main.sh 2>&1 | sed 's/^.*line [0-9]*: //'
+A=1; export B=2
+bash -c 'echo "A=${A:-空} B=$B"'
+C=3 bash -c 'echo "C=$C"'; echo "之后 C=${C:-空}"
+x = 1
+! 只有 export 过的才传下去。写在命令前面的只对这一条命令有效。等号两边不能有空格，否则会把 x 当成命令。
+=== linux.17 取文件名和扩展名
+? 一个叫 a.tar.gz 的文件，# 和 ## 各去掉多少？
+% kind sh
+f=/data/a.tar.gz
+echo "${f##*/} ${f%/*} ${f#*.} ${f##*.} ${f%%.*}"
+s="退款单"; echo "${#s} ${s:0:2}"
+! # 从左边删，% 从右边删，写两个表示删到最长。这比调用 basename 快，在循环里差别明显。
+=== linux.18 [ ] 和 [[ ]] 的区别
+? 变量为空时，[ $a = 1 ] 会怎样？
+% kind sh
+% run bash main.sh 2>&1 | sed 's/^.*line [0-9]*: //'
+a=""
+[ $a = 1 ]; echo "退出码 $?"
+[[ $a = 1 ]]; echo "退出码 $?"
+[[ 10 > 9 ]] && echo "10 > 9" || echo "按字符串比，10 小于 9"
+(( 10 > 9 )) && echo "按数字比，10 > 9"
+! 单括号里空变量会消失，变成 [ = 1 ] 报语法错误，退出码 2。Bash 脚本用 [[ ]]，数字比较用 (( )) 或 -gt。
+=== linux.19 管道里的循环改不了外面的变量
+? cat | while read 之后，计数器还是 0 吗？
+% kind sh
+printf 'a\nb\nc' > f
+n=0; cat f | while read -r x; do ((n++)); done; echo "管道 $n"
+n=0; while read -r x; do ((n++)); done < f; echo "重定向 $n"
+n=0; while read -r x || [[ $x ]]; do ((n++)); done < f; echo "处理没有换行的末行 $n"
+! 管道右边在子进程里运行，变量带不回来。文件最后一行没有换行时，read 会漏掉它。
+=== linux.20 函数里的变量会泄漏
+? 函数里给 i 赋值，会影响外面的循环吗？
+% kind sh
+f(){ i=99; }; g(){ local i=99; }
+i=1; f; echo "没有 local：$i"; i=1; g; echo "有 local：$i"
+h(){ local r=$(false); echo "local 盖住了退出码 $?"; local s; s=$(false); echo "分开写 $?"; }; h
+! Bash 变量默认是全局的。local 和赋值写在一行，会把命令的失败盖掉。
+=== linux.21 怎样看脚本实际执行了什么
+? 变量展开后到底变成了哪条命令？
+% kind sh
+% run bash main.sh 2>&1
+cat > a.sh <<'X'
+d="my dir"
+mkdir -p $d
+X
+PS4='+ 第${LINENO}行 ' bash -x a.sh; ls -d my dir "my dir" 2>&1
+bash -n a.sh && echo "bash -n 只查语法，发现不了这个错误"
+! -x 显示展开后的命令，一眼看出 mkdir 收到了两个参数。另外装一个 shellcheck，这类问题它会直接指出来。
+=== linux.22 set -e 管不到的地方
+? 管道前半段失败，set -e 会停吗？
+% kind sh
+bash -c 'set -e; false | cat; echo "没有停"'
+bash -c 'set -eo pipefail; false | cat; echo "没有停"'; echo "加 pipefail 后退出码 $?"
+bash -c 'set -u; echo $HOMEE' 2>&1 | sed 's/.*: //'
+bash -c 'set -e; f(){ false; echo "函数里照样往下走"; }; f || true'
+! 管道默认只看最后一个命令。脚本开头写 set -euo pipefail。放在 if 或 || 左边的函数，里面的 set -e 会失效。
+=== linux.24 星期和日期同时写
+? 0 3 1 * 1 表示“每月一号且是周一”吗？
+% kind python
+import datetime as d
+def hit(t, dom, dow):  # 依照 crontab(5)：两个字段都不是 * 时，满足一个就执行
+    return t.day == dom or t.isoweekday() % 7 == dow
+days = [d.date(2026, 6, 1) + d.timedelta(i) for i in range(30)]
+print("2026 年 6 月执行", [t.day for t in days if hit(t, 1, 1)])
+print("想要的是", [t.day for t in days if t.day == 1 and t.isoweekday() == 1])
+! 日期和星期都写了时是“或”的关系，会执行五次。要“且”的话，星期留成 *，在命令里自己判断。这里按手册规则计算，没有等真实的定时任务触发。
+=== eng.2 提交之后发现改错了
+? git revert 和 git reset --hard，哪个会改掉已经推送的历史？
+% kind sh
+git init -q . -b main; git config user.name t; git config user.email t@t
+echo a > f; git add f; git commit -qm 一; echo b >> f; git commit -qam 二; echo c >> f; git commit -qam 三
+git revert --no-edit HEAD~1 >/dev/null 2>&1; echo "revert 中间一次的退出码 $?"; git diff --name-only --diff-filter=U; git revert --abort
+git revert --no-edit HEAD >/dev/null; git log --format=%s | tr '\n' ' '; echo; cat f | tr '\n' ' '; echo
+git reset -q --hard HEAD~2; git log --format=%s | tr '\n' ' '; echo; git reflog --format=%gs | head -2
+! revert 新增一次反向提交，历史不变，可以推送。reset 丢掉提交，只能用在没推送的分支，丢了还能从 reflog 找回。撤销较早的提交可能冲突。
+=== eng.3 二分查找引入缺陷的提交
+? 20 次提交里有一次引入错误，最多要试几次？
+% kind sh
+git init -q . -b main; git config user.name t; git config user.email t@t
+for i in $(seq 1 20); do [ $i -ge 13 ] && echo bad > s || echo good > s; echo $i > n; git add .; git commit -qm "第 $i 次"; done
+git bisect start HEAD HEAD~19 >/dev/null 2>&1
+git bisect run sh -c 'echo x >> .git/cnt; grep -q good s' > out.txt 2>&1
+grep "is the first bad commit" -A4 out.txt | grep 第 | sed 's/^ *//'; echo "测试运行 $(wc -l < $PWD/.git/cnt) 次"; rm $PWD/.git/cnt
+! 每次排除一半。前提是每个提交都能独立构建和测试，所以提交要小而完整。
+=== eng.4 覆盖率 100% 但没有断言
+? 测试只调用函数、不检查结果，把加号改成减号能被发现吗？
+% kind python
+src = "def add_stock(n, back):\n    return n + back\n"
+weak = lambda f: f(90, 10)
+strict = lambda f: f(90, 10) == 100 or (_ for _ in ()).throw(AssertionError("库存不是 100"))
+for name, code in [("原代码", src), ("改成减号", src.replace("+", "-")), ("写死 100", src.replace("n + back", "100"))]:
+    env = {}; exec(code, env)
+    r = []
+    for t in (weak, strict):
+        try: t(env["add_stock"]); r.append("通过")
+        except AssertionError as e: r.append("失败")
+    print(f"{name}：只调用 {r[0]}，有断言 {r[1]}")
+! 每行都执行过，覆盖率是 100%，错误却照样通过。litemall 的库存测试就是这种情况。写死 100 也能骗过一条断言，所以要换几组数据。
+=== eng.8 缓存加在哪里
+? 缓存命中率从 90% 提到 99%，数据库压力降低多少？
+% kind python
+for hit in (0, .9, .95, .99):
+    db = 10_000 * (1 - hit)
+    print(f"命中率 {hit:.0%}：数据库每秒 {db:,.0f} 次，平均耗时 {hit * 1 + (1 - hit) * 21:.1f} ms")
+print("缓存整体失效的那一刻：数据库每秒 10,000 次")
+! 从 90% 到 99%，数据库压力是原来的十分之一。容量规划要按缓存失效时算，不能按平时算。这里假设缓存 1 毫秒、数据库 20 毫秒、每秒一万次请求。
+=== eng.9 估算里的最可能值
+? 三个任务各估 5 天，合起来 15 天能做完的概率有多大？
+% kind python
+import random
+random.seed(1); N = 50_000
+task = lambda: random.triangular(3, 14, 5)
+total = sorted(sum(task() for _ in range(3)) for _ in range(N))
+print(f"15 天内完成的概率 {sum(t <= 15 for t in total) / N:.0%}")
+print(f"一半机会 {total[N // 2]:.1f} 天，八成把握 {total[int(N * .8)]:.1f} 天")
+! 每个任务都按“最可能”估，合起来几乎总会超期，因为延误的幅度比提前大。报价时给范围和把握程度。这里假设每个任务最少 3 天、最可能 5 天、最多 14 天。
+=== eng.11,career.5 关键路径
+? 给不在关键路径上的任务加人，工期会缩短吗？
+% kind python
+T = {"需求": (3, []), "接口": (8, ["需求"]), "界面": (5, ["需求"]), "联调": (3, ["接口", "界面"]), "发布": (1, ["联调"])}
+def end(d):
+    f = {}
+    for k, (n, pre) in d.items(): f[k] = n + max([f[p] for p in pre], default=0)
+    return max(f.values())
+print("原计划", end(T))
+for k in T:
+    d = dict(T); d[k] = (T[k][0] - 2, T[k][1]) if T[k][0] > 2 else T[k]
+    print(f"{k} 缩短 2 天 → {end(d)}" if T[k][0] > 2 else f"{k} 不能再缩")
+! 界面有三天余量，缩短它没有用。排期时先标出关键路径，再决定人往哪里加。
