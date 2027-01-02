@@ -21,6 +21,6 @@
 
 - [课程资料](https://mephisto-ha.github.io/V-CSDN/#kb-curated)支持目录、课号、问题、文件名和正文检索。665 个课位共用 623 份资料，教材相同的课位共享问题。编者新增的阅读问题用于定位资料，不能算原作者表述。[逐课表](https://mephisto-ha.github.io/V-CSDN/ai/inspection.csv)保留了来源和状态。74 个课位使用上游机译，27 个课位复用了 14 个站内源码示例。对照资料未被当成示例原作者。
 - [概念网络](https://mephisto-ha.github.io/V-CSDN/#graph)默认展示 221 个概念和 302 条概念连线，含早期的 189 个概念和 32 个由现有课程补充的主题。勾选「显示教程」后叠加 665 个课位。概念与教程之间有 973 条索引，包括编辑对照、原文关联和标题或小节中出现的名称。术语匹配可能出现同名误差，不能据此判定依赖或先修关系。[课位与课位之间](https://mephisto-ha.github.io/V-CSDN/#graph-eng.18)另有 890 条关系。635 条是课表顺序，42 条为教材复用，42 条为跨课工作流，38 条指向相关原理，38 条指向案例，34 条指向行业资料，32 条来自同仓库同路径文件，29 条是经过选取的共同术语。共用术语不表示先修关系。相同节点只出现一次，侧栏列出课程关联理由。
-- [私人库](https://mephisto-ha.github.io/V-CSDN/#kb-private)可以只在本页预览 Obsidian 文件夹。共享标签、双链、相对路径、来源课号用于建图，程序片段内的链接会被忽略。浏览器预览限制单篇 400 KB、合计 40 MB。本机只读命令见 [README](../README.md)，Git 同步预览及 MCP 见 [CLI](../cli/vcsdn.mjs)与 [MCP 实现](../cloud/src/mcp.mjs)。没有默认上传或自动提交 Git。
+- [私人库](https://mephisto-ha.github.io/V-CSDN/#kb-private)可以只在本页预览 Obsidian 文件夹。共享标签、双链、相对路径、来源课号用于建图，程序片段内的链接会被忽略。浏览器预览限制单篇 400 KB、合计 40 MB。本机只读命令见 [README](../README.md)，Git 同步预览及 MCP 见 [CLI](../cli/vcsdn.mjs)与 [MCP 实现](../cloud/src/mcp.js)。没有默认上传或自动提交 Git。
 - [本机账号与运营](../ops/local-business.md)包含图形后台、个人和企业额度、兑换码、订单人工核验及成本测算。付款码留空。没有真实收款、远程模型服务、线上访问压力或长期运营数据。[价格假设](../ops/local-business.md)可修改。
 - [验证方法](verification.md)与[逐项测试](test-results.txt)只说明程序行为。没有把页面自动巡检当作逐篇专家审稿。原始来源和再分发许可还需按公开范围核实。

@@ -2,6 +2,14 @@
 
 源码在 [main](https://github.com/mephisto-ha/V-CSDN/tree/main)，[下载源码 ZIP](https://github.com/mephisto-ha/V-CSDN/archive/refs/heads/main.zip)。[gh-pages](https://github.com/mephisto-ha/V-CSDN/tree/gh-pages) 仅含构建结果。安装和运行见 [README](README.md)。
 
+## 无附件阅读
+
+[审阅入口](https://mephisto-ha.github.io/V-CSDN/review/) · [课程与产品标准](https://mephisto-ha.github.io/V-CSDN/review/criteria.html) · [正文目录](https://mephisto-ha.github.io/V-CSDN/review/courses.html) · [源码分段阅读](https://mephisto-ha.github.io/V-CSDN/review/source.html)
+
+这些静态 HTML 页面无需登录或执行 JavaScript。可直接核对[退款课正文](https://mephisto-ha.github.io/V-CSDN/review/c-eng.18.html)、[上游 Java 文件](https://mephisto-ha.github.io/V-CSDN/review/refund-code.html)、[经营看板课](https://mephisto-ha.github.io/V-CSDN/review/c-art.9.html)与[看板组件](https://mephisto-ha.github.io/V-CSDN/review/dashboard.html)。若只能访问 GitHub，可读 [审阅标准原文](docs/review-criteria.md)。
+
+维护时在完成 node ops/pages.mjs 构建后运行 python ops/readable.py（Python 3.10 或更新版本）。该可选步骤在 dist-pages/review 下生成分段文本及目录，仅供浏览。生成器只使用项目的公开课程和选定源码。新版本更改文件名或工程原件后先更新白名单并检查链接。
+
 ## 核对输入
 
 读 [构建脚本](source/build.cjs)、[课序](source/program.cjs)、[资料检索](source/library93.cjs)、[图谱](source/network94.jsx) 和 [课内原件](source/inside8.json)。[教材](source/courses.json) 超过 20 MB，网页可能截断。需要批量处理时请解压源码后在本机用 JSON 解析器读取。
