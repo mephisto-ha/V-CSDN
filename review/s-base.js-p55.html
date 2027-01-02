@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 55 / 75 段　起始行 L10545</small><nav><a href="s-base.js-p54.html">上一段</a><a href="s-base.js-p56.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      return n.id === t ? s(n) : { ...n, children: n.children.map((i) =&gt; Qs(i, t, s)).filter(Boolean) };
+    }
+    function xo(n) {
+      let t = [`# ${n.title}`, "", n.one, ""], s = (i, o) =&gt; i.children.forEach((r) =&gt; {
+        let l = r.kind === "choice" ? r.options?.[r.pick ?? 0] : void 0;
+        t.push(`${"  ".repeat(o)}- ${r.kind === "limit" ? "注意：" : ""}${M1(r)}${l?.why ? `（${l.why}）` : ""}${r.note ? `：${r.note}` : ""}`), s(r, o + 1);
+      });
+      return s(n.root, 0), t.join(`
+`);
+    }
+    function bo(n) {
+      let t = [], s = [], i = [], o = (r, l) =&gt; r.children.forEach((a) =&gt; {
+        if (a.kind === "choice") {
+          let h = a.options?.[a.pick ?? 0];
+          t.push(`- ${a.text}：${h?.name}。理由：${h?.why}。没有选：${a.options?.filter((d) =&gt; d !== h).map((d) =&gt; d.name).join("、") || "无"}`);
+        } else if (a.kind === "limit") s.push(`- ${a.text}`);
+        else if (!l.length) {
+          let h = a.children.filter((d) =&gt; d.kind === "node").map((d) =&gt; d.text);
+          h.length &amp;&amp; i.push(`- ${a.text}：${h.join("、")}`);
+        }
+        o(a, [...l, a.text]);
+      });
+      return o(n.root, []), [`我要做：${n.title}。${n.one}。`, "", "模块", ...i, "", "已定的技术选择", ...t.length ? t : ["- 还没有，请先给我三个方案比较"], "", "现实约束，方案必须逐条回应", ...s.length ? s : ["- 还没有列出，请先帮我找出最可能忽略的五条"], "", "请按这个顺序来：", "1. 先指出这张架构里矛盾、缺失或过度设计的地方，不要写代码。", "2. 向我提问，直到能写出三条验收标准和明确不做的事。", "3. 选出最小的一条完整流程作为第一片，说明它经过哪些模块。", "4. 我确认后，只实现这一片，并用运行结果证明它满足验收标准。"].join(`
+`);
+    }
+    var st = (n, t, s = "node", i = []) =&gt; ({ id: n, text: t, kind: s, children: i }), V2 = { id: "blank", title: "我的工程", group: "我的", one: "从空白开始，先写目标，再长出模块", root: st("r", "我的工程", "root", [st("r-0", "目标", "node", [st("r-0-0", "给谁用"), st("r-0-1", "怎样算做好"), st("r-0-2", "明确不做")]), st("r-1", "界面"), st("r-2", "数据"), st("r-3", "规则"), st("r-4", "上线与维护"), st("r-5", "现实特点", "node", [st("r-5-0", "写下最可能出事的三件事", "limit")])]) }, $n = [...j.maps, V2], vo = [...new Set($n.map((n) =&gt; n.group))];
+    function Rs({ id: n }) {
+      let t = $n.find((s) =&gt; s.id === n) ?? $n[0];
+      return e.createElement("div", { className: "full" }, e.createElement(Oe, { title: "工程选型图", lead: "选择工程类型，查看各模块的依赖和可替换方案。" }), e.createElement(G2, { key: t.id, base: t }));
+    }
+    function G2({ base: n }) {
+      let { go: t } = Se(), [s, i] = Z("atlas:" + n.id, null), o = s ?? n.root, r = { ...n, title: o.text, root: o }, [l, a] = (0, Be.useState)("r"), [h, d] = (0, Be.useState)({}), [u, c] = (0, Be.useState)("map"), [m, p] = (0, Be.useState)(false), f = p0(o, l) ?? o, y = (x, v) =&gt; {
+        let E = Qs(o, x, v);
+        E &amp;&amp; i(E);
+      }, b = (x) =&gt; {
+        let v = f.id + "-n" + Date.now().toString(36);
+        y(f.id, (E) =&gt; ({ ...E, children: [...E.children, st(v, x === "limit" ? "新的约束" : "新节点", x)] })), d((E) =&gt; ({ ...E, [f.id]: false })), a(v);
+      };
+      return e.createElement("div", { className: "desk" }, e.createElement("div", { className: "desk-list" }, e.createElement("label", { className: "desk-pick" }, "选择工程", e.createElement("select", { value: n.id, onChange: (x) =&gt; t("/atlas/" + x.target.value) }, vo.map((x) =&gt; e.createElement("optgroup", { key: x, label: x }, $n.filter((v) =&gt; v.group === x).map((v) =&gt; e.createElement("option", { key: v.id, value: v.id }, v.title)))))), e.createElement("div", { className: "desk-nav" }, vo.map((x) =&gt; e.createElement("div", { key: x }, e.createElement("h2", null, x), e.createElement("ul", null, $n.filter((v) =&gt; v.group === x).map((v) =&gt; e.createElement("li", { key: v.id }, e.createElement("button", { "aria-current": v.id === n.id ? "page" : void 0, onClick: () =&gt; t("/atlas/" + v.id) }, v.title)))))))), e.createElement("section", { className: "desk-main", "aria-label": r.title }, e.createElement("div", { className: "desk-bar" }, e.createElement("p", null, e.createElement("b", null, r.title), e.createElement("span", null, n.one)), e.createElement("div", { className: "seg", role: "group", "aria-label": "显示方式" }, e.createElement("button", { "aria-pressed": u === "map", onClick: () =&gt; c("map") }, "导图"), e.createElement("button", { "aria-pressed": u === "list", onClick: () =&gt; c("list") }, "大纲"))), u === "map" ? e.createElement(ei, { root: o, sel: l, setSel: a, fold: h, setFold: d }) : e.createElement("div", { className: "outline" }, e.createElement(D1, { n: o, sel: l, setSel: a })), e.createElement("ul", { className: "legend" }, e.createElement("li", { className: "k-choice" }, "需要你选择"), e.createElement("li", { className: "k-limit" }, "现实约束"), e.createElement("li", { className: "k-node" }, "组成部分，点小圆点收起"))), e.createElement("aside", { className: "desk-side", "aria-label": "节点详情" }, e.createElement("label", { className: "field" }, "名称", e.createElement("input", { value: f.text, onChange: (x) =&gt; y(f.id, (v) =&gt; ({ ...v, text: x.target.value })) })), f.kind === "choice" &amp;&amp; e.createElement("fieldset", { className: "opts" }, e.createElement("legend", null, "选一个，理由会写进导出的提示词"), f.options?.map((x, v) =&gt; e.createElement("label", { key: v, className: (f.pick ?? 0) === v ? "on" : "" }, e.createElement("input", { type: "radio", name: "o" + f.id, checked: (f.pick ?? 0) === v, onChange: () =&gt; y(f.id, (E) =&gt; ({ ...E, pick: v })) }), e.createElement("span", null, e.createElement("b", null, x.name), x.why)))), f.kind === "limit" &amp;&amp; e.createElement("p", { className: "hint" }, "这是现实约束，导出的提示词会要求 AI 逐条回应它。"), f.kind !== "choice" &amp;&amp; e.createElement("label", { className: "field" }, "说明", e.createElement("textarea", { rows: 3, value: f.note ?? "", placeholder: "为什么需要它，有什么要注意", onChange: (x) =&gt; y(f.id, (v) =&gt; ({ ...v, note: x.target.value })) })), e.createElement("div", { className: "acts" }, e.createElement("button", { className: "btn", onClick: () =&gt; b("node") }, "加下级"), e.createElement("button", { className: "btn", onClick: () =&gt; b("limit") }, "加约束"), f.id !== "r" &amp;&amp; e.createElement("button", { className: "btn", onClick: () =&gt; {
+        let x = f.id.slice(0, f.id.lastIndexOf("-"));
+        y(f.id, () =&gt; null), a(p0(o, x) ? x : "r");
+      } }, "删除", f.children.length ? `（含 ${A1(f) - 1} 个下级）` : "")), e.createElement("div", { className: "export" }, e.createElement("h2", null, "导出"), e.createElement(oe, { className: "btn main", text: () =&gt; bo(r) }, "复制为提示词"), e.createElement(oe, { className: "btn", text: () =&gt; xo(r) }, "复制为 Markdown"), s &amp;&amp; (m ? e.createElement("p", { className: "hint" }, "会丢掉你的全部改动。", e.createElement("button", { className: "link", onClick: () =&gt; {
+        i(null), p(false), a("r");
+      } }, "确定恢复"), e.createElement("button", { className: "link", onClick: () =&gt; p(false) }, "不恢复")) : e.createElement("button", { className: "link", onClick: () =&gt; p(true) }, "恢复原图")), e.createElement("p", { className: "hint" }, "改动自动保存在这台设备上。"))));
+    }
+    function D1({ n, sel: t, setSel: s }) {
+      return e.createElement(e.Fragment, null, e.createElement("button", { className: "ol k-" + n.kind, "aria-pressed": t === n.id, onClick: () =&gt; s(n.id) }, M1(n), n.note &amp;&amp; e.createElement("span", null, n.note)), n.children.length &gt; 0 &amp;&amp; e.createElement("ul", null, n.children.map((i) =&gt; e.createElement("li", { key: i.id }, e.createElement(D1, { n: i, sel: t, setSel: s })))));
+    }
+    function ei({ root: n, sel: t, setSel: s, fold: i, setFold: o }) {
+      let [r, l] = (0, Be.useState)(true), { nodes: a, w: h, h: d } = (0, Be.useMemo)(() =&gt; yo(n, i, r), [n, i, r]), u = (0, Be.useRef)(null), [c, m] = (0, Be.useState)({ x: 24, y: 24, k: 1 }), p = (0, Be.useRef)(/* @__PURE__ */ new Map()), f = (0, Be.useRef)(0), [y, b] = (0, Be.useState)(false), x = () =&gt; {
+        let w = u.current;
+        if (!w) return;
+        let _ = w.getBoundingClientRect();
+        if (!_.width) return;
+        let G = Math.min((_.width - 56) / h, (_.height - 48) / d, 1.15), z = Math.max(G, _.width &lt; 640 ? 0.8 : 0.6), X = a[0], P = h * z &lt;= _.width - 40 ? (_.width - h * z) / 2 : r ? _.width / 2 - (X.x + X.w / 2) * z : 18, H = d * z &lt;= _.height - 40 ? (_.height - d * z) / 2 : _.height / 2 - (X.y + X.h / 2) * z;
+        m({ k: z, x: P, y: H });
+      };
+      (0, Be.useEffect)(() =&gt; {
+        let w = new ResizeObserver(([_]) =&gt; {
+          let G = _.contentRect.width &gt;= 700;
+          l(G), b(true);
+        });
+        return w.observe(u.current), () =&gt; w.disconnect();
+      }, []), (0, Be.useEffect)(() =&gt; {
+        y &amp;&amp; x();
+      }, [y, r]);
+      let v = (w, _, G) =&gt; m((z) =&gt; {
+        let X = u.current.getBoundingClientRect(), P = _ ?? X.width / 2, H = G ?? X.height / 2, K = Math.min(2, Math.max(0.25, z.k * w));
+        return { k: K, x: P - (P - z.x) * K / z.k, y: H - (H - z.y) * K / z.k };
+      });
+      (0, Be.useEffect)(() =&gt; {
+        let w = u.current, _ = (G) =&gt; {
+          if (!G.ctrlKey &amp;&amp; !G.metaKey) return;
+          G.preventDefault();
+          let z = w.getBoundingClientRect();
+          v(Math.exp(-G.deltaY * 0.01), G.clientX - z.left, G.clientY - z.top);
+        };
+        return w.addEventListener("wheel", _, { passive: false }), () =&gt; w.removeEventListener("wheel", _);
+      }, []);
+      let E = (w) =&gt; {
+        p.current.set(w.pointerId, { x: w.clientX, y: w.clientY }), f.current = 0;
+      }, $ = (w) =&gt; {
+        let _ = p.current, G = _.get(w.pointerId);
+        if (!G) return;
+        let z = { x: w.clientX, y: w.clientY }, X = u.current.getBoundingClientRect();
+        if (_.size === 2) {
+          let P = [..._.entries()].find(([Pe]) =&gt; Pe !== w.pointerId)[1], H = Math.hypot(G.x - P.x, G.y - P.y), K = Math.hypot(z.x - P.x, z.y - P.y);
+          H &gt; 0 &amp;&amp; v(K / H, (z.x + P.x) / 2 - X.left, (z.y + P.y) / 2 - X.top);
+        } else {
+          let P = z.x - G.x, H = z.y - G.y;
+          if (f.current += Math.abs(P) + Math.abs(H), f.current &gt; 4) {
+            try {
+              u.current.setPointerCapture(w.pointerId);
+            } catch {
+            }
+            m((K) =&gt; ({ ...K, x: K.x + P, y: K.y + H }));
+          }
+        }
+        _.set(w.pointerId, z);
+      }, S = (w) =&gt; {
+        p.current.delete(w.pointerId);
+      }, A = (w) =&gt; `mn k-${w.node.kind} dp${Math.min(w.depth, 3)} ${w.dir === -1 ? " left" : ""}`;
+      return e.createElement("div", { className: "canvas", ref: u, onPointerDown: E, onPointerMove: $, onPointerUp: S, onPointerCancel: S }, e.createElement("div", { className: "plane", style: { transform: `translate(${c.x}px,${c.y}px) scale(${c.k})`, width: h, height: d } }, e.createElement("svg", { width: h, height: d, "aria-hidden": "true" }, a.map((w) =&gt; {
+        let _ = w.parent;
+        if (!_) return null;
+        let G = w.dir, z = G === 1 ? _.x + _.w : _.x, X = _.y + _.h / 2, P = G === 1 ? w.x : w.x + w.w, H = w.y + w.h / 2, K = P - 23 * G;
+        return e.createElement("path", { key: w.node.id, className: `e${Math.min(w.depth, 3)}`, d: `M${z} ${X}H${K - 12 * G}C${K} ${X} ${K} ${H} ${P} ${H}` });
+      })), a.map((w) =&gt; e.createElement("div", { key: w.node.id, className: A(w), style: { left: w.x, top: w.y, width: w.w, height: w.h } }, e.createElement("button", { "aria-pressed": t === w.node.id, onClick: () =&gt; {
+        f.current &lt;= 4 &amp;&amp; s(w.node.id);
+</pre><nav><a href="s-base.js-p54.html">上一段</a><a href="s-base.js-p56.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

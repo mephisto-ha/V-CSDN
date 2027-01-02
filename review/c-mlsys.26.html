@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>压缩流程与模型选型 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>压缩流程与模型选型</h1><p>课号　mlsys.26　<a href="../ai/l/ais-68bfa7.md">原始 Markdown</a>　<a href="../#l-mlsys.26">交互版课程</a></p><p>来源与许可　Apache-2.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 压缩流程与模型选型
+
+- 课号：mlsys.26
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-mlsys.26
+- 来源：AISystem（ZOMI） https://github.com/Infrasys-AI/AISystem/blob/main/04Inference/03Slim/01Introduction.md
+- 许可：Apache-2.0
+
+---
+
+**站内导读**　选择压缩方法前需要保留哪组基准结果？
+
+随着神经网络模型的复杂性和规模不断增加，模型对存储空间和计算资源的需求越来越多，使得部署和运行成本显著上升。模型压缩的目标是通过减少模型的存储空间、减少计算量或提高模型的计算效率，从而在保持模型性能的同时，降低模型部署的成本。模型压缩的目标可以概括为以下几点：
+
+1.
+**减少模型显存占用**：通过压缩模型参数或使用更高效的表示方式，可以显著减少模型所需的存储空间，从而降低模型在部署和执行过程中的存储成本。
+
+2.
+**加快推理速度**：通过减少模型计算过程中的乘法和加法操作，可以降低模型的计算开销，达到模型运算加速的目的。
+
+3.
+**减少精度损失**：在模型压缩过程中，尽可能地减小对模型性能的影响，保持模型在任务上的精度损失最小化。这需要在压缩技术选择和参数调优过程中进行细致的权衡和实验验证，确保模型在压缩后仍能够保持较高的性能水平。
+
+## 模型压缩四件套
+
+模型压缩的目标是降低表示、计算权重和中间激活的成本，这些成本占模型成本的大部分。我们根据如何降低权重和激活成本对模型压缩算法进行分类，有如下四大类别：
+
+1.
+**模型量化（Quantization）**：通过减少模型参数的表示精度，来降低模型的存储空间和计算复杂度。
+
+2.
+**参数剪枝（Pruning）**：通过删除模型中的不重要连接或参数，来减少模型的大小和计算量。
+
+3.
+**知识蒸馏（Knowledge Distillation）**：指通过构建一个轻量化的小模型（学生模型），利用性能更好教师模型的信息来监督训练学生模型，以期达到更好的性能和精度。
+
+4.
+**低秩分解（low-rank factorization）**：通过将模型中具体执行计算的矩阵分解为低秩的子矩阵，从而减少模型参数的数量和计算复杂度。低秩分解中，矩阵被分解为两个或多个低秩矩阵的乘积形式。
+
+此外，模型压缩算法分为低成本和高成本算法，与上述分类标准无关。高成本的压缩算法需要基于大型数据集进行再训练过程。因此，它们可以生成更准确的压缩模型，但需要更多的时间来压缩模型。另一方面，低成本压缩算法仅基于少量校准数据执行简单的权重调整过程，但是需要注意可能的精度损失，因此训练后量化是常用的低成本压缩算法。
+
+## 模型压缩流程
+
+如下图所示，模型压缩通常处于机器学习模型训练和生产部署之间的阶段。它在模型训练完成后，准备将模型部署到目标环境之前进行。
+
+（图：模型压缩流程）
+
+## 模型压缩应用场景
+
+模型压缩技术在许多应用场景中都有广泛的应用，特别是在资源受限的环境下或对模型性能要求较高的场景。以下是一些常见的模型压缩应用场景：
+
+1.
+**移动端应用**：在移动设备上部署神经网络模型时，由于存储空间和计算资源的限制，模型压缩变得至关重要。模型压缩可以使得模型在移动设备上运行更加高效，并降低对设备资源的消耗，从而实现更好的用户体验。
+
+2.
+**物联网设备**：在物联网（IoT）领域，许多设备的存储和计算资源极为有限。模型压缩可以帮助将神经网络模型部署到这些设备上，并在保持模型性能的同时减少资源消耗。
+
+3.
+**在线模型服务系统**：在推荐、搜索等在线系统中，模型需要实时地处理大量的用户数据，模型压缩可以提高系统的响应速度和吞吐量，从而改善用户体验并降低系统的成本。
+
+4.
+**大模型压缩**：大语言模型通常具有数以亿计的参数和复杂的网络结构，对存储空间和计算资源要求巨大。通过模型压缩技术，可以将大模型压缩为更小、更高效的版本，以适应资源受限的部署环境，并在保持模型性能的同时降低计算成本。
+
+5.
+**自动驾驶**：在自动驾驶领域，由于对实时性能和计算资源的要求，模型压缩可以帮助优化神经网络模型以适应相应的场景。
+
+## 本节视频
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 41 / 75 段　起始行 L8274</small><nav><a href="s-base.js-p40.html">上一段</a><a href="s-base.js-p42.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">        &lt;text @mouseup=${() =&gt; this.dial(7)} x="28" y="145"&gt;7&lt;/text&gt;
+        &lt;text @mouseup=${() =&gt; this.dial(6)} x="35" y="97"&gt;6&lt;/text&gt;
+        &lt;text @mouseup=${() =&gt; this.dial(5)} x="72" y="58"&gt;5&lt;/text&gt;
+        &lt;text @mouseup=${() =&gt; this.dial(4)} x="117" y="41"&gt;4&lt;/text&gt;
+        &lt;text @mouseup=${() =&gt; this.dial(3)} x="168" y="47"&gt;3&lt;/text&gt;
+        &lt;text @mouseup=${() =&gt; this.dial(2)} x="210" y="79"&gt;2&lt;/text&gt;
+        &lt;text @mouseup=${() =&gt; this.dial(1)} x="230" y="126"&gt;1&lt;/text&gt;
+      &lt;/g&gt;
+      &lt;path
+        d="M182.738529,211.096297 L177.320119,238.659185 L174.670528,252.137377 L188.487742,252.137377 L182.738529,211.096297 Z"
+        stroke="#979797"
+        fill="#D8D8D8"
+        transform="translate(181.562666, 230.360231) rotate(-22.000000) translate(-181.562666, -230.360231)"
+      &gt;&lt;/path&gt;
+    &lt;/svg&gt;`;
+        }
+        render() {
+          return O`
+      &lt;input
+        tabindex="0"
+        type="number"
+        class="hide-input"
+        value="${this.digit}"
+        @input="${this.onValueChange}"
+      /&gt;
+      ${this.renderSVG()}
+    `;
+        }
+      };
+      Ss = X3([I("wokwi-rotary-dialer")], Ss);
+    });
+    var Es, P0, ja = F(() =&gt; {
+      g();
+      R();
+      ee();
+      Es = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, P0 = class extends T {
+        constructor() {
+          super(...arguments), this.angle = 0, this.horn = "single", this.hornColor = "#ccc", this.pinInfo = [{ name: "GND", x: 0, y: 50, signals: [{ type: "power", signal: "GND" }] }, { name: "V+", x: 0, y: 59.5, signals: [{ type: "power", signal: "VCC" }] }, { name: "PWM", x: 0, y: 69, signals: [{ type: "pwm" }] }];
+        }
+        hornPath() {
+          switch (this.horn) {
+            case "cross":
+              return "m119.54 50.354h-18.653v-18.653a8.4427 8.4427 0 0 0-8.4427-8.4427h-1.9537a8.4427 8.4427 0 0 0-8.4427 8.4427v18.653h-18.653a8.4427 8.4427 0 0 0-8.4427 8.4427v1.9537a8.4427 8.4427 0 0 0 8.4427 8.4427h18.653v18.653a8.4427 8.4427 0 0 0 8.4427 8.4427h1.9537a8.4427 8.4427 0 0 0 8.4427-8.4427v-18.653h18.653a8.4427 8.4427 0 0 0 8.4426-8.4427v-1.9537a8.4427 8.4427 0 0 0-8.4426-8.4427zm-57.447 12.136a2.7165 2.7165 0 1 1 2.7119-2.7165 2.7165 2.7165 0 0 1-2.7165 2.7165zm8.7543 0a2.7165 2.7165 0 1 1 2.7119-2.7165 2.7165 2.7165 0 0 1-2.7165 2.7165zm20.621-34.813a2.7165 2.7165 0 1 1-2.7165 2.7165 2.7165 2.7165 0 0 1 2.7165-2.7165zm0 8.7543a2.7165 2.7165 0 1 1-2.7165 2.7165 2.7165 2.7165 0 0 1 2.7165-2.7165zm0 55.438a2.7165 2.7165 0 1 1 2.7165-2.7165 2.7165 2.7165 0 0 1-2.7165 2.7165zm0-8.7543a2.7165 2.7165 0 1 1 2.7165-2.7165 2.7165 2.7165 0 0 1-2.7165 2.7165zm5.9215-17.42a8.3729 8.3729 0 1 1 0-11.843 8.3729 8.3729 0 0 1 0 11.843zm14.704-3.205a2.7165 2.7165 0 1 1 2.7165-2.7165 2.7165 2.7165 0 0 1-2.7165 2.7165zm8.7543 0a2.7165 2.7165 0 1 1 2.7165-2.7165 2.7165 2.7165 0 0 1-2.7165 2.7165z";
+            case "double":
+              return "m101.63 57.808c-0.0768-0.48377-0.16978-0.8838-0.23258-1.1629l-4.112-51.454c0-2.8654-2.6026-5.1912-5.8145-5.1912s-5.8145 2.3258-5.8145 5.1912l-4.1004 51.447c-0.07443 0.28607-0.16746 0.69774-0.24421 1.1629a12.473 12.473 0 0 0 0 3.9306c0.07675 0.48377 0.16978 0.8838 0.24421 1.1629l4.1004 51.461c0 2.8654 2.6026 5.1912 5.8145 5.1912s5.8145-2.3258 5.8145-5.1912l4.1004-51.447c0.0744-0.28607 0.16746-0.69774 0.23258-1.1629a12.473 12.473 0 0 0 0.0116-3.9376zm-4.2376 7.8868a8.3426 8.3426 0 0 1-3.5375 2.1072c-0.25816 0.07443-0.52098 0.13955-0.7838 0.19072a8.7217 8.7217 0 0 1-1.1978 0.1442c-0.26747 0.01163-0.53726 0.01163-0.80473 0a8.7217 8.7217 0 0 1-1.1978-0.1442c-0.26282-0.05117-0.52563-0.11629-0.78379-0.19072a8.3729 8.3729 0 0 1 0-16.048c0.25816-0.07675 0.52098-0.13955 0.78379-0.19072a8.7217 8.7217 0 0 1 1.1978-0.1442c0.26747-0.01163 0.53726-0.01163 0.80473 0a8.7217 8.7217 0 0 1 1.1978 0.1442c0.26282 0.05117 0.52563 0.11396 0.7838 0.19072a8.3729 8.3729 0 0 1 3.5375 13.955zm-5.9215-54.996a2.791 2.791 0 1 1-2.791 2.791 2.791 2.791 0 0 1 2.791-2.791zm0 8.6055a2.791 2.791 0 1 1-2.791 2.791 2.791 2.791 0 0 1 2.791-2.791zm0 8.3729a2.791 2.791 0 1 1-2.791 2.791 2.791 2.791 0 0 1 2.791-2.791zm0 8.6055a2.791 2.791 0 1 1-2.791 2.791 2.791 2.791 0 0 1 2.791-2.791zm0 72.565a2.791 2.791 0 1 1 2.791-2.791 2.791 2.791 0 0 1-2.791 2.791zm0-8.6055a2.791 2.791 0 1 1 2.791-2.791 2.791 2.791 0 0 1-2.791 2.791zm0-8.3729a2.791 2.791 0 1 1 2.791-2.791 2.791 2.791 0 0 1-2.791 2.791zm0-8.6055a2.791 2.791 0 1 1 2.791-2.791 2.791 2.791 0 0 1-2.791 2.791z";
+            default:
+              return "m101.6 59.589-4.3167-54.166c0-2.8654-2.6026-5.1912-5.8145-5.1912s-5.8145 2.3258-5.8145 5.1912l-4.3167 54.166a8.3264 8.3264 0 0 0-0.10234 1.2792c0 5.047 4.5818 9.1381 10.234 9.1381s10.234-4.0911 10.234-9.1381a8.3264 8.3264 0 0 0-0.10233-1.2792zm-10.131-48.658a2.791 2.791 0 1 1-2.791 2.791 2.791 2.791 0 0 1 2.791-2.791zm0 8.6055a2.791 2.791 0 1 1-2.791 2.791 2.791 2.791 0 0 1 2.791-2.791zm0 8.3729a2.791 2.791 0 1 1-2.791 2.791 2.791 2.791 0 0 1 2.791-2.791zm0 8.6055a2.791 2.791 0 1 1-2.791 2.791 2.791 2.791 0 0 1 2.791-2.791zm5.9215 29.412a8.3729 8.3729 0 1 1 0-11.843 8.3729 8.3729 0 0 1 0 11.843z";
+          }
+        }
+        render() {
+          return O`
+      &lt;svg
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+        width="45mm"
+        height="31.63mm"
+        version="1.1"
+        viewBox="0 0 170.08 119.55"
+      &gt;
+        &lt;defs&gt;
+          &lt;g id="pin"&gt;
+            &lt;rect x="0" y="-1.91" width="3.72" height="3.71" /&gt;
+            &lt;path d="m2.026 -1.91h13.532l-13.425 0.51865z" /&gt;
+            &lt;path d="m2.026 1.80h13.532l-13.425-0.50702z" /&gt;
+            &lt;rect fill="#ccc" x="0.33" y="-1.23" width="3.04" height="2.46" rx=".15" /&gt;
+          &lt;/g&gt;
+        &lt;/defs&gt;
+        &lt;g stroke-width="2.7" fill="none"&gt;
+          &lt;path
+            stroke="#b44200"
+            d="m 83.32,56.6 c0,0 -32.99,0.96 -43.32,0 -6.20,-0.58 -10.60,-6.20 -14.87,-6.31"
+          /&gt;
+          &lt;path stroke="#ff2300" d="m83.326 59.6h-62.971" /&gt;
+          &lt;path
+            stroke="#f47b00"
+            d="m 83.32,62.6 c0,0 -32.60,-0.61 -43.33,-0.15 -6.87,0.29 -12.01,6.82 -14.77,6.73"
+          /&gt;
+        &lt;/g&gt;
+        &lt;rect fill="#666" y="45.5" width="25.71" height="28" rx="1.14" /&gt;
+        &lt;use xlink:href="#pin" x="4.7" y="50.06" /&gt;
+        &lt;use xlink:href="#pin" x="4.7" y="59.66" /&gt;
+        &lt;use xlink:href="#pin" x="4.7" y="69.26" /&gt;
+        &lt;path
+          fill="#4d4d4d"
+          d="m163.92 66.867a7.09 7.09 0 1 1 5.8145-11.136 0.18 0.18 0 0 0 0.33-0.10234v-14.346h-17.664v36.98h17.676v-14.346a0.18 0.18 0 0 0-0.333-0.107 7.08 7.08 0 0 1-5.83 3.06z"
+        /&gt;
+        &lt;path
+          fill="#4d4d4d"
+          d="m55.068 66.75a7.09 7.09 0 1 0-5.8261-11.136 0.18 0.18 0 0 1-0.33-0.10234v-14.346h17.676v36.98h-17.676v-14.346a0.18 0.18 0 0 1 0.333-0.107 7.08 7.08 0 0 0 5.83 3.06z"
+        /&gt;
+        &lt;rect fill="#666" x="64.255" y="37.911" width="90.241" height="43.725" rx="5.3331" /&gt;
+        &lt;path fill="gray" d="m110.07 50.005h-14.42v19.537h14.42a9.7684 9.7684 0 0 0 0-19.537z" /&gt;
+        &lt;circle fill="#999" cx="91.467" cy="59.773" r="18.606" /&gt;
+        &lt;path
+          fill=${this.hornColor}
+          transform="translate(91.467 59.773) rotate(${this.angle ?? 0}) translate(-91.467 -59.773)"
+          d="${this.hornPath()}"
+        /&gt;
+        &lt;circle fill="gray" cx="91.467" cy="59.773" r="8.3729" /&gt;
+        &lt;circle fill="#ccc" cx="91.467" cy="59.773" r="6.2494" /&gt;
+        &lt;path
+          fill="#666"
+          d="m94.911 62.543-2.3839-2.4165a0.42562 0.42562 0 0 1 0-0.60471l2.4281-2.3863a0.64657 0.64657 0 0 0 0.06512-0.8652 0.62797 0.62797 0 0 0-0.93032-0.05117l-2.4351 2.4049a0.4326 0.4326 0 0 1-0.60703 0l-2.3863-2.4165a0.6489 0.6489 0 0 0-0.8652-0.06512 0.63262 0.63262 0 0 0-0.05117 0.93032l2.4049 2.4328a0.42795 0.42795 0 0 1 0 0.60703l-2.4142 2.3863a0.65122 0.65122 0 0 0-0.06745 0.8652 0.63029 0.63029 0 0 0 0.93032 0.05117l2.4351-2.4049a0.42562 0.42562 0 0 1 0.60471 0l2.3863 2.4398a0.63262 0.63262 0 0 0 0.93032-0.04186 0.64657 0.64657 0 0 0-0.04419-0.8652z"
+        /&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      Es([N()], P0.prototype, "angle", void 0);
+      Es([N()], P0.prototype, "horn", void 0);
+      Es([N()], P0.prototype, "hornColor", void 0);
+      P0 = Es([I("wokwi-servo")], P0);
+    });
+    var on, It, Fa = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      gr();
+      yr();
+      _t();
+      on = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, It = class extends T {
+        constructor() {
+          super(...arguments), this.travelLength = 30, this.value = 0, this.min = 0, this.max = 100, this.step = 2, this.isPressed = false, this.zoom = 1, this.pageToLocalTransformationMatrix = null, this.up = () =&gt; {
+            this.isPressed &amp;&amp; (this.isPressed = false);
+          }, this.mouseMove = (t) =&gt; {
+            this.isPressed &amp;&amp; this.updateValueFromXCoordinate(new DOMPointReadOnly(t.pageX, t.pageY));
+          };
+        }
+        get pinInfo() {
+          return [{ name: "VCC", x: 1, y: 43, number: 1, signals: [{ type: "power", signal: "VCC" }] }, { name: "SIG", x: 1, y: 63, number: 2, signals: [Y(0)] }, { name: "GND", x: 93.6 + this.travelLength * 3.78, y: 43, number: 3, signals: [{ type: "power", signal: "GND" }] }];
+        }
+        static get styles() {
+          return re`
+      .hide-input {
+        position: absolute;
+        clip: rect(0 0 0 0);
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+      }
+      input:focus + svg #tip {
+        /* some style to add when the element has focus */
+        filter: url(#outline);
+      }
+    `;
+        }
+        update(t) {
+          t.has("travelLength") &amp;&amp; this.dispatchEvent(new CustomEvent("pininfo-change")), super.update(t);
+        }
+        renderSVG() {
+          let { value: t, min: s, max: i, travelLength: o } = this, a = t / (i - s) * o + -15;
+          return O`&lt;svg
+      width="${o + 25}mm"
+      height="29mm"
+      version="1.1"
+      viewBox="0 0 ${o + 25} 29"
+      xmlns="http://www.w3.org/2000/svg"
+      xmlns:xlink="http://www.w3.org/1999/xlink"
+    &gt;
+      &lt;defs&gt;
+        &lt;filter id="outline"&gt;
+          &lt;feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#4faaff" /&gt;
+        &lt;/filter&gt;
+        &lt;linearGradient
+          id="tipGradient"
+          x1="36.482"
+          x2="50.447"
+          y1="91.25"
+          y2="91.25"
+          gradientTransform="matrix(.8593 0 0 1.1151 -14.849 -92.256)"
+          gradientUnits="userSpaceOnUse"
+        &gt;
+          &lt;stop stop-color="#1a1a1a" offset="0" /&gt;
+</pre><nav><a href="s-base.js-p40.html">上一段</a><a href="s-base.js-p42.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

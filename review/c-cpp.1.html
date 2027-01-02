@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>第一个程序 Hello, World! · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>第一个程序 Hello, World!</h1><p>课号　cpp.1　<a href="../ai/l/oiw-2dfd94.md">原始 Markdown</a>　<a href="../#l-cpp.1">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 第一个程序 Hello, World!
+
+- 课号：cpp.1
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-cpp.1
+- 来源：OI Wiki https://github.com/OI-wiki/OI-wiki/blob/master/docs/lang/helloworld.md
+- 许可：CC BY-SA 4.0
+
+---
+
+**站内导读**　编译和运行分别生成什么结果？
+
+disqus:
+
+## 环境配置
+
+工欲善其事，必先利其器．
+
+### 集成开发环境
+
+IDE 操作较为简单，一般入门玩家会选用 IDE 来编写代码．在竞赛中最常见的是 [Dev-C++](https://github.com/OI-wiki/OI-wiki/blob/master/docs/tools/editor/devcpp.md)（如果考试环境是 Windows 系统，一般也会提供这一 IDE）．
+
+### 编译器
+
+#### Windows
+
+推荐使用 GNU 编译器．需要去 [MinGW Distro](https://nuwen.net/mingw.html) 下载 MinGW 并安装．此外 Windows 下也可以选择 [Microsoft Visual C++ 编译器](https://docs.microsoft.com/en-us/cpp/build/projects-and-build-systems-cpp)，需要去 [Visual Studio 页面](https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2019) 下载安装．
+
+#### macOS
+
+在终端中执行：
+
+```bash
+xcode-select --install
+```
+
+#### Linux
+
+使用 `g++ -v` 来检查是否安装过 `g++`．
+
+使用如下命令可以安装：
+
+```bash
+sudo apt update &amp;&amp; sudo apt install g++
+```
+
+#### 在命令行中编译代码
+
+熟练之后也有玩家会使用更灵活的命令行来编译代码，这样就不依赖 IDE 了，而是使用自己熟悉的文本编辑器编写代码．
+
+```bash
+g++ test.cpp -o test -lm
+```
+
+`g++` 是 C++ 语言的编译器（C 语言的编译器为 `gcc`），`-o` 用于指定可执行文件的文件名，编译选项 `-lm` 用于链接数学库 `libm`，从而使得使用 `math.h` 的代码可以正常编译运行．
+
+注：C++ 程序不需要 `-lm` 即可正常编译运行．历年 NOI/NOIP 试题的 C++ 编译选项中都带着 `-lm`，故这里也一并加上．
+
+## 第一份代码
+
+从这个示例程序开始 C++ 入门之旅吧～
+
+注：请在编写前注意开启英文输入法．
+
+C++ 语言
+
+```cpp
+#include &lt;iostream&gt;  // 引用头文件
+
+int main() {                     // 定义 main 函数
+  std::cout &lt;&lt; "Hello, world!";  // 使用标准命名空间中的 cout 函数
+  return 0;  // 返回 0，结束 main 函数．编译器一般会自动加上这一行，一般可以省略
+}
+```
+
+Hello, world!
+
+C 语言
+
+```c
+#include &lt;stdio.h&gt;  // 引用头文件
+
+int main() {                // 定义 main 函数
+  printf("Hello, world!");  // 输出 Hello, world!
+  return 0;                 // 返回 0，结束 main 函数
+}
+```
+
+Hello, world!
+
+注意：C 语言在这里仅做参考，C++ 基本兼容 C 语言，并且拥有许多新的功能，可以让选手在赛场上事半功倍．具体请见 [C++ 与其他常用语言区别](https://github.com/OI-wiki/OI-wiki/blob/master/docs/lang/cpp-other-langs.md)
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

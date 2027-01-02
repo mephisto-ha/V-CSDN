@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Java 并发之线程池 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Java 并发之线程池</h1><p>课号　java.24　<a href="../ai/l/jc-a200ce.md">原始 Markdown</a>　<a href="../#l-java.24">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 3 / 3 段</small><nav><a href="c-java.24-p2.html">上一段</a><a href="c-java.24.html">回到开头</a></nav><pre class="text">当然了，你可以将 Tomcat 设置为单线程处理任务。不过，这并不合适，会严重影响其处理任务的速度。
+
+```properties
+server.tomcat.max-threads=1
+```
+
+解决上述问题比较建议的办法是使用阿里巴巴开源的 `TransmittableThreadLocal`(`TTL`)。`TransmittableThreadLocal`类继承并加强了 JDK 内置的`InheritableThreadLocal`类，在使用线程池等会池化复用线程的执行组件情况下，提供`ThreadLocal`值的传递功能，解决异步执行时上下文传递的问题。
+
+`TransmittableThreadLocal` 项目地址：[https://github.com/alibaba/transmittable-thread-localopen in new window](https://github.com/alibaba/transmittable-thread-local) 。
+
+### 重要任务应该自定义拒绝策略
+
+使用有界队列，当任务过多时，线程池会触发执行拒绝策略，线程池默认的拒绝策略会 throw `RejectedExecutionException` 这是个运行时异常，对于运行时异常编译器并不强制 `catch` 它，所以开发人员很容易忽略。因此**默认拒绝策略要慎重使用**。如果线程池处理的任务非常重要，建议自定义自己的拒绝策略；并且在实际工作中，自定义的拒绝策略往往和降级策略配合使用。
+
+### 动态线程池
+
+美团技术团队在 [《Java 线程池实现原理及其在美团业务中的实践》](https://tech.meituan.com/2020/04/02/java-pooling-pratice-in-meituan.html) 这篇文章中介绍到对线程池参数实现可自定义配置的思路和方法。
+
+美团技术团队的思路是主要对线程池的核心参数实现自定义可配置。这三个核心参数是：
+
+- **`corePoolSize`** - 核心线程数线程数定义了最小可以同时运行的线程数量。
+
+- **`maximumPoolSize`** - 当队列中存放的任务达到队列容量的时候，当前可以同时运行的线程数量变为最大线程数。
+
+- **`workQueue`** - 当新任务来的时候会先判断当前运行的线程数量是否达到核心线程数，如果达到的话，新任务就会被存放在队列中。
+
+JDK 原生线程池 `ThreadPoolExecutor` 提供了如下几个 public 的 setter 方法，如下图所示：
+
+JDK 允许线程池使用方通过 `ThreadPoolExecutor` 的实例来动态设置线程池的核心策略。
+
+重点是基于这几个 `public` 方法，我们只需要维护 `ThreadPoolExecutor` 的实例，并且在需要修改的时候拿到实例修改其参数即可。基于以上的思路，美团实现了线程池参数的动态化、线程池参数在管理平台可配置可修改，其效果图如下图所示：
+
+如果我们的项目也想要实现这种效果的话，可以借助现成的开源项目：
+
+- **[Hippo4jopen](https://github.com/opengoofy/hippo4j)** - 异步线程池框架，支持线程池动态变更&amp;监控&amp;报警，无需修改代码轻松引入。支持多种使用模式，轻松引入，致力于提高系统运行保障能力。
+
+- **[Dynamic TPopen](https://github.com/dromara/dynamic-tp)** - 轻量级动态线程池，内置监控告警功能，集成三方中间件线程池管理，基于主流配置中心（已支持 Nacos、Apollo，Zookeeper、Consul、Etcd，可通过 SPI 自定义实现）。
+
+## 典型应用场景
+
+### 场景一：IO 密集型服务线程池
+
+```java
+ThreadPoolExecutor executor = new ThreadPoolExecutor(
+    50, 100, 60L, TimeUnit.SECONDS,
+    new LinkedBlockingQueue&lt;&gt;(1000),
+    new ThreadPoolExecutor.CallerRunsPolicy());
+```
+
+### 场景二：定时任务调度
+
+```java
+ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(4);
+scheduler.scheduleAtFixedRate(() -&gt; cleanup(), 0, 1, TimeUnit.HOURS);
+```
+
+### 场景三：异步任务编排与线程池隔离
+
+不同类型任务使用不同线程池，避免互相影响。
+
+## 最佳实践
+
+1. **不要用 Executors 工厂方法**：newFixedThreadPool 和 newCachedThreadPool 的队列/线程数无限制，有 OOM 风险。
+
+2. **明确设置拒绝策略**：CallerRunsPolicy 或自定义策略。
+
+3. **合理配置核心参数**：corePoolSize、maxPoolSize、keepAliveTime 根据业务特点设置。
+
+4. **监控线程池状态**：getActiveCount、getCompletedTaskCount 等。
+
+5. **优雅关闭**：shutdown + awaitTermination。
+
+## 常见问题
+
+### Q1：ThreadPoolExecutor 的 7 个参数分别是什么？
+
+corePoolSize、maxPoolSize、keepAliveTime、unit、workQueue、threadFactory、rejectedHandler。
+
+### Q2：任务提交后线程池的执行流程是什么？
+
+1. 核心线程未满 → 创建核心线程执行
+
+2. 核心线程满 → 任务入队列
+
+3. 队列满 → 创建非核心线程
+
+4. 非核心线程也满 → 触发拒绝策略
+
+### Q3：为什么不建议使用 Executors.newCachedThreadPool？
+
+maxPoolSize 为 Integer.MAX_VALUE，高并发时会创建大量线程导致 OOM。
+
+## 参考资料
+
+- [《Java 并发编程实战》](https://book.douban.com/subject/10484692/)
+
+- [《Java 并发编程的艺术》](https://book.douban.com/subject/26591326/)
+
+- [极客时间教程 - Java 并发编程实战](https://time.geekbang.org/column/intro/100023901)
+
+- [深入理解 Java 线程池：ThreadPoolExecutor](https://www.jianshu.com/p/d2729853c4da)
+
+- [java 并发编程--Executor 框架](https://www.cnblogs.com/MOBIN/p/5436482.html)
+
+- [Java 线程池实现原理及其在美团业务中的实践](https://tech.meituan.com/2020/04/02/java-pooling-pratice-in-meituan.html)
+</pre><nav><a href="c-java.24-p2.html">上一段</a><a href="c-java.24.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

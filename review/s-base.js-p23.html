@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 23 / 75 段　起始行 L4590</small><nav><a href="s-base.js-p22.html">上一段</a><a href="s-base.js-p24.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          super(...arguments), this.screenWidth = 240, this.screenHeight = 320, this.flipHorizontal = false, this.flipVertical = false, this.pinInfo = [{ name: "VCC", x: 48.3, y: 287.2, signals: [{ type: "power", signal: "VCC" }] }, { name: "GND", x: 57.9012, y: 287.2, signals: [{ type: "power", signal: "GND" }] }, { name: "CS", x: 67.5024, y: 287.2, signals: [ce("SS")] }, { name: "RST", x: 77.1036, y: 287.2, signals: [] }, { name: "D/C", x: 86.7048, y: 287.2, signals: [] }, { name: "MOSI", x: 96.306, y: 287.2, signals: [ce("MOSI")] }, { name: "SCK", x: 105.9072, y: 287.2, signals: [ce("SCK")] }, { name: "LED", x: 115.5084, y: 287.2, signals: [] }, { name: "MISO", x: 125.1096, y: 287.2, signals: [ce("MISO")] }];
+        }
+        static get styles() {
+          return re`
+      .container {
+        position: relative;
+      }
+
+      .container &gt; canvas {
+        position: absolute;
+        left: 8px;
+        top: 28px;
+        width: 159px;
+        height: 212px;
+      }
+
+      .pixelated {
+        image-rendering: crisp-edges; /* firefox */
+        image-rendering: pixelated; /* chrome/webkit */
+      }
+    `;
+        }
+        get canvas() {
+          return this.shadowRoot?.querySelector("canvas");
+        }
+        firstUpdated() {
+          this.dispatchEvent(new CustomEvent("canvas-ready"));
+        }
+        renderSVG() {
+          return O`&lt;svg
+      width="46.5mm"
+      height="77.6mm"
+      version="1.1"
+      viewBox="0 0 46.5 77.6"
+      xmlns="http://www.w3.org/2000/svg"
+      xmlns:xlink="http://www.w3.org/1999/xlink"
+    &gt;
+      &lt;!-- Board --&gt;
+      &lt;path
+        d="m8.8e-7 3.37e-6v77.6h46.5v-77.6zm43.1 1.78a1.8 1.8 0 0 1 1.8 1.8 1.8 1.8 0 0 1-1.8 1.8 1.8 1.8 0 0 1-1.8-1.8 1.8 1.8 0 0 1 1.8-1.8zm-39.4 0.0946a1.8 1.8 0 0 1 1.8 1.8 1.8 1.8 0 0 1-1.8 1.8 1.8 1.8 0 0 1-1.8-1.8 1.8 1.8 0 0 1 1.8-1.8zm0 70.7a1.8 1.8 0 0 1 1.8 1.8 1.8 1.8 0 0 1-1.8 1.8 1.8 1.8 0 0 1-1.8-1.8 1.8 1.8 0 0 1 1.8-1.8zm39.4 0.0946a1.8 1.8 0 0 1 1.8 1.8 1.8 1.8 0 0 1-1.8 1.8 1.8 1.8 0 0 1-1.8-1.8 1.8 1.8 0 0 1 1.8-1.8zm-31 2.68h1.41v1.34h-1.41zm2.53 0h1.41v1.34h-1.41zm2.56 0h1.41v1.34h-1.41zm2.54 0h1.41v1.34h-1.41zm12.7 0h1.41v1.34h-1.41zm-10.1 0.0119h1.41v1.34h-1.41zm2.54 0.0119h1.41v1.34h-1.41zm5.08 0h1.41v1.34h-1.41zm-2.53 0.0114h1.41v1.34h-1.41z"
+        fill="#931917"
+        stroke-width="0"
+      /&gt;
+
+      &lt;!-- LCD Panel --&gt;
+      &lt;path d="m0.17 5.65v64.6h46.1v-64.6zm6.46 62.9h34.7v1.7h-34.7z" fill="#f6e1f1" /&gt;
+      &lt;rect
+        x="11.2"
+        y="66.7"
+        width="24.2"
+        height="6.24"
+        rx="1"
+        ry="1"
+        fill="#bdab16"
+        opacity=".4"
+      /&gt;
+      &lt;rect x="1.62" y="6.79" width="43.3" height="61.9" /&gt;
+      &lt;rect
+        x="10.8"
+        y="74.6"
+        width="24.2"
+        height="2.83"
+        fill="none"
+        stroke="#fff"
+        stroke-width=".27"
+      /&gt;
+
+      &lt;!-- Pins --&gt;
+      &lt;g fill="#ccc"&gt;
+        &lt;path
+          d="m11.8 75v1.99h1.98v-1.99zm0.988 0.397a0.6 0.6 0 0 1 0.0041 0 0.6 0.6 0 0 1 0.6 0.6 0.6 0.6 0 0 1-0.6 0.6 0.6 0.6 0 0 1-0.6-0.6 0.6 0.6 0 0 1 0.596-0.6z"
+        /&gt;
+        &lt;path
+          id="round-pin"
+          d="m15.3 75a1 1 0 0 0-0.987 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1 1 1 0 0 0-0.0134 0zm0.0093 0.4a0.6 0.6 0 0 1 0.0041 0 0.6 0.6 0 0 1 0.6 0.6 0.6 0.6 0 0 1-0.6 0.6 0.6 0.6 0 0 1-0.6-0.6 0.6 0.6 0 0 1 0.596-0.6z"
+        /&gt;
+        &lt;use xlink:href="#round-pin" x="2.54" /&gt;
+        &lt;use xlink:href="#round-pin" x="5.08" /&gt;
+        &lt;use xlink:href="#round-pin" x="7.62" /&gt;
+        &lt;use xlink:href="#round-pin" x="10.16" /&gt;
+        &lt;use xlink:href="#round-pin" x="12.7" /&gt;
+        &lt;use xlink:href="#round-pin" x="15.24" /&gt;
+        &lt;use xlink:href="#round-pin" x="17.78" /&gt;
+      &lt;/g&gt;
+      &lt;text font-family="monospace" font-size="3.5px" fill="#fff"&gt;
+        &lt;tspan x="8.2" y="76.9"&gt;1&lt;/tspan&gt;
+        &lt;tspan x="35.6" y="76.9"&gt;9&lt;/tspan&gt;
+        &lt;tspan x="14.2" y="4.3" font-size="4.6px"&gt;ILI9341&lt;/tspan&gt;
+      &lt;/text&gt;
+    &lt;/svg&gt;`;
+        }
+        render() {
+          let { screenWidth: t, screenHeight: s, flipHorizontal: i, flipVertical: o } = this, h = i || o ? `transform: scaleX(${i ? -1 : 1}) scaleY(${o ? -1 : 1});` : "";
+          return O`
+      &lt;div class="container"&gt;
+        ${this.renderSVG()}
+        &lt;canvas
+          width="${t}"
+          height="${s}"
+          class="pixelated"
+          style=${h}
+        &gt;&lt;/canvas&gt;
+      &lt;/div&gt;
+    `;
+        }
+      };
+      ar([N()], R0.prototype, "flipHorizontal", void 0);
+      ar([N()], R0.prototype, "flipVertical", void 0);
+      R0 = ar([I("wokwi-ili9341")], R0);
+    });
+    var A3, ts, Rl = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      A3 = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, ts = class extends T {
+        constructor() {
+          super(...arguments), this.pinInfo = [{ name: "GND", y: 87.75, x: 20.977, number: 1, signals: [ge()] }, { name: "VCC", y: 87.75, x: 30.578, number: 2, signals: [xe()] }, { name: "DAT", y: 87.75, x: 40.18, number: 3, signals: [] }];
+        }
+        render() {
+          return O`
+      &lt;svg
+        version="1.1"
+        viewBox="0 0 61.1 88.7"
+        width="16.178mm"
+        height="23.482mm"
+        font-family="sans-serif"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;g fill="#171514"&gt;
+          &lt;path
+            d="m61.1 4.85c0-2.68-2.17-4.85-4.85-4.85h-51.4c-2.68 0-4.85 2.17-4.85 4.85v61c0 2.68 2.17 4.85 4.85 4.85h51.4c2.68 0 4.85-2.17 4.85-4.85zm-7.43 53.3c2.29 0 4.14 1.86 4.14 4.14 0 2.28-1.85 4.14-4.14 4.14s-4.14-1.86-4.14-4.14c0-2.29 1.85-4.14 4.14-4.14zm-46.3 0c2.29 0 4.14 1.86 4.14 4.14 0 2.28-1.85 4.14-4.14 4.14-2.29 0-4.14-1.86-4.14-4.14 0-2.29 1.85-4.14 4.14-4.14z"
+            stroke-width=".987"
+          /&gt;
+          &lt;rect x="16.5" y="58.2" width="28.2" height="8.28" stroke="#fff" stroke-width=".888px" /&gt;
+          &lt;rect x="14.2" y="23" width="11.3" height="4.66" stroke="#fff" stroke-width=".888px" /&gt;
+        &lt;/g&gt;
+        &lt;rect x="15.2" y="23.7" width="9.44" height="3.23" fill="#a19e9e" stroke-width=".987" /&gt;
+        &lt;g fill="#171514" stroke="#fff" stroke-width=".888px"&gt;
+          &lt;rect x="14.2" y="33" width="11.3" height="4.66" /&gt;
+          &lt;rect x="31.6" y="23" width="11.3" height="4.66" /&gt;
+          &lt;rect x="31.6" y="33" width="11.3" height="4.66" /&gt;
+        &lt;/g&gt;
+        &lt;g fill="#433b38" stroke-width=".987"&gt;
+          &lt;rect x="17.7" y="59.1" width="6.47" height="6.47" /&gt;
+          &lt;rect x="27.3" y="59.1" width="6.47" height="6.47" /&gt;
+          &lt;rect x="37" y="59.1" width="6.47" height="6.47" /&gt;
+        &lt;/g&gt;
+        &lt;g fill="#9f9f9f" stroke-width=".987"&gt;
+          &lt;path
+            d="m22.4 62.5c0-0.377-0.149-0.739-0.416-1.01-0.268-0.267-0.629-0.417-1.01-0.417-0.377 0-0.739 0.15-1.01 0.417s-0.417 0.629-0.417 1.01v25.8c0 0.231 0.188 0.419 0.418 0.419h2.01c0.231 0 0.418-0.188 0.418-0.419v-25.8z"
+          /&gt;
+          &lt;path
+            d="m32 62.5c0-0.377-0.149-0.739-0.416-1.01-0.268-0.267-0.629-0.417-1.01-0.417-0.377 0-0.739 0.15-1.01 0.417s-0.417 0.629-0.417 1.01v25.8c0 0.231 0.188 0.419 0.418 0.419h2.01c0.231 0 0.418-0.188 0.418-0.419v-25.8z"
+          /&gt;
+          &lt;path
+            d="m41.6 62.5c0-0.377-0.15-0.739-0.417-1.01s-0.629-0.417-1.01-0.417c-0.377 0-0.739 0.15-1.01 0.417s-0.417 0.629-0.417 1.01v25.8c0 0.231 0.188 0.419 0.419 0.419h2.01c0.231 0 0.419-0.188 0.419-0.419v-25.8z"
+          /&gt;
+        &lt;/g&gt;
+        &lt;text transform="rotate(90)" fill="#ffffff" font-size="5px"&gt;
+          &lt;tspan x="45.369" y="-37.601"&gt;DAT&lt;/tspan&gt;
+          &lt;tspan x="45.609" y="-28.801"&gt;VCC&lt;/tspan&gt;
+          &lt;tspan x="45.359" y="-20.2"&gt;GND&lt;/tspan&gt;
+          &lt;text font-size="5.71px"&gt;
+            &lt;tspan
+              x="16.234 18.076 22.422 24.263 28.608 32.018 35.112 36.639 40.05 43.144 46.553"
+              y="-52.266"
+            &gt;
+              IR Reciever
+            &lt;/tspan&gt;
+          &lt;/text&gt;
+        &lt;/text&gt;
+        &lt;g fill="none" stroke="#fff"&gt;
+          &lt;path
+            d="m56.3 6.32c-0.654 0.514-1.48 0.82-2.37 0.82-0.895 0-1.72-0.306-2.37-0.82"
+            stroke-width=".316px"
+          /&gt;
+          &lt;path
+            d="m57.4 7.97c-0.949 0.745-2.14 1.19-3.44 1.19-1.3 0-2.49-0.445-3.44-1.19"
+            stroke-width=".395px"
+          /&gt;
+          &lt;path
+            d="m58.9 9.32c-1.38 1.08-3.11 1.73-5 1.73s-3.62-0.646-5-1.73"
+            stroke-width=".395px"
+          /&gt;
+        &lt;/g&gt;
+        &lt;path
+          d="m20.4 10.2h-6.13c-0.382 0-0.691 0.309-0.691 0.691v6.2c0 0.382 0.309 0.691 0.691 0.691h13c0.931 0.0563 1.88 0.0563 2.81 0h12.7c0.381 0 0.691-0.309 0.691-0.691v-6.2c0-0.382-0.31-0.691-0.691-0.691h-5.88c-1.39-3.12-4.55-5.31-8.23-5.31-3.68 0-6.84 2.19-8.23 5.31zm0.463 0.691c1.18-3.1 4.21-5.31 7.77-5.31 3.55 0 6.59 2.21 7.76 5.31h6.35v6.2h-12.7c-0.914 0.0563-1.85 0.0563-2.77 0h-13v-6.2z"
+          fill="#fff"
+          stroke-width=".987"
+        /&gt;
+        &lt;path
+          d="m28.6 6.32c4.01 0 7.27 3.26 7.27 7.27 0 4.01-14.5 4.01-14.5 0 0-4.01 3.26-7.27 7.27-7.27z"
+          fill="#2d2624"
+          stroke-width=".987"
+        /&gt;
+        &lt;clipPath id="b"&gt;
+          &lt;path
+            d="m37.2 14.5c4.06 0 7.36 3.3 7.36 7.36 0 4.06-14.7 4.06-14.7 0 0-4.06 3.3-7.36 7.36-7.36z"
+          /&gt;
+        &lt;/clipPath&gt;
+        &lt;g transform="matrix(.987 0 0 .987 -8.13 -8.03)" clip-path="url(#b)"&gt;
+          &lt;path
+            d="m37.2 12.3c-0.069 0.303 0.377 0.714 0.536 0.965 0.504 0.799 0.744 1.43 1.07 2.3 1.01 2.7 0.775 5.41 0.775 8.2 0 0.121 0.155-0.196 0.262-0.254 0.233-0.126 0.484-0.232 0.724-0.345 0.727-0.341 1.47-0.602 2.24-0.833 2.84-0.852 4.9-0.521 6.1-3.77 0.26-0.704 0.404-1.57 0.22-2.31-0.225-0.9-2.44-3.28-3.27-3.7-1.35-0.675-3.05-0.667-4.43-1.01-1.3-0.326-3.08-0.498-4.11 0.524"
+            fill="#483f3c"
+          /&gt;
+        &lt;/g&gt;
+        &lt;rect x="19.1" y="11" width="19.1" height="5.51" fill="#2d2624" stroke-width=".987" /&gt;
+        &lt;clipPath id="a"&gt;&lt;rect x="27.6" y="19.3" width="19.3" height="5.58" /&gt;&lt;/clipPath&gt;
+        &lt;g transform="matrix(.987 0 0 .987 -8.13 -8.03)" clip-path="url(#a)"&gt;
+          &lt;path
+            d="m38.1 18.8c0.144 0.284 0.197 0.749 0.286 1.07 0.466 1.68 0.509 3.53 0.399 5.27-0.041 0.653-0.374 1.31-0.374 1.96 0 0.041 0.076-0.032 0.116-0.043 0.154-0.042 0.14-0.034 0.29-0.06 0.375-0.063 0.754-0.104 1.13-0.153 0.884-0.115 1.77-0.241 2.66-0.34 2.32-0.26 5.58 0.4 6.53-2.44 0.185-0.557 0.236-1.13 0.289-1.72 0.054-0.587 0.14-1.38-0.037-1.95-0.922-3-4.9-1.81-7.22-1.81-0.773 0-1.54 0.084-2.3 0.236-0.055 0.011-0.659 0.108-0.659 0.114"
+            fill="#483f3c"
+          /&gt;
+        &lt;/g&gt;
+        &lt;g fill="#a19e9e" stroke-width=".987"&gt;
+          &lt;circle cx="16.5" cy="14" r="1.44" /&gt;
+          &lt;circle cx="40.5" cy="14" r="1.44" /&gt;
+          &lt;rect x="15.2" y="33.7" width="9.44" height="3.23" /&gt;
+          &lt;rect x="32.5" y="23.7" width="9.44" height="3.23" /&gt;
+          &lt;rect x="32.5" y="33.7" width="9.44" height="3.23" /&gt;
+        &lt;/g&gt;
+        &lt;g stroke-width=".987"&gt;
+</pre><nav><a href="s-base.js-p22.html">上一段</a><a href="s-base.js-p24.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

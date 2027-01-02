@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/bench.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/bench.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/bench.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/bench.jsx">原始文件</a></p><small>SHA-256　e1ab71c1abe129900339025e2eff6f83534b785f9586bd15676f98afda2c8c19</small><small>第 1 / 3 段　起始行 L1</small><nav><a href="s-bench.jsx-p2.html">下一段</a><a href="s-bench.jsx.html">回到开头</a></nav><pre class="">import { createMachine, build, examples, pinName, pinList, verify, KINDS } from "./avr";
+import { renderBoard } from "./board";
+import { lessons, added, askAI } from "./lessons";
+import { CHECKS, describe, runCheck } from "./probe";
+const React = window.React, { useState: S, useRef: R, useEffect: E, useMemo: M } = React;
+const idle = { pins: [], ms: 0, pc: 0, adch: 0, serial: "", line: 0 };
+const get = (k, d) =&gt; { try { return JSON.parse(localStorage.getItem("vckb:" + k)) ?? d; } catch { return d; } };
+const put = (k, v) =&gt; { try { localStorage.setItem("vckb:" + k, JSON.stringify(v)); } catch { /* 存不下就只留在本次会话 */ } };
+const stored = () =&gt; get("boards", []).flatMap((x) =&gt; { try { return [verify(x)]; } catch { return []; } });
+
+/* ---- C 高亮 ---- */
+const KW = /^(if|else|while|for|do|switch|case|default|break|continue|return|static|volatile|const|typedef|enum|sizeof|unsigned|signed|ISR)$/;
+const TY = /^(void|char|int|long|short|bool|u?int(8|16|32)_t)$/;
+const RG = /^(PORT[BCD]|DDR[BCD]|PIN[BCD]|TCCR\w+|TCNT\w+|OCR\w+|TIMSK\d|TIFR\d|ADC\w*|ADMUX|UBRR0\w?|UCSR0[ABC]|UDR0|EICRA|EIMSK|PCICR|PCMSK\d|SREG)$/;
+export const paint = (src) =&gt; {
+  const out = [], re = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(^[ \t]*#\w+)|(\b\d\w*)|([A-Za-z_]\w*)/gm;
+  let i = 0, m, k = 0;
+  while ((m = re.exec(src))) {
+    if (m.index &gt; i) out.push(src.slice(i, m.index));
+    const c = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : m[4] ? "n" : KW.test(m[5]) ? "k" : TY.test(m[5]) ? "t" : RG.test(m[5]) ? "r" : src[re.lastIndex] === "(" ? "f" : "";
+    out.push(c ? &lt;i key={k++} className={"h-" + c}&gt;{m[0]}&lt;/i&gt; : m[0]);
+    i = re.lastIndex;
+  }
+  out.push(src.slice(i));
+  return out;
+};
+export function Editor({ value, set, bad, now, fresh, lock, plain, label }) {
+  const back = R(), num = R(), lines = value.split("\n");
+  const sync = (e) =&gt; { back.current.scrollTop = num.current.scrollTop = e.target.scrollTop; back.current.scrollLeft = e.target.scrollLeft; };
+  const tab = (e) =&gt; {
+    if (e.key !== "Tab" || e.shiftKey) return;
+    e.preventDefault();
+    const t = e.target, a = t.selectionStart;
+    set(value.slice(0, a) + "  " + value.slice(t.selectionEnd));
+    requestAnimationFrame(() =&gt; (t.selectionStart = t.selectionEnd = a + 2));
+  };
+  return (
+    &lt;div className={"c-ed" + (lock ? " lock" : "")}&gt;
+      &lt;pre ref={num} className="c-no" aria-hidden="true"&gt;
+        {lines.map((_, i) =&gt; &lt;span key={i} className={(bad === i + 1 ? "bad " : "") + (now === i + 1 ? "now " : "") + (fresh?.has(i + 1) ? "new" : "")}&gt;{i + 1}{"\n"}&lt;/span&gt;)}
+      &lt;/pre&gt;
+      &lt;div className="c-pg"&gt;
+        &lt;pre ref={back} className="c-hl" aria-hidden="true"&gt;{plain ? value : paint(value)}{"\n\n"}&lt;/pre&gt;
+        &lt;textarea aria-label={label || "源码"} placeholder="在这里写。不知道怎么开头，先点右上角的“看参考”，看懂了再回来自己写。" spellCheck={false} wrap="off" value={value} readOnly={lock} onScroll={sync} onKeyDown={lock ? undefined : tab} onChange={(e) =&gt; set(e.target.value)} /&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+function Board({ parts, input, out }) {
+  const view = R(), box = R(), [flat, F] = S(false);
+  E(() =&gt; {
+    try { view.current = renderBoard(box.current, parts); } catch { F(true); }
+    return () =&gt; view.current?.dispose();
+  }, [parts]);
+  E(() =&gt; { view.current?.update(out, input); }, [out, input, parts]);
+  return (
+    &lt;div className="v-model"&gt;
+      &lt;div ref={box} /&gt;
+      {flat ? (
+        &lt;section&gt;
+          &lt;strong&gt;Arduino Uno · 端口监视&lt;/strong&gt;
+          &lt;p&gt;当前设备无法启用 WebGL。固件仍可运行。&lt;/p&gt;
+          {parts.map(([t, p], k) =&gt; &lt;p key={p}&gt;{pinName(p)}　{t}　{t === "LED" ? (out.pins[k] ? "亮" : "灭") : t === "电位器" ? (input[p] ?? 65) + "%" : input[p] ? "按下" : "松开"}&lt;/p&gt;)}
+        &lt;/section&gt;
+      ) : (&lt;&gt;&lt;small&gt;拖动旋转 · 滚轮缩放&lt;/small&gt;&lt;button onClick={() =&gt; view.current?.reset()}&gt;复位视角&lt;/button&gt;&lt;/&gt;)}
+    &lt;/div&gt;
+  );
+}
+
+/* ---- 自己写验收 ---- */
+const FIELDS = {
+  period: [["pin", "led"], ["ms", "ms"]], follow: [["key", "key"], ["pin", "led"], ["in", "ms"]], once: [["key", "key"], ["pin", "led"]],
+  serial: [["has", "text"], ["by", "ms"]], level: [["pin", "led"], ["at", "ms"], ["v", "hl"]], volts: [["adc", "pot"], ["pin", "led"], ["steps", "steps"]], alive: [],
+};
+const LAB = { pin: "输出", key: "按键", adc: "电压输入", ms: "周期 ms", in: "几 ms 内", by: "几 ms 内", at: "第几 ms", has: "文字", v: "电平", steps: "电压:高低" };
+function Rules({ list, set, parts, res }) {
+  const of = (t) =&gt; parts.filter((p) =&gt; (t === "led" ? p[0] === "LED" : t === "pot" ? p[0] === "电位器" : p[0].startsWith("按键"))).map((p) =&gt; p[1]);
+  const make = (k) =&gt; {
+    const led = of("led")[0] ?? 13, key = of("key")[0] ?? 2, pot = of("pot")[0] ?? 14;
+    return { k, ...{ period: { pin: led, ms: 1000 }, follow: { key, pin: led, in: 5 }, once: { key, pin: led }, serial: { has: "ready", by: 50 }, level: { pin: led, at: 5, v: true }, volts: { adc: pot, pin: led, steps: [[1, 0], [3.5, 1]] }, alive: {} }[k] };
+  };
+  const up = (i, f, v) =&gt; set(list.map((c, j) =&gt; (j === i ? { ...c, [f]: v } : c)));
+  return (
+    &lt;div className="c-rules"&gt;
+      {list.map((c, i) =&gt; (
+        &lt;div key={i} className={res?.[i] ? (res[i].ok ? "ok" : "no") : ""}&gt;
+          &lt;select aria-label="检查类型" value={c.k} onChange={(e) =&gt; set(list.map((x, j) =&gt; (j === i ? make(e.target.value) : x)))}&gt;
+            {Object.keys(FIELDS).map((k) =&gt; &lt;option key={k} value={k}&gt;{CHECKS[k].n}&lt;/option&gt;)}
+          &lt;/select&gt;
+          {FIELDS[c.k].map(([f, t]) =&gt; (
+            &lt;label key={f}&gt;{LAB[f]}
+              {["led", "key", "pot"].includes(t) ? &lt;select value={c[f]} onChange={(e) =&gt; up(i, f, +e.target.value)}&gt;{[...new Set([c[f], ...of(t)])].map((n) =&gt; &lt;option key={n} value={n}&gt;{pinName(n)}&lt;/option&gt;)}&lt;/select&gt;
+                : t === "hl" ? &lt;select value={c.v ? 1 : 0} onChange={(e) =&gt; up(i, f, e.target.value === "1")}&gt;&lt;option value="1"&gt;高&lt;/option&gt;&lt;option value="0"&gt;低&lt;/option&gt;&lt;/select&gt;
+                : t === "steps" ? &lt;input defaultValue={c.steps.map((x) =&gt; x.map(Number).join(":")).join(" ")} onBlur={(e) =&gt; { const s = e.target.value.trim().split(/\s+/).map((x) =&gt; x.split(":").map(Number)).filter((x) =&gt; x.length === 2 &amp;&amp; x.every(Number.isFinite)); if (s.length) up(i, f, s.slice(0, 12)); }} /&gt;
+                : t === "text" ? &lt;input value={c[f]} maxLength={40} onChange={(e) =&gt; up(i, f, e.target.value)} /&gt;
+                : &lt;input className="n" type="number" min="1" max="3000" value={c[f]} onChange={(e) =&gt; up(i, f, Math.max(1, Math.min(3000, +e.target.value || 1)))} /&gt;}
+            &lt;/label&gt;
+          ))}
+          &lt;button onClick={() =&gt; set(list.filter((_, j) =&gt; j !== i))}&gt;删除&lt;/button&gt;
+          {res?.[i] &amp;&amp; &lt;p&gt;{res[i].ok ? "✓ " : "✗ "}{res[i].got}&lt;/p&gt;}
+        &lt;/div&gt;
+      ))}
+      &lt;button disabled={list.length &gt;= 12} onClick={() =&gt; set([...list, make("period")])}&gt;＋ 加一条检查&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+const blank = { name: "自由工程", mode: "C", parts: lessons[0].parts, code: lessons[1].code, checks: [{ k: "alive" }] };
+export function Bench({ D }) {
+  const [free, setFree] = S(() =&gt; get("cfree", false)), [at, setAt] = S(() =&gt; Math.min(lessons.length - 1, get("cstep", 0)));
+  const [work, W] = S(() =&gt; get("cwork", {})), [pass, setPass] = S(() =&gt; get("cpass", {}));
+  const les = lessons[at], fromStep = (i) =&gt; ({ name: "第 " + (i + 1) + " 步 " + lessons[i].t, mode: "C", parts: lessons[i].parts, code: work[i] ?? lessons[i].start, checks: work["c" + i] ?? lessons[i].checks });
+  const [pr, P] = S(() =&gt; (get("cfree", false) ? stored()[0] ?? blank : fromStep(Math.min(lessons.length - 1, get("cstep", 0)))));
+  const [db, setDb] = S(stored), [msg, Msg] = S(""), [err, setErr] = S(null), [bt, setBt] = S(null), [out, O] = S(idle), [vars, Vr] = S([]);
+  const [run, G] = S(false), [input, I] = S({}), [res, setRes] = S(null), [busy, B] = S(false), [tab, T] = S("check"), [ref, setRef] = S(false), [want, setWant] = S("");
+  const mc = R(null), sig = R({}), raf = R(), file = R(), box = R(), dirty = R(false);
+  const checks = pr.checks ?? [], own = free || les.own;
+  const stop = () =&gt; { cancelAnimationFrame(raf.current); G(false); };
+  E(() =&gt; () =&gt; cancelAnimationFrame(raf.current), []);
+  const reset = () =&gt; { stop(); mc.current = null; O(idle); Vr([]); };
+  /* 停手 0.4 秒后自动编译，错误直接标在行上 */
+  E(() =&gt; {
+    const t = setTimeout(() =&gt; {
+      try { setBt(build(pr)); setErr(null); }
+      catch (e) { setBt(null); setErr(pr.code.trim() ? { m: e.message, line: e.line, hint: e.hint } : null); }
+    }, 400);
+    return () =&gt; clearTimeout(t);
+  }, [pr.code, pr.mode]);
+  const change = (x) =&gt; {
+    reset(); setRes(null); Msg(""); dirty.current = true;
+    const n = { ...pr, ...x };
+    P(n);
+    if (!free) W((w) =&gt; { const v = { ...w, [at]: n.code, ["c" + at]: n.checks }; put("cwork", v); return v; });
+  };
+  const load = (p) =&gt; { reset(); setRes(null); setRef(false); P(p); sig.current = {}; I({}); dirty.current = false; Msg(""); };
+  const go = (i) =&gt; { setFree(false); put("cfree", false); setAt(i); put("cstep", i); load(fromStep(i)); T("check"); };
+  const setIn = (p, n) =&gt; { sig.current = { ...sig.current, [p]: n }; I(sig.current); };
+  const machine = () =&gt; {
+    if (mc.current) return mc.current;
+    const b = build(pr);
+    setBt(b); setErr(null);
+    return (mc.current = createMachine(pr, b));
+  };
+  const fail = (e) =&gt; { stop(); setErr({ m: e.message, line: e.line, hint: e.hint }); };
+  const show = (o) =&gt; { O(o); const m = mc.current; if (m.built.vars) Vr(m.built.vars.map((v) =&gt; (v.t.k === "int" ? m.mem(v.a, v.t) : v.t.k === "arr" &amp;&amp; v.t.of.k === "int" ? Array.from({ length: Math.min(12, v.t.n) }, (_, i) =&gt; m.mem(v.a + i * v.t.of.size, v.t.of)).join(" ") : "0x" + m.mem(v.a, { size: 2, u: true }).toString(16)))); };
+  function tick() {
+    try {
+      const t0 = performance.now(); let o;
+      for (let k = 0; k &lt; 7 &amp;&amp; performance.now() - t0 &lt; 13; k++) o = mc.current.step(sig.current, 38000);
+      show(o);
+      raf.current = requestAnimationFrame(tick);
+    } catch (e) { fail(e); }
+  }
+  const start = () =&gt; { try { machine(); G(true); tick(); } catch (e) { fail(e); } };
+  const step = () =&gt; { try { stop(); const m = machine(); show(pr.mode === "C" ? m.line(sig.current) : m.step(sig.current, 1)); } catch (e) { fail(e); } };
+  async function accept() {
+    stop(); T("check"); setRes(null); B(true);
+    let b;
+    try { b = build(pr); setBt(b); setErr(null); } catch (e) { B(false); return fail(e); }
+    const r = [];
+    for (const c of checks) { await new Promise((f) =&gt; setTimeout(f, 16)); r.push(runCheck(c, pr, b)); setRes([...r]); }
+    B(false);
+    if (!free &amp;&amp; r.length &amp;&amp; r.every((x) =&gt; x.ok)) setPass((p) =&gt; { const v = { ...p, [at]: 1 }; put("cpass", v); return v; });
+  }
+  const save = () =&gt; {
+    try {
+      const v = verify(pr), list = [v, ...db.filter((x) =&gt; x.name !== v.name)].slice(0, 40);
+      put("boards", list); setDb(list); dirty.current = false; Msg("已保存到本机");
+    } catch (e) { fail(e); }
+  };
+  const dl = (name, text) =&gt; { const a = document.createElement("a"); a.download = name; a.href = URL.createObjectURL(new Blob([text], { type: "application/octet-stream" })); a.click(); setTimeout(() =&gt; URL.revokeObjectURL(a.href), 2000); };
+  const [ask, setAsk] = S(null);
+  const guard = (f) =&gt; (free &amp;&amp; dirty.current ? setAsk(() =&gt; f) : f());
+  const openFree = (p) =&gt; { setFree(true); put("cfree", true); load(p); };
+  async function read(f) {
+    try {
+      if (!f) return;
+      if (f.size &gt; 350000) throw Error("文件过大。");
+      const src = await f.text(), nm = f.name.replace(/\.[^.]+$/, "");
+</pre><nav><a href="s-bench.jsx-p2.html">下一段</a><a href="s-bench.jsx.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

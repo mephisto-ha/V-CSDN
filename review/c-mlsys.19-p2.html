@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>混合精度与全分片数据并行 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>混合精度与全分片数据并行</h1><p>课号　mlsys.19　<a href="../ai/l/ais-e335fd.md">原始 Markdown</a>　<a href="../#l-mlsys.19">交互版课程</a></p><p>来源与许可　Apache-2.0</p><small>第 2 / 2 段</small><nav><a href="c-mlsys.19.html">上一段</a></nav><pre class="text">再来看一个更详细的例子，使用 `fsdp_main` 函数，用于分布式训练 T5 模型。函数通过 `setup_model` 函数加载模型和分词器，并设置分布式训练的相关环境变量，包括 `local_rank`、`rank` 和 `world_size`。
+
+在数据集和数据加载器设置之后，通过 `functools.partial` 函数部分应用了 `transformer_auto_wrap_policy`，并指定 `T5Block` 为要自动包装的变压器层。这一步的目的是定义一个自动包装策略，用于后续的模型分片和并行处理。
+
+接下来，定义了 `sharding_strategy` 变量，并将其设为 `ShardingStrategy.SHARD_GRAD_OP`。这表示使用 Zero2 分片策略，如果要使用 Zero3 策略，可以将其设为 `FULL_SHARD`。
+
+分片策略决定了在分布式训练中如何管理和分配模型参数，以优化内存使用和计算性能。
+
+为了支持混精度训练（bf16），如果当前 CUDA 版本和 NCCL 版本支持 bf16，并且 CUDA 版本大于或等于 11.0，那么 `bf16_ready` 变量为 `True`，并将 `mp_policy` 设为 `bfSixteen`。否则，`mp_policy` 设为 `None`，默认使用 fp32（单精度）训练。
+
+在模型仍在 CPU 上时，代码将模型传入 `FSDP`（Fully Sharded Data Parallel）模块，配置自动包装策略、混合精度策略（`mixed_precision`），以及当前 NPU ID（`device_id`）。这一步是将模型转换为分布式训练的模式，以便在多个 NPU 之间分片和并行计算。
+
+```python
+def fsdp_main(args):
+    model, tokenizer = setup_model("t5-base")
+
+    local_rank = int(os.environ['LOCAL_RANK'])
+    rank = int(os.environ['RANK'])
+    world_size = int(os.environ['WORLD_SIZE'])
+
+    # Set dataset and dataloader here
+    
+    t5_auto_wrap_policy = functools.partial(
+        transformer_auto_wrap_policy,
+        transformer_layer_cls={
+            T5Block,
+        },
+    )
+    sharding_strategy: ShardingStrategy = ShardingStrategy.SHARD_GRAD_OP #for Zero2 and FULL_SHARD for Zero3
+    torch.cuda.set_device(local_rank)
+
+    bf16_ready = (
+    torch.version.cuda
+    and torch.cuda.is_bf16_supported()
+    and LooseVersion(torch.version.cuda) &gt;= "11.0"
+    and dist.is_nccl_available()
+    and nccl.version() &gt;= (2, 10)
+    )
+
+    if bf16_ready:
+        mp_policy = bfSixteen
+    else:
+        mp_policy = None # defaults to fp32
+
+    # model is on CPU before input to FSDP
+    model = FSDP(model,
+        auto_wrap_policy=t5_auto_wrap_policy,
+        mixed_precision=mp_policy,
+        #sharding_strategy=sharding_strategy,
+        device_id=torch.cuda.current_device())
+
+    optimizer = optim.AdamW(model.parameters(), lr=args.lr)
+    scheduler = StepLR(optimizer, step_size=1, gamma=args.gamma)
+
+    for epoch in range(1, args.epochs + 1):
+        train_accuracy = train(args, model, rank, world_size, train_loader, optimizer, epoch, sampler=sampler1)
+        scheduler.step()
+```
+
+当然，如果需要更简单而全面的配置，可以通过 `deepspeed` 库进行便捷的 ZeRO 配置。
+
+## ZeRO 通信分析
+
+无论是零冗余优化，还是卸载到 CPU 和 NVMe 内存，一个关键问题是，它们有限的带宽是否会影响训练效率。很自然地会问是否在用通信量来换取内存效率。换句话说，与标准 DP 方法相比，ZeRO 驱动的 DP 方法的通信量是多少？
+
+### ZeRO-DP
+
+最先进的 All-Reduce 实现采用两步法，第一步是 Reduce-Scatte 操作，一个是 All-Gather 操作，每个流程的总数据移动量为 Ψ 个元素（对于 Ψ 个元素的数据）。因此，标准 DP 在每个训练步骤中会产生 2$\Psi$ 次数据移动。
+
+通过梯度分区（Pos+g），每个进程只存储更新相应参数分区所需的梯度部分。因此，ZeRO 只需要对梯度先进行 Reduce-Scatte 操作，产生的通信量为 Ψ。在每个进程更新完自己负责的参数分区后，会执行一次 All-Gather，从所有数据并行进程中收集所有更新的参数。这也会产生 Ψ 的通信量。因此，每个训练步骤的总通信量为 Ψ+Ψ= 2$\Psi$，与标准 DP 相同。
+
+在参数分区（Pos+g+p）后，每个数据并行进程只存储其更新的参数。因此，在前向传播过程中，它需要接收所有其他分区的参数。不过，这可以通过流水线操作来避免内存开销——在对模型中与特定分区对应的部分进行前向传播计算之前，负责该分区的数据并行进程可以向所有数据并行进程广播权重。一旦该分区的前向传播计算完成，参数就可以被丢弃。
+
+因此，总通信量为 Ψ×Nd/Nd=Ψ。通过在整个前向传播中通过 All-gather 传播参数已重新获取参数，并在使用完参数后将其丢弃。而在后向传播时，需要以相反的顺序再次进行参数获取。参数的通信为 2$\Psi$，在参数更新时只需要执行一个 Reduce-Scatte 操作，通信量为 Ψ，因此总通信量是 3$\Psi$，是标准 DP 的 1.5 倍。
+
+### ZeRO-R
+
+ZeRO-R 的通信开销取决于模型大小、检查点策略和模型并行（MP）策略。与标准模型并行相比（其中没有对激活进行分区），ZeRO-R$P_{a}$ 的通信开销通常不到标准模型并行的十分之一。
+
+在使用激活检查点的 Megatron-LM 中，每个 Transformer 块在前向传播中执行两次大小为 batch×seq×length×hidden_dim 的 All-Reduce 操作，然后在反向传播中再执行两次。在使用激活检查点的 ZeRO-R 中，每个前向重计算激活之前需要执行一个额外的 All-Gather 操作。
+
+通常情况下，对于每个 Transformer 块的输入激活进行检查点，因此每个 Transformer 块需要一个 All-Gather 操作。因此，ZeRO-R$P_{a}$ 的通信开销为 seq_length×hidden_dim，仅增加不到 10%。
+
+当 MP 与 DP 一起使用时，ZeRO-R$P_{a}$ 可以将数据并行通信量减少一个数量级，而模型并行通信量只增加 10%，并且当数据并行通信是性能瓶颈时，可以显着提高效率。通过模型并行可以减少数据并行的内存消耗，从而可以成比例地增加批处理大小。
+
+对于大模型，MP 可以增加到单节点最大 NPU 数量，从而可以将批处理大小增加多达 NPU 数据量的倍数。数据并行训练的通信量与批处理大小成反比，由于 Pa 导致批处理大小增加一个数量级，可能会导致数据并行通信量减少一个数量级。
+
+如果应用 Pa+cpu，则分区激活检查点会被卸载到 CPU，将激活内存需求减少到接近零，但与 Pa 相比，往返 CPU 内存的数据移动增加了 2 倍。如果 DP 通信量是主要瓶颈，由于批处理大小较小，Pa+cpu 也可以通过增加批处理大小来提高效率，只要 CPU 数据传输开销小于 DP 通信量开销。
+
+#### ZeRO-Infinity
+
+可以使用**峰值计算吞吐量（peaktp）**、**数据移动带宽（bw）** 及其**算术强度（ait）** 来估算 ZeRO-Infinity
+的训练效率，因为它还涉及到了 NPU 之间的数据移动。
+
+工作负载的**算术强度（AIT）** 是总计算量与计算所需数据量之间的比率。它描述了每次数据移动所需的计算量。AIT 越高，意味着对数据移动带宽的要求越低，因为每加载一个数据，加速器就能完成更多计算。
+
+ait=total_computationtotal_data_movement
+
+因此的效率可以大致估算为：
+
+compute_time=total_computationpeaktpcommunication_time=total_data_movementbw=total_computationait×bwefficienc𝑦=compute_timecompute_time+communication_time=ait×bwait×bw+peaktp
+
+同样以 Transformer 为例：每次迭代的总计算量可以由参数数量、序列长度和批量大小估算，即对于前向传播为 2×bsz×seq×params，反向传播的成本大约是正向传播的两倍。因此可以估算计算量：
+
+computation_per_iter=2×4×bsz×seq×parameters=2×4×12×bsz×seq×nl×hd2
+
+在前向和反向传播期间，模型参数必须从源位置加载到 NPU 寄存器至少两次（前向传播期间和实际后向传播期间），导致 2 次的数据移动。在存在激活检查点的情况下，可以在向后传递过程中额外加载一次参数以进行重新计算。
+
+此外，梯度必须至少从 NPU 寄存器存储到其最终位置一次。因此，假设参数和梯度存储在相同的最终位置，则前向和后向传递期间的总数据移动将为 4×parameters，即 2×4×parameters（以字节为单位）。因此参数和梯度的 ait 为：
+
+seq×bsz
+
+在优化器迭代期间，必须至少读取一次优化器状态，​​并且必须至少写入一次优化器状态。因此，总数据移动量为 2×optimizerstates，大约为 2×16×parameters 字节。因此，在完整的训练迭代期间，优化器状态的 ait 为：
+
+seq×bsz/4
+
+在前向传播期间，激活检查点必须保存到其最终位置，并且必须在后向传播期间获取。因此，激活检查点的总数据移动量（以字节为单位）为 2×total_activation_checkpoints_in_b𝑦tes，带入之间计算的激活检查点大小，可以得到总数据移动量 4×nl/ci×hd×seq×bsz。所以激活检查点的 ait 为：
+
+24×hd×ci
+
+模型状态和激活检查点对带宽的要求大不相同。前者只取决于**批量大小和序列长度**，而后者只取决于**激活检查点的频率和模型的隐藏维度大小**。在实际中，参数和梯度的带宽超过 70 GB/s，即使是最小的批处理量，也能实现超过 50% 的效率。在这种带宽下，数据移动理论上可以与计算完全重叠，从而实现 100% 的效率。与参数和梯度相比，优化器状态需要高出近 4 倍的带宽才能达到 50% 的效率。
+
+此外，优化器状态在前向和后向传播结束时更新，不能与计算重叠。因此，它们需要更大的带宽来保持整个 DL 工作负载的效率。例如，在每个 NPU 的批处理量为 2 的情况下，要达到 90% 的效率，需要近 1.5 TB/s 的有效带宽，甚至超过了 NPU 内存带宽。启用激活检查点后，即使隐藏大小为 2K，2 GB/s 的微薄带宽也能维持 50% 以上的效率。当隐藏大小超过 8K 时，带宽需求降至 1 GB/s 以下。
+
+## 小结与思考
+
+-
+FSDP 通过在多个 NPU 间分片模型的权重、梯度和优化器状态，显著降低了单个 NPU 上的内存占用，使得训练更大模型成为可能。
+
+-
+ZeRO 技术通过优化器状态、梯度和参数的分区，以及将激活检查点卸载到 CPU 或 NVMe 内存，进一步提升了内存效率，支持了大模型的训练。
+
+-
+ZeRO-Infinity 作为 ZeRO 的扩展，智能地在 NPU、CPU 和 NVMe 等异构内存组件之间迁移参数，消除了 NPU 内存限制，为训练高达万亿参数的模型提供了可能。
+
+-
+尽管 ZeRO 技术增加了通信开销，但通过精心设计的通信策略和利用现代硬件的高带宽，可以保持训练效率，同时实现内存效率和计算性能的平衡。
+
+## 本节视频
+</pre><nav><a href="c-mlsys.19.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

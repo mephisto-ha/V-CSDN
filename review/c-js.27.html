@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>DOM 概述 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>DOM 概述</h1><p>课号　js.27　<a href="../ai/l/js-9f696a.md">原始 Markdown</a>　<a href="../#l-js.27">交互版课程</a></p><p>来源与许可　CC BY-SA</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># DOM 概述
+
+- 课号：js.27
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-js.27
+- 来源：JavaScript 教程（阮一峰，网道） https://github.com/wangdoc/javascript-tutorial/blob/master/docs/dom/general.md
+- 许可：CC BY-SA
+
+---
+
+**站内导读**　文档树里文本与元素是什么关系？
+
+## DOM
+
+DOM 是 JavaScript 操作网页的接口，全称为“文档对象模型”（Document Object Model）。它的作用是将网页转为一个 JavaScript 对象，从而可以用脚本进行各种操作（比如增删内容）。
+
+浏览器会根据 DOM 模型，将结构化文档（比如 HTML 和 XML）解析成一系列的节点，再由这些节点组成一个树状结构（DOM Tree）。所有的节点和最终的树状结构，都有规范的对外接口。
+
+DOM 只是一个接口规范，可以用各种语言实现。所以严格地说，DOM 不是 JavaScript 语法的一部分，但是 DOM 操作是 JavaScript 最常见的任务，离开了 DOM，JavaScript 就无法控制网页。另一方面，JavaScript 也是最常用于 DOM 操作的语言。后面介绍的就是 JavaScript 对 DOM 标准的实现和用法。
+
+## 节点
+
+DOM 的最小组成单位叫做节点（node）。文档的树形结构（DOM 树），就是由各种不同类型的节点组成。每个节点可以看作是文档树的一片叶子。
+
+节点的类型有七种。
+
+- `Document`：整个文档树的顶层节点
+
+- `DocumentType`：`doctype`标签（比如`&lt;!DOCTYPE html&gt;`）
+
+- `Element`：网页的各种HTML标签（比如`&lt;body&gt;`、`&lt;a&gt;`等）
+
+- `Attr`：网页元素的属性（比如`class="right"`）
+
+- `Text`：标签之间或标签包含的文本
+
+- `Comment`：注释
+
+- `DocumentFragment`：文档的片段
+
+浏览器提供一个原生的节点对象`Node`，上面这七种节点都继承了`Node`，因此具有一些共同的属性和方法。
+
+## 节点树
+
+一个文档的所有节点，按照所在的层级，可以抽象成一种树状结构。这种树状结构就是 DOM 树。它有一个顶层节点，下一层都是顶层节点的子节点，然后子节点又有自己的子节点，就这样层层衍生出一个金字塔结构，又像一棵树。
+
+浏览器原生提供`document`节点，代表整个文档。
+
+```javascript
+document
+// 整个文档树
+```
+
+文档的第一层有两个节点，第一个是文档类型节点（`&lt;!doctype html&gt;`），第二个是 HTML 网页的顶层容器标签`&lt;html&gt;`。后者构成了树结构的根节点（root node），其他 HTML 标签节点都是它的下级节点。
+
+除了根节点，其他节点都有三种层级关系。
+
+- 父节点关系（parentNode）：直接的那个上级节点
+
+- 子节点关系（childNodes）：直接的下级节点
+
+- 同级节点关系（sibling）：拥有同一个父节点的节点
+
+DOM 提供操作接口，用来获取这三种关系的节点。比如，子节点接口包括`firstChild`（第一个子节点）和`lastChild`（最后一个子节点）等属性，同级节点接口包括`nextSibling`（紧邻在后的那个同级节点）和`previousSibling`（紧邻在前的那个同级节点）属性。
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

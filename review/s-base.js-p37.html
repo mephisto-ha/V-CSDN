@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 37 / 75 段　起始行 L7204</small><nav><a href="s-base.js-p36.html">上一段</a><a href="s-base.js-p38.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">            &lt;path d="m41.1 22.7-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m41.1 32.1-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m41.1 41.6-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m41.1 51-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m41.1 60.4-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+
+            &lt;path d="m49.3 18-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m49.3 27.4-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m49.3 36.9-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m49.3 46.3-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m49.3 55.7-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m49.3 65.1-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m57.4 13.3-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m57.4 22.7-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m57.4 32.1-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m57.4 41.6-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m57.4 51-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m57.4 60.4-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+
+            &lt;path d="m65.6 18-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m65.6 27.4-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m65.6 36.9-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m65.6 46.3-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m65.6 55.7-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m65.6 65.1-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m73.8 13.3-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m73.8 22.7-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m73.8 32.1-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m73.8 41.6-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m73.8 51-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m73.8 60.4-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+
+            &lt;path d="m81.9 18-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m81.9 27.4-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m81.9 36.9-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m81.9 46.3-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m81.9 55.7-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m81.9 65.1-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m90.1 13.3-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m90.1 22.7-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m90.1 32.1-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m90.1 41.6-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m90.1 51-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+            &lt;path d="m90.1 60.4-2.72 4.71h-5.44l-2.72-4.71 2.72-4.71h5.44z" /&gt;
+          &lt;/g&gt;
+        &lt;/g&gt;
+        &lt;text fill="#ffffff" font-family="sans-serif"&gt;
+          &lt;tspan x="33.293" y="73.864" font-size="9.88px"&gt;+&lt;/tspan&gt;
+          &lt;tspan x="43.531" y="72.609" font-size="6.38px"&gt;D&lt;/tspan&gt;
+        &lt;/text&gt;
+        &lt;path d="m57.9 70.8h-4.67v-0.81h4.67z" fill="#fff" /&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      bs = U3([I("wokwi-pir-motion-sensor")], bs);
+    });
+    var vs, ws, sn, ur = F(() =&gt; {
+      g();
+      vs = { ATTRIBUTE: 1, CHILD: 2, PROPERTY: 3, BOOLEAN_ATTRIBUTE: 4, EVENT: 5, ELEMENT: 6 }, ws = (n) =&gt; (...t) =&gt; ({ _$litDirective$: n, values: t }), sn = class {
+        constructor(t) {
+        }
+        get _$AU() {
+          return this._$AM._$AU;
+        }
+        _$AT(t, s, i) {
+          this._$Ct = t, this._$AM = s, this._$Ci = i;
+        }
+        _$AS(t, s) {
+          return this.update(t, s);
+        }
+        update(t, s) {
+          return this.render(...s);
+        }
+      };
+    });
+    var Ca, W3, ks, Sa = F(() =&gt; {
+      g();
+      X0();
+      ur();
+      Ca = "important", W3 = " !" + Ca, ks = ws(class extends sn {
+        constructor(n) {
+          if (super(n), n.type !== vs.ATTRIBUTE || n.name !== "style" || n.strings?.length &gt; 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
+        }
+        render(n) {
+          return Object.keys(n).reduce((t, s) =&gt; {
+            let i = n[s];
+            return i == null ? t : t + `${s = s.includes("-") ? s : s.replace(/(?:^(webkit|moz|ms|o)|)(?=[A-Z])/g, "-$&amp;").toLowerCase()}:${i};`;
+          }, "");
+        }
+        update(n, [t]) {
+          let { style: s } = n.element;
+          if (this.ft === void 0) return this.ft = new Set(Object.keys(t)), this.render(t);
+          for (let i of this.ft) t[i] == null &amp;&amp; (this.ft.delete(i), i.includes("-") ? s.removeProperty(i) : s[i] = null);
+          for (let i in t) {
+            let o = t[i];
+            if (o != null) {
+              this.ft.add(i);
+              let r = typeof o == "string" &amp;&amp; o.endsWith(W3);
+              i.includes("-") || r ? s.setProperty(i, r ? o.slice(0, -11) : o, r ? Ca : "") : s[i] = o;
+            }
+          }
+          return pt;
+        }
+      });
+    });
+    var fr = F(() =&gt; {
+      g();
+      Sa();
+    });
+    var rn, gr = F(() =&gt; {
+      g();
+      rn = (n, t, s) =&gt; {
+        let i = Math.min(s, t);
+        return Math.max(i, n);
+      };
+    });
+    function Ea(n, t) {
+      let s = t.transformPoint({ x: n.left, y: n.top }), i = t.transformPoint({ x: n.right, y: n.top }), o = t.transformPoint({ x: n.left, y: n.bottom }), r = t.transformPoint({ x: n.right, y: n.bottom }), l = Math.min(s.x, i.x, o.x, r.x), a = Math.min(s.y, i.y, o.y, r.y), h = Math.max(s.x, i.x, o.x, r.x), d = Math.max(s.y, i.y, o.y, r.y);
+      return new DOMRect(l, a, h - l, d - a);
+    }
+    var za = F(() =&gt; {
+      g();
+    });
+    function $s(n, t, s) {
+      let { userAgent: i } = navigator;
+      if (i.indexOf("Epiphany") &gt;= 0 || i.indexOf("Safari") &gt;= 0) {
+        let r = n.getCTM(), l = t?.getCTM(), a = t?.getBoundingClientRect(), h = t?.ownerSVGElement?.getBoundingClientRect();
+        if (!a || !h || !l || !r) return null;
+        let d = h.x + h.width / 2, u = h.y + h.height / 2, c = d - (a.x + a.width / 2), m = u - (a.y + a.height / 2), p = Math.atan2(m, c) / Math.PI * 180, f = new DOMMatrix().rotate(p), y = Ea(s, f), b = y.width / a.width, x = y.height / a.height, v = l.inverse().multiply(r);
+        return f.inverse().translate(y.left, y.top).multiply(v.inverse()).scale(b, x).translate(-a.left, -a.top);
+      } else return n.getScreenCTM()?.inverse() || null;
+    }
+    var yr = F(() =&gt; {
+      g();
+      za();
+    });
+    var z0, Ns, Et, Ma = F(() =&gt; {
+      g();
+      R();
+      ee();
+      fr();
+      we();
+      gr();
+      yr();
+      z0 = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, Ns = { x: 9.91, y: 8.18 }, Et = class extends T {
+        constructor() {
+          super(...arguments), this.min = 0, this.max = 1023, this.value = 0, this.step = 1, this.startDegree = -135, this.endDegree = 135, this.pressed = false, this.pageToKnobMatrix = null, this.pinInfo = [{ name: "GND", x: 29, y: 68.5, number: 1, signals: [{ type: "power", signal: "GND" }] }, { name: "SIG", x: 39, y: 68.5, number: 2, signals: [Y(0)] }, { name: "VCC", x: 49, y: 68.5, number: 3, signals: [{ type: "power", signal: "VCC" }] }];
+        }
+        static get styles() {
+          return re`
+      #rotating {
+        transform-origin: 10px 8px;
+        transform: rotate(var(--knob-angle, 0deg));
+      }
+
+      svg text {
+        font-size: 1px;
+        line-height: 1.25;
+        letter-spacing: 0px;
+        word-spacing: 0px;
+        fill: #ffffff;
+      }
+      .hide-input {
+        position: absolute;
+        clip: rect(0 0 0 0);
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+      }
+      input:focus + svg #knob {
+        stroke: #ccdae3;
+        filter: url(#outline);
+      }
+    `;
+        }
+        mapToMinMax(t, s, i) {
+          return t * (i - s) + s;
+        }
+        percentFromMinMax(t, s, i) {
+          return (t - s) / (i - s);
+        }
+        renderSVG() {
+          let t = rn(0, 1, this.percentFromMinMax(this.value, this.min, this.max)), s = (this.endDegree - this.startDegree) * t + this.startDegree;
+          return O`&lt;svg
+      role="slider"
+      width="20mm"
+      height="20mm"
+      version="1.1"
+      viewBox="0 0 20 20"
+      xmlns="http://www.w3.org/2000/svg"
+      @click="${this.focusInput}"
+      @mousedown=${this.down}
+      @mousemove=${this.move}
+      @mouseup=${this.up}
+      @touchstart=${this.down}
+      @touchmove=${this.move}
+      @touchend=${this.up}
+      style=${ks({ "--knob-angle": s + "deg" })}
+    &gt;
+      &lt;defs&gt;
+        &lt;filter id="outline"&gt;
+          &lt;feDropShadow id="glow" dx="0" dy="0" stdDeviation="0.5" flood-color="cyan" /&gt;
+        &lt;/filter&gt;
+      &lt;/defs&gt;
+      &lt;rect
+        x=".15"
+        y=".15"
+        width="19.5"
+        height="19.5"
+        ry="1.23"
+        fill="#045881"
+        stroke="#045881"
+        stroke-width=".30"
+      /&gt;
+      &lt;rect x="5.4" y=".70" width="9.1" height="1.9" fill="#ccdae3" stroke-width=".15" /&gt;
+      &lt;ellipse
+        id="knob"
+        cx=${Ns.x}
+        cy=${Ns.y}
+        rx="7.27"
+        ry="7.43"
+        fill="#e4e8eb"
+        stroke-width=".15"
+      /&gt;
+      &lt;rect x="6" y="17" width="8" height="2" fill-opacity="0" stroke="#fff" stroke-width=".30" /&gt;
+      &lt;g stroke-width=".15"&gt;
+        &lt;text x="6.21" y="16.6"&gt;GND&lt;/text&gt;
+        &lt;text x="9.2" y="16.63"&gt;SIG&lt;/text&gt;
+        &lt;text x="11.5" y="16.59"&gt;VCC&lt;/text&gt;
+      &lt;/g&gt;
+      &lt;g fill="#fff" stroke-width=".15"&gt;
+        &lt;ellipse cx="1.68" cy="1.81" rx=".99" ry=".96" /&gt;
+        &lt;ellipse cx="1.48" cy="18.37" rx=".99" ry=".96" /&gt;
+        &lt;ellipse cx="17.97" cy="18.47" rx=".99" ry=".96" /&gt;
+        &lt;ellipse cx="18.07" cy="1.91" rx=".99" ry=".96" /&gt;
+      &lt;/g&gt;
+      &lt;g fill="#b3b1b0" stroke-width=".15"&gt;
+        &lt;ellipse cx="7.68" cy="18" rx=".61" ry=".63" /&gt;
+        &lt;ellipse cx="10.22" cy="18" rx=".61" ry=".63" /&gt;
+        &lt;ellipse cx="12.76" cy="18" rx=".61" ry=".63" /&gt;
+      &lt;/g&gt;
+      &lt;ellipse cx="9.95" cy="8.06" rx="6.60" ry="6.58" fill="#c3c2c3" stroke-width=".15" /&gt;
+      &lt;rect id="rotating" x="10" y="2" width=".42" height="3.1" stroke-width=".15" /&gt;
+      &lt;rect x="0" y="9.5" width="1" height="1" fill="none" id="firefox-workaround" /&gt;
+    &lt;/svg&gt;`;
+        }
+        render() {
+          return O`
+      &lt;input
+        tabindex="0"
+        type="range"
+        class="hide-input"
+        max="${this.max}"
+</pre><nav><a href="s-base.js-p36.html">上一段</a><a href="s-base.js-p38.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

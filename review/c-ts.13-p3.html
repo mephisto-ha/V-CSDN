@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>TypeScript 的 class 类型 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>TypeScript 的 class 类型</h1><p>课号　ts.13　<a href="../ai/l/ts-ac7f1a.md">原始 Markdown</a>　<a href="../#l-ts.13">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 3 / 3 段</small><nav><a href="c-ts.13-p2.html">上一段</a><a href="c-ts.13.html">回到开头</a></nav><pre class="text">  }
+}
+
+MyClass.x // 0
+MyClass.printX() // 0
+```
+
+0
+
+上面示例中，`x`是静态属性，`printX()`是静态方法。它们都必须通过`MyClass`获取，而不能通过实例对象调用。
+
+`static`关键字前面可以使用 public、private、protected 修饰符。
+
+```typescript
+class MyClass {
+  private static x = 0;
+}
+
+MyClass.x // 报错
+```
+
+上面示例中，静态属性`x`前面有`private`修饰符，表示只能在`MyClass`内部使用，如果在外部调用这个属性就会报错。
+
+静态私有属性也可以用 ES6 语法的`#`前缀表示，上面示例可以改写如下。
+
+```typescript
+class MyClass {
+  static #x = 0;
+}
+```
+
+`public`和`protected`的静态成员可以被继承。
+
+```typescript
+class A {
+  public static x = 1;
+  protected static y = 1;
+}
+
+class B extends A {
+  static getY() {
+    return B.y;
+  }
+}
+
+B.x // 1
+B.getY() // 1
+```
+
+上面示例中，类`A`的静态属性`x`和`y`都被`B`继承，公开成员`x`可以在`B`的外部获取，保护成员`y`只能在`B`的内部获取。
+
+## 泛型类
+
+类也可以写成泛型，使用类型参数。关于泛型的详细介绍，请看《泛型》一章。
+
+```typescript
+class Box&lt;Type&gt; {
+  contents: Type;
+
+  constructor(value:Type) {
+    this.contents = value;
+  }
+}
+
+const b:Box&lt;string&gt; = new Box('hello!');
+```
+
+上面示例中，类`Box`有类型参数`Type`，因此属于泛型类。新建实例时，变量的类型声明需要带有类型参数的值，不过本例等号左边的`Box&lt;string&gt;`可以省略不写，因为可以从等号右边推断得到。
+
+注意，静态成员不能使用泛型的类型参数。
+
+```typescript
+class Box&lt;Type&gt; {
+  static defaultContents: Type; // 报错
+}
+```
+
+上面示例中，静态属性`defaultContents`的类型写成类型参数`Type`会报错。因为这意味着调用时必须给出类型参数（即写成`Box&lt;string&gt;.defaultContents`），并且类型参数发生变化，这个属性也会跟着变，这并不是好的做法。
+
+## 抽象类，抽象成员
+
+TypeScript 允许在类的定义前面，加上关键字`abstract`，表示该类不能被实例化，只能当作其他类的模板。这种类就叫做“抽象类”（abstract class）。
+
+```typescript
+abstract class A {
+  id = 1;
+}
+
+const a = new A(); // 报错
+```
+
+上面示例中，直接新建抽象类的实例，会报错。
+
+抽象类只能当作基类使用，用来在它的基础上定义子类。
+
+```typescript
+abstract class A {
+  id = 1;
+}
+
+class B extends A {
+  amount = 100;
+}
+
+const b = new B();
+
+b.id // 1
+b.amount // 100
+```
+
+上面示例中，`A`是一个抽象类，`B`是`A`的子类，继承了`A`的所有成员，并且可以定义自己的成员和实例化。
+
+抽象类的子类也可以是抽象类，也就是说，抽象类可以继承其他抽象类。
+
+```typescript
+abstract class A {
+  foo:number;
+}
+
+abstract class B extends A {
+  bar:string;
+}
+```
+
+抽象类的内部可以有已经实现好的属性和方法，也可以有还未实现的属性和方法。后者就叫做“抽象成员”（abstract member），即属性名和方法名有`abstract`关键字，表示该方法需要子类实现。如果子类没有实现抽象成员，就会报错。
+
+```typescript
+abstract class A {
+  abstract foo:string;
+  bar:string = '';
+}
+
+class B extends A {
+  foo = 'b';
+}
+```
+
+上面示例中，抽象类`A`定义了抽象属性`foo`，子类`B`必须实现这个属性，否则会报错。
+
+下面是抽象方法的例子。如果抽象类的方法前面加上`abstract`，就表明子类必须给出该方法的实现。
+
+```typescript
+abstract class A {
+  abstract execute():string;
+}
+
+class B extends A {
+  execute() {
+    return `B executed`;
+  }
+}
+```
+
+这里有几个注意点。
+
+（1）抽象成员只能存在于抽象类，不能存在于普通类。
+
+（2）抽象成员不能有具体实现的代码。也就是说，已经实现好的成员前面不能加`abstract`关键字。
+
+（3）抽象成员前也不能有`private`修饰符，否则无法在子类中实现该成员。
+
+（4）一个子类最多只能继承一个抽象类。
+
+总之，抽象类的作用是，确保各种相关的子类都拥有跟基类相同的接口，可以看作是模板。其中的抽象成员都是必须由子类实现的成员，非抽象成员则表示基类已经实现的、由所有子类共享的成员。
+
+## this 问题
+
+类的方法经常用到`this`关键字，它表示该方法当前所在的对象。
+
+```typescript
+class A {
+  name = 'A';
+
+  getName() {
+    return this.name;
+  }
+}
+
+const a = new A();
+a.getName() // 'A'
+
+const b = {
+  name: 'b',
+  getName: a.getName
+};
+b.getName() // 'b'
+```
+
+上面示例中，变量`a`和`b`的`getName()`是同一个方法，但是执行结果不一样，原因就是它们内部的`this`指向不一样的对象。如果`getName()`在变量`a`上运行，`this`指向`a`；如果在`b`上运行，`this`指向`b`。
+
+有些场合需要给出`this`类型，但是 JavaScript 函数通常不带有`this`参数，这时 TypeScript 允许函数增加一个名为`this`的参数，放在参数列表的第一位，用来描述函数内部的`this`关键字的类型。
+
+```typescript
+// 编译前
+function fn(
+  this: SomeType,
+  x: number
+) {
+  /* ... */
+}
+
+// 编译后
+function fn(x) {
+  /* ... */
+}
+```
+
+上面示例中，函数`fn()`的第一个参数是`this`，用来声明函数内部的`this`的类型。编译时，TypeScript 一旦发现函数的第一个参数名为`this`，则会去除这个参数，即编译结果不会带有该参数。
+
+```typescript
+class A {
+  name = 'A';
+
+  getName(this: A) {
+    return this.name;
+  }
+}
+
+const a = new A();
+const b = a.getName;
+
+b() // 报错
+```
+
+上面示例中，类`A`的`getName()`添加了`this`参数，如果直接调用这个方法，`this`的类型就会跟声明的类型不一致，从而报错。
+
+`this`参数的类型可以声明为各种对象。
+
+```typescript
+function foo(
+  this: { name: string }
+) {
+  this.name = 'Jack';
+  this.name = 0; // 报错
+}
+
+foo.call({ name: 123 }); // 报错
+```
+
+上面示例中，参数`this`的类型是一个带有`name`属性的对象，不符合这个条件的`this`都会报错。
+
+TypeScript 提供了一个`noImplicitThis`编译选项。如果打开了这个设置项，如果`this`的值推断为`any`类型，就会报错。
+
+```typescript
+// noImplicitThis 打开
+
+class Rectangle {
+  constructor(
+    public width:number,
+    public height:number
+  ) {}
+
+  getAreaFunction() {
+    return function () {
+      return this.width * this.height; // 报错
+    };
+  }
+}
+```
+
+上面示例中，`getAreaFunction()`方法返回一个函数，这个函数里面用到了`this`，但是这个`this`跟`Rectangle`这个类没关系，它的类型推断为`any`，所以就报错了。
+
+在类的内部，`this`本身也可以当作类型使用，表示当前类的实例对象。
+
+```typescript
+class Box {
+  contents:string = '';
+
+  set(value:string):this {
+    this.contents = value;
+    return this;
+  }
+}
+```
+
+上面示例中，`set()`方法的返回值类型就是`this`，表示当前的实例对象。
+
+注意，`this`类型不允许应用于静态成员。
+
+```typescript
+class A {
+  static a:this; // 报错
+}
+```
+
+上面示例中，静态属性`a`的返回值类型是`this`，就报错了。原因是`this`类型表示实例对象，但是静态成员拿不到实例对象。
+
+有些方法返回一个布尔值，表示当前的`this`是否属于某种类型。这时，这些方法的返回值类型可以写成`this is Type`的形式，其中用到了`is`运算符。
+
+```typescript
+class FileSystemObject {
+  isFile(): this is FileRep {
+    return this instanceof FileRep;
+  }
+
+  isDirectory(): this is Directory {
+    return this instanceof Directory;
+  }
+
+  // ...
+}
+```
+
+上面示例中，两个方法的返回值类型都是布尔值，写成`this is Type`的形式，可以精确表示返回值。`is`运算符的介绍详见《类型断言》一章。
+
+## 参考链接
+
+- [TypeScript Constructor in Interface](http://fritzthecat-blog.blogspot.com/2018/06/typescript-constructor-in-interface.html)
+
+- [TypeScript: useDefineForClassFields – How to avoid future Breaking Changes](https://angular.schule/blog/2022-11-use-define-for-class-fields)
+</pre><nav><a href="c-ts.13-p2.html">上一段</a><a href="c-ts.13.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

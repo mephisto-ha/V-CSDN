@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>JavaScript 基础知识：数组和循环 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>JavaScript 基础知识：数组和循环</h1><p>课号　webdev.7　<a href="../ai/l/web-98640e.md">原始 Markdown</a>　<a href="../#l-webdev.7">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-webdev.7.html">上一段</a></nav><pre class="text">let lowestGrade = studentGrades[0];
+
+// 用一个循环处理所有成绩
+for (let i = 0; i &lt; studentGrades.length; i++) {
+  const grade = studentGrades[i];
+  total += grade;
+  
+  if (grade &gt; highestGrade) {
+    highestGrade = grade;
+  }
+  
+  if (grade &lt; lowestGrade) {
+    lowestGrade = grade;
+  }
+}
+
+const average = total / studentGrades.length;
+console.log(`Average: ${average.toFixed(1)}`);
+console.log(`Highest: ${highestGrade}`);
+console.log(`Lowest: ${lowestGrade}`);
+```
+
+**代码工作原理：**
+- **初始化** 总和及极值追踪变量
+- **单次循环** 高效处理每个成绩
+- **累计** 总分用于计算平均数
+- **追踪** 遍历过程中最高和最低分
+- **统计** 循环结束后计算最终结果
+
+✅ 在浏览器控制台试着自己创建数组并用循环操作它。
+
+```
+flowchart TD
+    A["📦 数组数据"] --&gt; B["🔄 循环处理"]
+    B --&gt; C["📈 结果"]
+    
+    A1["[85, 92, 78, 96, 88]"] --&gt; A
+    
+    B --&gt; B1["计算总和"]
+    B --&gt; B2["查找最小/最大值"]
+    B --&gt; B3["统计条件"]
+    B --&gt; B4["转换数据"]
+    
+    C --&gt; C1["平均值: 87.8"]
+    C --&gt; C2["最高分: 96"]
+    C --&gt; C3["及格数: 5/5"]
+    C --&gt; C4["字母等级"]
+    
+    D["⚡ 处理模式"] --&gt; D1["累积（求和）"]
+    D --&gt; D2["比较（最小/最大）"]
+    D --&gt; D3["过滤（条件）"]
+    D --&gt; D4["映射（转换）"]
+    
+    style A fill:#e3f2fd
+    style B fill:#fff3e0
+    style C fill:#e8f5e8
+    style D fill:#f3e5f5
+```
+
+---
+
+## GitHub Copilot 代理挑战 🚀
+
+使用代理模式完成以下挑战：
+
+**描述：** 构建一个综合数据处理函数，结合数组和循环对数据集进行分析并生成有意义的洞察。
+
+**要求：** 创建一个名为 `analyzeGrades` 的函数，接受包含学生姓名和分数的成绩对象数组，返回包含最高分、最低分、平均分、及格（分数 &gt;= 70）的学生数量，以及分数高于平均分的学生姓名数组的统计对象。解决方案中需使用至少两种不同类型的循环。
+
+想了解更多请访问 [代理模式介绍](https://code.visualstudio.com/blogs/2025/02/24/introducing-copilot-agent-mode)。
+
+## 🚀 挑战
+
+JavaScript 提供了几种现代数组方法，可以替代特定任务中的传统循环。探索 [forEach](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach)、[for-of](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Statements/for...of)、[map](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/map)、[filter](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/filter) 和 [reduce](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)。
+
+**你的挑战：** 使用至少三种不同的数组方法重构学生成绩示例。注意使用现代 JavaScript 语法后，代码变得多么简洁和易读。
+
+## 课后测验
+
+[课后测验](https://ff-quizzes.netlify.app/web/quiz/14)
+
+## 复习与自学
+
+JavaScript 中的数组有很多附带方法，非常适合数据操作。[阅读这些方法](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array)，并在你创建的数组上尝试它们（比如 push、pop、slice 和 splice）。
+
+## 作业
+
+[遍历数组](https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/2-js-basics/4-arrays-loops/assignment.md)
+
+---
+
+## 📊 你的数组与循环工具包总结
+
+```
+graph TD
+    A["🎯 数组与循环精通"] --&gt; B["📦 数组基础"]
+    A --&gt; C["🔄 循环类型"]
+    A --&gt; D["🔗 数据处理"]
+    A --&gt; E["🎨 现代技巧"]
+    
+    B --&gt; B1["创建: [ ]"]
+    B --&gt; B2["索引: arr[0]"]
+    B --&gt; B3["方法: push, pop"]
+    B --&gt; B4["属性: length"]
+    
+    C --&gt; C1["For: 已知次数"]
+    C --&gt; C2["While: 条件控制"]
+    C --&gt; C3["For...of: 直接访问"]
+    C --&gt; C4["forEach: 函数式"]
+    
+    D --&gt; D1["统计计算"]
+    D --&gt; D2["数据转换"]
+    D --&gt; D3["过滤与搜索"]
+    D --&gt; D4["实时处理"]
+    
+    E --&gt; E1["箭头函数"]
+    E --&gt; E2["方法链"]
+    E --&gt; E3["解构赋值"]
+    E --&gt; E4["模板字符串"]
+    
+    F["💡 关键优势"] --&gt; F1["高效数据处理"]
+    F --&gt; F2["减少代码重复"]
+    F --&gt; F3["可扩展解决方案"]
+    F --&gt; F4["更简洁语法"]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e0f2f1
+    style F fill:#fce4ec
+```
+
+---
+
+## 🚀 你的数组与循环精通时间线
+
+### ⚡ 接下来5分钟你能做什么
+
+- [ ] 创建一个你最喜欢电影的数组，并访问特定元素
+
+- [ ] 编写一个从 1 数到 10 的 for 循环
+
+- [ ] 尝试本节课的现代数组方法挑战
+
+- [ ] 在浏览器控制台练习数组索引
+
+### 🎯 接下来一小时你能完成的
+
+- [ ] 完成课后测验并复习任何有挑战的概念
+
+- [ ] 构建 GitHub Copilot 挑战中的综合成绩分析器
+
+- [ ] 创建一个可以添加和移除商品的简单购物车
+
+- [ ] 练习不同循环类型之间的转换
+
+- [ ] 试验数组方法如 `push`、`pop`、`slice` 和 `splice`
+
+### 📅 你的一周数据处理旅程
+
+- [ ] 完成“遍历数组”作业并进行创意增强
+
+- [ ] 使用数组和循环构建一个待办事项应用
+
+- [ ] 创建一个用于数值数据的简单统计计算器
+
+- [ ] 练习 [MDN 数组方法](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array)
+
+- [ ] 构建照片图库或音乐播放列表界面
+
+- [ ] 探索函数式编程中的 `map`、`filter` 和 `reduce`
+
+### 🌟 你的一月转变
+
+- [ ] 掌握高级数组操作与性能优化
+
+- [ ] 构建完整的数据可视化仪表盘
+
+- [ ] 为涉及数据处理的开源项目做贡献
+
+- [ ] 用实际示例向他人教授数组和循环
+
+- [ ] 创建个人可重用数据处理函数库
+
+- [ ] 探索基于数组的算法和数据结构
+
+### 🏆 最终数据处理冠军签到
+
+**庆祝你的数组和循环掌握成果：**
+- 你学到的最实用的数组操作是什么，适用于真实世界应用？
+- 哪种循环类型对你来说最自然，为什么？
+- 理解数组和循环如何改变了你组织数据的方法？
+- 你接下来想挑战什么复杂的数据处理任务？
+
+```
+journey
+    title 你的数据处理演进
+    section 今天
+      数组困惑: 3: 你
+      循环基础: 4: 你
+      索引理解: 5: 你
+    section 本周
+      方法精通: 4: 你
+      高效处理: 5: 你
+      现代语法: 5: 你
+    section 下个月
+      复杂算法: 5: 你
+      性能优化: 5: 你
+      教授他人: 5: 你
+```
+
+📦 **你已解锁数据组织与处理的力量！** 数组和循环是你将构建的几乎每个应用程序的基础。从简单的列表到复杂的数据分析，你现在拥有高效优雅处理信息的工具。每个动态网站、移动应用和数据驱动应用都依赖这些基本概念。欢迎来到可扩展数据处理的世界！🎉
+</pre><nav><a href="c-webdev.7.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

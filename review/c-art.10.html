@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>参数造型与外壳交接 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>参数造型与外壳交接</h1><p>课号　art.10　<a href="../ai/projects/art.10.md">原始 Markdown</a>　<a href="../#l-art.10">交互版课程</a></p><p>来源与许可　原件许可见各文件</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 参数造型与外壳交接
+
+OpenSCAD · 参数化造型
+
+打开 Micropad 原件。把第 16 行的间距参数对应到第 24 行的顶板尺寸，再到第 132 行附近找建模操作。只改变一项间距，重新核对最外侧开孔到板边的距离和接口避让。没有实物时，验收栏只能填模型尺寸，不能填已装配。
+
+[相关原理](https://mephisto-ha.github.io/V-CSDN/#l-hw.31) · [关联课](https://mephisto-ha.github.io/V-CSDN/#l-hw.30)
+
+顶板开孔如何随按键间距变化？
+
+[打开课程](https://mephisto-ha.github.io/V-CSDN/#l-art.10)
+
+## 查阅顺序
+
+## 研究依据
+
+Singh 等 · 2026 · [CADEngBench: It Looks Like CAD, but Does It Work? Evaluating Parametric Design, Assembly Reasoning, and Physics Simulation](https://arxiv.org/html/2608.09296v1)
+
+图 1、L0 与 L1、表中 CADEngBench-P 部分
+
+作者把单零件参数化设计和装配关系分成两条评测线。单零件评测先检查程序与实体是否有效，再检查工程要求、参数修改等能力。下表是论文所列默认参数下的两个层次。
+
+| 论文系统名 | L0 程序与实体有效 | L1 工程要求与制造条件 |\n|---|---|---|
+| GPT-5.2 | 41.3% | 22.0% |
+| Claude 4.5 | 58.0% | 28.3% |
+
+数字只适用于该论文的任务、输入与判据。这里使用 OpenSCAD 阅读一个实际外壳，论文的生成任务使用 CadQuery。不同工具间不能照搬通过率，L1 也不等同于实物装配验收。
+
+## 尺寸变更记录
+
+- 原参数与预期联动的尺寸
+- 模型中发生变化和未变化的部位
+- 实体装配还需要测量的间隙
+
+沿参数引用位置列出受影响的尺寸表达式。给出可核对的行号，把程序生成成功、几何符合要求和实体装配分开报告。
+
+- **间距**　建模源码 · L16 — &lt;code&gt;switch_cutout_1u_width = 14.0;&lt;/code&gt;
+- **顶板尺寸**　建模源码 · L24 — &lt;code&gt;top_plate_width = (((row_count * switch_cutout_1u_pitch) + top_plate_padding_top_bottom) * 1.854) + 1.5;&lt;/code&gt;
+- **建模操作**　建模源码 · L132 — &lt;code&gt;module top_plate(height=0) {&lt;/code&gt;
+- **作者修订记录**　作者修订记录 · L22 — &lt;code&gt;* DONE Solve top plate spacing issue&lt;/code&gt;
+
+## 课内文件和对照材料
+
+同一课可能引用不同项目。每项来源独立，不能据此推断它们属于同一套实现。
+
+- 建模源码 · [hardware/case.scad](https://github.com/blakesmith/micropad/blob/7f9e0d7f4d5bea40027f659142c2137c538ae678/hardware/case.scad#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/cde16b6855.json) · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+- PCB 布线 · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+- 原始用料表 · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+- 电路图 · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+- 作者修订记录 · [TODO.org](https://github.com/blakesmith/micropad/blob/7f9e0d7f4d5bea40027f659142c2137c538ae678/TODO.org#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/f5e40b62a5.json) · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

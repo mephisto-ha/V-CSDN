@@ -1,0 +1,378 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>TypeScript 的类型映射 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>TypeScript 的类型映射</h1><p>课号　ts.19　<a href="../ai/l/ts-1b9c29.md">原始 Markdown</a>　<a href="../#l-ts.19">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># TypeScript 的类型映射
+
+- 课号：ts.19
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-ts.19
+- 来源：TypeScript 教程（阮一峰，网道） https://github.com/wangdoc/typescript-tutorial/blob/main/docs/mapping.md
+- 许可：CC BY-SA 4.0
+
+---
+
+**站内导读**　怎样批量修改属性的可选标记？
+
+## 简介
+
+映射（mapping）指的是，将一种类型按照映射规则，转换成另一种类型，通常用于对象类型。
+
+举例来说，现有一个类型`A`和另一个类型`B`。
+
+```typescript
+type A = {
+  foo: number;
+  bar: number;
+};
+
+type B = {
+  foo: string;
+  bar: string;
+};
+```
+
+上面示例中，这两个类型的属性结构是一样的，但是属性的类型不一样。如果属性数量多的话，逐个写起来就很麻烦。
+
+使用类型映射，就可以从类型`A`得到类型`B`。
+
+```typescript
+type A = {
+  foo: number;
+  bar: number;
+};
+
+type B = {
+  [prop in keyof A]: string;
+};
+```
+
+上面示例中，类型`B`采用了属性名索引的写法，`[prop in keyof A]`表示依次得到类型`A`的所有属性名，然后将每个属性的类型改成`string`。
+
+在语法上，`[prop in keyof A]`是一个属性名表达式，表示这里的属性名需要计算得到。具体的计算规则如下：
+
+- `prop`：属性名变量，名字可以随便起。
+
+- `in`：运算符，用来取出右侧的联合类型的每一个成员。
+
+- `keyof A`：返回类型`A`的每一个属性名，组成一个联合类型。
+
+下面是复制原始类型的例子。
+
+```typescript
+type A = {
+  foo: number;
+  bar: string;
+};
+
+type B = {
+  [prop in keyof A]: A[prop];
+};
+```
+
+上面示例中，类型`B`原样复制了类型`A`。
+
+为了增加代码复用性，可以把常用的映射写成泛型。
+
+```typescript
+type ToBoolean&lt;Type&gt; = {
+  [Property in keyof Type]: boolean;
+};
+```
+
+上面示例中，定义了一个泛型，可以将其他对象的所有属性值都改成 boolean 类型。
+
+下面是另一个例子。
+
+```typescript
+type MyObj = {
+  [P in 0|1|2]: string;
+};
+
+// 等同于
+type MyObj = {
+  0: string;
+  1: string;
+  2: string;
+};
+```
+
+上面示例中，联合类型`0|1|2`映射成了三个属性名。
+
+不使用联合类型，直接使用某种具体类型进行属性名映射，也是可以的。
+
+```typescript
+type MyObj = {
+  [p in 'foo']: number;
+};
+
+// 等同于
+type MyObj = {
+  foo: number;
+};
+```
+
+上面示例中，`p in 'foo'`可以看成只有一个成员的联合类型，因此得到了只有这一个属性的对象类型。
+
+甚至还可以写成`p in string`。
+
+```typescript
+type MyObj = {
+  [p in string]: boolean;
+};
+
+// 等同于
+type MyObj = {
+  [p: string]: boolean;
+};
+```
+
+上面示例中，`[p in string]`就是属性名索引形式`[p: string]`的映射写法。
+
+通过映射，可以把某个对象的所有属性改成可选属性。
+
+```typescript
+type A = {
+  a: string;
+  b: number;
+};
+
+type B = {
+  [Prop in keyof A]?: A[Prop];
+};
+```
+
+上面示例中，类型`B`在类型`A`的所有属性名后面添加问号，使得这些属性都变成了可选属性。
+
+事实上，TypeScript 的内置工具类型`Partial&lt;T&gt;`，就是这样实现的。
+
+TypeScript内置的工具类型`Readonly&lt;T&gt;`可以将所有属性改为只读属性，实现也是通过映射。
+
+```typescript
+// 将 T 的所有属性改为只读属性
+type Readonly&lt;T&gt; = {
+  readonly [P in keyof T]: T[P];
+};
+```
+
+它的用法如下。
+
+```typescript
+type T = { a: string; b: number };
+
+type ReadonlyT = Readonly&lt;T&gt;;
+// {
+//   readonly a: string;
+//   readonly b: number;
+// }
+```
+
+## 映射修饰符
+
+映射会原样复制原始对象的可选属性和只读属性。
+
+```typescript
+type A = {
+  a?: string;
+  readonly b: number;
+};
+
+type B = {
+  [Prop in keyof A]: A[Prop];
+};
+
+// 等同于
+type B = {
+  a?: string;
+  readonly b: number;
+};
+```
+
+上面示例中，类型`B`是类型`A`的映射，把`A`的可选属性和只读属性都保留下来。
+
+如果要删改可选和只读这两个特性，并不是很方便。为了解决这个问题，TypeScript 引入了两个映射修饰符，用来在映射时添加或移除某个属性的`?`修饰符和`readonly`修饰符。
+
+- `+`修饰符：写成`+?`或`+readonly`，为映射属性添加`?`修饰符或`readonly`修饰符。
+
+- `–`修饰符：写成`-?`或`-readonly`，为映射属性移除`?`修饰符或`readonly`修饰符。
+
+下面是添加或移除可选属性的例子。
+
+```typescript
+// 添加可选属性
+type Optional&lt;Type&gt; = {
+  [Prop in keyof Type]+?: Type[Prop];
+};
+
+// 移除可选属性
+type Concrete&lt;Type&gt; = {
+  [Prop in keyof Type]-?: Type[Prop];
+};
+```
+
+注意，`+?`或`-?`要写在属性名的后面。
+
+下面是添加或移除只读属性的例子。
+
+```typescript
+// 添加 readonly
+type CreateImmutable&lt;Type&gt; = {
+  +readonly [Prop in keyof Type]: Type[Prop];
+};
+
+// 移除 readonly
+type CreateMutable&lt;Type&gt; = {
+  -readonly [Prop in keyof Type]: Type[Prop];
+};
+```
+
+注意，`+readonly`和`-readonly`要写在属性名的前面。
+
+如果同时增删`?`和`readonly`这两个修饰符，写成下面这样。
+
+```typescript
+// 增加
+type MyObj&lt;T&gt; = {
+  +readonly [P in keyof T]+?: T[P];
+};
+
+// 移除
+type MyObj&lt;T&gt; = {
+  -readonly [P in keyof T]-?: T[P];
+}
+```
+
+TypeScript 原生的工具类型`Required&lt;T&gt;`专门移除可选属性，就是使用`-?`修饰符实现的。
+
+注意，`–?`修饰符移除了可选属性以后，该属性就不能等于`undefined`了，实际变成必选属性了。但是，这个修饰符不会移除`null`类型。
+
+另外，`+?`修饰符可以简写成`?`，`+readonly`修饰符可以简写成`readonly`。
+
+```typescript
+type A&lt;T&gt; = {
+  +readonly [P in keyof T]+?: T[P];
+};
+
+// 等同于
+type A&lt;T&gt; = {
+  readonly [P in keyof T]?: T[P];
+};
+```
+
+## 键名重映射
+
+### 语法
+
+TypeScript 4.1 引入了键名重映射（key remapping），允许改变键名。
+
+```typescript
+type A = {
+  foo: number;
+  bar: number;
+};
+
+type B = {
+  [p in keyof A as `${p}ID`]: number;
+};
+
+// 等同于
+type B = {
+  fooID: number;
+  barID: number;
+};
+```
+
+上面示例中，类型`B`是类型`A`的映射，但在映射时把属性名改掉了，在原始属性名后面加上了字符串`ID`。
+
+可以看到，键名重映射的语法是在键名映射的后面加上`as + 新类型`子句。这里的“新类型”通常是一个模板字符串，里面可以对原始键名进行各种操作。
+
+下面是另一个例子。
+
+```typescript
+interface Person {
+  name: string;
+  age: number;
+  location: string;
+}
+
+type Getters&lt;T&gt; = {
+  [P in keyof T
+    as `get${Capitalize&lt;string &amp; P&gt;}`]: () =&gt; T[P];
+};
+
+type LazyPerson = Getters&lt;Person&gt;;
+// 等同于
+type LazyPerson = {
+  getName: () =&gt; string;
+  getAge: () =&gt; number;
+  getLocation: () =&gt; string;
+}
+```
+
+上面示例中，类型`LazyPerson`是类型`Person`的映射，并且把键名改掉了。
+
+它的修改键名的代码是一个模板字符串`get${Capitalize&lt;string &amp; P&gt;}`，下面是各个部分的解释。
+
+- `get`：为键名添加的前缀。
+
+- `Capitalize&lt;T&gt;`：一个原生的工具泛型，用来将`T`的首字母变成大写。
+
+- `string &amp; P`：一个交叉类型，其中的`P`是 keyof 运算符返回的键名联合类型`string|number|symbol`，但是`Capitalize&lt;T&gt;`只能接受字符串作为类型参数，因此`string &amp; P`只返回`P`的字符串属性名。
+
+### 属性过滤
+
+键名重映射还可以过滤掉某些属性。下面的例子是只保留字符串属性。
+
+```typescript
+type User = {
+  name: string,
+  age: number
+}
+
+type Filter&lt;T&gt; = {
+  [K in keyof T
+    as T[K] extends string ? K : never]: string
+}
+
+type FilteredUser = Filter&lt;User&gt; // { name: string }
+```
+
+上面示例中，映射`K in keyof T`获取类型`T`的每一个属性以后，然后使用`as Type`修改键名。
+
+它的键名重映射`as T[K] extends string ? K : never`，使用了条件运算符。如果属性值`T[K]`的类型是字符串，那么属性名不变，否则属性名类型改为`never`，即这个属性名不存在。这样就等于过滤了不符合条件的属性，只保留属性值为字符串的属性。
+
+### 联合类型的映射
+
+由于键名重映射可以修改键名类型，所以原始键名的类型不必是`string|number|symbol`，任意的联合类型都可以用来进行键名重映射。
+
+```typescript
+type S = {
+  kind: 'square',
+  x: number,
+  y: number,
+};
+
+type C = {
+  kind: 'circle',
+  radius: number,
+};
+
+type MyEvents&lt;Events extends { kind: string }&gt; = {
+  [E in Events as E['kind']]: (event: E) =&gt; void;
+}
+
+type Config = MyEvents&lt;S|C&gt;;
+// 等同于
+type Config = {
+  square: (event:S) =&gt; void;
+  circle: (event:C) =&gt; void;
+}
+```
+
+上面示例中，原始键名的映射是`E in Events`，这里的`Events`是两个对象组成的联合类型`S|C`。所以，`E`是一个对象，然后再通过键名重映射，得到字符串键名`E['kind']`。
+
+## 参考链接
+
+- [Mapped Type Modifiers in TypeScript](https://mariusschulz.com/blog/mapped-type-modifiers-in-typescript), Marius Schulz
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

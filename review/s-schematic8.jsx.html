@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/schematic8.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/schematic8.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/schematic8.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/schematic8.jsx">原始文件</a></p><small>SHA-256　47dd6831e536244a9fff0e6bb808d38340f055c1d77691e5c6479deadddd69fc</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">import {db} from './data.js'
+const React=window.React,{useState}=React
+const {symbols,wires,labels,joints,nc,cache}=db.schematic
+const view={
+ '整张电路图':'220 820 11220 5650','旋转编码器':'7720 3810 2550 2190','STM32':'4000 2650 4350 2910','供电':'780 1170 3450 2010','USB-C':'295 2700 3560 2500','LED':'4560 940 2200 1610','APA102':'8100 2330 3380 2030'
+}
+function Symbol8({s}){
+ const {x,y,ref,name,fields,matrix:[a,b,c,d]}=s,lib=cache[name]
+ const pt=(u,v)=&gt;[x+a*u+b*v,y+c*u+d*v]
+ const color='#93363d'
+ return &lt;g&gt;&lt;title&gt;{ref+'　'+name}&lt;/title&gt;
+ {lib.lines.map(([type,...r],index)=&gt;{
+ const [u,v,w,h]=r.map(Number),fill=r.at(-1)==='f'?'#fff4c2':r.at(-1)==='F'?color:'none'
+ let p=pt(u,v),q=pt(w,h)
+ if(type==='S')return &lt;rect key={index} x={Math.min(p[0],q[0])} y={Math.min(p[1],q[1])} width={Math.abs(q[0]-p[0])} height={Math.abs(q[1]-p[1])} fill={fill} strokeWidth={+r[6]||6}/&gt;
+ if(type==='C')return &lt;circle key={index} cx={p[0]} cy={p[1]} r={w} fill={fill} strokeWidth={+r[5]||6}/&gt;
+ if(type==='P')return &lt;polyline key={index} points={Array.from({length:u},(_,i)=&gt;pt(+r[4+i*2],+r[5+i*2]).join(',')).join(' ')} strokeWidth={h||6} fill={fill}/&gt;
+ if(type==='A'){
+ const [sx,sy,ex,ey]=r.slice(-4).map(Number),start=pt(sx,sy),end=pt(ex,ey)
+ return &lt;path key={index} d={'M'+start.join(' ')+' A'+w+' '+w+' 0 0 '+(+r[4]&gt;h?0:1)+' '+end.join(' ')} strokeWidth={+r[7]||6} fill={r[8]==='F'?color:'none'}/&gt;
+ }
+ if(type==='X'){
+ if(r[11]==='N'||+r[4]===0)return null
+ const [pn,num,px,py,len,dir]=r,[dx,dy]=({L:[-1,0],R:[1,0],U:[0,1],D:[0,-1]})[dir]
+ const [x0,y0]=pt(+px,+py),[x1,y1]=pt(+px+len*dx,+py+len*dy)
+ const hor=x1!==x0,sign=hor?Math.sign(x1-x0):Math.sign(y1-y0)
+ const rotate=hor?undefined:'rotate(-90 '+x1+' '+y1+')',place=hor?sign:-sign
+ return &lt;g key={index}&gt;&lt;line x1={x0} y1={y0} x2={x1} y2={y1}/&gt;&lt;g transform={rotate} stroke="none" fontSize="43"&gt;
+ {lib.numbers&amp;&amp;&lt;text x={x1-place*len/2} y={y1-10} textAnchor="middle" fill={color}&gt;{num}&lt;/text&gt;}
+ {lib.names&amp;&amp;pn!=='~'&amp;&amp;&lt;text x={x1+place*18} y={y1+14} textAnchor={place&gt;0?'start':'end'} fill="#155d69"&gt;{pn}&lt;/text&gt;}&lt;/g&gt;&lt;/g&gt;
+ }
+ return null
+ })}
+ {fields.map(([t,fx,fy,n,orient,align],i)=&gt;{const [px,py]=pt(fx-x,fy-y), vertical=a===0?!orient:orient;let u=px,v=py;if(ref==='S1'){u=8615;v=i?4585:4470;align='C'}return &lt;text key={i} x={u} y={v} textAnchor={({C:'middle',R:'end',L:'start'})[align]} dominantBaseline="middle" stroke="none" fill={i?'#1b695e':'#982d36'} fontSize={n} transform={vertical&amp;&amp;ref!=='S1'?'rotate(-90 '+u+' '+v+')':undefined}&gt;{t}&lt;/text&gt;})}&lt;/g&gt;
+}
+export function Sketch({box,mark=[]}){
+ return &lt;svg className="sk9" viewBox={box} aria-label="电路图局部"&gt;&lt;g stroke="#24765d" strokeWidth="6"&gt;{wires.map(([x,y,u,v],i)=&gt;&lt;line key={i} x1={x} y1={y} x2={u} y2={v}/&gt;)}{joints.map(([x,y],i)=&gt;&lt;circle key={i} cx={x} cy={y} r="17" fill="#24765d"/&gt;)}&lt;/g&gt;
+ &lt;g fill="none" stroke="#93363d" strokeWidth="6" fontFamily="Consolas,monospace"&gt;{symbols.map((s,i)=&gt;&lt;Symbol8 key={i} s={s}/&gt;)}&lt;/g&gt;
+ {labels.map(([x,y,a,t],i)=&gt;&lt;g key={i}&gt;{mark.includes(t)&amp;&amp;&lt;circle cx={x} cy={y} r="150" fill="#ffd84d" fillOpacity=".35" stroke="#d43d1a" strokeWidth="12"/&gt;}&lt;text x={x} y={y-10} transform={a%2?'rotate(-90 '+x+' '+y+')':undefined} textAnchor={a&gt;1?'end':'start'} fontFamily="Consolas,monospace" fontSize="58" fontWeight={mark.includes(t)?700:400} fill={mark.includes(t)?'#d43d1a':'#233c90'}&gt;{t}&lt;/text&gt;&lt;/g&gt;)}&lt;/svg&gt;
+}
+export function Schematic(){
+ const [region,select]=useState('旋转编码器')
+ return &lt;div&gt;&lt;div className="e8-pins"&gt;{Object.keys(view).map(t=&gt;&lt;button key={t} aria-pressed={region===t} onClick={()=&gt;select(t)}&gt;{t}&lt;/button&gt;)}&lt;/div&gt;
+ &lt;div className="e8-schema"&gt;&lt;svg width="100%" viewBox={view[region]} aria-label="KiCad 电路图" style={{display:'block',background:'#fffef9'}}&gt;
+ &lt;defs&gt;&lt;clipPath id="scope-eight"&gt;&lt;rect x="7700" y="3810" width="2530" height="2220"/&gt;&lt;/clipPath&gt;&lt;/defs&gt;&lt;g clipPath={region==="旋转编码器"?"url(#scope-eight)":undefined}&gt;&lt;g stroke="#24765d" strokeWidth="6"&gt;{wires.map(([x,y,u,v],i)=&gt;&lt;line key={i} x1={x} y1={y} x2={u} y2={v}/&gt;)}{joints.map(([x,y],i)=&gt;&lt;circle key={i} cx={x} cy={y} r="17" fill="#24765d"/&gt;)}&lt;/g&gt;
+ &lt;g fill="none" stroke="#93363d" strokeWidth="6" fontFamily="Consolas,monospace" strokeLinecap="round" strokeLinejoin="round"&gt;{symbols.filter(s=&gt;region!=='旋转编码器'||s.y&gt;=4090&amp;&amp;s.x&gt;=7950).map(s=&gt;&lt;Symbol8 key={s.ref} s={s}/&gt;)}&lt;/g&gt;
+ {labels.map(([x,y,a,t],i)=&gt;&lt;text key={i} x={x} y={y-10} transform={a%2?'rotate(-90 '+x+' '+y+')':undefined} textAnchor={a&gt;1?'end':'start'} fontFamily="Consolas,monospace" fontSize="53" fill="#233c90"&gt;{t}&lt;/text&gt;)}
+ {nc.map(([x,y],i)=&gt;&lt;path key={i} d={'M'+(x-19)+' '+(y-19)+'l38 38m-38 0l38 -38'} stroke="#5161ab" strokeWidth="6"/&gt;)}
+ &lt;/g&gt;&lt;/svg&gt;&lt;/div&gt;&lt;small&gt;micropad.sch · micropad-cache.lib　按原文件重绘 53 个符号和 93 段连线。小屏可横向查看，完整尺寸及符号以 KiCad 文件为准。&lt;/small&gt;&lt;/div&gt;
+}
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

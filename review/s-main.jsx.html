@@ -1,0 +1,406 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/main.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/main.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/main.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/main.jsx">原始文件</a></p><small>SHA-256　54ac891669dbbd789dffe422bd228cfd620108391ea5bb972156e27b0a853a8e</small><small>第 1 / 4 段　起始行 L1</small><nav><a href="s-main.jsx-p2.html">下一段</a><a href="s-main.jsx.html">回到开头</a></nav><pre class="">import {Directory7, sourceRows7} from "./originals7";
+export {Preview7,Track7,Related7,Reading7} from "./originals7";
+import "./extra.js";
+import { Wait as Loading, three, part, routeNeeds, prefetch } from "./data.js";
+export { three, part, routeNeeds, prefetch };
+// 离线包超过 Cloudflare 单文件 25 MiB 上限，只放在 GitHub Pages
+export const offlineUrl = (/\.github\.io$|^localhost$/.test(location.hostname) ? "" : site.static) + "offline.html";
+import site from "./site.json";
+export { Backup } from "./store.js";
+export { AccountChip } from "./account.jsx";
+export { Clip } from "./knowledge.jsx";
+import { Login } from "./account.jsx";
+import { Knowledge } from "./knowledge.jsx";
+import {Work93} from './hub93.jsx'
+import {Network94} from './network94.jsx'
+export {Force94,groupOf94} from './force94.jsx'
+export {Lesson93,Next93} from './hub93.jsx'
+function Replaced({to,D}){
+ React.useEffect(()=&gt;{location.replace('#'+to.slice(1).replace('/','-'))},[to])
+ return &lt;div className="vsite ed-section"&gt;&lt;D to={to}&gt;打开关联资料&lt;/D&gt;&lt;/div&gt;
+}
+import { Drift } from "./paper.jsx";
+import { saveFile } from "./store.js";
+import { Library, Reader, LandingShelf as Shelf0, libIndex, fieldOf, FIELDS } from "./lib";
+import {Commercial} from "./modern.jsx";
+import designResearch from './design-research.json'
+export {Evidence,TrackPlan,StageHead,FocusMap} from './program.jsx'
+
+
+
+import { features as F } from "./features";
+import { designs, papers } from "./catalog";
+import { repos } from "./opensource";
+import { works as W } from "./readings";
+import { Bench } from "./bench";
+const React = window.React,
+  { useState: S, useEffect: E } = React;
+// 路由需要的正文还没到时先占位，读到后由外层重新渲染
+export function Gate({ need, done }) {
+  return &lt;Loading tall key={need.key} deps={[need.key]} ready={need.ready} load={need.load}&gt;{() =&gt; &lt;Ready done={done} /&gt;}&lt;/Loading&gt;;
+}
+function Ready({ done }) { E(() =&gt; { done(); }, []); return null; }
+const image = (w) =&gt; window.__ART[w.id],
+  link = (a) =&gt; (a.kind === "example" ? "/x/" : "/a/") + a.id;
+const A = ({ url, children }) =&gt; (
+  &lt;a href={url} rel="noreferrer" target="_blank"&gt;
+    {children} ↗
+  &lt;/a&gt;
+);
+const areas = {
+  write: [0],
+  art: [2, 1, 0],
+  ui: [1],
+  app: [3],
+  film: [1, 2],
+  sci: [4],
+  plan: [6],
+  biz: [5, 6],
+  anim: [1, 2],
+  game: [3],
+  unity: [3],
+  ue: [3],
+  research: [4],
+  career: [6],
+  eng: [6],
+  webdev: [1],
+  aiapp: [4, 6],
+};
+const shortcuts = [
+  ["/art", "商业视觉与产品设计"],
+  ["/design", "商业设计案例"],
+  ["/oss", "开源项目"],
+  ["/top", "学生论文"],
+  ["/job", "岗位参考"],
+];
+export function Strip({ id, D }) {
+  let f = id ? areas[id]?.map((i) =&gt; F[i]) : F;
+  if (!f) return null;
+  return (
+    &lt;section className="vsite ed-box ed-strip"&gt;
+      &lt;h3&gt;进阶专栏&lt;/h3&gt;
+      &lt;div&gt;
+        {f.map((t) =&gt; (
+          &lt;D to={"/topic/" + t.id} key={t.id}&gt;
+            {id ? t.title : t.cat}
+          &lt;/D&gt;
+        ))}
+        {(!id || ["art", "ui", "film", "anim"].includes(id)) &amp;&amp; (
+          &lt;&gt;
+            &lt;D to="/art"&gt;商业视觉与产品设计&lt;/D&gt;
+            &lt;D to="/design"&gt;商业设计案例&lt;/D&gt;
+          &lt;/&gt;
+        )}
+        {id === "research" &amp;&amp; &lt;D to="/lab"&gt;实验数据与代码&lt;/D&gt;}
+        {(!id || id === "career") &amp;&amp; &lt;D to="/job"&gt;岗位参考&lt;/D&gt;}
+      &lt;/div&gt;
+    &lt;/section&gt;
+  );
+}
+const ft = (i) =&gt; [
+  "/topic/" + F[i].id,
+  F[i].title,
+  F[i].summary,
+  F[i].cat,
+  F[i].art,
+];
+const pp = (i) =&gt; [
+  "/paper/" + papers[i].slug,
+  papers[i].name + " · " + papers[i].title,
+  papers[i].analysis,
+  papers[i].venue,
+];
+function Pane({ title, rows, D, number, all }) {
+  return (
+    &lt;section className="ed-box ed-pane"&gt;
+      &lt;h3&gt;
+        {title}
+        {all &amp;&amp; &lt;D to={all}&gt;全部 ›&lt;/D&gt;}
+      &lt;/h3&gt;
+      {rows.map(([to, t], i) =&gt; (
+        &lt;D to={to} key={to}&gt;
+          {number &amp;&amp; &lt;em&gt;{i + 1}&lt;/em&gt;}
+          {t}
+        &lt;/D&gt;
+      ))}
+    &lt;/section&gt;
+  );
+}
+function Rail({ D }) {
+  return (
+    &lt;aside className="ed-rail"&gt;
+      &lt;Pane title="设计研究" D={D} all="/learn/art" rows={artRows.slice(0,5)} number/&gt;
+      &lt;Pane
+        title="项目索引"
+        D={D}
+        all="/x"
+        rows={[
+          ["/x/three-viewer", "Three.js 台灯模型"],
+          ["/x/fastapi-shop", "FastAPI 库存与下单"],
+          ["/x/esp32-station", "ESP32 温度站"],
+          ["/x/nextjs-board", "Next.js 留言板"],
+          ["/x/canvas-game", "Canvas 平台跳跃"],
+        ]}
+        number
+      /&gt;
+      &lt;Pane
+        title="学生论文"
+        D={D}
+        all="/top"
+        rows={[1, 4, 5, 2].map((i) =&gt; [pp(i)[0], papers[i].title])}
+      /&gt;
+    &lt;/aside&gt;
+  );
+}
+function ListRow({ D, row: [to, t, s, cat, i] }) {
+  return (
+    &lt;D className="ed-row" to={to}&gt;
+      &lt;div&gt;
+        &lt;h2&gt;{t}&lt;/h2&gt;
+        &lt;p&gt;{s}&lt;/p&gt;
+        &lt;small&gt;
+          {cat}　·　
+          {to.startsWith("/l/art.")
+            ? "论文与案例"
+            : to.startsWith("/paper")
+              ? "论文导读"
+              : to.startsWith("/topic")
+                ? "进阶专栏"
+                : to.startsWith("/review")
+                  ? "修改依据"
+                  : "技术文章"}
+        &lt;/small&gt;
+      &lt;/div&gt;
+      {i != null &amp;&amp; &lt;img src={image(W[i])} alt={W[i].name} /&gt;}
+    &lt;/D&gt;
+  );
+}
+const icons = [
+  "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+  "M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14",
+  "M3 3h18v18H3z M8 3v18 M8 10h13",
+  "M4 20l5-1L21 7l-4-4L5 15z M14 6l4 4",
+  "M6 7h12q3 0 4 11-1 4-6-2H8q-5 6-6 2Q3 7 6 7z M6 12h4m-2-2v4m7-1h.3m2.5-2h.2",
+  "M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8",
+  "M4 4v16h17M8 15l4-5 3 2 6-7",
+  "M3 7h18v13H3z M8 7V4h8v3M3 12q9 5 18 0M12 13v3",
+];
+function Home({ D, data, feed }) {
+  const [cat, C] = S("全部"),
+    [q, Q] = S(""),
+    [limit, L] = S(12);
+  const ar = data.articles
+    .filter(
+      (a) =&gt;
+        a.kind === "tutorial" &amp;&amp;
+        !["drawing-gap", "writing-gap", "no-ai", "rebuild-method"].includes(
+          a.id,
+        ),
+    )
+    .map((a) =&gt; [
+      link(a),
+      a.title,
+      a.summary,
+      data.columns.find((c) =&gt; c.id === a.column).name,
+    ]);
+  let first = [
+    ft(2),
+    ft(3),
+    ft(1),
+    ft(4),
+    ft(0),
+    ft(5),
+    ft(6),
+    ...artRows,
+    ...ar,
+  ];
+  const tags = ["全部", "进阶专栏", "设计研究", "论文导读", "技术文章"];
+  const match = (r) =&gt;
+    [
+      true,
+      r[0].startsWith("/topic/"),
+      r[0].startsWith("/l/art."),
+      r[0].startsWith("/paper/"),
+      r[0].startsWith("/a/"),
+    ][tags.indexOf(cat)] &amp;&amp;
+    r.slice(1, 4).join(" ").toLowerCase().includes(q.trim().toLowerCase());
+  const res = first.filter(match);
+  return (
+    &lt;div className="vsite ed-home"&gt;
+      &lt;aside className="ed-left"&gt;
+        &lt;section className="ed-box ed-menu"&gt;
+          &lt;h3&gt;专栏分类&lt;/h3&gt;
+          {[
+            ["/now", "工作流"],
+            ...F.map((t) =&gt; ["/topic/" + t.id, t.cat]),
+          ].map(([to, t], i) =&gt; (
+            &lt;D key={to} to={to}&gt;
+              &lt;svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              &gt;
+                &lt;path d={icons[i]} /&gt;
+              &lt;/svg&gt;
+              {t}
+            &lt;/D&gt;
+          ))}
+        &lt;/section&gt;
+        &lt;Pane D={D} title="常用索引" rows={shortcuts} /&gt;
+        &lt;Pane
+          D={D}
+          title="技术分类"
+          all="/c"
+          rows={data.columns.slice(2, 9).map((t) =&gt; ["/c/" + t.id, t.name])}
+        /&gt;
+      &lt;/aside&gt;
+      &lt;div&gt;
+        &lt;div className="ed-box ed-stream"&gt;
+          {feed &amp;&amp; (
+            &lt;div className="ed-bar"&gt;
+              &lt;h2&gt;文章浏览&lt;/h2&gt;
+              &lt;input
+                type="search"
+                placeholder="筛选作者、主题或文章"
+                value={q}
+                onChange={(e) =&gt; Q(e.target.value)}
+              /&gt;
+            &lt;/div&gt;
+          )}
+          &lt;div className="ed-tabs"&gt;
+            {tags.map((t, i) =&gt; (
+              &lt;button
+                key={t}
+                aria-pressed={cat === t}
+                onClick={() =&gt; {
+                  C(t);
+                  L(12);
+                }}
+              &gt;
+                {!i &amp;&amp; !feed ? "推荐" : t}
+              &lt;/button&gt;
+            ))}
+          &lt;/div&gt;
+          {res.slice(0, limit).map((r) =&gt; (
+            &lt;ListRow key={r[0]} D={D} row={r} /&gt;
+          ))}
+          {!res.length &amp;&amp; &lt;p className="ed-pad"&gt;没有符合条件的文章。&lt;/p&gt;}
+          {res.length &gt; limit &amp;&amp; (
+            &lt;button className="ed-more" onClick={() =&gt; L(limit + 15)}&gt;
+              查看更多文章
+            &lt;/button&gt;
+          )}
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;Rail D={D} /&gt;
+    &lt;/div&gt;
+  );
+}
+function Section({
+  title,
+  sub,
+  D,
+  children,
+  back = "/now",
+  label = "进阶专栏",
+}) {
+  return (
+    &lt;div className="vsite ed-section"&gt;
+      &lt;div className="ed-box ed-intro"&gt;
+        &lt;div&gt;
+          &lt;D to="/"&gt;首页&lt;/D&gt;　/　&lt;D to={back}&gt;{label}&lt;/D&gt;
+        &lt;/div&gt;
+        &lt;h1&gt;{title}&lt;/h1&gt;
+        {sub &amp;&amp; &lt;p&gt;{sub}&lt;/p&gt;}
+      &lt;/div&gt;
+      {children}
+    &lt;/div&gt;
+  );
+}
+function Topic({ D, f }) {
+  return (
+    &lt;div className="vsite ed-reading"&gt;
+      &lt;article className="ed-box ed-post"&gt;
+        &lt;div className="ed-path"&gt;
+          &lt;D to="/learn"&gt;课程&lt;/D&gt;　/　{f.cat}
+        &lt;/div&gt;
+        &lt;h1&gt;{f.title}&lt;/h1&gt;
+        &lt;p className="ed-lead"&gt;{f.summary}&lt;/p&gt;
+        {f.art != null &amp;&amp; (
+          &lt;D className="ed-figure" to={f.related[0]}&gt;
+            &lt;img src={image(W[f.art])} alt={W[f.art].name} /&gt;
+            &lt;small&gt;
+              {W[f.art].maker}《{W[f.art].name}》　查看构图标注 ›
+            &lt;/small&gt;
+          &lt;/D&gt;
+        )}
+        {f.sections.map(([h, ...p], i) =&gt; (
+          &lt;section id={"ed" + i} key={i}&gt;
+            &lt;h2&gt;{h}&lt;/h2&gt;
+            {p.map((x) =&gt; (
+              &lt;p key={x}&gt;{x}&lt;/p&gt;
+            ))}
+            {i === 0 &amp;&amp; f.id === "research" &amp;&amp; (
+              &lt;table&gt;
+                &lt;thead&gt;
+                  &lt;tr&gt;
+                    &lt;th&gt;生成依据&lt;/th&gt;
+                    &lt;th&gt;旧库运行&lt;/th&gt;
+                    &lt;th&gt;新库运行&lt;/th&gt;
+                  &lt;/tr&gt;
+                &lt;/thead&gt;
+                &lt;tbody&gt;
+                  &lt;tr&gt;
+                    &lt;td&gt;旧版文档&lt;/td&gt;
+                    &lt;td&gt;原环境基线&lt;/td&gt;
+                    &lt;td&gt;向前迁移&lt;/td&gt;
+                  &lt;/tr&gt;
+                  &lt;tr&gt;
+                    &lt;td&gt;新版文档&lt;/td&gt;
+                    &lt;td&gt;向后兼容&lt;/td&gt;
+                    &lt;td&gt;目标环境基线&lt;/td&gt;
+                  &lt;/tr&gt;
+                &lt;/tbody&gt;
+              &lt;/table&gt;
+            )}
+            {i === 1 &amp;&amp; f.id === "business" &amp;&amp; (
+              &lt;table&gt;
+                &lt;tbody&gt;
+                  &lt;tr&gt;
+                    &lt;th&gt;档位&lt;/th&gt;
+                    &lt;th&gt;期初&lt;/th&gt;
+                    &lt;th&gt;期末&lt;/th&gt;
+                    &lt;th&gt;期末月收入&lt;/th&gt;
+                  &lt;/tr&gt;
+                  &lt;tr&gt;
+                    &lt;td&gt;100 元&lt;/td&gt;
+                    &lt;td&gt;80 户&lt;/td&gt;
+                    &lt;td&gt;85 户&lt;/td&gt;
+                    &lt;td&gt;8,500 元&lt;/td&gt;
+                  &lt;/tr&gt;
+                  &lt;tr&gt;
+                    &lt;td&gt;600 元&lt;/td&gt;
+                    &lt;td&gt;20 户&lt;/td&gt;
+                    &lt;td&gt;5 户&lt;/td&gt;
+                    &lt;td&gt;3,000 元&lt;/td&gt;
+                  &lt;/tr&gt;
+                &lt;/tbody&gt;
+              &lt;/table&gt;
+            )}
+          &lt;/section&gt;
+        ))}
+        &lt;section className="ed-audit" id="ed3"&gt;
+          &lt;h2&gt;{f.audit[0]}&lt;/h2&gt;
+          &lt;p&gt;{f.audit[1]}&lt;/p&gt;
+</pre><nav><a href="s-main.jsx-p2.html">下一段</a><a href="s-main.jsx.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

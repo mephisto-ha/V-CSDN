@@ -1,0 +1,539 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>深入理解 Java 注解 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>深入理解 Java 注解</h1><p>课号　java.16　<a href="../ai/l/jc-2ea8ff.md">原始 Markdown</a>　<a href="../#l-java.16">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 1 / 3 段</small><nav><a href="c-java.16-p2.html">下一段</a><a href="c-java.16.html">回到开头</a></nav><pre class="text"># 深入理解 Java 注解
+
+- 课号：java.16
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-java.16
+- 来源：JavaCore 教程（dunwu） https://github.com/dunwu/javacore/tree/master/docs/01.Java/JavaCore/%E5%9F%BA%E7%A1%80/%5BJavaCore%5D%E6%B3%A8%E8%A7%A3.md
+- 许可：CC BY-SA 4.0
+
+---
+
+**站内导读**　注解保留到哪个阶段才能通过反射读取？
+
+本文内容基于 JDK8。注解是 JDK5 引入的，后续 JDK 版本扩展了一些内容，本文中没有明确指明版本的注解都是 JDK5 就已经支持的注解。
+
+## 简介
+
+### 注解的形式
+
+Java 中，注解是以 `@` 字符开始的修饰符。如下：
+
+```java
+@Override
+void mySuperMethod() { ... }
+```
+
+注解可以包含命名或未命名的属性，并且这些属性有值。
+
+```java
+@Author(
+   name = "Benjamin Franklin",
+   date = "3/27/2003"
+)
+class MyClass() { ... }
+```
+
+如果只有一个名为 value 的属性，那么名称可以省略，如：
+
+```java
+@SuppressWarnings("unchecked")
+void myMethod() { ... }
+```
+
+如果注解没有属性，则称为`标记注解`。如：`@Override`。
+
+### 什么是注解
+
+从本质上来说，**注解是一种标签，其实质上可以视为一种特殊的注释，如果没有解析它的代码，它并不比普通注释强。**
+
+解析一个注解往往有两种形式：
+
+- **编译期直接的扫描** - 编译器的扫描指的是编译器在对 java 代码编译字节码的过程中会检测到某个类或者方法被一些注解修饰，这时它就会对于这些注解进行某些处理。这种情况只适用于 JDK 内置的注解类。
+
+- **运行期的反射** - 如果要自定义注解，Java 编译器无法识别并处理这个注解，它只能根据该注解的作用范围来选择是否编译进字节码文件。如果要处理注解，必须利用反射技术，识别该注解以及它所携带的信息，然后做相应的处理。
+
+### 注解的作用
+
+注解有许多用途：
+
+- 编译器信息 - 编译器可以使用注解来检测错误或抑制警告。
+
+- 编译时和部署时的处理 - 程序可以处理注解信息以生成代码，XML 文件等。
+
+- 运行时处理 - 可以在运行时检查某些注解并处理。
+
+作为 Java 程序员，多多少少都曾经历过被各种配置文件（xml、properties）支配的恐惧。过多的配置文件会使得项目难以维护。个人认为，使用注解以减少配置文件或代码，是注解最大的用处。
+
+### 注解的代价
+
+凡事有得必有失，注解技术同样如此。使用注解也有一定的代价：
+
+- 显然，它是一种侵入式编程，那么，自然就存在着增加程序耦合度的问题。
+
+- 自定义注解的处理需要在运行时，通过反射技术来获取属性。如果注解所修饰的元素是类的非 public 成员，也可以通过反射获取。这就违背了面向对象的封装性。
+
+- 注解所产生的问题，相对而言，更难以 debug 或定位。
+
+但是，正所谓瑕不掩瑜，注解所付出的代价，相较于它提供的功能而言，还是可以接受的。
+
+### 注解的应用范围
+
+注解可以应用于类、字段、方法和其他程序元素的声明。
+
+JDK8 开始，注解的应用范围进一步扩大，以下是新的应用范围：
+
+类实例初始化表达式：
+
+```java
+new @Interned MyObject();
+```
+
+类型转换：
+
+```java
+myString = (@NonNull String) str;
+```
+
+实现接口的声明：
+
+```java
+class UnmodifiableList&lt;T&gt; implements
+    @Readonly List&lt;@Readonly T&gt; {}
+```
+
+抛出异常声明：
+
+```java
+void monitorTemperature()
+    throws @Critical TemperatureException {}
+```
+
+## 内置注解
+
+JDK 中内置了以下注解：
+
+- `@Override`
+
+- `@Deprecated`
+
+- `@SuppressWarnnings`
+
+- `@SafeVarargs`（JDK7 引入）
+
+- `@FunctionalInterface`（JDK8 引入）
+
+### @Override
+
+**[`@Override`](https://docs.oracle.com/javase/8/docs/api/java/lang/Override.html) 用于表明被修饰方法覆写了父类的方法。**
+
+如果试图使用 `@Override` 标记一个实际上并没有覆写父类的方法时，java 编译器会告警。
+
+`@Override` 示例：
+
+```java
+public class OverrideAnnotationDemo {
+
+    static class Person {
+        public String getName() {
+            return "getName";
+        }
+    }
+
+ 
+    static class Man extends Person {
+        @Override
+        public String getName() {
+            return "override getName";
+        }
+
+        /**
+         *  放开下面的注释，编译时会告警
+         */
+       /*
+        @Override
+        public String getName2() {
+            return "override getName2";
+        }
+        */
+    }
+
+    public static void main(String[] args) {
+        Person per = new Man();
+        System.out.println(per.getName());
+    }
+}
+```
+
+### @Deprecated
+
+**`@Deprecated` 用于标明被修饰的类或类成员、类方法已经废弃、过时，不建议使用。**
+
+`@Deprecated` 有一定的**延续性**：如果我们在代码中通过继承或者覆盖的方式使用了过时的类或类成员，即使子类或子方法没有标记为 `@Deprecated`，但编译器仍然会告警。
+
+🔔 注意： `@Deprecated` 这个注解类型和 javadoc 中的 `@deprecated` 这个 tag 是有区别的：前者是 java 编译器识别的；而后者是被 javadoc 工具所识别用来生成文档（包含程序成员为什么已经过时、它应当如何被禁止或者替代的描述）。
+
+`@Deprecated` 示例：
+
+```java
+public class DeprecatedAnnotationDemo {
+    static class DeprecatedField {
+        @Deprecated
+        public static final String DEPRECATED_FIELD = "DeprecatedField";
+    }
+
+ 
+    static class DeprecatedMethod {
+        @Deprecated
+        public String print() {
+            return "DeprecatedMethod";
+        }
+    }
+
+ 
+    @Deprecated
+    static class DeprecatedClass {
+        public String print() {
+            return "DeprecatedClass";
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(DeprecatedField.DEPRECATED_FIELD);
+
+        DeprecatedMethod dm = new DeprecatedMethod();
+        System.out.println(dm.print());
+
+ 
+        DeprecatedClass dc = new DeprecatedClass();
+        System.out.println(dc.print());
+    }
+}
+//Output:
+//DeprecatedField
+//DeprecatedMethod
+//DeprecatedClass
+```
+
+### @SuppressWarnnings
+
+**[`@SuppressWarnings`](https://docs.oracle.com/javase/8/docs/api/java/lang/SuppressWarnings.html) 用于关闭对类、方法、成员编译时产生的特定警告。**
+
+`@SuppressWarning` 不是一个标记注解。它有一个类型为 `String[]` 的数组成员，这个数组中存储的是要关闭的告警类型。对于 javac 编译器来讲，对 `-Xlint` 选项有效的警告名也同样对 `@SuppressWarings` 有效，同时编译器会忽略掉无法识别的警告名。
+
+`@SuppressWarning` 示例：
+
+```java
+@SuppressWarnings({"rawtypes", "unchecked"})
+public class SuppressWarningsAnnotationDemo {
+    static class SuppressDemo&lt;T&gt; {
+        private T value;
+
+        public T getValue() {
+            return this.value;
+        }
+
+        public void setValue(T var) {
+            this.value = var;
+        }
+    }
+
+    @SuppressWarnings({"deprecation"})
+    public static void main(String[] args) {
+        SuppressDemo d = new SuppressDemo();
+        d.setValue("南京");
+        System.out.println("地名：" + d.getValue());
+    }
+}
+```
+
+`@SuppressWarnings` 注解的常见参数值的简单说明：
+
+- `deprecation` - 使用了不赞成使用的类或方法时的警告；
+
+- `unchecked` - 执行了未检查的转换时的警告，例如当使用集合时没有用泛型 (Generics) 来指定集合保存的类型;
+
+- `fallthrough` - 当 Switch 程序块直接通往下一种情况而没有 Break 时的警告;
+
+- `path` - 在类路径、源文件路径等中有不存在的路径时的警告;
+
+- `serial` - 当在可序列化的类上缺少 serialVersionUID 定义时的警告;
+
+- `finally` - 任何 finally 子句不能正常完成时的警告;
+
+- `all` - 所有的警告。
+
+```java
+@SuppressWarnings({"uncheck", "deprecation"})
+public class InternalAnnotationDemo {
+
+    /**
+     * @SuppressWarnings 标记消除当前类的告警信息
+     */
+    @SuppressWarnings({"deprecation"})
+    static class A {
+        public void method1() {
+            System.out.println("call method1");
+        }
+
+        /**
+         * @Deprecated 标记当前方法为废弃方法，不建议使用
+         */
+        @Deprecated
+        public void method2() {
+            System.out.println("call method2");
+        }
+    }
+
+    /**
+     * @Deprecated 标记当前类为废弃类，不建议使用
+     */
+    @Deprecated
+    static class B extends A {
+        /**
+         * @Override 标记显示指明当前方法覆写了父类或接口的方法
+         */
+        @Override
+        public void method1() { }
+    }
+
+    public static void main(String[] args) {
+        A obj = new B();
+        obj.method1();
+        obj.method2();
+    }
+}
+```
+
+### @SafeVarargs
+
+`@SafeVarargs` 在 JDK7 中引入。
+
+**[`@SafeVarargs`](https://docs.oracle.com/javase/8/docs/api/java/lang/SafeVarargs.html) 的作用是：告诉编译器，在可变长参数中的泛型是类型安全的。可变长参数是使用数组存储的，而数组和泛型不能很好的混合使用。**
+
+简单的说，数组元素的数据类型在编译和运行时都是确定的，而泛型的数据类型只有在运行时才能确定下来。因此，当把一个泛型存储到数组中时，编译器在编译阶段无法确认数据类型是否匹配，因此会给出警告信息；即如果泛型的真实数据类型无法和参数数组的类型匹配，会导致 `ClassCastException` 异常。
+
+`@SafeVarargs` 注解使用范围：
+
+- `@SafeVarargs` 注解可以用于构造方法。
+
+- `@SafeVarargs` 注解可以用于 `static` 或 `final` 方法。
+
+`@SafeVarargs` 示例：
+
+```java
+public class SafeVarargsAnnotationDemo {
+    /**
+     * 此方法实际上并不安全，不使用此注解，编译时会告警
+     */
+    @SafeVarargs
+    static void wrongMethod(List&lt;String&gt;... stringLists) {
+        Object[] array = stringLists;
+        List&lt;Integer&gt; tmpList = Arrays.asList(42);
+        array[0] = tmpList; // 语法错误，但是编译不告警
+        String s = stringLists[0].get(0); // 运行时报 ClassCastException
+    }
+
+    public static void main(String[] args) {
+        List&lt;String&gt; list = new ArrayList&lt;&gt;();
+        list.add("A");
+        list.add("B");
+
+        List&lt;String&gt; list2 = new ArrayList&lt;&gt;();
+        list.add("1");
+        list.add("2");
+
+        wrongMethod(list, list2);
+    }
+}
+```
+
+以上代码，如果不使用 `@SafeVarargs` ，编译时会告警
+
+```
+[WARNING] /D:/Codes/ZP/Java/javacore/codes/basics/src/main/java/io/github/dunwu/javacore/annotation/SafeVarargsAnnotationDemo.java: 某些输入文件使用了未经检查或不安全的操作。
+[WARNING] /D:/Codes/ZP/Java/javacore/codes/basics/src/main/java/io/github/dunwu/javacore/annotation/SafeVarargsAnnotationDemo.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+```
+
+### @FunctionalInterface
+
+`@FunctionalInterface` 在 JDK8 引入。
+
+**[`@FunctionalInterface`](https://docs.oracle.com/javase/8/docs/api/java/lang/FunctionalInterface.html) 用于指示被修饰的接口是函数式接口。**
+
+需要注意的是，如果一个接口符合"函数式接口"定义，不加 `@FunctionalInterface` 也没关系；但如果编写的不是函数式接口，却使用 `@FunctionInterface`，那么编译器会报错。
+
+什么是函数式接口？
+
+**函数式接口(Functional Interface)就是一个有且仅有一个抽象方法，但是可以有多个非抽象方法的接口**。函数式接口可以被隐式转换为 lambda 表达式。
+
+函数式接口的特点：
+
+- 接口有且只能有个一个抽象方法（抽象方法只有方法定义，没有方法体）。
+
+- 不能在接口中覆写 Object 类中的 public 方法（写了编译器也会报错）。
+
+- 允许有 default 实现方法。
+
+示例：
+
+```java
+public class FunctionalInterfaceAnnotationDemo {
+
+    @FunctionalInterface
+    public interface Func1&lt;T&gt; {
+        void printMessage(T message);
+    }
+
+    /**
+     * @FunctionalInterface 修饰的接口中定义两个抽象方法，编译时会报错
+     * @param &lt;T&gt;
+     */
+    /*@FunctionalInterface
+    public interface Func2&lt;T&gt; {
+        void printMessage(T message);
+        void printMessage2(T message);
+    }*/
+
+    public static void main(String[] args) {
+        Func1 func1 = message -&gt; System.out.println(message);
+        func1.printMessage("Hello");
+        func1.printMessage(100);
+    }
+}
+```
+
+## 元注解
+
+JDK 中虽然内置了几个注解，但这远远不能满足开发过程中遇到的千变万化的需求。所以我们需要自定义注解，而这就需要用到元注解。
+
+**元注解的作用就是用于定义其它的注解**。
+
+Java 中提供了以下元注解类型：
+
+- `@Retention`
+
+- `@Target`
+
+- `@Documented`
+
+- `@Inherited`（JDK8 引入）
+
+- `@Repeatable`（JDK8 引入）
+
+这些类型和它们所支持的类在 `java.lang.annotation` 包中可以找到。下面我们看一下每个元注解的作用和相应分参数的使用说明。
+
+### @Retention
+
+**[`@Retention`](https://docs.oracle.com/javase/8/docs/api/java/lang/annotation/Retention.html) 指明了注解的保留级别。**
+
+`@Retention` 源码：
+
+```java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.ANNOTATION_TYPE)
+public @interface Retention {
+    RetentionPolicy value();
+}
+```
+
+`RetentionPolicy` 是一个枚举类型，它定义了被 `@Retention` 修饰的注解所支持的保留级别：
+
+- `RetentionPolicy.SOURCE` - 标记的注解仅在源文件中有效，编译器会忽略。
+
+- `RetentionPolicy.CLASS` - 标记的注解在 class 文件中有效，JVM 会忽略。
+
+- `RetentionPolicy.RUNTIME` - 标记的注解在运行时有效。
+
+`@Retention` 示例：
+
+```java
+@Target(ElementType.FIELD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Column {
+    public String name() default "fieldName";
+    public String setFuncName() default "setField";
+    public String getFuncName() default "getField";
+    public boolean defaultDBValue() default false;
+}
+```
+
+### @Documented
+
+[`@Documented`](https://docs.oracle.com/javase/8/docs/api/java/lang/annotation/Documented.html) 表示无论何时使用指定的注解，都应使用 Javadoc（默认情况下，注释不包含在 Javadoc 中）。更多内容可以参考：[Javadoc tools page](https://docs.oracle.com/javase/8/docs/technotes/guides/javadoc/index.html)。
+
+`@Documented` 示例：
+
+```java
+@Target(ElementType.FIELD)
+@Retention(RetentionPolicy.RUNTIME)
+@Documented
+public @interface Column {
+    public String name() default "fieldName";
+    public String setFuncName() default "setField";
+    public String getFuncName() default "getField";
+    public boolean defaultDBValue() default false;
+}
+```
+
+### @Target
+
+**[`@Target`](https://docs.oracle.com/javase/8/docs/api/java/lang/annotation/Target.html) 指定注解可以修饰的元素类型。**
+
+`@Target` 源码：
+
+```java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.ANNOTATION_TYPE)
+public @interface Target {
+    ElementType[] value();
+}
+```
+
+`ElementType` 是一个枚举类型，它定义了被 `@Target` 修饰的注解可以应用的范围：
+
+- `ElementType.ANNOTATION_TYPE` - 标记的注解可以应用于注解类型。
+
+- `ElementType.CONSTRUCTOR` - 标记的注解可以应用于构造函数。
+
+- `ElementType.FIELD` - 标记的注解可以应用于字段或属性。
+
+- `ElementType.LOCAL_VARIABLE` - 标记的注解可以应用于局部变量。
+
+- `ElementType.METHOD` - 标记的注解可以应用于方法。
+
+- `ElementType.PACKAGE` - 标记的注解可以应用于包声明。
+
+- `ElementType.PARAMETER` - 标记的注解可以应用于方法的参数。
+
+- `ElementType.TYPE` - 标记的注解可以应用于类的任何元素。
+
+`@Target` 示例：
+
+```java
+@Target(ElementType.TYPE)
+public @interface Table {
+    /**
+     * 数据表名称注解，默认值为类名称
+     * @return
+     */
+    public String tableName() default "className";
+}
+
+@Target(ElementType.FIELD)
+public @interface NoDBColumn {}
+```
+
+### @Inherited
+
+**[`@Inherited`](https://docs.oracle.com/javase/8/docs/api/java/lang/annotation/Inherited.html) 表示注解类型可以被继承（默认情况下不是这样）**。
+
+表示自动继承注解类型。 如果注解类型声明中存在 `@Inherited` 元注解，则注解所修饰类的所有子类都将会继承此注解。
+
+</pre><nav><a href="c-java.16-p2.html">下一段</a><a href="c-java.16.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

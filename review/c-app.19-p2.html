@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Flutter 里的持续部署 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Flutter 里的持续部署</h1><p>课号　app.19　<a href="../ai/l/fl-5aadcd.md">原始 Markdown</a>　<a href="../#l-app.19">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 2 / 2 段</small><nav><a href="c-app.19.html">上一段</a></nav><pre class="text">cd $CI_PRIMARY_REPOSITORY_PATH # change working directory to the root of your cloned repo.
+
+# Install Flutter using git.
+git clone https://github.com/flutter/flutter.git --depth 1 -b stable $HOME/flutter
+export PATH="$PATH:$HOME/flutter/bin"
+
+# Install Flutter artifacts for iOS (--ios), or macOS (--macos) platforms.
+flutter precache --ios
+
+# Install Flutter dependencies.
+flutter pub get
+
+# Install CocoaPods using Homebrew.
+HOMEBREW_NO_AUTO_UPDATE=1 # disable homebrew's automatic updates.
+brew install cocoapods
+
+# Install CocoaPods dependencies.
+cd ios &amp;&amp; pod install # run `pod install` in the `ios` directory.
+
+exit 0
+````
+
+该文件需要加入 git 仓库管理，并给予可执行权限。
+
+```
+$ git add --chmod=+x ios/ci_scripts/ci_post_clone.sh
+```
+
+### 工作流配置
+
+[Xcode Cloud workflow](https://developer.apple.com/documentation/xcode/xcode-cloud-workflow-reference) 定义了你工作流触发时 CI/CD 处理进程的执行步骤。
+
+你需要保证项目已经进行 Git 初始化，并关联到远端仓库。
+
+要在 Xcode 中创建一个工作流，请参考以下步骤：
+
+1. Choose **Product &gt; Xcode Cloud &gt; Create Workflow** to open the
+   **Create Workflow** sheet.
+
+选择 **Product &gt; Xcode Cloud &gt; Create Workflow** 以打开 **Create Workflow** 菜单。
+
+1. Select the product (app) that the workflow should be attached to, then click
+   the **Next** button.
+
+选择工作流需要作用的生产应用，然后点击 **Next** 按钮。
+
+1. The next sheet displays an overview of the default workflow provided by Xcode,
+    and can be customized by clicking the **Edit Workflow** button.
+
+下一步，菜单将会展示一个 Xcode 提供的默认工作流的浮层，
+   然后可以通过点击 **Edit Workflow** 按钮进行定制。
+
+#### 变更分支
+
+默认 Xcode 建议每次分支变更后都为你仓库的默认分支开始一个全新的构建。
+
+对于你应用的 iOS 变体，你通常会希望 Xcode Cloud 在对你的
+Flutter packages 修改了 `lib\` 中的 Dart 或 `ios\` 中的 iOS 源文件目录之后，
+触发你的工作流。
+
+这可以通过使用下列文件和文件夹条件来实现：
+
+### 下次构建的构建版本数字
+
+Xcode Cloud 对于新的工作流来说默认的构建版本数字是 `1`，
+然后在每次成功构建后递增。如果你已经在一个已有应用中，
+使用了一个更高的构建版本数字，你需要配置 Xcode Cloud 使用正确的构建版本数字，
+只需要简单通过指定 `Next Build Number` 用于迭代即可。
+
+你可以在 [设置 Xcode Cloud 构建下一次的构建版本数字](https://developer.apple.com/documentation/xcode/setting-the-next-build-number-for-xcode-cloud-builds#Set-the-next-build-number-to-a-custom-value)
+查看更多信息。
+</pre><nav><a href="c-app.19.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

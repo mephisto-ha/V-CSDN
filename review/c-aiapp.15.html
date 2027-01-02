@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>智能体的人工审批与测试用例 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>智能体的人工审批与测试用例</h1><p>课号　aiapp.15　<a href="../ai/projects/aiapp.15.md">原始 Markdown</a>　<a href="../#l-aiapp.15">交互版课程</a></p><p>来源与许可　原件许可见各文件</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 智能体的人工审批与测试用例
+
+Agent · DeepSeek Harness · 审批状态处理
+
+比较拒绝、取消和执行失败的返回值。查明调用方收到哪种结果会停止、重新询问或继续下一步。用无写入的测试例验证分支。
+
+[相关原理](https://mephisto-ha.github.io/V-CSDN/#l-aiapp.12) · [关联课](https://mephisto-ha.github.io/V-CSDN/#l-sec.45)
+
+审批被拒绝或取消时，调用方收到的结果有什么区别？
+
+[打开课程](https://mephisto-ha.github.io/V-CSDN/#l-aiapp.15)
+
+## 查阅顺序
+
+- **用户看到的内容**　审批机制 · 模型与用户看到什么
+- **结果枚举**　类型定义 · L32 — &lt;code&gt;export type ApprovalOutcome = 'allowed-once' | 'rejected' | 'cancelled' | 'unavailable'&lt;/code&gt;
+- **拒绝**　审批测试 · L161 — &lt;code&gt;ctx.on('approval/request', () =&amp;gt; Promise.resolve&amp;lt;ApprovalOutcome&amp;gt;('rejected'))&lt;/code&gt;
+- **取消**　审批测试 · L274 — &lt;code&gt;it('settles cancelled immediately on an already-aborted signal without asking anyone', async () =&amp;gt; {&lt;/code&gt;
+
+## 课内文件和对照材料
+
+同一课可能引用不同项目。每项来源独立，不能据此推断它们属于同一套实现。
+
+- 审批机制 · [packages/interaction/user-approval/README.zh.md](https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/interaction/user-approval/README.zh.md) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/a837ce1b04.json) · [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness/tree/c66d0951286d8351e85186dc50d660ae2703ba4c) c66d095128 · MIT
+- 类型定义 · [packages/interaction/user-approval/src/types.ts](https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/interaction/user-approval/src/types.ts#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/71f3ea122f.json) · [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness/tree/c66d0951286d8351e85186dc50d660ae2703ba4c) c66d095128 · MIT
+- 审批测试 · [packages/interaction/user-approval/tests/approval.spec.ts](https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/interaction/user-approval/tests/approval.spec.ts#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/fb48bfb787.json) · [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness/tree/c66d0951286d8351e85186dc50d660ae2703ba4c) c66d095128 · MIT
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>React 待办清单 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>React 待办清单</h1><p>课号　js.31 · webdev.24　<a href="../ai/a/react-todo.md">原始 Markdown</a>　<a href="../#l-js.31">交互版课程</a></p><p>来源与许可　站内示例源码，外部出处未列</p><small>第 1 / 2 段</small><nav><a href="c-js.31-p2.html">下一段</a></nav><pre class="text"># React 待办清单
+
+- 课号：js.31、webdev.24
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-js.31
+- 来源：V-CSDN 整理
+- 许可：站内示例源码，外部出处未列
+
+---
+
+**站内导读**　切换完成状态时 reducer 修改哪一项？
+
+在 app.test.tsx 找到 toggled 动作所带的 id。回到 reducer 后看匹配项发生了什么变化，以及其他待办是否保持原状。
+
+- [对照文档 · React 的 reducer 状态管理](https://react.dev/learn/extracting-state-logic-into-a-reducer)
+
+小到一眼能看完，但结构和大项目一样。重点看业务规则怎样脱离 React 单独测试。
+
+## 一、怎么运行
+
+```bash
+npm install
+npm run dev
+npm test
+npm run build
+```
+
+验证情况：6 项测试、类型检查和生产构建通过。
+
+## 二、项目架构
+
+```
+main.tsx ──选定存储──&gt; App ──&gt; components（只负责显示）
+                        │
+                     useTodos（唯一有副作用的地方）
+                     ├──&gt; state/todos.ts（纯规则）
+                     └──&gt; TodoApi 接口 &lt;── localApi
+```
+
+数据只朝一个方向走：用户点击 → 发出一个动作 → `reducer` 算出新状态 → 界面重新显示。要查一个错误，沿这条线逐段看就行。
+
+文件怎么分，看“会不会一起变”。换后端只动 `api`，改规则只动 `state`，改样子只动 `components`。
+
+## 三、每个文件负责什么
+
+建议按这个顺序读。
+
+| 文件 | 作用 |
+| --- | --- |
+| `src/types.ts` | 数据的形状，先读它 |
+| `src/state/todos.ts` | 全部业务规则，纯函数 |
+| `src/hooks/useTodos.ts` | 把规则接到 React 和存储 |
+| `src/api/localApi.ts` | 存取数据的一种实现 |
+| `src/App.tsx` | 组装页面 |
+| `src/components/AddForm.tsx` | 输入框 |
+| `src/components/TodoItem.tsx` | 单条待办 |
+| `src/main.tsx` | 入口，决定用哪种存储 |
+| `src/app.test.tsx` | 规则测试和界面测试 |
+| `index.html` | 页面外壳 |
+| `package.json` | 依赖和命令 |
+| `tsconfig.json` | 类型检查配置 |
+| `vite.config.ts` | 开发服务器和测试配置 |
+
+## 四、为什么这样分
+
+- 规则是普通函数，测试几毫秒就能跑完，也不需要模拟点击
+
+- `App` 从参数里接收存储，测试时传一个假的进去就行
+
+- 完成数量、筛选结果都是算出来的，不存进状态，永远不会对不上
+
+## 五、常见报错怎么查
+
+| 报错或现象 | 原因 | 先查什么 |
+| --- | --- | --- |
+| Too many re-renders | 渲染过程中直接改了状态 | onClick 是不是写成了 onClick={fn()} |
+| Cannot read properties of undefined | 数据还没回来就使用 | 有没有处理 loading 状态 |
+| Each child in a list should have a unique key | 列表缺少 key | 用数据自己的编号，不要用序号 |
+| 刷新后数据清空 | 读取完成前就把初始的空清单存了回去 | 保存前有没有判断状态是 ready |
+| 开发时副作用执行两次 | 严格模式故意的，用来暴露没有清理的副作用 | 清理函数有没有写 |
+
+## 六、扩展设计
+
+每做完一条就跑一遍测试。
+
+1. 加上编辑功能，先想清楚“正在编辑哪一条”的状态该放在哪里
+
+2. 写一个 `httpApi.ts` 连接后端，要求其他文件一行都不改
+
+3. 加撤销功能，提示：把历史状态也放进 reducer
+
+## 七、交给 AI 的提示词
+
+```
+我想加“撤销”。先只看 src/state/todos.ts，说明状态要怎么改、每种动作该不该记入历史，给出 reducer 的测试用例。确认后再写实现，不要动组件。
+```
+
+## src/types.ts
+
+数据的形状，先读它
+
+````
+// types.ts 全项目共用的类型。先定数据长什么样，再写其他代码
+
+export type Todo = { id: string; text: string; done: boolean };
+export type Filter = 'all' | 'active' | 'done';
+
+/** 存取数据的约定。界面只依赖这个约定，不关心数据到底存在哪里。 */
+export interface TodoApi {
+  load(): Promise&lt;Todo[]&gt;;
+  save(todos: Todo[]): Promise&lt;void&gt;;
+}
+````
+
+## src/state/todos.ts
+
+全部业务规则，纯函数
+
+````
+// todos.ts 全部业务规则。只有普通函数，没有 React，所以测试起来又快又简单
+import type { Filter, Todo } from '../types';
+
+export type State = { status: 'loading' | 'ready' | 'error'; todos: Todo[] };
+
+/** 能发生的事情一共就这些。TypeScript 会检查有没有漏处理。 */
+export type Action =
+  | { type: 'loaded'; todos: Todo[] }
+  | { type: 'failed' }
+  | { type: 'added'; id: string; text: string }
+  | { type: 'toggled'; id: string }
+  | { type: 'removed'; id: string }
+  | { type: 'cleared' };
+
+export const initial: State = { status: 'loading', todos: [] };
+
+/** 给出旧状态和发生的事，返回新状态。不修改旧的，也不做网络请求，同样的输入永远得到同样的结果。 */
+export function reducer(state: State, action: Action): State {
+  switch (action.type) {
+    case 'loaded':
+      return { status: 'ready', todos: action.todos };
+    case 'failed':
+      return { ...state, status: 'error' };
+    case 'added': {
+      const text = action.text.trim();
+      if (!text) return state; // 返回同一个对象，React 就知道不必重新渲染
+      return { ...state, todos: [...state.todos, { id: action.id, text, done: false }] };
+    }
+    case 'toggled':
+      return { ...state, todos: state.todos.map((t) =&gt; (t.id === action.id ? { ...t, done: !t.done } : t)) };
+    case 'removed':
+      return { ...state, todos: state.todos.filter((t) =&gt; t.id !== action.id) };
+    case 'cleared':
+      return { ...state, todos: state.todos.filter((t) =&gt; !t.done) };
+  }
+}
+
+// 下面两个是“算出来的数据”，不放进状态里，因此永远不会和清单对不上
+export const visible = (todos: Todo[], filter: Filter) =&gt;
+  filter === 'all' ? todos : todos.filter((t) =&gt; t.done === (filter === 'done'));
+export const remaining = (todos: Todo[]) =&gt; todos.filter((t) =&gt; !t.done).length;
+````
+
+## src/hooks/useTodos.ts
+
+把规则接到 React 和存储
+
+````
+// useTodos.ts 把纯逻辑接到 React 和存储上。副作用集中在这一个文件
+import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { initial, reducer } from '../state/todos';
+import type { TodoApi } from '../types';
+
+export function useTodos(api: TodoApi) {
+  const [state, dispatch] = useReducer(reducer, initial);
+  const loaded = useRef(state.todos);
+
+  useEffect(() =&gt; {
+    let live = true; // 组件已经卸载时，不再更新状态
+    api.load().then(
+      (todos) =&gt; {
+        if (!live) return;
+        loaded.current = todos;
+        dispatch({ type: 'loaded', todos });
+      },
+      () =&gt; live &amp;&amp; dispatch({ type: 'failed' }),
+    );
+    return () =&gt; { live = false; };
+  }, [api]);
+
+  useEffect(() =&gt; {
+    // 刚读出来的不用存回去。少了这个判断，读取失败时会把空清单写进存储，用户的数据就没了
+    if (state.status !== 'ready' || state.todos === loaded.current) return;
+    api.save(state.todos).catch(() =&gt; dispatch({ type: 'failed' }));
+  }, [api, state]);
+
+  const add = useCallback((text: string) =&gt; dispatch({ type: 'added', id: crypto.randomUUID(), text }), []);
+  const toggle = useCallback((id: string) =&gt; dispatch({ type: 'toggled', id }), []);
+  const remove = useCallback((id: string) =&gt; dispatch({ type: 'removed', id }), []);
+  const clear = useCallback(() =&gt; dispatch({ type: 'cleared' }), []);
+  return { ...state, add, toggle, remove, clear };
+}
+````
+
+## src/api/localApi.ts
+
+存取数据的一种实现
+
+````
+// localApi.ts 用浏览器本地存储实现 TodoApi。以后换成服务器，只要再写一个实现
+import type { Todo, TodoApi } from '../types';
+
+const KEY = 'todos';
+
+/** 存储里的内容可能被用户改过，也可能是旧版本留下的，读出来必须检查，不能直接相信。 */
+function isTodo(x: unknown): x is Todo {
+  const t = x as Todo;
+  return typeof t === 'object' &amp;&amp; t !== null &amp;&amp; typeof t.id === 'string' &amp;&amp; typeof t.text === 'string' &amp;&amp; typeof t.done === 'boolean';
+}
+
+export const localApi: TodoApi = {
+  async load() {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return [];
+    const data: unknown = JSON.parse(raw);
+    return Array.isArray(data) ? data.filter(isTodo) : [];
+  },
+  async save(todos) {
+    localStorage.setItem(KEY, JSON.stringify(todos));
+  },
+};
+````
+
+## src/App.tsx
+
+组装页面
+
+````
+// App.tsx 组装页面。从上到下就能读懂整个界面有什么
+import { useState } from 'react';
+import { AddForm } from './components/AddForm';
+import { TodoItem } from './components/TodoItem';
+import { useTodos } from './hooks/useTodos';
+import { remaining, visible } from './state/todos';
+import type { Filter, TodoApi } from './types';
+
+const FILTERS: Record&lt;Filter, string&gt; = { all: '全部', active: '未完成', done: '已完成' };
+
+export function App({ api }: { api: TodoApi }) {
+  const { status, todos, add, toggle, remove, clear } = useTodos(api);
+  const [filter, setFilter] = useState&lt;Filter&gt;('all');
+
+  if (status === 'loading') return &lt;p&gt;正在读取……&lt;/p&gt;;
+  const list = visible(todos, filter);
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;待办清单&lt;/h1&gt;
+      {status === 'error' &amp;&amp; &lt;p role="alert"&gt;读取或保存失败，现在的改动可能不会保留。&lt;/p&gt;}
+      &lt;AddForm onAdd={add} /&gt;
+      &lt;div role="group" aria-label="筛选"&gt;
+        {(Object.keys(FILTERS) as Filter[]).map((f) =&gt; (
+          &lt;button key={f} aria-pressed={f === filter} onClick={() =&gt; setFilter(f)}&gt;{FILTERS[f]}&lt;/button&gt;
+        ))}
+      &lt;/div&gt;
+      {list.length ? (
+        &lt;ul&gt;{list.map((t) =&gt; &lt;TodoItem key={t.id} todo={t} onToggle={toggle} onRemove={remove} /&gt;)}&lt;/ul&gt;
+      ) : (
+        &lt;p&gt;{todos.length ? '这个分类下没有内容' : '还没有待办，先添加一条'}&lt;/p&gt;
+      )}
+      &lt;p&gt;还剩 {remaining(todos)} 条 {todos.some((t) =&gt; t.done) &amp;&amp; &lt;button onClick={clear}&gt;清除已完成&lt;/button&gt;}&lt;/p&gt;
+    &lt;/main&gt;
+  );
+}
+````
+
+## src/components/AddForm.tsx
+
+输入框
+
+````
+// AddForm.tsx 输入框。正在输入的文字只有它自己关心，所以状态留在这里，不往上放
+import { useState, type FormEvent } from 'react';
+
+export function AddForm({ onAdd }: { onAdd: (text: string) =&gt; void }) {
+  const [text, setText] = useState('');
+  const submit = (e: FormEvent) =&gt; {
+    e.preventDefault(); // 阻止浏览器刷新页面
+    onAdd(text);
+    setText('');
+  };
+  return (
+    &lt;form onSubmit={submit}&gt;
+      &lt;label&gt;
+        新的待办 &lt;input value={text} onChange={(e) =&gt; setText(e.target.value)} /&gt;
+      &lt;/label&gt;
+      &lt;button disabled={!text.trim()}&gt;添加&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+````
+
+## src/components/TodoItem.tsx
+
+单条待办
+
+````
+// TodoItem.tsx 单条待办。memo 让没有变化的行不重新渲染，清单很长时才看得出差别
+import { memo } from 'react';
+import type { Todo } from '../types';
+
+type Props = { todo: Todo; onToggle: (id: string) =&gt; void; onRemove: (id: string) =&gt; void };
+
+export const TodoItem = memo(function TodoItem({ todo, onToggle, onRemove }: Props) {
+  return (
+    &lt;li&gt;
+      &lt;label style={{ textDecoration: todo.done ? 'line-through' : 'none' }}&gt;
+        &lt;input type="checkbox" checked={todo.done} onChange={() =&gt; onToggle(todo.id)} /&gt;
+        {todo.text}
+      &lt;/label&gt;
+      {/* 只写“删除”的话，读屏软件用户分不清是删哪一条 */}
+      &lt;button aria-label={`删除 ${todo.text}`} onClick={() =&gt; onRemove(todo.id)}&gt;删除&lt;/button&gt;
+    &lt;/li&gt;
+  );
+});
+````
+
+## src/main.tsx
+
+入口，决定用哪种存储
+
+````
+// main.tsx 入口。在这里决定用哪种存储，再传给界面
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { localApi } from './api/localApi';
+import { App } from './App';
+
+createRoot(document.getElementById('root')!).render(&lt;StrictMode&gt;&lt;App api={localApi} /&gt;&lt;/StrictMode&gt;);
+````
+
+## src/app.test.tsx
+
+规则测试和界面测试
+
+````
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { localApi } from './api/localApi';
+import { App } from './App';
+import { initial, reducer, remaining, visible } from './state/todos';
+import type { Todo, TodoApi } from './types';
+
+const A: Todo = { id: 'a', text: '买菜', done: false };
+const B: Todo = { id: 'b', text: '写作业', done: true };
+const fake = (todos: Todo[]): TodoApi =&gt; ({ load: async () =&gt; todos, save: vi.fn(async () =&gt; {}) });
+afterEach(cleanup);
+
+describe('规则（不需要 React）', () =&gt; {
+  const s = { status: 'ready' as const, todos: [A, B] };
+  test('不修改旧状态', () =&gt; {
+    const before = structuredClone(s);
+    reducer(s, { type: 'toggled', id: 'a' });
+    expect(s).toEqual(before);
+  });
+  test('空白内容不添加', () =&gt; expect(reducer(s, { type: 'added', id: 'c', text: '  ' })).toBe(s));
+  test('筛选和计数', () =&gt; {
+    expect(visible(s.todos, 'done')).toEqual([B]);
+    expect(remaining(s.todos)).toBe(1);
+    expect(reducer(s, { type: 'cleared' }).todos).toEqual([A]);
+    expect(reducer(initial, { type: 'loaded', todos: [A] }).status).toBe('ready');
+  });
+});
+
+describe('界面（像用户一样操作）', () =&gt; {
+  test('添加、完成、筛选、删除', async () =&gt; {
+    const api = fake([]), u = userEvent.setup();
+    render(&lt;App api={api} /&gt;);
+    await screen.findByText('还没有待办，先添加一条');
+    expect(api.save).not.toHaveBeenCalled(); // 只是打开页面，不应该写存储
+    await u.type(screen.getByLabelText('新的待办'), '买菜{Enter}');
+    await u.click(screen.getByLabelText('买菜'));
+    expect(screen.getByText(/还剩 0 条/)).toBeTruthy();
+    await u.click(screen.getByRole('button', { name: '未完成' }));
+    expect(screen.getByText('这个分类下没有内容')).toBeTruthy();
+    await u.click(screen.getByRole('button', { name: '全部' }));
+    await u.click(screen.getByRole('button', { name: '删除 买菜' }));
+    expect(api.save).toHaveBeenLastCalledWith([]);
+  });
+  test('读取失败时不会把空清单存回去', async () =&gt; {
+    const api: TodoApi = { load: () =&gt; Promise.reject(new Error('坏了')), save: vi.fn(async () =&gt; {}) };
+    render(&lt;App api={api} /&gt;);
+    await screen.findByRole('alert');
+    expect(api.save).not.toHaveBeenCalled();
+  });
+});
+
+test('本地存储里的坏数据会被过滤', async () =&gt; {
+  localStorage.setItem('todos', JSON.stringify([A, { id: 1 }, null]));
+  expect(await localApi.load()).toEqual([A]);
+});
+</pre><nav><a href="c-js.31-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

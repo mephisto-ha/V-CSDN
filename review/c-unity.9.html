@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Loops · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Loops</h1><p>课号　unity.9　<a href="../ai/l/xr-4db59b.md">原始 Markdown</a>　<a href="../#l-unity.9">交互版课程</a></p><p>来源与许可　MIT</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># Loops
+
+- 课号：unity.9
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-unity.9
+- 来源：XR Development for Beginners（微软，英文） https://github.com/microsoft/xr-development-for-beginners/tree/main/5-c-sharp-foundations/5-loops/README.md
+- 许可：MIT
+- 说明：英文原文
+
+---
+
+**站内导读**　遍历场景对象时循环何时结束？
+
+## Objectives
+
+- Differentiate between the types of loops.
+
+- Recall the syntax for each loop type.
+
+- Modify the execution of a loop with break or continue.
+
+## Introduction
+
+Loops are programming statements that allow for segments of code to be executed repeatedly, as long as a condition is met.
+
+（图：A flowchart depicting the process of a loop.）
+
+Source: [DotNetTutorials](https://dotnettutorials.net/lesson/loops-in-cpp/)
+
+There are three different types of loops in C#:
+
+- `while` loop
+
+- `for` loop
+
+- `do while` loop
+
+### While Loop
+
+A **while** loop executes a block of code while a given condition remains true, which is tested before executing the block.
+
+The following is the syntax for a `while` loop:
+
+```csharp
+while (condition)
+{
+    //Code to be executed for as long as condition remains true.
+}
+```
+
+Once the condition is tested and the result is false, the loop's body is skipped and the program will execute what comes after the while loop.
+
+Provided below is an example of a `while` loop that counts down from the number `5`.
+
+```csharp
+int num = 5;
+
+Console.WriteLine("Let the countdown begin! 5...");
+while (num &gt; 0)
+{
+    num--;
+    Console.WriteLine(num);
+}
+```
+
+### For Loop
+
+Contrary to a while loop, where the number of times its body is executed is not necessarily known, a **for** loop will always know the number of times it has to execute its contents.
+
+That is, `for` loops have a defined number of repetitions.
+
+The following is the syntax for a `for` loop:
+
+```csharp
+//In C#, a for loop is declared with an initial value, a condition that said value must meet and an increase value by which the initial value is increased every run of the loop.
+for ( initial value; condition; increase )
+{
+    //Code to be executed until condition is met.
+}
+```
+
+The initial value and increment value are usually numerical, with conditions being commonly established comparing the value that is increasing with a goal value.
+
+Provided below is an example of a `for` loop that outputs numbers within a range of `0` to `5`.
+
+```csharp
+for (int i = 0; i &lt; 5; i++)
+{
+  Console.WriteLine(i);
+}
+```
+
+### Do ... While Loop
+
+**Do...while** loops are similar to `while` loops, except that the loop will check the condition at the end of the loop, rather than at the start. This ensures that the code block is executed at least one time.
+
+The following is the syntax for a `do...while` loop:
+
+```csharp
+do
+{
+    //Code to be executed
+} while (condition);
+```
+
+If the condition is true, the loop jump backs to `do` after running, and executes its body again. This process will repeat until the condition is tested and results in false.
+
+Provided below is an example of a `do...while` loop that outputs a value `i` starting at `0` so long as `i` is less than `5`.
+
+```csharp
+int i = 0;
+do
+{
+  Console.WriteLine(i);
+  i++;
+}
+while (i &lt; 5);
+```
+
+### Loop Control
+
+However, there are also statements that allow us to control or change the execution of a loop despite its initial conditions.
+
+In C# we can use:
+
+- `break` which terminates the loop (or switch) statement.
+
+- `continue` which causes the loop to skip part of its body and retest the condition before moving on.
+
+Provided below is an example of using a `break` statement to terminate a loop when the value of `i` is equal to `5`.
+
+```csharp
+for (int i = 0; i &lt; 10; i++)
+{
+  if (i == 5)
+  {
+    break;
+  }
+  Console.WriteLine(i);
+}
+```
+
+Provided below is an example of using a `continue` statement to skip the iteration for when the value of `i` is `5`.
+
+```csharp
+for (int i = 0; i &lt; 10; i++)
+{
+  if (i == 5)
+  {
+    continue;
+  }
+  Console.WriteLine(i);
+}
+```
+
+### Infinite Loops
+
+One factor to be aware of is the possibility of loops becoming infinite loops. An **infinite loop** occurs when one of the pre-established conditions never become false. Although this may sound as an error, there are cases where a continuous infinite loop can be used!
+
+Here are two examples:
+
+```csharp
+while(true)
+{
+
+}
+```
+
+Since the condition is not a variable but rather the boolean value of `true`, this `while` loop would never stop running.
+
+```csharp
+for ( ; ; )
+{
+
+}
+```
+
+Leaving the conditional expressions of the `for` loop empty leads to the computer assuming them to be true, and will continue executing endlessly.
+
+## Post-Lecture Quiz
+
+[Quiz](https://ashy-plant-023e6671e.1.azurestaticapps.net/quiz/15)
+
+## Review and Self Study
+
+We've identified the following resources to provide additional context and learning for the content reviewed in this lesson. We encourage you to review the material below and explore additional related topics.
+
+- [C#: What are Loops?](https://docs.microsoft.com/shows/csharp-101/csharp-what-are-loops)
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

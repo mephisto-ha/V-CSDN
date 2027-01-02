@@ -1,0 +1,420 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Java 并发之线程 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Java 并发之线程</h1><p>课号　java.23　<a href="../ai/l/jc-320376.md">原始 Markdown</a>　<a href="../#l-java.23">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 2 / 3 段</small><nav><a href="c-java.23.html">上一段</a><a href="c-java.23-p3.html">下一段</a><a href="c-java.23.html">回到开头</a></nav><pre class="text">public class ThreadSleepDemo {
+
+    public static void main(String[] args) {
+        new Thread(new MyThread("线程 A", 500)).start();
+        new Thread(new MyThread("线程 B", 1000)).start();
+        new Thread(new MyThread("线程 C", 1500)).start();
+    }
+
+    static class MyThread implements Runnable {
+
+        /** 线程名称 */
+        private String name;
+
+        /** 休眠时间 */
+        private int time;
+
+        private MyThread(String name, int time) {
+            this.name = name;
+            this.time = time;
+        }
+
+        @Override
+        public void run() {
+            try {
+                // 休眠指定的时间
+                Thread.sleep(this.time);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+            System.out.println(this.name + "休眠" + this.time + "毫秒。");
+        }
+
+    }
+
+}
+```
+
+### 线程礼让
+
+`Thread.yield` 方法的调用声明了当前线程已经完成了生命周期中最重要的部分，可以切换给其它线程来执行 。该方法只是对线程调度器的一个建议，而且也只是建议具有相同优先级的其它线程可以运行。
+
+```java
+public class ThreadYieldDemo {
+
+    public static void main(String[] args) {
+        MyThread t = new MyThread();
+        new Thread(t, "线程 A").start();
+        new Thread(t, "线程 B").start();
+    }
+
+    static class MyThread implements Runnable {
+
+        @Override
+        public void run() {
+            for (int i = 0; i &lt; 5; i++) {
+                try {
+                    Thread.sleep(1000);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                System.out.println(Thread.currentThread().getName() + "运行，i = " + i);
+                if (i == 2) {
+                    System.out.print("线程礼让：");
+                    Thread.yield();
+                }
+            }
+        }
+    }
+}
+```
+
+### 守护线程
+
+什么是守护线程？
+
+- **守护线程（Daemon Thread）是在后台执行并且不会阻止 JVM 终止的线程**。**当所有非守护线程结束时，程序也就终止，同时会杀死所有守护线程**。
+
+- 与守护线程（Daemon Thread）相反的，叫用户线程（User Thread），也就是非守护线程。
+
+为什么需要守护线程？
+
+- 守护线程的优先级比较低，用于为系统中的其它对象和线程提供服务。典型的应用就是垃圾回收器。
+
+如何使用守护线程？
+
+- 可以使用 `isDaemon` 方法判断线程是否为守护线程。
+
+- 可以使用 `setDaemon` 方法设置线程为守护线程。
+
+- 正在运行的用户线程无法设置为守护线程，所以 `setDaemon` 必须在 `thread.start` 方法之前设置，否则会抛出 `llegalThreadStateException` 异常；
+
+- 一个守护线程创建的子线程依然是守护线程。
+
+- 不要认为所有的应用都可以分配给守护线程来进行服务，比如读写操作或者计算逻辑。
+
+```java
+public class ThreadDaemonDemo {
+
+    public static void main(String[] args) {
+        Thread t = new Thread(new MyThread(), "线程");
+        t.setDaemon(true); // 此线程在后台运行
+        System.out.println("线程 t 是否是守护进程：" + t.isDaemon());
+        t.start(); // 启动线程
+    }
+
+    static class MyThread implements Runnable {
+
+        @Override
+        public void run() {
+            while (true) {
+                System.out.println(Thread.currentThread().getName() + "在运行。");
+            }
+        }
+    }
+}
+```
+
+参考阅读：[Java 中守护线程的总结](https://blog.csdn.net/shimiso/article/details/8964414)
+
+## 线程通信
+
+当多个线程可以一起工作去解决某个问题时，如果某些部分必须在其它部分之前完成，那么就需要对线程进行协调。
+
+### wait/notify/notifyAll
+
+- `wait` - `wait` 会自动释放当前线程占有的对象锁，并请求操作系统挂起当前线程，**让线程从 `RUNNING` 状态转入 `WAITING` 状态**，等待 `notify` / `notifyAll` 来唤醒。如果没有释放锁，那么其它线程就无法进入对象的同步方法或者同步控制块中，那么就无法执行 `notify` 或者 `notifyAll` 来唤醒挂起的线程，造成死锁。
+
+- `notify` - 唤醒一个正在 `WAITING` 状态的线程，并让它拿到对象锁，具体唤醒哪一个线程由 JVM 控制 。
+
+- `notifyAll` - 唤醒所有正在 `WAITING` 状态的线程，接下来它们需要竞争对象锁。
+
+注意：
+
+- **`wait`、`notify`、`notifyAll` 都是 `Object` 类中的方法**，而非 `Thread`。
+
+- **`wait`、`notify`、`notifyAll` 只能用在 `synchronized` 方法或者 `synchronized` 代码块中使用，否则会在运行时抛出 `IllegalMonitorStateException`**。
+
+生产者、消费者模式是 `wait`、`notify`、`notifyAll` 的一个经典使用案例：
+
+```java
+public class ThreadWaitNotifyDemo02 {
+
+    private static final int QUEUE_SIZE = 10;
+    private static final PriorityQueue&lt;Integer&gt; queue = new PriorityQueue&lt;&gt;(QUEUE_SIZE);
+
+    public static void main(String[] args) {
+        new Producer("生产者 A").start();
+        new Producer("生产者 B").start();
+        new Consumer("消费者 A").start();
+        new Consumer("消费者 B").start();
+    }
+
+    static class Consumer extends Thread {
+
+        Consumer(String name) {
+            super(name);
+        }
+
+        @Override
+        public void run() {
+            while (true) {
+                synchronized (queue) {
+                    while (queue.size() == 0) {
+                        try {
+                            System.out.println("队列空，等待数据");
+                            queue.wait();
+                        } catch (InterruptedException e) {
+                            e.printStackTrace();
+                            queue.notifyAll();
+                        }
+                    }
+                    queue.poll(); // 每次移走队首元素
+                    queue.notifyAll();
+                    try {
+                        Thread.sleep(500);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                    System.out.println(Thread.currentThread().getName() + " 从队列取走一个元素，队列当前有：" + queue.size() + "个元素");
+                }
+            }
+        }
+    }
+
+    static class Producer extends Thread {
+
+        Producer(String name) {
+            super(name);
+        }
+
+        @Override
+        public void run() {
+            while (true) {
+                synchronized (queue) {
+                    while (queue.size() == QUEUE_SIZE) {
+                        try {
+                            System.out.println("队列满，等待有空余空间");
+                            queue.wait();
+                        } catch (InterruptedException e) {
+                            e.printStackTrace();
+                            queue.notifyAll();
+                        }
+                    }
+                    queue.offer(1); // 每次插入一个元素
+                    queue.notifyAll();
+                    try {
+                        Thread.sleep(500);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                    System.out.println(Thread.currentThread().getName() + " 向队列取中插入一个元素，队列当前有：" + queue.size() + "个元素");
+                }
+            }
+        }
+    }
+}
+```
+
+### join
+
+在线程操作中，可以使用 `join` 方法让一个线程强制运行，线程强制运行期间，其他线程无法运行，必须等待此线程完成之后才可以继续执行。
+
+```java
+public class ThreadJoinDemo {
+
+    public static void main(String[] args) {
+        MyThread mt = new MyThread(); // 实例化 Runnable 子类对象
+        Thread t = new Thread(mt, "mythread"); // 实例化 Thread 对象
+        t.start(); // 启动线程
+        for (int i = 0; i &lt; 50; i++) {
+            if (i &gt; 10) {
+                try {
+                    t.join(); // 线程强制运行
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+            System.out.println("Main 线程运行 --&gt; " + i);
+        }
+    }
+
+    static class MyThread implements Runnable {
+
+        @Override
+        public void run() {
+            for (int i = 0; i &lt; 50; i++) {
+                System.out.println(Thread.currentThread().getName() + " 运行，i = " + i); // 取得当前线程的名字
+            }
+        }
+    }
+}
+```
+
+### 管道
+
+管道输入/输出流和普通的文件输入/输出流或者网络输入/输出流不同之处在于，它主要用于线程之间的数据传输，而传输的媒介为内存。
+管道输入/输出流主要包括了如下 4 种具体实现：`PipedOutputStream`、`PipedInputStream`、`PipedReader` 和 `PipedWriter`，前两种面向字节，而后两种面向字符。
+
+```java
+public class Piped {
+
+    public static void main(String[] args) throws Exception {
+        PipedWriter out = new PipedWriter();
+        PipedReader in = new PipedReader();
+        // 将输出流和输入流进行连接，否则在使用时会抛出 IOException
+        out.connect(in);
+        Thread printThread = new Thread(new Print(in), "PrintThread");
+        printThread.start();
+        int receive = 0;
+        try {
+            while ((receive = System.in.read()) != -1) {
+                out.write(receive);
+            }
+        } finally {
+            out.close();
+        }
+    }
+
+    static class Print implements Runnable {
+
+        private PipedReader in;
+
+        Print(PipedReader in) {
+            this.in = in;
+        }
+
+        public void run() {
+            int receive = 0;
+            try {
+                while ((receive = in.read()) != -1) {
+                    System.out.print((char) receive);
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}
+```
+
+## 线程生命周期
+
+`java.lang.Thread.State` 中定义了 **6** 种不同的线程状态，在给定的一个时刻，线程只能处于其中的一个状态。
+
+以下是各状态的说明，以及状态间的联系：
+
+- **开始（NEW）** - 尚未调用 `start` 方法的线程处于此状态。此状态意味着：**创建的线程尚未启动**。
+
+- **可运行（RUNNABLE）** - 已经调用了 `start` 方法的线程处于此状态。此状态意味着，**线程已经准备好了**，一旦被线程调度器分配了 CPU 时间片，就可以运行线程。
+
+- 在操作系统层面，线程有 READY 和 RUNNING 状态；而在 JVM 层面，只能看到 RUNNABLE 状态，所以 Java 系统一般将这两个状态统称为 RUNNABLE（运行中） 状态 。
+
+- **阻塞（BLOCKED）** - 此状态意味着：**线程处于被阻塞状态**。表示线程在等待 `synchronized` 的隐式锁（Monitor lock）。`synchronized` 修饰的方法、代码块同一时刻只允许一个线程执行，其他线程只能等待，即处于阻塞状态。当占用 `synchronized` 隐式锁的线程释放锁，并且等待的线程获得 `synchronized` 隐式锁时，就又会从 `BLOCKED` 转换到 `RUNNABLE` 状态。
+
+- **等待（WAITING）** - 此状态意味着：**线程无限期等待，直到被其他线程显式地唤醒**。 阻塞和等待的区别在于，阻塞是被动的，它是在等待获取 `synchronized` 的隐式锁。而等待是主动的，通过调用 `Object.wait` 等方法进入。
+
+- 进入：`Object.wait()`；退出：`Object.notify` / `Object.notifyAll`
+
+- 进入：`Thread.join()`；退出：被调用的线程执行完毕
+
+- 进入：`LockSupport.park()`；退出：`LockSupport.unpark`
+
+- **定时等待（TIMED_WAITING）** - 等待指定时间的状态。一个线程处于定时等待状态，是由于执行了以下方法中的任意方法：
+
+- 进入：`Thread.sleep(long)`；退出：时间结束
+
+- 进入：`Object.wait(long)`；退出：时间结束 / `Object.notify` / `Object.notifyAll`
+
+- 进入：`Thread.join(long)`；退出：时间结束 / 被调用的线程执行完毕
+
+- 进入：`LockSupport.parkNanos(long)`；退出：`LockSupport.unpark`
+
+- 进入：`LockSupport.parkUntil(long)`；退出：`LockSupport.unpark`
+
+- **终止 (TERMINATED)** - 线程 `run()` 方法执行结束，或者因异常退出了 `run()` 方法，则该线程结束生命周期。死亡的线程不可再次复生。
+
+👉 扩展阅读：
+
+- [Java Thread Methods and Thread States](https://www.w3resource.com/java-tutorial/java-threadclass-methods-and-threadstates.php)
+
+- [Java 线程的 5 种状态及切换（透彻讲解）](https://blog.csdn.net/pange1991/article/details/53860651)
+
+- [Java 线程运行怎么有第六种状态？ - Dawell 的回答](https://www.zhihu.com/question/56494969/answer/154053599)
+
+## 线程常见问题
+
+### 线程启动
+
+**典型问题**
+
+（1）`Thread.start()` 和 `Thread.run()` 有什么区别？
+
+（2）可以直接调用 `Thread.run()` 方法么？
+
+（3）一个线程两次调用 `Thread.start()` 方法会怎样
+
+**知识点**
+
+（1）`Thread.start()` 和 `Thread.run()` 的区别：
+
+- `run()` 方法是线程的执行体。
+
+- `start()` 方法负责启动线程，然后 JVM 会让这个线程去执行 `run()` 方法。
+
+（2）可以直接调用 `Thread.run()` 方法，但是它的行为和普通方法一样，不会启动新线程去执行。**调用 `start()` 方法方可启动线程并使线程进入就绪状态，直接执行 `run()` 方法的话不会以多线程的方式执行。**
+
+（3）Java 的线程是不允许启动两次的，第二次调用必然会抛出 `IllegalThreadStateException`。
+
+### 线程等待
+
+**典型问题**
+
+（1）`Thread.sleep()`、`Thread.yield()`、`Thread.join()`、`Object.wait()` 方法有什么区别？
+
+（2）为什么 `Thread.sleep()`、`Thread.yield()` 设计为静态方法？
+
+**知识点**
+
+（1）`Thread.sleep()`、`Thread.yield()`、`Thread.join()` 方法的区别：
+
+- `Thread.sleep()`
+
+- `Thread.sleep()` 方法需要指定等待的时间，它可以让当前正在执行的线程在指定的时间内暂停执行，进入 **TIMED_WAITING** 状态。
+
+- 该方法既可以让其他同优先级或者高优先级的线程得到执行的机会，也可以让低优先级的线程得到执行机会。
+
+- 但是，`Thread.sleep()` 方法不会释放“锁标志”，也就是说如果有 `synchronized` 同步块，其他线程仍然不能访问共享数据。
+
+- `Thread.yield()`
+
+- `Thread.yield()` 方法可以让当前正在执行的线程暂停，但它不会阻塞该线程，它只是将该线程从 **RUNNING** 状态转入 **RUNNABLE** 状态。
+
+- 当某个线程调用了 `Thread.yield()` 方法暂停之后，只有优先级大于等于当前线程的处于就绪状态的线程才会获得执行的机会。
+
+- `Thread.join()`
+
+- `Thread.join()` 方法会使当前线程转入 **WAITING** 或 **TIMED_WAITING** 状态，等待调用 `Thread.join()` 方法的线程结束后才能继续执行。
+
+- `Object.wait()`
+
+- `Object.wait()` 用于使当前线程等待，直到其他线程调用相同对象的 `Object.notify()` 或 `Object.notifyAll()` 方法唤醒它。
+
+- 调用 `Object.wait()` 时，线程会释放对象锁，并进入等待状态。
+
+（2）为什么 `Thread.sleep()`、`Thread.yield()` 设计为静态方法？
+
+`Thread.sleep()`、`Thread.yield()` 针对的是 **RUNNING** 状态的线程，也就是说在非 **RUNNING** 状态的线程上执行这两个方法没有意义。这就是为什么这两个方法被设计为静态的。它们只针对正在 **RUNNING** 状态的线程工作，避免程序员错误的认为可以在其他非 **RUNNING** 状态线程上调用。
+
+👉 扩展阅读：[Java 线程中 yield 与 join 方法的区别](http://www.importnew.com/14958.html)
+👉 扩展阅读：[sleep()，wait()，yield() 和 join() 方法的区别](https://blog.csdn.net/xiangwanpeng/article/details/54972952)
+
+### 线程通信
+
+</pre><nav><a href="c-java.23.html">上一段</a><a href="c-java.23-p3.html">下一段</a><a href="c-java.23.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

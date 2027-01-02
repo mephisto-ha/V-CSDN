@@ -1,0 +1,346 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/main.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/main.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/main.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/main.jsx">原始文件</a></p><small>SHA-256　54ac891669dbbd789dffe422bd228cfd620108391ea5bb972156e27b0a853a8e</small><small>第 3 / 4 段　起始行 L818</small><nav><a href="s-main.jsx-p2.html">上一段</a><a href="s-main.jsx-p4.html">下一段</a><a href="s-main.jsx.html">回到开头</a></nav><pre class="">  if (o === "sources") return &lt;Directory7 D={D} id={id}/&gt;;
+  if (o === "sim") return &lt;Bench {...props} /&gt;;
+  if (o === "kb") return &lt;Knowledge {...props} /&gt;;
+  if (o==="a"&amp;&amp;props.data.redirect93?.[id])return &lt;Replaced D={D} to={props.data.redirect93[id]}/&gt;
+  if(o==='graph')return &lt;Network94 {...props}/&gt;
+  if (['now','flow','plan','desk','studio','kit'].includes(o))return &lt;Work93 {...props}/&gt;
+  if (['prompts','map','resources','eyes','make','contribute'].includes(o))return &lt;Replaced D={D} to={o==='prompts'?'/l/aiapp.8':o==='map'?'/learn':o==='eyes'?'/design':'/kb'}/&gt;
+
+  if (o === "login" &amp;&amp; __VCS_STATIC__) return &lt;Replaced D={D} to="/kb/private"/&gt;;
+  if (o === "login") return &lt;Login {...props} /&gt;;
+  if (o === "lib")return &lt;Replaced D={D} to={id==="wen"||id==="hua"?"/learn/art":"/kb"}/&gt;;
+
+
+
+  if (o === "read") return &lt;Reader {...props} image={image} W={W} /&gt;;
+  if (o === "art") return &lt;Section title="商业视觉与产品设计" sub="设计研究与实际工程" D={D} back="/learn/art" label="设计课程"&gt;&lt;div className="links92"&gt;&lt;D to="/l/art.4"&gt;插画配色研究&lt;/D&gt;&lt;D to="/l/art.6"&gt;眼动实验与构图&lt;/D&gt;&lt;D to="/l/art.9"&gt;看板交接&lt;/D&gt;&lt;D to="/l/art.11"&gt;视觉审稿&lt;/D&gt;&lt;/div&gt;&lt;Commercial D={D}/&gt;&lt;/Section&gt;;
+  if (["work", "career", "job"].includes(o))
+    return &lt;Jobs {...props} /&gt;;
+  if (o === "feed") return &lt;Feed {...props} /&gt;;
+  if (o === "review" &amp;&amp; ["design","painting","writing"].includes(id))return &lt;Page {...props} route="topic" id={id}/&gt;;
+  if (o === "review")
+    return &lt;Comparison D={D} i={F.findIndex((f) =&gt; f.id === id)} /&gt;;
+  if (o === "lab") return &lt;Experiments {...props} /&gt;;
+  if (["top", "paper"].includes(o)) return &lt;Papers {...props} /&gt;;
+  if (["x", "code"].includes(o)) return &lt;Samples {...props} /&gt;;
+  if (o === "oss" || o === "design") return &lt;Table {...props} kind={o} /&gt;;
+  if (o === "a") return &lt;Topic D={D} f={F[aliases[id]]} /&gt;;
+  if (o === "topic" &amp;&amp; !id) return &lt;Page {...props} route="now"/&gt;;
+  if (o === "topic")
+    return &lt;Topic D={D} f={F.find((a) =&gt; a.id === id) || F[0]} /&gt;;
+  if (o === "archiveTopics")
+    return (
+      &lt;Section
+        D={D}
+        title="制作与审稿"
+        sub="七个领域的制作决策、原始材料、改稿记录与验证方法。"
+        label="课程"
+        back="/learn"
+      &gt;
+        &lt;div className="ed-box ed-stream"&gt;
+          {F.map((a, i) =&gt; (
+            &lt;section className="ed-pair" key={i}&gt;
+              &lt;ListRow D={D} row={ft(i)} /&gt;
+              {i&lt;3?&lt;D to={a.related[0]}&gt;课内研究与项目材料 ›&lt;/D&gt;:&lt;D to={"/review/" + a.id}&gt;审稿案例　{decisions[i][0]} ›&lt;/D&gt;}
+            &lt;/section&gt;
+          ))}
+        &lt;/div&gt;
+      &lt;/Section&gt;
+    );
+  return &lt;Home {...props} feed={o === "feed"} /&gt;;
+}
+
+import { decisions } from "./cases";
+function Comparison({ D, i }) {
+  let f = F[i] || F[0],
+    a = decisions[i] || decisions[0];
+  return (
+    &lt;div className="vsite ed-reading"&gt;
+      &lt;article className="ed-box ed-post"&gt;
+        &lt;div className="ed-path"&gt;
+          &lt;D to="/learn"&gt;课程&lt;/D&gt;　/　&lt;D to={"/topic/" + f.id}&gt;{f.cat}&lt;/D&gt;
+          　/　审稿案例
+        &lt;/div&gt;
+        &lt;h1&gt;{a[0]}&lt;/h1&gt;
+        &lt;p className="ed-lead"&gt;
+          {a[1]}　·　{"示例情境"}
+        &lt;/p&gt;
+        &lt;p&gt;{a[2]}&lt;/p&gt;
+        &lt;h2&gt;待审方案&lt;/h2&gt;
+        &lt;blockquote&gt;{a[3]}&lt;/blockquote&gt;
+        &lt;p&gt;{a[4]}&lt;/p&gt;
+        &lt;h2&gt;修改依据与处理方式&lt;/h2&gt;
+        &lt;p&gt;{a[5]}&lt;/p&gt;
+        &lt;h2&gt;修改范围与复核&lt;/h2&gt;
+        &lt;p&gt;{a[6]}&lt;/p&gt;
+        &lt;h2&gt;适用范围&lt;/h2&gt;
+        &lt;p&gt;{a[7]}&lt;/p&gt;
+        &lt;div className="ed-source"&gt;
+          相关资料　&lt;D to={a[8]}&gt;{a[9]}&lt;/D&gt;　
+          &lt;A url={f.source[1]}&gt;{f.source[0]}&lt;/A&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      &lt;aside&gt;
+        &lt;Pane
+          D={D}
+          rows={[[a[8], a[9]], ["/topic/" + f.id, f.title], f.next]}
+          title={f.cat + "专栏"}
+        /&gt;
+        &lt;Pane
+          D={D}
+          title="其他审稿案例"
+          rows={F.map((t, k) =&gt; ["/review/" + t.id, decisions[k][0]]).filter(
+            (_, k) =&gt; i !== k,
+          )}
+        /&gt;
+      &lt;/aside&gt;
+    &lt;/div&gt;
+  );
+}
+const artRows=Object.entries(designResearch).map(([at,p])=&gt;['/l/'+at,p.title,p.q,p.topic])
+function Feed({ D, data }) {
+  const [q, Q] = S(""),
+    [cat, C] = S("全部"),
+    [n, N] = S(16);
+  const h = F.map((t, i) =&gt; ft(i)),
+    a = F.map((t, i) =&gt; i&lt;3 ? artRows[[7,0,10][i]] : [
+      "/review/" + t.id,
+      decisions[i][0],
+      decisions[i][2],
+      t.cat + " · 审稿案例",
+    ]),
+    b = papers.map((_, i) =&gt; pp(i));
+  const other = data.articles
+    .filter((t) =&gt; t.kind === "case")
+    .map((t) =&gt; ["/a/" + t.id, t.title, t.summary, "开源拆解"]);
+  const all = {
+    全部: Array.from({ length: 12 }, (_, k) =&gt; [
+      a[k],
+      artRows[k],
+      b[k],
+      h[k],
+      other[k],
+    ])
+      .flat()
+      .filter(Boolean),
+    审稿案例: a,
+    设计研究: artRows,
+    论文导读: b,
+    进阶专栏: h,
+    开源拆解: other,
+  };
+  const rows = all[cat].filter((r) =&gt;
+    r.slice(1, 4).join(" ").toLowerCase().includes(q.trim().toLowerCase()),
+  );
+  return (
+    &lt;div className="vsite ed-reading"&gt;
+      &lt;div className="ed-box ed-stream"&gt;
+        &lt;div className="ed-bar"&gt;
+          &lt;h2&gt;文章浏览&lt;/h2&gt;
+          &lt;input
+            aria-label="筛选文章"
+            type="search"
+            value={q}
+            onChange={(e) =&gt; Q(e.target.value)}
+            placeholder="作者、主题或文章"
+          /&gt;
+        &lt;/div&gt;
+        &lt;div className="ed-tabs"&gt;
+          {Object.keys(all).map((t) =&gt; (
+            &lt;button
+              aria-pressed={cat === t}
+              key={t}
+              onClick={() =&gt; {
+                C(t);
+                N(16);
+              }}
+            &gt;
+              {t}
+            &lt;/button&gt;
+          ))}
+        &lt;/div&gt;
+        {rows.slice(0, n).map((r) =&gt; (
+          &lt;ListRow key={r[0]} D={D} row={r} /&gt;
+        ))}
+        {rows.length &gt; n &amp;&amp; (
+          &lt;button className="ed-more" onClick={() =&gt; N(n + 16)}&gt;
+            更多文章
+          &lt;/button&gt;
+        )}
+        {!rows.length &amp;&amp; &lt;p className="ed-pad"&gt;没有符合条件的文章。&lt;/p&gt;}
+      &lt;/div&gt;
+      &lt;aside&gt;
+        &lt;Pane title="文献与作品" D={D} rows={shortcuts} /&gt;
+        &lt;Pane
+          title="专题索引"
+          D={D}
+          rows={F.map((t) =&gt; ["/topic/" + t.id, t.cat + " · " + t.title])}
+        /&gt;
+      &lt;/aside&gt;
+    &lt;/div&gt;
+  );
+}
+function Experiments({ data, D }) {
+  return (
+    &lt;Section
+      D={D}
+      title="研究数据与代码"
+      sub="原站收录的 20 组计算实验。图表与结果沿用原始资料。"
+      back="/top"
+      label="学生论文"
+    &gt;
+      &lt;div className="ed-box ed-stream"&gt;
+        {data.labs.map((t) =&gt; (
+          &lt;D to={"/lab/" + t.id} key={t.id} className="ed-row"&gt;
+            &lt;div&gt;
+              &lt;h2&gt;{t.t}&lt;/h2&gt;
+              &lt;p&gt;{t.lim}&lt;/p&gt;
+              &lt;small&gt;
+                {t.f}　·　{t.file}
+              &lt;/small&gt;
+            &lt;/div&gt;
+            &lt;img
+              src={window.__SHOTS["lab_" + t.id]}
+              style={{ objectFit: "contain" }}
+              alt={t.t}
+            /&gt;
+          &lt;/D&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/Section&gt;
+  );
+}
+
+// Canvas fallback for devices without a WebGL context. Reuse the original sampled scenes.
+export function SoftLanding({ scene, items, shot, sample }) {
+  const canvas = React.useRef(null),
+    target = React.useRef(scene);
+  target.current = scene;
+  const [still, setStill] = S(false);
+  E(() =&gt; {
+    const el = canvas.current,
+      ctx = el.getContext("2d");
+    if (!ctx) {
+      setStill(true);
+      return;
+    }
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const count = innerWidth &lt; 760 ? 5900 : 11000;
+    const seeds = Float32Array.from({ length: count }, () =&gt; Math.random());
+    let raf = 0,
+      closed = false,
+      then = 0,
+      from = 1,
+      to = 0,
+      mix = reduced ? 1 : 0,
+      px = 0,
+      py = 0,
+      tx = 0,
+      ty = 0,
+      force = 0,
+      hover = false,
+      redraw = true;
+    const resize = () =&gt; {
+      el.width = el.clientWidth;
+      el.height = el.clientHeight;
+      redraw = true;
+    };
+    const resizeObs = new ResizeObserver(resize);
+    resizeObs.observe(el);
+    resize();
+    const move = (event) =&gt; {
+      const box = el.getBoundingClientRect();
+      tx = ((event.clientX - box.left) / box.width) * 2 - 1;
+      ty = 1 - (2 * (event.clientY - box.top)) / box.height;
+      hover = event.pointerType === "mouse" &amp;&amp; Math.abs(ty) &lt; 1;
+    };
+    if (!reduced)
+      window.addEventListener("pointermove", move, { passive: true });
+    Promise.all(items.map((item) =&gt; sample(shot(item.img), item.key, count)))
+      .then((frames) =&gt; {
+        if (closed) return;
+        function draw(ms) {
+          raf = requestAnimationFrame(draw);
+          const dt = ms - then;
+          if (
+            dt &lt; 32 ||
+            document.hidden ||
+            el.getBoundingClientRect().bottom &lt; 0
+          )
+            return;
+          if (reduced &amp;&amp; !redraw &amp;&amp; to === target.current) return;
+          if (mix &gt;= 1 &amp;&amp; target.current !== to) {
+            from = to;
+            to = target.current;
+            mix = 0;
+          }
+          then = ms;
+          redraw = false;
+          mix = reduced ? 1 : Math.min(1, mix + Math.min(dt, 76) / 1900);
+          px += (tx - px) * 0.16;
+          py += (ty - py) * 0.16;
+          force += ((hover ? 1 : 0) - force) * 0.18;
+          const A = frames[from],
+            B = frames[to],
+            w = el.width,
+            h = el.height,
+            k = h * 0.5,
+            asp = w / h,
+            cx = w * (asp &gt; 1.25 ? 0.7 : 0.5),
+            t = reduced ? 0 : ms * 0.001;
+          ctx.clearRect(0, 0, w, h);
+          for (let i = 0; i &lt; count; i++) {
+            const j = 6 * i,
+              r = seeds[i],
+              z = Math.min(1, Math.max(0, mix * 1.7 - r * 0.7)),
+              f = z * z * (3 - 2 * z),
+              b = 1 - f;
+            const s = Math.sin(Math.PI * f),
+              g = r * 6.283 + t * 0.25;
+            let x = A[j] * b + B[j] * f,
+              y = A[j + 1] * b + B[j + 1] * f,
+              depth = A[j + 2] * b + B[j + 2] * f;
+            const amp = s * (0.16 + 0.5 * r);
+            x += Math.cos(g + y * 3) * amp;
+            y += Math.sin(g * 1.3 + x * 3) * amp;
+            depth +=
+              s * (r - 0.5) * 1.6 + Math.sin(t * 0.6 + x * 2.2 + r * 6) * 0.02;
+            const scale = 2.1 / (2.1 - depth + px * x * 0.22 - py * y * 0.16);
+            let u = cx + (x + depth * px * 0.22) * scale * k,
+              v = k - (y - depth * py * 0.16) * scale * k;
+            const dx = u - ((px + 1) * w) / 2,
+              dy = v - (1 - py) * k,
+              d = Math.hypot(dx, dy) + 0.01,
+              away = (force * 0.16 * k * Math.exp((-9 * d * d) / (k * k))) / d;
+            u += dx * away;
+            v += dy * away;
+            const size = Math.max(1, (h / 119) * scale * (1 + s * 0.85));
+            if (u &lt; -size || u &gt; w + size || v &lt; -size || v &gt; h + size)
+              continue;
+            ctx.fillStyle =
+              "rgb(" +
+              Math.round((A[j + 3] * b + B[j + 3] * f) * 255) +
+              "," +
+              Math.round((A[j + 4] * b + B[j + 4] * f) * 255) +
+              "," +
+              Math.round((A[j + 5] * b + B[j + 5] * f) * 255) +
+              ")";
+            ctx.globalAlpha = 0.96 - 0.35 * s;
+            ctx.beginPath();
+            ctx.arc(u, v, size * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        raf = requestAnimationFrame(draw);
+      })
+      .catch(() =&gt; {
+        if (!closed) setStill(true);
+      });
+    return () =&gt; {
+</pre><nav><a href="s-main.jsx-p2.html">上一段</a><a href="s-main.jsx-p4.html">下一段</a><a href="s-main.jsx.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

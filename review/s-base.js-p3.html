@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 3 / 75 段　起始行 L478</small><nav><a href="s-base.js-p2.html">上一段</a><a href="s-base.js-p4.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          t === je ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
+        }
+      }, Zi = class extends W0 {
+        constructor() {
+          super(...arguments), this.type = 3;
+        }
+        j(t) {
+          this.element[this.name] = t === je ? void 0 : t;
+        }
+      }, Qi = class extends W0 {
+        constructor() {
+          super(...arguments), this.type = 4;
+        }
+        j(t) {
+          this.element.toggleAttribute(this.name, !!t &amp;&amp; t !== je);
+        }
+      }, Ri = class extends W0 {
+        constructor(t, s, i, o, r) {
+          super(t, s, i, o, r), this.type = 5;
+        }
+        _$AI(t, s = this) {
+          if ((t = U0(this, t, s, 0) ?? je) === pt) return;
+          let i = this._$AH, o = t === je &amp;&amp; i !== je || t.capture !== i.capture || t.once !== i.once || t.passive !== i.passive, r = t !== je &amp;&amp; (i === je || o);
+          o &amp;&amp; this.element.removeEventListener(this.name, this, i), r &amp;&amp; this.element.addEventListener(this.name, this, t), this._$AH = t;
+        }
+        handleEvent(t) {
+          typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, t) : this._$AH.handleEvent(t);
+        }
+      }, er = class {
+        constructor(t, s, i) {
+          this.element = t, this.type = 6, this._$AN = void 0, this._$AM = s, this.options = i;
+        }
+        get _$AU() {
+          return this._$AM._$AU;
+        }
+        _$AI(t) {
+          U0(this, t);
+        }
+      }, x3 = Gn.litHtmlPolyfillSupport;
+      x3?.(Un, Wn), (Gn.litHtmlVersions ?? (Gn.litHtmlVersions = [])).push("3.3.3");
+      xl = (n, t, s) =&gt; {
+        let i = s?.renderBefore ?? t, o = i._$litPart$;
+        if (o === void 0) {
+          let r = s?.renderBefore ?? null;
+          i._$litPart$ = o = new Wn(t.insertBefore(Hn(), r), r, void 0, s ?? {});
+        }
+        return o._$AI(n), o;
+      };
+    });
+    var Xn, T, b3, bl = F(() =&gt; {
+      g();
+      Fn();
+      Fn();
+      X0();
+      X0();
+      Xn = globalThis, T = class extends Pt {
+        constructor() {
+          super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
+        }
+        createRenderRoot() {
+          var s;
+          let t = super.createRenderRoot();
+          return (s = this.renderOptions).renderBefore ?? (s.renderBefore = t.firstChild), t;
+        }
+        update(t) {
+          let s = this.render();
+          this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = xl(s, this.renderRoot, this.renderOptions);
+        }
+        connectedCallback() {
+          super.connectedCallback(), this._$Do?.setConnected(true);
+        }
+        disconnectedCallback() {
+          super.disconnectedCallback(), this._$Do?.setConnected(false);
+        }
+        render() {
+          return pt;
+        }
+      };
+      T._$litElement$ = true, T.finalized = true, Xn.litElementHydrateSupport?.({ LitElement: T });
+      b3 = Xn.litElementPolyfillSupport;
+      b3?.({ LitElement: T });
+      (Xn.litElementVersions ?? (Xn.litElementVersions = [])).push("4.2.2");
+    });
+    var vl = F(() =&gt; {
+      g();
+    });
+    var R = F(() =&gt; {
+      g();
+      Fn();
+      X0();
+      bl();
+      vl();
+    });
+    var I, wl = F(() =&gt; {
+      g();
+      I = (n) =&gt; (t, s) =&gt; {
+        s !== void 0 ? s.addInitializer(() =&gt; {
+          customElements.define(n, t);
+        }) : customElements.define(n, t);
+      };
+    });
+    function N(n) {
+      return (t, s) =&gt; typeof s == "object" ? w3(n, t, s) : ((i, o, r) =&gt; {
+        let l = o.hasOwnProperty(r);
+        return o.constructor.createProperty(r, i), l ? Object.getOwnPropertyDescriptor(o, r) : void 0;
+      })(n, t, s);
+    }
+    var v3, w3, sr = F(() =&gt; {
+      g();
+      Fn();
+      v3 = { attribute: true, type: String, converter: jn, reflect: false, hasChanged: W1 }, w3 = (n = v3, t, s) =&gt; {
+        let { kind: i, metadata: o } = s, r = globalThis.litPropertyMetadata.get(o);
+        if (r === void 0 &amp;&amp; globalThis.litPropertyMetadata.set(o, r = /* @__PURE__ */ new Map()), i === "setter" &amp;&amp; ((n = Object.create(n)).wrapped = true), r.set(s.name, n), i === "accessor") {
+          let { name: l } = s;
+          return { set(a) {
+            let h = t.get.call(this);
+            t.set.call(this, a), this.requestUpdate(l, h, n, true, a);
+          }, init(a) {
+            return a !== void 0 &amp;&amp; this.C(l, void 0, n, a), a;
+          } };
+        }
+        if (i === "setter") {
+          let { name: l } = s;
+          return function(a) {
+            let h = this[l];
+            t.call(this, a), this.requestUpdate(l, h, n, true, a);
+          };
+        }
+        throw Error("Unsupported decorator location: " + i);
+      };
+    });
+    var kl = F(() =&gt; {
+      g();
+      sr();
+    });
+    var $l = F(() =&gt; {
+      g();
+    });
+    var x0, K0 = F(() =&gt; {
+      g();
+      x0 = (n, t, s) =&gt; (s.configurable = true, s.enumerable = true, Reflect.decorate &amp;&amp; typeof t != "object" &amp;&amp; Object.defineProperty(n, t, s), s);
+    });
+    function xt(n, t) {
+      return (s, i, o) =&gt; {
+        let r = (l) =&gt; l.renderRoot?.querySelector(n) ?? null;
+        if (t) {
+          let { get: l, set: a } = typeof i == "object" ? s : o ?? /* @__PURE__ */ (() =&gt; {
+            let h = /* @__PURE__ */ Symbol();
+            return { get() {
+              return this[h];
+            }, set(d) {
+              this[h] = d;
+            } };
+          })();
+          return x0(s, i, { get() {
+            let h = l.call(this);
+            return h === void 0 &amp;&amp; (h = r(this), (h !== null || this.hasUpdated) &amp;&amp; a.call(this, h)), h;
+          } });
+        }
+        return x0(s, i, { get() {
+          return r(this);
+        } });
+      };
+    }
+    var Nl = F(() =&gt; {
+      g();
+      K0();
+    });
+    var Cl = F(() =&gt; {
+      g();
+      K0();
+    });
+    var Sl = F(() =&gt; {
+      g();
+      K0();
+    });
+    var El = F(() =&gt; {
+      g();
+      K0();
+    });
+    var zl = F(() =&gt; {
+      g();
+      K0();
+    });
+    var ee = F(() =&gt; {
+      g();
+      wl();
+      sr();
+      kl();
+      $l();
+      Nl();
+      Cl();
+      Sl();
+      El();
+      zl();
+    });
+    var _t = F(() =&gt; {
+      g();
+    });
+    var Ot, it, Ml = F(() =&gt; {
+      g();
+      R();
+      ee();
+      _t();
+      Ot = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, it = class extends T {
+        constructor() {
+          super(...arguments), this.color = "red", this.offColor = "#444", this.background = "black", this.digits = 1, this.colon = false, this.colonValue = false, this.pins = "top", this.values = [0, 0, 0, 0, 0, 0, 0, 0];
+        }
+        get pinInfo() {
+          let t = (s) =&gt; {
+            let { startX: i, cols: o, bottomY: r } = this.pinPositions, l = (s - 1) % o, a = 1 - Math.floor((s - 1) / o), d = i + 1.27 + (a ? l : o - l - 1) * 2.54, u = this.pins === "top" ? a ? r + 1 : 1 : a ? r + 2 : 0;
+            return { number: s, x: d * 3.78, y: u * 3.78 };
+          };
+          switch (this.digits) {
+            case 4:
+              return [{ name: "A", ...t(13), signals: [], description: "Segment A" }, { name: "B", ...t(9), signals: [], description: "Segment B" }, { name: "C", ...t(4), signals: [], description: "Segment C" }, { name: "D", ...t(2), signals: [], description: "Segment D" }, { name: "E", ...t(1), signals: [], description: "Segment E" }, { name: "F", ...t(12), signals: [], description: "Segment F" }, { name: "G", ...t(5), signals: [], description: "Segment G" }, { name: "DP", ...t(3), signals: [], description: "Decimal Point" }, { name: "DIG1", ...t(14), signals: [], description: "Digit 1 Common" }, { name: "DIG2", ...t(11), signals: [], description: "Digit 2 Common" }, { name: "DIG3", ...t(10), signals: [], description: "Digit 3 Common" }, { name: "DIG4", ...t(6), signals: [], description: "Digit 4 Common" }, { name: "COM", ...t(7), signals: [], description: "Common pin" }, { name: "CLN", ...t(8), signals: [], description: "Colon" }];
+            case 3:
+              return [{ name: "A", ...t(11), signals: [], description: "Segment A" }, { name: "B", ...t(7), signals: [], description: "Segment B" }, { name: "C", ...t(4), signals: [], description: "Segment C" }, { name: "D", ...t(2), signals: [], description: "Segment D" }, { name: "E", ...t(1), signals: [], description: "Segment E" }, { name: "F", ...t(10), signals: [], description: "Segment F" }, { name: "G", ...t(5), signals: [], description: "Segment G" }, { name: "DP", ...t(3), signals: [], description: "Decimal Point" }, { name: "DIG1", ...t(12), signals: [], description: "Digit 1 Common" }, { name: "DIG2", ...t(9), signals: [], description: "Digit 2 Common" }, { name: "DIG3", ...t(8), signals: [], description: "Digit 3 Common" }];
+            case 2:
+              return [{ name: "DIG1", ...t(8), signals: [], description: "Digit 1 Common" }, { name: "DIG2", ...t(7), signals: [], description: "Digit 2 Common" }, { name: "A", ...t(10), signals: [], description: "Segment A" }, { name: "B", ...t(9), signals: [], description: "Segment B" }, { name: "C", ...t(1), signals: [], description: "Segment C" }, { name: "D", ...t(4), signals: [], description: "Segment D" }, { name: "E", ...t(3), signals: [], description: "Segment E" }, { name: "F", ...t(6), signals: [], description: "Segment F" }, { name: "G", ...t(5), signals: [], description: "Segment G" }, { name: "DP", ...t(2), signals: [], description: "Decimal Point" }];
+            default:
+              return [{ name: "COM.1", ...t(3), signals: [], description: "Common" }, { name: "COM.2", ...t(8), signals: [], description: "Common" }, { name: "A", ...t(7), signals: [], description: "Segment A" }, { name: "B", ...t(6), signals: [], description: "Segment B" }, { name: "C", ...t(4), signals: [], description: "Segment C" }, { name: "D", ...t(2), signals: [], description: "Segment D" }, { name: "E", ...t(1), signals: [], description: "Segment E" }, { name: "F", ...t(9), signals: [], description: "Segment F" }, { name: "G", ...t(10), signals: [], description: "Segment G" }, { name: "DP", ...t(5), signals: [], description: "Decimal Point" }];
+          }
+        }
+        static get styles() {
+          return re`
+      polygon {
+        transform: scale(0.9);
+        transform-origin: 50% 50%;
+        transform-box: fill-box;
+      }
+    `;
+        }
+        get pinPositions() {
+          let { digits: t } = this, i = Math.ceil((t === 4 ? 14 : t === 3 ? 12 : 10) / 2);
+          return { startX: (12.55 * t - i * 2.54) / 2, bottomY: this.pins === "extend" ? 21 : 18, cols: i };
+        }
+        get yOffset() {
+          return this.pins === "extend" ? 2 : 0;
+        }
+        update(t) {
+          (t.has("digits") || t.has("pins")) &amp;&amp; this.dispatchEvent(new CustomEvent("pininfo-change")), super.update(t);
+        }
+        renderDigit(t, s) {
+</pre><nav><a href="s-base.js-p2.html">上一段</a><a href="s-base.js-p4.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

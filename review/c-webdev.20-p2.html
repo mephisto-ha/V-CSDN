@@ -1,0 +1,290 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>构建银行应用 第4部分：状态管理概念 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>构建银行应用 第4部分：状态管理概念</h1><p>课号　webdev.20　<a href="../ai/l/web-91666c.md">原始 Markdown</a>　<a href="../#l-webdev.20">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-webdev.20.html">上一段</a></nav><pre class="text">🎉 **成就解锁**：你已成功实现持久化状态管理！你的应用现在表现得像专业的网络应用。
+
+### 🎯 教学检查点：持久化架构
+
+**架构理解**：你已构建了一个平衡用户体验与数据管理复杂性的成熟持久化层。
+
+**掌握的关键概念：**
+
+- **JSON 序列化**：将复杂对象转存为字符串
+
+- **自动同步**：状态变更触发持久化存储
+
+- **会话恢复**：应用能断点续传用户上下文
+
+- **集中持久化**：唯一更新函数处理所有存储
+
+**行业联系**：此持久化模式是渐进式网页应用（PWA）、离线优先应用及现代移动网页体验的基础。你已构建出生产级能力。
+
+**反思问题**：如何调整系统来支持同一设备上的多个用户账户？考虑隐私和安全的影响。
+
+## 平衡持久化与数据新鲜度
+
+我们的持久化系统成功维持了用户会话，但引入了一个新挑战：数据陈旧。当多个用户或应用修改相同的服务器数据时，本地缓存信息可能过时。
+
+这种情况类似维京航海者同时依赖存储的星图和当前天文观测。星图提供一致性，但航海者需要最新观测来调整变化。类似地，我们的应用需要既有持久的用户状态，也有当前的服务器数据。
+
+**🧪 发现数据新鲜度问题：**
+
+1. 使用 `test` 账户登录仪表板
+
+2. 在终端执行此命令模拟其他来源的事务：
+
+```bash
+curl --request POST \
+     --header "Content-Type: application/json" \
+     --data "{ \"date\": \"2020-07-24\", \"object\": \"Bought book\", \"amount\": -20 }" \
+     http://localhost:5000/api/accounts/test/transactions
+```
+
+1. 刷新浏览器中的仪表板页面
+
+2. 观察是否显示了新交易
+
+**此测试说明了：**
+
+- **本地存储如何变得“陈旧”（过时）**
+
+- **模拟真实场景中数据在应用外的变更**
+
+- **揭示持久化与数据新鲜度之间的矛盾**
+
+**数据陈旧挑战：**
+
+| 问题 | 原因 | 用户影响 |
+| --- | --- | --- |
+| 数据陈旧 | localStorage 不会自动过期 | 用户看到过时信息 |
+| 服务器变更 | 其他应用/用户修改相同数据 | 不同平台数据不一致 |
+| 缓存与现实差异 | 本地缓存不匹配服务器状态 | 用户体验差且造成困惑 |
+
+**解决策略：**
+
+我们将实现“加载时刷新”模式，兼顾持久化带来的体验流畅和数据准确性。
+
+```
+sequenceDiagram
+    participant U as 用户
+    participant A as 应用
+    participant L as 本地存储
+    participant S as 服务器
+    
+    U-&gt;&gt;A: 打开应用
+    A-&gt;&gt;L: 加载保存的状态
+    L--&gt;&gt;A: 返回缓存数据
+    A-&gt;&gt;U: 立即显示界面
+    A-&gt;&gt;S: 获取最新数据
+    S--&gt;&gt;A: 返回当前数据
+    A-&gt;&gt;L: 更新缓存
+    A-&gt;&gt;U: 用最新数据更新界面
+```
+
+### 任务：实现数据刷新系统
+
+构建一个系统，自动从服务器获取最新数据，同时保持持久状态管理带来的优势。
+
+**第 1 步：创建账户数据更新函数**
+
+```js
+async function updateAccountData() {
+  const account = state.account;
+  if (!account) {
+    return logout();
+  }
+
+  const data = await getAccount(account.user);
+  if (data.error) {
+    return logout();
+  }
+
+  updateState('account', data);
+}
+```
+
+**函数逻辑解析：**
+
+- **检查当前是否有用户登录（state.account 是否存在）**
+
+- **无效会话时重定向到注销流程**
+
+- **使用已有的 `getAccount()` 函数从服务器获取最新账户数据**
+
+- **优雅处理服务器错误，注销无效会话**
+
+- **使用受控更新系统更新状态**
+
+- **通过 `updateState()` 触发本地存储自动持久化**
+
+**第 2 步：创建仪表板刷新处理函数**
+
+```js
+async function refresh() {
+  await updateAccountData();
+  updateDashboard();
+}
+```
+
+**此刷新函数的作用：**
+
+- **协调数据刷新和 UI 更新流程**
+
+- **等待新数据加载后再更新显示**
+
+- **确保仪表板显示最新信息**
+
+- **保持数据管理与 UI 更新的清晰分离**
+
+**第 3 步：集成路由系统**
+
+更新路由配置，实现自动刷新：
+
+```js
+const routes = {
+  '/login': { templateId: 'login' },
+  '/dashboard': { templateId: 'dashboard', init: refresh }
+};
+```
+
+**集成工作原理：**
+
+- **每次仪表板路由加载时执行刷新函数**
+
+- **确保用户导航到仪表板时显示最新数据**
+
+- **保持现有路由结构，添加数据新鲜性**
+
+- **为路由特定初始化提供一致模式**
+
+**测试你的数据刷新系统：**
+
+1. 登录银行应用
+
+2. 执行前面用 curl 的命令创建新交易
+
+3. 刷新仪表板页面或离开再返回
+
+4. 确认新交易立即显示
+
+🎉 **完美平衡达成**：你的应用结合了持久状态的流畅体验与服务器数据的准确性！
+
+## 📈 你的状态管理掌握路线
+
+```
+timeline
+    title 专业状态管理之旅
+
+    section 问题识别
+        State Issues Diagnosis
+            : 识别会话丢失问题
+            : 理解分散更新问题
+            : 识别架构需求
+
+    section 架构基础
+        Centralized State Design
+            : 创建统一状态对象
+            : 实施受控更新模式
+            : 建立不可变原则
+
+        Predictable Updates
+            : 精通 Object.freeze() 用法
+            : 构建调试友好系统
+            : 创建可扩展模式
+
+    section 持久化掌握
+        localStorage Integration
+            : 处理 JSON 序列化
+            : 实现自动同步
+            : 创建会话连续性
+
+        Data Freshness Balance
+            : 解决数据陈旧挑战
+            : 构建刷新机制
+            : 优化性能与准确性
+
+    section 专业模式
+        Production-Ready Systems
+            : 实现错误处理
+            : 创建可维护架构
+            : 遵循行业最佳实践
+
+        Advanced Capabilities
+            : 准备框架集成
+            : 应对复杂状态需求
+            : 实时特性的基础
+```
+
+**🎓 毕业里程碑**：你已成功构建完整状态管理系统，借鉴 Redux、Vuex 等专业状态库的原理。此模式从简单应用到企业级应用均可扩展。
+
+**🔄 下一步能力**：
+
+- 准备掌握状态管理框架（Redux、Zustand、Pinia）
+
+- 准备实现基于 WebSockets 的实时功能
+
+- 装备构建离线优先渐进式网页应用（PWA）
+
+- 扎实基础以支持状态机和观察者等高级模式
+
+## GitHub Copilot Agent 挑战 🚀
+
+使用 Agent 模式完成以下挑战：
+
+**描述：** 实现一个包含撤销/重做功能的完整状态管理系统，用于银行应用。该挑战将帮助你实践高级状态管理概念，包括状态历史跟踪、不可变更新以及用户界面同步。
+
+**提示：** 创建增强状态管理系统，包括：1) 用于追踪先前状态的状态历史数组，2) 可回退和重做到之前状态的函数，3) 仪表板上的撤销/重做 UI 按钮，4) 最大历史容量为 10 条以防止内存问题，5) 用户注销时妥善清理历史。确保撤销/重做功能在账户余额变动时有效，并支持浏览器刷新持久化。
+
+了解更多[agent 模式](https://code.visualstudio.com/blogs/2025/02/24/introducing-copilot-agent-mode)。
+
+## 🚀 挑战：存储优化
+
+你的实现当前已有效处理用户会话、数据刷新和状态管理。但考虑我们的现有方案是否在存储效率和功能间达成最优平衡。
+
+正如国际象棋高手区分关键棋子和可舍弃卒子，有效状态管理需识别哪些数据必须持久，哪些应始终从服务器获取最新。
+
+**优化分析：**
+
+评估当前 localStorage 实现，思考以下策略性问题：
+
+- 维持用户认证所需的最少信息是什么？
+
+- 哪些数据变更频繁，以至于本地缓存意义不大？
+
+- 如何通过存储优化提升性能而不影响用户体验？
+
+这种架构分析区分了考虑功能与效率的资深开发者。
+
+**实施策略：**
+
+- **确认必须持久化的关键数据（可能仅限用户身份信息）**
+
+- **调整 localStorage 只保存关键会话数据**
+
+- **确保每次访问仪表板都从服务器加载最新数据**
+
+- **测试优化方案确保用户体验无差异**
+
+**高级考虑：**
+
+- **比较存储完整账户数据与仅存储认证令牌的利弊**
+
+- **为团队成员文档化决策与理由**
+
+此挑战助你成为兼顾用户体验和应用效率的专业开发者。请尽情试验不同方案！
+
+## 课后测验
+
+[课后测验](https://ff-quizzes.netlify.app/web/quiz/48)
+
+## 作业
+
+[实现“添加交易”对话框](https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/7-bank-project/4-state-management/assignment.md)
+
+完成作业后的示例效果：
+
+（图：显示“添加交易”对话框示例的截图）
+</pre><nav><a href="c-webdev.20.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 43 / 75 段　起始行 L8754</small><nav><a href="s-base.js-p42.html">上一段</a><a href="s-base.js-p44.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          d="m133 8.69v-8.69h-113v50.4h113v-8.69h-10.9c-0.444 0-0.804-0.36-0.804-0.804v-31.5c0-0.444 0.36-0.804 0.804-0.804zm-84.3 8.1c4.65 0 8.43 3.78 8.43 8.43 0 4.65-3.78 8.43-8.43 8.43s-8.43-3.78-8.43-8.43c0-4.65 3.78-8.43 8.43-8.43z"
+          fill="#931917"
+        /&gt;
+
+        &lt;!-- Chip  --&gt;
+        &lt;rect transform="translate(87,26)" width="5" height="14.5" fill="url(#pin-pattern)" /&gt;
+        &lt;rect
+          transform="translate(74,40) rotate(180)"
+          width="5"
+          height="14.5"
+          fill="url(#pin-pattern)"
+        /&gt;
+
+        &lt;rect x="73.5" y="25.2" width="13.9" height="15.6" fill="#3b3838" /&gt;
+        &lt;path
+          d="m88.7 40.9v3.24h-6.63c0-1.02-0.721-1.85-1.61-1.85s-1.61 0.827-1.61 1.85h-6.62v-3.24"
+          fill="none"
+          stroke="#fff"
+          stroke-width=".4px"
+        /&gt;
+        &lt;path d="m72.2 25.2v-1.74h16.5v1.74" fill="none" stroke="#fff" stroke-width=".4px" /&gt;
+
+        &lt;!-- PCB pins --&gt;
+        &lt;path d="m31 44.6v-38h-8.39v38z" fill="none" stroke="#fff" stroke-width=".4px" /&gt;
+        &lt;use xlink:href="#header-pin" x="26.6" y="12.4" /&gt;
+        &lt;use xlink:href="#header-pin" x="26.6" y="22.1" /&gt;
+        &lt;use xlink:href="#header-pin" x="26.6" y="31.9" /&gt;
+        &lt;use xlink:href="#header-pin" x="26.6" y="41.6" /&gt;
+
+        &lt;path
+          d="m48.8 13.9c6.24 0 11.3 5.07 11.3 11.3 0 6.24-5.07 11.3-11.3 11.3s-11.3-5.07-11.3-11.3c0-6.24 5.07-11.3 11.3-11.3zm0 2.88c4.65 0 8.43 3.78 8.43 8.43 0 4.65-3.78 8.43-8.43 8.43s-8.43-3.78-8.43-8.43c0-4.65 3.78-8.43 8.43-8.43z"
+          fill="#d6d6d2"
+        /&gt;
+        &lt;rect x="65.3" y="2.76" width="28.2" height="14.2" fill="#4875ce" /&gt;
+        &lt;path
+          d="m94.9 2.1c0-0.221-0.179-0.4-0.4-0.4h-30.1c-0.221 0-0.4 0.179-0.4 0.4v15.5c0 0.221 0.179 0.4 0.4 0.4h30.1c0.221 0 0.4-0.179 0.4-0.4zm-0.4 0h-30.1v15.5h30.1z"
+          fill="#fff"
+        /&gt;
+        &lt;circle cx="69.9" cy="6.54" r="2.31" fill="#f1d99f" /&gt;
+        &lt;path
+          d="m69.3 4.34c0.196-0.066 0.405-0.096 0.622-0.096 0.216 0 0.426 0.03 0.622 0.096v4.42c-0.196 0.066-0.406 0.096-0.622 0.096-0.217 0-0.426-0.03-0.622-0.096z"
+          fill="#a4987a"
+        /&gt;
+
+        &lt;!-- LEDs --&gt;
+        &lt;rect
+          x="50.5"
+          y="1.4"
+          width="11.5"
+          height="4.72"
+          fill="#171514"
+          stroke="#fff"
+          stroke-width=".4px"
+        /&gt;
+        &lt;rect x="51.5" y="2.12" width="9.56" height="3.28" fill="#a19e9e" /&gt;
+        &lt;rect x="54.3" y="2.12" width="3.98" height="3.28" fill="#f1d99f" /&gt;
+
+        &lt;filter id="ledFilter" x="-0.8" y="-0.8" height="5.2" width="5.8"&gt;
+          &lt;feGaussianBlur stdDeviation="2" /&gt;
+        &lt;/filter&gt;
+        ${t &amp;&amp; q`&lt;circle cx="56" cy="4" r="7" fill="#80ff80" filter="url(#ledFilter)" /&gt;`}
+
+        &lt;rect
+          x="50.5"
+          y="44.4"
+          width="11.5"
+          height="4.72"
+          fill="#171514"
+          stroke="#fff"
+          stroke-width=".4px"
+        /&gt;
+        &lt;rect x="51.5" y="45.1" width="9.56" height="3.28" fill="#a19e9e" /&gt;
+        &lt;rect x="54.3" y="45.1" width="3.98" height="3.28" fill="#f1d99f" /&gt;
+
+        ${s &amp;&amp; q`&lt;circle cx="56" cy="47" r="7" fill="#80ff80" filter="url(#ledFilter)" /&gt;`}
+
+        &lt;!-- Resistors --&gt;
+        &lt;rect
+          x="32.3"
+          y="1.4"
+          width="11.4"
+          height="4.72"
+          fill="#171514"
+          stroke="#fff"
+          stroke-width=".4px"
+        /&gt;
+        &lt;rect x="33.2" y="2.12" width="9.56" height="3.28" fill="#a19e9e" /&gt;
+        &lt;rect x="36" y="2.52" width="3.97" height="2.47" fill="#171514" /&gt;
+        &lt;rect
+          x="97.1"
+          y="1.92"
+          width="11.4"
+          height="4.72"
+          fill="#171514"
+          stroke="#fff"
+          stroke-width=".4px"
+        /&gt;
+        &lt;rect x="98.1" y="2.64" width="9.56" height="3.28" fill="#a19e9e" /&gt;
+        &lt;rect x="101" y="3.05" width="3.97" height="2.47" fill="#171514" /&gt;
+        &lt;rect
+          x="97.1"
+          y="43.9"
+          width="11.4"
+          height="4.72"
+          fill="#171514"
+          stroke="#fff"
+          stroke-width=".4px"
+        /&gt;
+        &lt;rect x="98.1" y="44.6" width="9.56" height="3.28" fill="#a19e9e" /&gt;
+        &lt;rect x="101" y="45" width="3.97" height="2.47" fill="#171514" /&gt;
+        &lt;rect
+          x="97.1"
+          y="9"
+          width="11.4"
+          height="4.72"
+          fill="#171514"
+          stroke="#fff"
+          stroke-width=".4px"
+        /&gt;
+        &lt;rect x="98.1" y="9.72" width="9.56" height="3.28" fill="#a19e9e" /&gt;
+        &lt;rect x="101" y="10.1" width="3.97" height="2.47" fill="#171514" /&gt;
+        &lt;rect
+          x="97.1"
+          y="36.8"
+          width="11.4"
+          height="4.72"
+          fill="#171514"
+          stroke="#fff"
+          stroke-width=".4px"
+        /&gt;
+        &lt;rect x="98.1" y="37.6" width="9.56" height="3.28" fill="#a19e9e" /&gt;
+        &lt;rect x="101" y="38" width="3.97" height="2.47" fill="#171514" /&gt;
+        &lt;rect
+          x="32.3"
+          y="44.4"
+          width="11.4"
+          height="4.72"
+          fill="#171514"
+          stroke="#fff"
+          stroke-width=".4px"
+        /&gt;
+        &lt;rect x="33.2" y="45.1" width="9.56" height="3.28" fill="#a19e9e" /&gt;
+        &lt;rect x="36" y="45.5" width="3.97" height="2.47" fill="#171514" /&gt;
+
+        &lt;text fill="#ffffff" font-family="sans-serif" font-size="3.72px"&gt;
+          &lt;tspan x="33.049" y="12.085"&gt;AO&lt;/tspan&gt;
+          &lt;tspan x="33.049" y="41.951"&gt;DO&lt;/tspan&gt;
+          &lt;tspan x="33.049" y="22.067"&gt;G&lt;/tspan&gt;
+          &lt;tspan x="32.964001" y="32.418999" font-size="5.25px"&gt;+&lt;/tspan&gt;
+          &lt;tspan x="52.675778" y="9.31008"&gt;PWR&lt;/tspan&gt;
+          &lt;tspan x="52.675778" y="13.100851"&gt;LED&lt;/tspan&gt;
+          &lt;tspan x="52.675778" y="40"&gt;DO&lt;/tspan&gt;
+          &lt;tspan x="52.675778" y="43.4"&gt;LED&lt;/tspan&gt;
+        &lt;/text&gt;
+
+        &lt;path
+          d="m110 24.7c0-1.29-1.05-2.34-2.34-2.34h-1e-3c-1.29 0-2.34 1.05-2.34 2.34v0.989c0 1.3 1.05 2.34 2.34 2.34h1e-3c1.29 0 2.34-1.05 2.34-2.34v-0.989z"
+          fill="#f8f3e9"
+        /&gt;
+        &lt;circle cx="108" cy="25.2" r="1.14" fill="#3b3838" /&gt;
+        &lt;path
+          d="m115 6.29c1.29 0 2.34-1.05 2.34-2.34v-1e-3c0-1.29-1.05-2.34-2.34-2.34h-0.99c-1.29 0-2.34 1.05-2.34 2.34v1e-3c0 1.29 1.05 2.34 2.34 2.34h0.99z"
+          fill="#f8f3e9"
+        /&gt;
+        &lt;path
+          d="m116 3.95c0 0.631-0.513 1.14-1.14 1.14s-1.14-0.512-1.14-1.14c0-0.632 0.512-1.14 1.14-1.14s1.14 0.512 1.14 1.14z"
+          fill="#3b3838"
+        /&gt;
+        &lt;path
+          d="m129 47.7c0.621 0 1.22-0.247 1.66-0.686 0.439-0.44 0.686-1.04 0.686-1.66 0-0.621-0.247-1.22-0.686-1.66-0.44-0.44-1.04-0.687-1.66-0.687h-3.03c-0.621 0-1.22 0.247-1.66 0.687-0.44 0.439-0.687 1.04-0.687 1.66 0 0.622 0.247 1.22 0.687 1.66 0.439 0.439 1.04 0.686 1.66 0.686z"
+          fill="#f8f3e9"
+        /&gt;
+        &lt;path
+          d="m128 45.4c0 0.631-0.513 1.14-1.14 1.14s-1.14-0.513-1.14-1.14 0.512-1.14 1.14-1.14 1.14 0.512 1.14 1.14z"
+          fill="#3b3838"
+        /&gt;
+        &lt;path
+          d="m129 6.29c0.621 0 1.22-0.247 1.66-0.687 0.439-0.439 0.686-1.04 0.686-1.66v-1e-3c0-0.621-0.247-1.22-0.686-1.66-0.44-0.439-1.04-0.686-1.66-0.686h-3.03c-0.621 0-1.22 0.247-1.66 0.686-0.44 0.44-0.687 1.04-0.687 1.66v1e-3c0 0.621 0.247 1.22 0.687 1.66 0.439 0.44 1.04 0.687 1.66 0.687z"
+          fill="#f8f3e9"
+        /&gt;
+        &lt;path
+          d="m128 3.95c0 0.631-0.513 1.14-1.14 1.14s-1.14-0.512-1.14-1.14c0-0.632 0.512-1.14 1.14-1.14s1.14 0.512 1.14 1.14z"
+          fill="#3b3838"
+        /&gt;
+        &lt;path
+          d="m117 41.4c0.621 0 1.22-0.247 1.66-0.686 0.439-0.44 0.686-1.04 0.686-1.66s-0.247-1.22-0.686-1.66c-0.44-0.44-1.04-0.687-1.66-0.687h-3.03c-0.621 0-1.22 0.247-1.66 0.687-0.44 0.439-0.687 1.04-0.687 1.66s0.247 1.22 0.687 1.66c0.439 0.439 1.04 0.686 1.66 0.686z"
+          fill="#dddcdb"
+        /&gt;
+        &lt;path
+          d="m117 9.6c0.621 0 1.22 0.247 1.66 0.686 0.439 0.44 0.686 1.04 0.686 1.66 0 0.621-0.247 1.22-0.686 1.66-0.44 0.44-1.04 0.687-1.66 0.687h-3.03c-0.621 0-1.22-0.247-1.66-0.687-0.44-0.439-0.687-1.04-0.687-1.66 0-0.622 0.247-1.22 0.687-1.66 0.439-0.439 1.04-0.686 1.66-0.686z"
+          fill="#f8f3e9"
+        /&gt;
+        &lt;path
+          d="m114 11.9c0-0.631-0.512-1.14-1.14-1.14-0.631 0-1.14 0.513-1.14 1.14s0.512 1.14 1.14 1.14c0.632 0 1.14-0.512 1.14-1.14z"
+          fill="#3b3838"
+        /&gt;
+        &lt;circle cx="122" cy="23.7" r="11.3" fill="#d6d6d2" /&gt;
+        &lt;circle cx="122" cy="23.7" r="10.2" fill="#3b3838" /&gt;
+        &lt;path
+          d="m114 39.1c0 0.631-0.512 1.14-1.14 1.14-0.631 0-1.14-0.513-1.14-1.14s0.512-1.14 1.14-1.14c0.632 0 1.14 0.512 1.14 1.14z"
+          fill="#3b3838"
+        /&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      wr([N()], ln.prototype, "ledPower", void 0);
+      wr([N()], ln.prototype, "ledSignal", void 0);
+      ln = wr([I("wokwi-small-sound-sensor")], ln);
+    });
+    var qa, l1, Ua = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      qa = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, l1 = class extends T {
+        static get styles() {
+          return re`
+      .container {
+        position: relative;
+      }
+
+      .container &gt; canvas {
+        position: absolute;
+        left: 11.5px;
+        top: 27px;
+      }
+
+      .pixelated {
+        image-rendering: crisp-edges; /* firefox */
+        image-rendering: pixelated; /* chrome/webkit */
+      }
+    `;
+        }
+        constructor() {
+          super(), this.width = 150, this.height = 116, this.screenWidth = 128, this.screenHeight = 64, this.canvas = void 0, this.ctx = null, this.pinInfo = [{ name: "DATA", x: 36.5, y: 12.5, signals: [ve("SDA")] }, { name: "CLK", x: 45.5, y: 12.5, signals: [ve("SCL")] }, { name: "DC", x: 54.5, y: 12.5, signals: [] }, { name: "RST", x: 64.5, y: 12.5, signals: [] }, { name: "CS", x: 74.5, y: 12.5, signals: [] }, { name: "3V3", x: 83.5, y: 12.5, signals: [{ type: "power", signal: "VCC", voltage: 3.3 }] }, { name: "VIN", x: 93.5, y: 12.5, signals: [{ type: "power", signal: "VCC" }] }, { name: "GND", x: 103.5, y: 12, signals: [{ type: "power", signal: "GND" }] }], this.imageData = new ImageData(this.screenWidth, this.screenHeight);
+        }
+        redraw() {
+          this.ctx?.putImageData(this.imageData, 0, 0);
+        }
+        initContext() {
+          this.canvas = this.shadowRoot?.querySelector("canvas"), this.ctx = this.canvas?.getContext("2d");
+        }
+        firstUpdated() {
+          this.initContext(), this.ctx?.putImageData(this.imageData, 0, 0);
+        }
+        updated() {
+          this.imageData &amp;&amp; this.redraw();
+        }
+        renderSVG() {
+          let { width: t, height: s, screenWidth: i, screenHeight: o } = this;
+          return O`&lt;svg width="${t}" height="${s}" xmlns="http://www.w3.org/2000/svg"&gt;
+      &lt;rect stroke="#BE9B72" fill="#025CAF" x=".5" y=".5" width="148" height="114" rx="13" /&gt;
+
+</pre><nav><a href="s-base.js-p42.html">上一段</a><a href="s-base.js-p44.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

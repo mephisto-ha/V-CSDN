@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>FastAPI 商店后端 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>FastAPI 商店后端</h1><p>课号　python.16 · db.12 · pyweb.13　<a href="../ai/a/fastapi-shop.md">原始 Markdown</a>　<a href="../#l-python.16">交互版课程</a></p><p>来源与许可　站内示例源码，外部出处未列</p><small>第 2 / 2 段</small><nav><a href="c-python.16.html">上一段</a></nav><pre class="text">    model_config = ConfigDict(from_attributes=True)   # 允许直接从数据库对象转换
+    id: int
+    name: str
+    price_cents: int
+    stock: int
+
+ 
+class ProductIn(BaseModel):
+    name: Annotated[str, Field(min_length=1, max_length=100)]
+    price_cents: Annotated[int, Field(ge=0)]
+    stock: Annotated[int, Field(ge=0)]
+
+ 
+class Line(BaseModel):
+    product_id: int
+    quantity: Annotated[int, Field(ge=1, le=99)]
+
+ 
+class OrderIn(BaseModel):
+    request_key: Annotated[str, Field(min_length=8, max_length=64)]   # 前端生成的随机串，用来防重复
+    items: Annotated[list[Line], Field(min_length=1, max_length=50)]
+
+ 
+class LineOut(Line):
+    model_config = ConfigDict(from_attributes=True)
+    price_cents: int
+
+ 
+class OrderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    status: str
+    items: list[LineOut]
+````
+
+## app/security.py
+
+密码哈希和令牌
+
+````
+"""密码哈希和令牌。加密的事只用成熟的库，不自己发明。"""
+from datetime import UTC, datetime, timedelta
+
+import jwt
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+
+from .config import settings
+from .errors import Unauthorized
+
+_hasher = PasswordHasher()
+_DUMMY = _hasher.hash("用来拖平时间的假密码")
+
+ 
+def hash_password(password: str) -&gt; str:
+    return _hasher.hash(password)
+
+ 
+def check_password(password: str, stored: str | None) -&gt; bool:
+    """账号不存在时也算一遍，否则响应变快，别人就能试出哪些邮箱注册过。"""
+    try:
+        return _hasher.verify(stored or _DUMMY, password) and stored is not None
+    except VerifyMismatchError:
+        return False
+
+ 
+def make_token(user_id: int) -&gt; str:
+    exp = datetime.now(UTC) + timedelta(minutes=settings().token_minutes)
+    return jwt.encode({"sub": str(user_id), "exp": exp}, settings().secret.get_secret_value(), "HS256")
+
+ 
+def read_token(token: str) -&gt; int:
+    try:
+        # algorithms 必须写死，不能相信令牌自己声明的算法
+        data = jwt.decode(token, settings().secret.get_secret_value(), algorithms=["HS256"])
+        return int(data["sub"])
+    except (jwt.PyJWTError, KeyError, ValueError) as e:
+        raise Unauthorized("登录已失效，请重新登录") from e
+````
+
+## app/errors.py
+
+业务错误类型
+
+````
+"""业务错误。服务层只抛这些，不知道 HTTP 的存在，所以也能给命令行或定时任务用。"""
+
+ 
+class ShopError(Exception):
+    status = 400
+
+    def __init__(self, message: str):
+        self.message = message
+        super().__init__(message)
+
+ 
+class NotFound(ShopError):
+    status = 404
+
+ 
+class Conflict(ShopError):
+    status = 409
+
+ 
+class Unauthorized(ShopError):
+    status = 401
+
+ 
+class Forbidden(ShopError):
+    status = 403
+````
+
+## app/db.py
+
+连接和事务
+
+````
+"""数据库连接。"""
+from collections.abc import Iterator
+
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+from .config import settings
+
+ 
+class Base(DeclarativeBase):
+    pass
+
+ 
+def make_engine(url: str, **kw):
+    engine = create_engine(url, **kw)
+    if url.startswith("sqlite"):
+        @event.listens_for(engine, "connect")
+        def _fk(conn, _):
+            conn.execute("pragma foreign_keys = on")
+    return engine
+
+ 
+engine = make_engine(settings().database_url)
+SessionLocal = sessionmaker(engine, expire_on_commit=False)
+
+ 
+def get_db() -&gt; Iterator[Session]:
+    """每个请求一个会话。正常结束就提交，出错就回滚，业务代码不用自己操心。"""
+    with SessionLocal() as db, db.begin():
+        yield db
+````
+
+## app/config.py
+
+读取环境变量
+
+````
+"""配置只在这里读取。其他文件不允许直接碰环境变量，这样一眼就能看出程序依赖哪些设置。"""
+from functools import lru_cache
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ 
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_prefix="SHOP_")
+
+    database_url: str = "sqlite:///shop.db"
+    secret: SecretStr = Field(min_length=32)      # 没有默认值：忘了设置就启动失败，好过带着弱密钥上线
+    token_minutes: int = 60
+
+ 
+@lru_cache
+def settings() -&gt; Settings:
+    return Settings()
+````
+
+## app/__init__.py
+
+空文件，标记这是一个包
+
+````
+
+````
+
+## app/routers/__init__.py
+
+空文件，标记这是一个包
+
+````
+
+````
+
+## tests/conftest.py
+
+测试的公共准备
+
+````
+"""测试用的公共准备。每条测试都用全新的内存数据库，互不影响。"""
+import os
+
+os.environ["SHOP_SECRET"] = "only-for-test-" + "x" * 32   # 必须在导入 app 之前设置
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.db import Base, get_db, make_engine
+from app.main import app
+from app.models import Product, User
+
+PW = "correct horse battery"
+
+ 
+@pytest.fixture
+def sessions():
+    engine = make_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    make = sessionmaker(engine, expire_on_commit=False)
+    with make.begin() as db:
+        db.add_all([Product(name="笔记本", price_cents=1500, stock=3), Product(name="钢笔", price_cents=8000, stock=1)])
+    yield make
+    engine.dispose()
+
+ 
+@pytest.fixture
+def client(sessions):
+    def override():
+        with sessions() as db, db.begin():
+            yield db
+    app.dependency_overrides[get_db] = override
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+ 
+@pytest.fixture
+def login(client, sessions):
+    """返回一个函数：login("a@x.com") 注册并登录，得到请求头。"""
+    def go(email: str, admin: bool = False) -&gt; dict[str, str]:
+        client.post("/auth/register", json={"email": email, "password": PW})
+        if admin:
+            with sessions.begin() as db:
+                db.query(User).filter_by(email=email).update({"is_admin": True})
+        r = client.post("/auth/login", json={"email": email, "password": PW})
+        return {"Authorization": "Bearer " + r.json()["access_token"]}
+    return go
+````
+
+## tests/test_shop.py
+
+用户能观察到的行为
+
+````
+"""测的是用户能观察到的行为，不关心内部怎么实现。"""
+KEY = "request-0001"
+
+ 
+def order(client, headers, *lines, key=KEY):
+    items = [{"product_id": p, "quantity": q} for p, q in lines]
+    return client.post("/orders", json={"request_key": key, "items": items}, headers=headers)
+
+ 
+def stock(client, pid):
+    return next(p["stock"] for p in client.get("/products").json() if p["id"] == pid)
+
+ 
+def test_order_takes_stock_and_keeps_price(client, login):
+    h = login("a@example.com")
+    r = order(client, h, (1, 2))
+    assert r.status_code == 201
+    assert r.json()["items"] == [{"product_id": 1, "quantity": 2, "price_cents": 1500}]
+    assert stock(client, 1) == 1
+
+ 
+def test_same_request_twice_is_one_order(client, login):
+    h = login("a@example.com")
+    assert order(client, h, (1, 1)).json()["id"] == order(client, h, (1, 1)).json()["id"]
+    assert stock(client, 1) == 2
+
+ 
+def test_failed_order_gives_stock_back(client, login):
+    """第一件够，第二件不够：第一件扣掉的库存也必须还回来。"""
+    h = login("a@example.com")
+    r = order(client, h, (1, 1), (2, 5))
+    assert r.status_code == 409 and "钢笔" in r.json()["error"]
+    assert stock(client, 1) == 3
+
+ 
+def test_duplicate_lines_cannot_oversell(client, login):
+    assert order(client, login("a@example.com"), (2, 1), (2, 1)).status_code == 409
+
+ 
+def test_cannot_see_others_order(client, login):
+    oid = order(client, login("a@example.com"), (1, 1)).json()["id"]
+    assert client.get(f"/orders/{oid}", headers=login("b@example.com")).status_code == 404
+
+ 
+def test_login_errors_look_the_same(client, login):
+    login("a@example.com")
+    bad = {"password": "wrong password here"}
+    r1 = client.post("/auth/login", json={"email": "a@example.com", **bad})
+    r2 = client.post("/auth/login", json={"email": "nobody@example.com", **bad})
+    assert (r1.status_code, r1.json()) == (r2.status_code, r2.json()) == (401, {"error": "邮箱或密码不对"})
+
+ 
+def test_permissions(client, login):
+    p = {"name": "橡皮", "price_cents": 200, "stock": 9}
+    assert client.post("/products", json=p).status_code == 401
+    assert client.post("/products", json=p, headers=login("a@example.com")).status_code == 403
+    assert client.post("/products", json=p, headers=login("root@example.com", admin=True)).status_code == 201
+    assert client.get("/orders", headers={"Authorization": "Bearer junk"}).status_code == 401
+
+ 
+def test_paging_has_no_gap(client):
+    first = client.get("/products?limit=1").json()
+    rest = client.get(f"/products?after={first[-1]['id']}").json()
+    assert [p["id"] for p in first + rest] == [1, 2]
+````
+
+## requirements.txt
+
+依赖
+
+````
+fastapi[standard]
+sqlalchemy&gt;=2
+pydantic-settings
+pyjwt
+argon2-cffi
+pytest
+````
+
+## .env.example
+
+环境变量样例
+
+````
+# 复制成 .env 再填写。生成密钥：python -c "import secrets; print(secrets.token_urlsafe(48))"
+SHOP_SECRET=
+SHOP_DATABASE_URL=sqlite:///shop.db
+````
+
+## Dockerfile
+
+两阶段构建镜像
+
+````
+# 第一阶段装依赖，第二阶段只带运行需要的东西
+FROM python:3.13-slim AS build
+WORKDIR /app
+RUN python -m venv /venv
+COPY requirements.txt .
+RUN /venv/bin/pip install --no-cache-dir -r requirements.txt
+
+FROM python:3.13-slim
+WORKDIR /app
+COPY --from=build /venv /venv
+COPY app ./app
+RUN useradd --system --no-create-home web
+USER web
+ENV PATH=/venv/bin:$PATH PYTHONUNBUFFERED=1
+HEALTHCHECK CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+````
+
+## .github/workflows/ci.yml
+
+提交后自动测试
+
+````
+# 每次提交自动跑测试。动作的版本号请到各自主页确认最新的
+name: ci
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+````
+</pre><nav><a href="c-python.16.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

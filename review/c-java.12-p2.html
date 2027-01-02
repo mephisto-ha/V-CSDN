@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>深入理解 Java 异常 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>深入理解 Java 异常</h1><p>课号　java.12　<a href="../ai/l/jc-42836e.md">原始 Markdown</a>　<a href="../#l-java.12">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 2 / 2 段</small><nav><a href="c-java.12.html">上一段</a></nav><pre class="text">	at io.github.dunwu.javacore.exception.ExceptionChainDemo.f1(ExceptionChainDemo.java:22)
+	at io.github.dunwu.javacore.exception.ExceptionChainDemo.f2(ExceptionChainDemo.java:27)
+	... 1 more
+```
+
+扩展阅读：https://juejin.im/post/5b6d61e55188251b38129f9a#heading-10
+
+这篇文章中对于异常链讲解比较详细。
+
+## 异常注意事项
+
+### finally 覆盖异常
+
+Java 异常处理中 `finally` 中的 `return` 会覆盖 `catch` 代码块中的 `return` 语句和 `throw` 语句，所以**不建议在 `finally` 中使用 `return` 语句**。
+
+此外 `finally` 中的 `throw` 语句也会覆盖 `catch` 代码块中的 `return` 语句和 `throw` 语句。
+
+【示例】`finally` 覆盖示例
+
+```java
+public class FinallyOverrideExceptionDemo {
+    static void f() throws Exception {
+        try {
+            throw new Exception("A");
+        } catch (Exception e) {
+            throw new Exception("B");
+        } finally {
+            throw new Exception("C");
+        }
+    }
+
+    public static void main(String[] args) {
+        try {
+            f();
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+// 输出：C
+```
+
+### 覆盖抛出异常的方法
+
+当子类重写父类带有 `throws` 声明的函数时，其 `throws` 声明的异常必须在父类异常的可控范围内；用于处理父类的 `throws` 方法的异常处理器，必须也适用于子类的这个带 `throws` 方法——这是为了支持多态。
+
+【示例】覆盖抛出异常示例
+
+```java
+public class ExceptionOverrideDemo {
+    static class Father {
+        public void start() throws IOException {
+            throw new IOException();
+        }
+    }
+
+    static class Son extends Father {
+        @Override
+        public void start() throws SQLException {
+            throw new SQLException();
+        }
+    }
+
+    public static void main(String[] args) {
+        Father obj1 = new Father();
+        Father obj2 = new Son();
+        try {
+            obj1.start();
+            obj2.start();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+上面的示例编译时会报错，原因在于：
+
+因为 Son 类抛出异常的实质是 `SQLException`，而 `IOException` 无法处理它。那么这里的 try catch 就不能处理 Son 中的异常了。多态就不能实现了。
+
+### 异常和线程
+
+如果 Java 程序只有一个线程，那么没有被任何代码处理的异常会导致程序终止。如果 Java 程序是多线程的，那么没有被任何代码处理的异常仅仅会导致异常所在的线程结束。
+
+## 最佳实践
+
+- 对可恢复的情况使用检查性异常 `Exception`；对编程错误使用运行时异常`RuntimeException`。
+
+- 优先使用 Java 标准的异常。
+
+- 抛出与抽象相对应的异常。
+
+- 在细节消息中包含能捕获失败的信息。
+
+- 尽可能减少 try 代码块的大小。
+
+- 尽量缩小异常范围。例如，如果明知尝试捕获的是一个 `ArithmeticException`，就应该 `catch` `ArithmeticException`，而不是 `catch` 范围较大的 `RuntimeException`，甚至是 `Exception`。
+
+- 尽量不要在 `finally` 块抛出异常或者返回值。
+
+- 不要忽略异常，一旦捕获异常，就应该处理，而非丢弃。
+
+- 异常处理效率很低，所以不要用异常进行业务逻辑处理。
+
+- 各类异常必须要有单独的日志记录，将异常分级，分类管理，因为有的时候仅仅想给第三方运维看到逻辑异常，而不是更细节的信息。如何对异常进行分类：
+
+- **逻辑异常** - 这类异常用于描述业务无法按照预期的情况处理下去，属于用户制造的意外。
+
+- **代码错误** - 这类异常用于描述开发的代码错误，例如 NPE，ILLARG，都属于程序员制造的 BUG。
+
+- **专有异常** - 多用于特定业务场景，用于描述指定作业出现意外情况无法预先处理。
+
+扩展阅读：
+
+- [Effective java 中文版 之 第九章 异常](https://book.douban.com/subject/3360807/)
+
+- [优雅的处理你的 Java 异常](https://my.oschina.net/c5ms/blog/1827907)
+
+## 常见问题
+
+### Q1：Checked Exception 和 Unchecked Exception 有什么区别？
+
+- **Checked Exception**：编译器强制要求处理的异常（如 `IOException`、`SQLException`）。要么 try-catch 捕获，要么 throws 声明抛出。
+
+- **Unchecked Exception**：继承 `RuntimeException` 的异常，编译器不强制要求处理。如 `NullPointerException`、`IllegalArgumentException`。
+
+### Q2：什么时候应该用异常，什么时候用返回值？
+
+- **用异常**：当操作失败是真正的“异常”情况（如文件不存在、网络连接断开）。
+
+- **用返回值**：当失败是可预期的正常流程（如用户不存在返回 null/Optional，验证码错误返回 false）。
+
+### Q3：为什么不建议 catch Exception？
+
+因为 `catch (Exception e)` 会捕获所有异常，包括编程错误（如 NPE、数组越界）和逻辑异常。这样会掩盖真正的 bug，使得问题难以定位。应该尽可能精确地捕获特定异常类型。
+
+## 参考资料
+
+- [Java 编程思想](https://book.douban.com/subject/2130190/)
+
+- [Java 核心技术（卷 1）](https://book.douban.com/subject/3146174/)
+
+- [Effective java 中文版 之 第九章 异常](https://book.douban.com/subject/3360807/)
+
+- [优雅的处理你的 Java 异常](https://my.oschina.net/c5ms/blog/1827907)
+
+- https://juejin.im/post/5b6d61e55188251b38129f9a#heading-17
+
+- https://www.cnblogs.com/skywang12345/p/3544168.html
+
+- http://www.importnew.com/26613.html
+</pre><nav><a href="c-java.12.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

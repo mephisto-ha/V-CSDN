@@ -1,0 +1,349 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>构建银行应用第1部分：Web应用中的HTML模板与路由 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>构建银行应用第1部分：Web应用中的HTML模板与路由</h1><p>课号　webdev.17　<a href="../ai/l/web-2d730a.md">原始 Markdown</a>　<a href="../#l-webdev.17">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-webdev.17.html">上一段</a></nav><pre class="text">⚠️ **重要说明**：虽然 HTML 的锚点元素 [`&lt;a href&gt;`](https://developer.mozilla.org/docs/Web/HTML/Element/a) 可以用来创建指向不同 URL 的超链接，但默认行为是浏览器重新加载页面。使用自定义 JavaScript 处理路由时，必须通过点击事件的 preventDefault() 函数来阻止这种行为。
+
+### 任务
+
+让我们创建一个可以用来在应用内导航的新函数：
+
+```js
+function navigate(path) {
+  window.history.pushState({}, path, path);
+  updateRoute();
+}
+```
+
+**理解导航函数的功能：**
+- **更新** 浏览器 URL，使用 `history.pushState`
+- **添加** 新条目到浏览器历史栈，支持前进/后退按钮
+- **触发** `updateRoute()` 函数，显示对应模板
+- **保持** 单页应用体验，无页面刷新
+
+此方法先根据给定路径更新当前 URL，接着更新模板。`window.location.origin` 属性返回 URL 根地址，方便根据路径重新构建完整 URL。
+
+既然有了这个函数，我们可以解决路径不匹配任何定义路由的问题。我们将在 `updateRoute` 函数中添加一个回退逻辑，当找不到匹配时导航至现有路由。
+
+```js
+function updateRoute() {
+  const path = window.location.pathname;
+  const route = routes[path];
+
+  if (!route) {
+    return navigate('/login');
+  }
+
+  const template = document.getElementById(route.templateId);
+  const view = template.content.cloneNode(true);
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  app.appendChild(view);
+}
+```
+
+**关键点回顾：**
+- **检查** 当前路径是否有对应路由
+- **访问无效路由时，重定向** 到登录页
+- **提供** 防止导航失败的回退机制
+- **确保** 即使 URL 错误，用户也能看到有效页面
+
+如果找不到路由，则重定向到 `login` 页面。
+
+接下来创建一个函数，能够在点击链接时获取 URL，并阻止浏览器默认跳转行为：
+
+```js
+function onLinkClick(event) {
+  event.preventDefault();
+  navigate(event.target.href);
+}
+```
+
+**解析这个点击处理函数：**
+- **阻止** 浏览器默认点击链接行为，调用 `preventDefault()`
+- **提取** 所点击链接元素的目标 URL
+- **调用** 自定义导航函数，代替页面重载
+- **保持** 平滑的单页应用体验
+
+```html
+&lt;a href="/dashboard" onclick="onLinkClick(event)"&gt;Login&lt;/a&gt;
+...
+&lt;a href="/login" onclick="onLinkClick(event)"&gt;Logout&lt;/a&gt;
+```
+
+**这个 onclick 绑定实现了什么：**
+- **连接** 每个链接与自定义导航系统
+- **将** 点击事件传递给 `onLinkClick` 函数处理
+- **启用** 无刷新平滑导航
+- **维持** 用户可收藏或分享的正确 URL 结构
+
+[`onclick`](https://developer.mozilla.org/docs/Web/API/GlobalEventHandlers/onclick) 属性绑定了 `click` 事件，这里绑定的是调用 `navigate()` 函数。
+
+试着点击这些链接，现在应该能在应用的不同界面间导航。
+
+✅ `history.pushState` 方法是 HTML5 标准的一部分，已被[所有现代浏览器](https://caniuse.com/?search=pushState)支持。如果你为较老浏览器构建应用，有个替代方案：使用 [hash（#）](https://en.wikipedia.org/wiki/URI_fragment) 作为路径前缀，你可以实现基于常规锚点导航的路由，页面不会重载，因为其本意是创建页内锚点链接。
+
+## 让后退和前进按钮生效
+
+后退和前进按钮是网页浏览的基础，就像 NASA 任务控制人员可以回顾太空任务中的系统状态一样。用户期望这些按钮正常工作，不然就破坏了预期的浏览体验。
+
+我们的单页应用需要额外配置来支持这一点。浏览器维护一个历史记录栈（我们通过 `history.pushState` 持续添加），但在用户通过历史记录导航时，应用需要对应更新显示内容。
+
+```
+sequenceDiagram
+    participant User
+    participant Browser
+    participant App
+    participant Template
+    
+    User-&gt;&gt;Browser: 点击 "登录" 链接
+    Browser-&gt;&gt;App: onclick 事件触发
+    App-&gt;&gt;App: preventDefault() &amp; navigate('/dashboard')
+    App-&gt;&gt;Browser: history.pushState('/dashboard')
+    Browser-&gt;&gt;Browser: URL 更新为 /dashboard
+    App-&gt;&gt;App: 调用 updateRoute()
+    App-&gt;&gt;Template: 查找并克隆仪表盘模板
+    Template-&gt;&gt;App: 返回克隆内容
+    App-&gt;&gt;Browser: 用模板替换应用内容
+    Browser-&gt;&gt;User: 显示仪表盘屏幕
+    
+    Note over User,Template: 用户点击浏览器后退按钮
+    
+    User-&gt;&gt;Browser: 点击后退按钮
+    Browser-&gt;&gt;Browser: 历史记录后退至 /login
+    Browser-&gt;&gt;App: popstate 事件触发
+    App-&gt;&gt;App: 自动调用 updateRoute()
+    App-&gt;&gt;Template: 查找并克隆登录模板
+    Template-&gt;&gt;App: 返回克隆内容
+    App-&gt;&gt;Browser: 用模板替换应用内容
+    Browser-&gt;&gt;User: 显示登录屏幕
+```
+
+**关键交互点：**
+- **用户操作** 通过点击或浏览器按钮触发导航
+- **应用拦截** 链接点击，防止页面刷新
+- **历史 API** 管理 URL 变化和浏览器历史栈
+- **模板** 提供每个页面的内容结构
+- **事件监听** 确保应用对所有导航操作响应
+
+使用 `history.pushState` 创建了新的浏览历史条目。你可以按住浏览器的 后退按钮 来查看，如下图所示：
+
+（图：浏览历史截图）
+
+如果你尝试点击后退几次，你会发现当前 URL 变化了，历史记录也更新了，但显示的模板却没有变化。
+
+这是因为应用并不知道每当历史变化时需要调用 `updateRoute()`。查看 [`history.pushState` 文档](https://developer.mozilla.org/docs/Web/API/History/pushState) 会看到，如果状态发生变化 —— 意味着我们跳转到了不同 URL —— 会触发 [`popstate`](https://developer.mozilla.org/docs/Web/API/Window/popstate_event) 事件。我们将用它来解决这个问题。
+
+### 任务
+
+为了确保当浏览器历史变化时，显示的模板也会更新，我们将在 `app.js` 文件底部添加一个新函数，调用 `updateRoute()`：
+
+```js
+window.onpopstate = () =&gt; updateRoute();
+updateRoute();
+```
+
+**理解历史集成：**
+- **监听** 当用户通过浏览器按钮导航时触发的 `popstate` 事件
+- **使用** 箭头函数简写事件处理器
+- **自动调用** 每次历史状态改变就调用 `updateRoute()`
+- **初始化** 页面首次加载时也调用 `updateRoute()`
+- **保证** 无论用户如何导航，显示正确模板
+
+💡 **专业提示**：这里我们用 [箭头函数](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Functions/Arrow_functions) 简洁声明 `popstate` 事件处理器，但常规函数也同样有效。
+
+这是一个箭头函数复习视频：
+
+🎥 点击上图观看箭头函数视频。
+
+现在尝试使用浏览器的后退和前进按钮，查看这次显示的路由是否正确更新。
+
+### ⚡ 你可以在接下来的 5 分钟内做什么
+
+- [ ] 测试你的银行应用是否支持浏览器前进/后退按钮导航
+
+- [ ] 尝试手动在地址栏输入不同的 URL 测试路由
+
+- [ ] 打开浏览器开发者工具，查看模板如何被克隆到 DOM
+
+- [ ] 尝试添加 console.log 来跟踪路由流程
+
+### 🎯 你可以在接下来的一小时内完成什么
+
+- [ ] 完成课后测验，理解 SPA 架构概念
+
+- [ ] 添加 CSS 样式，让银行应用模板更专业
+
+- [ ] 实现 404 错误页挑战，处理错误路由
+
+- [ ] 创建鸣谢页面挑战，添加额外路由功能
+
+- [ ] 添加加载状态和模板切换过渡动画
+
+### 📅 你的一周 SPA 开发路线
+
+- [ ] 完成包含表单、数据管理和持久化的完整银行应用
+
+- [ ] 添加路由参数和嵌套路由等高级功能
+
+- [ ] 实现导航守卫和基于认证的路由
+
+- [ ] 创建可复用的模板组件和组件库
+
+- [ ] 添加动画与过渡，提升用户体验
+
+- [ ] 部署 SPA 至托管平台并正确配置路由
+
+### 🌟 你一个月的前端架构精通计划
+
+- [ ] 使用 React、Vue 或 Angular 构建复杂 SPA
+
+- [ ] 学习高级状态管理模式与库
+
+- [ ] 精通 SPA 构建工具与开发流程
+
+- [ ] 实现渐进式 Web 应用与离线功能
+
+- [ ] 研究大型 SPA 的性能优化技巧
+
+- [ ] 参与开源 SPA 项目并分享经验
+
+## 🎯 你的单页应用掌握时间线
+
+```
+timeline
+    title SPA开发与现代Web架构学习进程
+    
+    section 基础（20分钟）
+        模板系统: HTML模板元素
+                 : DOM操作
+                 : 内容克隆
+                 : 动态渲染
+        
+    section 路由基础（30分钟）
+        客户端导航: URL管理
+                   : 历史记录API
+                   : 路由映射
+                   : 事件处理
+        
+    section 用户体验（40分钟）
+        导航优化: 浏览器集成
+                 : 返回按钮支持
+                 : 错误处理
+                 : 平滑过渡
+        
+    section 架构模式（50分钟）
+        专业SPA: 组件系统
+                : 状态管理
+                : 性能优化
+                : 错误边界
+        
+    section 高级技术（一周）
+        框架集成: React Router
+                 : Vue Router
+                 : Angular Router
+                 : 状态库
+        
+    section 生产技能（一个月）
+        企业开发: 构建系统
+                  : 测试策略
+                  : 部署流程
+                  : 性能监控
+```
+
+### 🛠️ 你的 SPA 开发工具总结
+
+完成本课后，你已掌握：
+- **模板架构**：可复用的 HTML 组件与动态内容渲染
+- **客户端路由**：无刷新页面的 URL 管理与导航
+- **浏览器集成**：History API 使用及前进/后退支持
+- **事件驱动系统**：导航处理与用户交互管理
+- **DOM 操作**：模板克隆、内容切换与元素管理
+- **错误处理**：无效路由与缺失内容的优雅降级
+- **性能模式**：高效内容加载与渲染策略
+
+**真实应用场景**：你的 SPA 开发技能直接应用于：
+- **现代网络应用**：React、Vue、Angular 等框架开发
+- **渐进式 Web 应用**：支持离线和类应用体验
+- **企业仪表盘**：多视图复杂业务应用
+- **电子商务平台**：产品目录、购物车和结账流程
+- **内容管理**：动态内容创建与编辑接口
+- **移动开发**：使用 Web 技术的混合应用
+
+**获得的职业技能**：你现在可以：
+- **构建** 单页应用，合理实现关注点分离
+
+- **实现** 可随应用复杂度扩展的客户端路由系统
+
+- **调试** 复杂的导航流程，使用浏览器开发者工具
+
+- **优化** 应用性能，通过高效的模板管理
+
+- **设计** 原生且响应迅速的用户体验
+
+**掌握的前端开发概念**：
+
+- **组件架构**：可复用的UI模式和模板系统
+
+- **状态同步**：URL状态管理和浏览器历史记录
+
+- **事件驱动编程**：用户交互处理和导航
+
+- **性能优化**：高效的DOM操作和内容加载
+
+- **用户体验设计**：流畅的过渡和直观的导航
+
+**下一阶段**：你已准备好探索现代前端框架、高级状态管理，或构建复杂的企业级应用！
+
+🌟 **成就解锁**：你已使用现代网页架构模式构建了专业的单页应用基础！
+
+---
+
+## GitHub Copilot Agent 挑战 🚀
+
+使用 Agent 模式完成以下挑战：
+
+**描述：** 通过为无效路由实现错误处理和404页面模板，提升银行应用的用户体验，改善访问不存在页面时的表现。
+
+**提示：** 创建一个id为 "not-found" 的新HTML模板，显示用户友好的404错误页面并附加样式。然后修改JavaScript路由逻辑，当用户导航到无效URL时显示此模板，并添加一个 “回首页” 按钮，导航回登录页。
+
+在这里了解更多关于[agent模式](https://code.visualstudio.com/blogs/2025/02/24/introducing-copilot-agent-mode)的信息。
+
+## 🚀 挑战
+
+添加一个新的模板和路由，作为第三个页面，展示本应用的鸣谢内容。
+
+**挑战目标：**
+
+- **创建** 一个新的HTML模板，包含合适的内容结构
+
+- **添加** 新路由至你的路由配置对象中
+
+- **包含** 指向鸣谢页及从其返回的导航链接
+
+- **测试** 浏览器历史下所有导航的正常工作
+
+## 课后测验
+
+[课后测验](https://ff-quizzes.netlify.app/web/quiz/42)
+
+## 复习与自主学习
+
+路由是web开发中意外复杂的部分之一，尤其随着网页从刷新行为转向单页应用的页面刷新。阅读一些关于[Azure静态网站服务](https://docs.microsoft.com/azure/static-web-apps/routes/?WT.mc_id=academic-77807-sagibbon)如何处理路由的内容。你能解释文档中描述的某些决策为什么是必要的吗？
+
+**额外学习资源：**
+
+- **探索** React Router 和 Vue Router 等流行框架如何实现客户端路由
+
+- **研究** 基于哈希的路由和历史API路由的区别
+
+- **学习** 服务器端渲染（SSR）以及它如何影响路由策略
+
+- **调查** 渐进式网页应用（PWA）如何处理路由和导航
+
+## 作业
+
+[改进路由](https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/7-bank-project/1-template-route/assignment.md)
+</pre><nav><a href="c-webdev.17.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

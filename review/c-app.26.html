@@ -1,0 +1,406 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>线性布局 (Row/Column) · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>线性布局 (Row/Column)</h1><p>课号　app.26　<a href="../ai/l/oh-dec726.md">原始 Markdown</a>　<a href="../#l-app.26">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 1 / 2 段</small><nav><a href="c-app.26-p2.html">下一段</a></nav><pre class="text"># 线性布局 (Row/Column)
+
+- 课号：app.26
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-app.26
+- 来源：OpenHarmony 官方文档 https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/arkts-layout-development-linear.md
+- 许可：CC BY 4.0
+
+---
+
+**站内导读**　怎样分别控制主轴和交叉轴对齐？
+
+## 概述
+
+线性布局（LinearLayout）是开发中最常用的布局，通过线性容器[Row](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-row.md)和[Column](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-column.md)构建。线性布局是其他布局的基础，其子元素在线性方向上（水平方向和垂直方向）依次排列。线性布局的排列方向由所选容器组件决定，Row容器内子元素按照水平方向排列，Column容器内子元素按照垂直方向排列。根据不同的排列方向，开发者可选择使用Row或Column容器创建线性布局。
+
+**说明：**
+
+在复杂界面中使用多组件嵌套时，若布局组件的嵌套层数过深或嵌套的组件数量过多，将会产生额外开销。建议通过移除冗余节点、利用布局边界减少布局计算、合理采用渲染控制语法及布局组件方法来优化性能。最佳实践请参考[布局优化指导](https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-improve-layout-performance)。
+
+**图1** Column容器内子元素排列示意图
+
+（图：arrangement-child-elements-column）
+
+**图2** Row容器内子元素排列示意图
+
+（图：arrangement-child-elements-row）
+
+## 基本概念
+
+-
+布局容器：具有布局能力的容器组件，可以承载其他元素作为其子元素，布局容器会对其子元素进行尺寸计算和布局排列。
+
+-
+布局子元素：布局容器内部的元素。
+
+-
+主轴：线性布局容器在布局方向上的轴线，子元素默认沿主轴排列。Row容器主轴为水平方向，Column容器主轴为垂直方向（图示可参考弹性布局[基本概念](https://mephisto-ha.github.io/V-CSDN/#l-app.27)中的主轴）。
+
+-
+交叉轴：垂直于主轴方向的轴线。Row容器交叉轴为垂直方向，Column容器交叉轴为水平方向（图示可参考弹性布局[基本概念](https://mephisto-ha.github.io/V-CSDN/#l-app.27)中的交叉轴）。
+
+-
+间距：布局子元素的间距。
+
+## 布局子元素在排列方向上的间距
+
+在布局容器内，可以通过[Row](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-row.md)组件的[space](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-row.md#rowoptions18对象说明)属性或[Column](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-column.md)组件的[space](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-column.md#columnoptions18对象说明)属性设置排列方向上子元素的间距，使各子元素在排列方向上有等间距效果。
+
+### Column容器内排列方向上的间距
+
+**图3** Column容器内排列方向的间距图
+
+（图：arrangement-direction-column）
+
+```typescript
+Column({ space: 20 }) {
+  Text('space: 20').fontSize(15).fontColor(Color.Gray).width('90%')
+  Row().width('90%').height(50).backgroundColor(0xF5DEB3)
+  Row().width('90%').height(50).backgroundColor(0xD2B48C)
+  Row().width('90%').height(50).backgroundColor(0xF5DEB3)
+}.width('100%')
+```
+
+（图：arrangement-direction-column-sample）
+
+### Row容器内排列方向上的间距
+
+**图4** Row容器内排列方向的间距图
+
+（图：arrangement-direction-row）
+
+```typescript
+Row({ space: 35 }) {
+  Text('space: 35').fontSize(15).fontColor(Color.Gray)
+  Row().width('10%').height(150).backgroundColor(0xF5DEB3)
+  Row().width('10%').height(150).backgroundColor(0xD2B48C)
+  Row().width('10%').height(150).backgroundColor(0xF5DEB3)
+}.width('90%')
+```
+
+（图：zh-cn_image_0000001562700509）
+
+## 布局子元素在主轴上的排列方式
+
+在布局容器内，可以通过[justifyContent](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-column.md#justifycontent8)属性设置子元素在容器主轴上的排列方式。可以从主轴起始位置开始排布，也可以从主轴结束位置开始排布，或者均匀分割主轴的空间。
+
+### Column容器内子元素在垂直方向上的排列
+
+**图5** Column容器内子元素在垂直方向上的排列图 
+
+（图：vertical-arrangement-child-column）
+
+- justifyContent(FlexAlign.Start，默认值)：元素在垂直方向首端对齐，第一个元素与行首对齐，同时后续的元素与前一个对齐。
+
+```typescript
+Column({}) {
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+}.width('100%').height(300).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.Start)
+```
+
+（图：zh-cn_image_0000001562700501）
+
+- justifyContent(FlexAlign.Center)：元素在垂直方向中心对齐，第一个元素与行首的距离与最后一个元素与行尾距离相同。
+
+```typescript
+Column({}) {
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+}.width('100%').height(300).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.Center)
+```
+
+（图：zh-cn_image_0000001562700517）
+
+- justifyContent(FlexAlign.End)：元素在垂直方向尾部对齐，最后一个元素与行尾对齐，其他元素与后一个对齐。
+
+```typescript
+Column({}) {
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+}.width('100%').height(300).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.End)
+```
+
+（图：zh-cn_image_0000001562940585）
+
+- justifyContent(FlexAlign.SpaceBetween)：垂直方向均匀分配元素，相邻元素之间距离相同。第一个元素与行首对齐，最后一个元素与行尾对齐。
+
+```typescript
+Column({}) {
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+}.width('100%').height(300).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.SpaceBetween)
+```
+
+（图：zh-cn_image_0000001511900532）
+
+- justifyContent(FlexAlign.SpaceAround)：垂直方向均匀分配元素，相邻元素之间距离相同。第一个元素到行首的距离和最后一个元素到行尾的距离是相邻元素之间距离的一半。
+
+```typescript
+Column({}) {
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+}.width('100%').height(300).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.SpaceAround)
+```
+
+（图：zh-cn_image_0000001562700525）
+
+- justifyContent(FlexAlign.SpaceEvenly)：垂直方向均匀分配元素，相邻元素之间的距离、第一个元素与行首的间距、最后一个元素到行尾的间距都完全一样。
+
+```typescript
+Column({}) {
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+}.width('100%').height(300).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.SpaceEvenly)
+```
+
+（图：zh-cn_image_0000001563060785）
+
+### Row容器内子元素在水平方向上的排列
+
+**图6** Row容器内子元素在水平方向上的排列图  
+
+（图：vertical-arrangement-child-row）
+
+- justifyContent(FlexAlign.Start，默认值)：元素在水平方向首端对齐，第一个元素与行首对齐，同时后续的元素与前一个对齐。
+
+```typescript
+Row({}) {
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+}.width('100%').height(200).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.Start)
+```
+
+（图：zh-cn_image_0000001511421356）
+
+- justifyContent(FlexAlign.Center)：元素在水平方向中心对齐，第一个元素与行首的距离与最后一个元素与行尾距离相同。
+
+```typescript
+Row({}) {
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+}.width('100%').height(200).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.Center)
+```
+
+（图：zh-cn_image_0000001511900516）
+
+- justifyContent(FlexAlign.End)：元素在水平方向尾部对齐，最后一个元素与行尾对齐，其他元素与后一个对齐。
+
+```typescript
+Row({}) {
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+}.width('100%').height(200).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.End)
+```
+
+（图：zh-cn_image_0000001562940601）
+
+- justifyContent(FlexAlign.SpaceBetween)：水平方向均匀分配元素，相邻元素之间距离相同。第一个元素与行首对齐，最后一个元素与行尾对齐。
+
+```typescript
+Row({}) {
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+}.width('100%').height(200).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.SpaceBetween)
+```
+
+（图：zh-cn_image_0000001562700521）
+
+- justifyContent(FlexAlign.SpaceAround)：水平方向均匀分配元素，相邻元素之间距离相同。第一个元素到行首的距离和最后一个元素到行尾的距离是相邻元素之间距离的一半。
+
+```typescript
+Row({}) {
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+}.width('100%').height(200).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.SpaceAround)
+```
+
+（图：zh-cn_image_0000001562820893）
+
+- justifyContent(FlexAlign.SpaceEvenly)：水平方向均匀分配元素，相邻元素之间的距离、第一个元素与行首的间距、最后一个元素到行尾的间距都完全一样。
+
+```typescript
+Row({}) {
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+}.width('100%').height(200).backgroundColor('rgb(242,242,242)').justifyContent(FlexAlign.SpaceEvenly)
+```
+
+（图：zh-cn_image_0000001511421352）
+
+## 布局子元素在交叉轴上的对齐方式
+
+在布局容器内，可以通过[alignItems](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-column.md#alignitems)属性设置子元素在交叉轴（排列方向的垂直方向）上的对齐方式，且在各类尺寸屏幕中表现一致。其中，交叉轴为垂直方向时，取值为[VerticalAlign](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-appendix-enums.md#verticalalign)类型，水平方向取值为[HorizontalAlign](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-appendix-enums.md#horizontalalign)类型。
+
+[alignSelf](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-universal-attributes-flex-layout.md#alignself)属性用于控制单个子元素在容器交叉轴上的对齐方式，其优先级高于alignItems属性，如果设置了alignSelf属性，则在单个子元素上会覆盖alignItems属性。
+
+### Column容器内子元素在水平方向上的排列
+
+**图7** Column容器内子元素在水平方向上的排列图  
+
+（图：horizontal-arrangement-child-column）
+
+- HorizontalAlign.Start：子元素在水平方向左对齐。
+
+```typescript
+Column({}) {
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+}.width('100%').alignItems(HorizontalAlign.Start).backgroundColor('rgb(242,242,242)')
+```
+
+（图：zh-cn_image_0000001511580964）
+
+- HorizontalAlign.Center（默认值）：子元素在水平方向居中对齐。
+
+```typescript
+Column({}) {
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+}.width('100%').alignItems(HorizontalAlign.Center).backgroundColor('rgb(242,242,242)')
+```
+
+（图：zh-cn_image_0000001562820897）
+
+- HorizontalAlign.End：子元素在水平方向右对齐。
+
+```typescript
+Column({}) {
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('80%').height(50).backgroundColor(0xF5DEB3)
+}.width('100%').alignItems(HorizontalAlign.End).backgroundColor('rgb(242,242,242)')
+```
+
+（图：zh-cn_image_0000001511421348）
+
+### Row容器内子元素在垂直方向上的排列
+
+**图8** Row容器内子元素在垂直方向上的排列图  
+
+（图：horizontal-arrangement-child-row）
+
+- VerticalAlign.Top：子元素在垂直方向顶部对齐。
+
+```typescript
+Row({}) {
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+}.width('100%').height(200).alignItems(VerticalAlign.Top).backgroundColor('rgb(242,242,242)')
+```
+
+（图：zh-cn_image_0000001563060765）
+
+- VerticalAlign.Center（默认值）：子元素在垂直方向居中对齐。
+
+```typescript
+Row({}) {
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xD2B48C)
+
+  Column() {
+</pre><nav><a href="c-app.26-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

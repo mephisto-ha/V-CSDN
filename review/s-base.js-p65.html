@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 65 / 75 段　起始行 L11592</small><nav><a href="s-base.js-p64.html">上一段</a><a href="s-base.js-p66.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">    var Ho = [...new Set(j.minds.map((n) =&gt; n.group))];
+    function Vi({ id: n }) {
+      let t = j.minds.find((i) =&gt; i.id === n) ?? j.minds[0], { go: s } = Se();
+      return e.createElement("div", { className: "full" }, e.createElement("header", { className: "card phead" }, e.createElement("h1", null, "思维导图"), e.createElement("p", null, "按技术栈查看知识点与开发顺序。技术方案见", e.createElement(D, { to: "/atlas" }, "工程选型图"), "，模块关系见", e.createElement(D, { to: "/x" }, "范例工程"), "。")), e.createElement("div", { className: "desk" }, e.createElement("div", { className: "desk-list" }, e.createElement("label", { className: "desk-pick" }, "选择技术栈", e.createElement("select", { value: t.id, onChange: (i) =&gt; s("/mind/" + i.target.value) }, Ho.map((i) =&gt; e.createElement("optgroup", { key: i, label: i }, j.minds.filter((o) =&gt; o.group === i).map((o) =&gt; e.createElement("option", { key: o.id, value: o.id }, o.title)))))), e.createElement("div", { className: "desk-nav" }, Ho.map((i) =&gt; e.createElement("div", { key: i }, e.createElement("h2", null, i), e.createElement("ul", null, j.minds.filter((o) =&gt; o.group === i).map((o) =&gt; e.createElement("li", { key: o.id }, e.createElement("button", { "aria-current": o.id === t.id ? "page" : void 0, onClick: () =&gt; s("/mind/" + o.id) }, o.title)))))))), e.createElement(q4, { key: t.id, m: t })));
+    }
+    function q4({ m: n }) {
+      let [t, s] = (0, Tn.useState)("r"), [i, o] = (0, Tn.useState)(""), [r, l] = (0, Tn.useState)({}), [a, h] = (0, Tn.useState)("map"), d = p0(n.root, t) ?? n.root, u = (c) =&gt; {
+        s(c), o(p0(n.root, c)?.t ?? "");
+      };
+      return e.createElement(e.Fragment, null, e.createElement("section", { className: "desk-main", "aria-label": n.title }, e.createElement("div", { className: "desk-bar" }, e.createElement("p", null, e.createElement("b", null, n.title), e.createElement("span", null, n.one)), e.createElement("div", { className: "seg", role: "group", "aria-label": "显示方式" }, e.createElement("button", { "aria-pressed": a === "map", onClick: () =&gt; h("map") }, "导图"), e.createElement("button", { "aria-pressed": a === "list", onClick: () =&gt; h("list") }, "大纲"))), a === "map" ? e.createElement(ei, { root: n.root, sel: t, setSel: u, fold: r, setFold: l }) : e.createElement("div", { className: "outline" }, e.createElement(D1, { n: n.root, sel: t, setSel: u }))), e.createElement("aside", { className: "desk-side", "aria-label": "节点说明" }, e.createElement("p", { className: "mind-n" }, e.createElement("b", null, d.text)), d.note &amp;&amp; e.createElement("p", { className: "mind-d" }, d.note, "。"), d.children.length &gt; 0 &amp;&amp; e.createElement("ul", { className: "mind-c" }, d.children.map((c) =&gt; e.createElement("li", { key: c.id }, e.createElement("button", { onClick: () =&gt; u(c.id) }, e.createElement("b", null, c.text), c.note &amp;&amp; e.createElement("span", null, c.note))))), i &amp;&amp; e.createElement(Gt, { id: i, onTerm: o }), !i &amp;&amp; !d.note &amp;&amp; !d.children.length &amp;&amp; e.createElement("p", { className: "hint" }, "这一项在下面的教程里有详细讲解。"), e.createElement("h2", { className: "mind-h" }, "学这个技术栈看这些"), e.createElement("ul", { className: "term-a" }, n.links.map((c) =&gt; e.createElement("li", { key: c }, e.createElement(D, { to: Ve(ze.get(c)) }, ze.get(c).title))))));
+    }
+    g();
+    var G1 = ie(le());
+    g();
+    function qo(n) {
+      let t = (s) =&gt; s.test(n);
+      return [{ n: "目标", ok: n.trim().length &gt; 7 &amp;&amp; t(/(帮我|请|实现|写|做|分析|修|整理|生成|检查|审查|翻译|设计|解释|列出|比较|改)/), why: "模型不知道要交付什么，就会给一篇泛泛的介绍", add: "目标：交付______，用来______" }, { n: "背景", ok: t(/(背景|现在|目前|因为|正在|用户是|我是|面向|给.{1,12}(看|用|讲)|场景|读者)/), why: "缺少读者和场景，只能按最普通的情况写", add: "背景：给______用，目前______" }, { n: "范围和不做", ok: t(/(不要|不能|不用|只(要|改|处理|报|写|看)|仅|除了|无需|禁止|不许|范围)/), why: "没写不做什么，它会顺手多做，改动就难审查", add: "只改______，不要动______" }, { n: "验收标准", ok: t(/(\d+\s*(字|条|个|段|行|秒|步|%|项|次|句|分钟)|通过|测试|标准|必须|满足|等于|不超过|至少)/), why: "“写好一点”没法判断做到没有", add: "做到这些算完成：1.______ 2.______（写成能检查的）" }, { n: "输出格式", ok: t(/(格式|表格|JSON|json|列表|markdown|Markdown|分点|按.{1,8}(排|输出)|每(条|段|行)|先.{1,20}再)/), why: "没有形状，每次结果长得都不一样", add: "输出格式：先______，再______" }, { n: "例子", ok: t(/(例如|比如|示例|例子|像这样|→|=&gt;|输入[:：]|样例)/), why: "一个好例子胜过三句形容", add: "例子：输入______ → 输出______；边界情况：______" }, { n: "不确定时怎么办", ok: t(/(不确定|不知道|没有.{0,6}(就|则|时)|缺少|先问|问我|找不到|停下|拿不准|说明原因)/), why: "不说明，它会自己编一个补上", add: "信息不够时先问我，最多三个问题；资料里没有的，写“没有找到”" }, { n: "怎样证明做对了", ok: t(/(运行|测试|依据|来源|引用|证据|核对|验证|命令|出处|自查|检查)/), why: "只听它说“完成了”不可靠", add: "完成后给出验证方法：运行______，应看到______" }];
+    }
+    var Uo = (n) =&gt; [...new Set(n.match(/世界顶级|资深专家|完美|高质量|尽可能好|认真|仔细|好一点|专业一点|高级感|大气|优化一下|随便|你懂的|等等/g) ?? [])];
+    var Wo = [{ k: "goal", n: "要做什么", ph: "一个记录猫咪体重的网页", miss: "还没说要做什么", need: true }, { k: "who", n: "给谁用，在什么场景", ph: "我和家人，用手机在宠物医院门口记", miss: "没写给谁用", need: true }, { k: "must", n: "必须能做到", ph: "一行写一条", miss: "没写必须有的功能", need: true, area: true }, { k: "done", n: "验收标准", ph: `刷新后数据还在
+体重输入负数会被拦下`, miss: "没有验收标准，做完说不清对不对", need: true, area: true }, { k: "not", n: "明确不做", ph: `不做登录
+不做多人共享`, miss: "没写不做什么，AI 容易多做", need: true, area: true }, { k: "stack", n: "技术与环境（选填）", ph: "不懂可以留空", miss: "", need: false }], U4 = (n) =&gt; (n ?? "").split(`
+`).map((t) =&gt; t.trim()).filter(Boolean);
+    function W4(n) {
+      let t = [`我要做：${n.goal?.trim() || "______"}`, `使用者和场景：${n.who?.trim() || "______"}`], s = (i, o) =&gt; {
+        let r = U4(o);
+        t.push("", i, ...r.length ? r.map((l, a) =&gt; `${a + 1}. ${l}`) : ["1. ______"]);
+      };
+      return s("必须能做到", n.must), s("验收标准，每条都要能当场验证", n.done), s("明确不做", n.not), t.push("", n.stack?.trim() ? `技术与环境：${n.stack.trim()}` : "技术方案：请给出两种真正不同的方案，比较难度、维护和费用，等我选定。"), t.push("", "工作方式", "1. 先复述你的理解，列出不确定的地方和打算采用的假设，等我确认。", "2. 每次只做一个能单独验证的小步，做完给出运行结果作为证据。", "3. 不许为了通过检查而修改检查本身。", "4. 遇到需要我决定的事就停下来问。"), t.join(`
+`);
+    }
+    function Gi() {
+      let [n, t] = Z("prompt", {}), s = ae(), i = Wo.filter((a) =&gt; a.need &amp;&amp; !n[a.k]?.trim()), o = W4(n), r = Object.values(n).some((a) =&gt; a?.trim()), l = ["好看", "高级", "简单", "快一点", "智能", "大气"].filter((a) =&gt; Object.values(n).join("").includes(a));
+      return e.createElement("div", { className: "narrow" }, e.createElement(Oe, { title: "需求说明生成器", lead: "左边填，右边自动生成可以直接发给 AI 的任务说明。内容只保存在这台设备上。" }), e.createElement(K4, null), e.createElement("div", { className: "maker" }, e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "填写"), Wo.map((a) =&gt; e.createElement("label", { className: "field", key: a.k }, a.n, "area" in a ? e.createElement("textarea", { rows: 3, value: n[a.k] ?? "", placeholder: a.ph, onChange: (h) =&gt; t((d) =&gt; ({ ...d, [a.k]: h.target.value })) }) : e.createElement("input", { value: n[a.k] ?? "", placeholder: a.ph, onChange: (h) =&gt; t((d) =&gt; ({ ...d, [a.k]: h.target.value })) })))), e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "生成结果"), e.createElement("pre", { className: "out", tabIndex: 0 }, o), e.createElement("div", { className: "acts" }, e.createElement(oe, { className: "btn main", text: o })), r &amp;&amp; e.createElement("ul", { className: "lint", "aria-live": "polite" }, i.map((a) =&gt; e.createElement("li", { key: a.k }, a.miss)), l.map((a) =&gt; e.createElement("li", { key: a }, "“", a, "”没法验收，换成能看见或能测量的说法")), !i.length &amp;&amp; !l.length &amp;&amp; e.createElement("li", { className: "fine" }, "可以发出去了")), s.full &amp;&amp; e.createElement(X4, { text: o, ready: !i.length }), e.createElement("p", { className: "hint" }, "写法说明见", e.createElement(D, { to: "/a/write-spec" }, "《需求说明怎么写》"), "，其他场景见", e.createElement(D, { to: "/a/prompt-recipes" }, "《常用提示词十条》"), "。"))));
+    }
+    function X4({ text: n, ready: t }) {
+      let s = ae(), [i, o] = (0, G1.useState)(""), [r, l] = (0, G1.useState)(""), [a, h] = (0, G1.useState)(null);
+      return e.createElement("div", { className: "compose" }, e.createElement("button", { className: "btn", disabled: !t || i === "run", onClick: async () =&gt; {
+        o("run"), l("");
+        try {
+          h(await s.compose(n)), o("");
+        } catch (d) {
+          o("err"), l(d.message);
+        }
+      } }, i === "run" ? "正在起草、审查、修订……" : "让模型出方案"), i === "err" &amp;&amp; e.createElement("p", { className: "err", role: "alert" }, r), a &amp;&amp; e.createElement("div", null, e.createElement("h3", null, "修订后的方案"), e.createElement("pre", { className: "out" }, a.final), e.createElement("details", null, e.createElement("summary", null, "初稿"), e.createElement("pre", { className: "out" }, a.draft)), e.createElement("details", null, e.createElement("summary", null, "审查意见"), e.createElement("pre", { className: "out" }, a.review))));
+    }
+    function K4() {
+      let [n, t] = Z("pcheck", ""), s = qo(n), i = s.filter((r) =&gt; !r.ok), o = Uo(n);
+      return e.createElement("section", { className: "card pad pck" }, e.createElement("h2", null, "提示词体检"), e.createElement("p", null, "把你平时写的提示词贴进来，看缺了哪几样。方法见", e.createElement(D, { to: "/a/prompt-patterns", className: "lk" }, "二十种提示词写法"), "。"), e.createElement("textarea", { "aria-label": "你的提示词", rows: 5, value: n, placeholder: "例如：帮我写一个登录页面，好看一点", onChange: (r) =&gt; t(r.target.value) }), n.trim() ? e.createElement(e.Fragment, null, e.createElement("p", { className: "say" + (i.length &gt; 3 ? " bad" : "") }, "写到了 ", s.length - i.length, " / ", s.length, " 项。", i.length === 0 ? "该有的都有了。接下来拿 20 个真实例子试，比继续改措辞有用。" : i.length &gt; 3 ? "太简单了，模型只能猜。先补下面前两项。" : "不错，再补一两处。", o.length &gt; 0 &amp;&amp; `“${o.join("、")}”基本不起作用，可以删掉。`), e.createElement("ul", { className: "pck-l" }, s.map((r) =&gt; e.createElement("li", { key: r.n, className: r.ok ? "ok" : "no" }, e.createElement("b", null, r.ok ? "有" : "缺", "　", r.n), !r.ok &amp;&amp; e.createElement("span", null, r.why, "。")))), i.length &gt; 0 &amp;&amp; e.createElement(oe, { className: "btn main", text: n.trim() + `
+
+` + i.map((r) =&gt; r.add).join(`
+`) }, "复制补全后的骨架"), e.createElement("p", { className: "hint" }, "只检查有没有写到，不判断写得好不好。简单的小事不需要八项全有。")) : e.createElement("p", { className: "hint" }, "贴入后立刻出结果，内容只留在你的浏览器里。"));
+    }
+    g();
+    var Ln = ie(le());
+    var Y4 = (n) =&gt; n &gt;= 1e4 ? (n / 1e4).toFixed(1).replace(/\.0$/, "") + " 万" : n.toLocaleString("en-US"), J4 = j.resources.reduce((n, t) =&gt; n + t.items.length, 0);
+    function Hi() {
+      let [n, t] = (0, Ln.useState)(""), [s, i] = (0, Ln.useState)(""), o = (0, Ln.useMemo)(() =&gt; j.resources.filter((r) =&gt; !n || r.id === n).map((r) =&gt; ({ ...r, items: r.items.filter((l) =&gt; (l.name + l.d + (l.repo ?? "")).toLowerCase().includes(s.trim().toLowerCase())) })).filter((r) =&gt; r.items.length), [n, s]);
+</pre><nav><a href="s-base.js-p64.html">上一段</a><a href="s-base.js-p66.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>数据预处理 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>数据预处理</h1><p>课号　mathai.3　<a href="../ai/l/d2l-a004bb.md">原始 Markdown</a>　<a href="../#l-mathai.3">交互版课程</a></p><p>来源与许可　Apache-2.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 数据预处理
+
+- 课号：mathai.3
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-mathai.3
+- 来源：动手学深度学习 https://github.com/d2l-ai/d2l-zh/blob/master/chapter_preliminaries/pandas.md
+- 许可：Apache-2.0
+
+---
+
+**站内导读**　缺失值与类别字段怎样转换成张量？
+
+为了能用深度学习来解决现实世界的问题，我们经常从预处理原始数据开始，
+而不是从那些准备好的张量格式数据开始。
+在Python中常用的数据分析工具中，我们通常使用`pandas`软件包。
+像庞大的Python生态系统中的许多其他扩展包一样，`pandas`可以与张量兼容。
+本节我们将简要介绍使用`pandas`预处理原始数据，并将原始数据转换为张量格式的步骤。
+后面的章节将介绍更多的数据预处理技术。
+
+## 读取数据集
+
+举一个例子，我们首先**创建一个人工数据集，并存储在CSV（逗号分隔值）文件**
+`../data/house_tiny.csv`中。
+以其他格式存储的数据也可以通过类似的方式进行处理。
+下面我们将数据集按行写入CSV文件中。
+
+```python
+import os
+
+os.makedirs(os.path.join('..', 'data'), exist_ok=True)
+data_file = os.path.join('..', 'data', 'house_tiny.csv')
+with open(data_file, 'w') as f:
+    f.write('NumRooms,Alley,Price\n')  # 列名
+    f.write('NA,Pave,127500\n')  # 每行表示一个数据样本
+    f.write('2,NA,106000\n')
+    f.write('4,NA,178100\n')
+    f.write('NA,NA,140000\n')
+```
+
+要**从创建的CSV文件中加载原始数据集**，我们导入`pandas`包并调用`read_csv`函数。该数据集有四行三列。其中每行描述了房间数量（“NumRooms”）、巷子类型（“Alley”）和房屋价格（“Price”）。
+
+```python
+# 如果没有安装pandas，只需取消对以下行的注释来安装pandas
+# !pip install pandas
+import pandas as pd
+
+data = pd.read_csv(data_file)
+print(data)
+```
+
+## 处理缺失值
+
+注意，“NaN”项代表缺失值。
+**为了处理缺失的数据，典型的方法包括插值法和删除法，**
+其中插值法用一个替代值弥补缺失值，而删除法则直接忽略缺失值。
+在**这里，我们将考虑插值法**。
+
+通过位置索引`iloc`，我们将`data`分成`inputs`和`outputs`，
+其中前者为`data`的前两列，而后者为`data`的最后一列。
+对于`inputs`中缺少的数值，我们用同一列的均值替换“NaN”项。
+
+```python
+inputs, outputs = data.iloc[:, 0:2], data.iloc[:, 2]
+inputs = inputs.fillna(inputs.mean())
+print(inputs)
+```
+
+**对于`inputs`中的类别值或离散值，我们将“NaN”视为一个类别。**
+由于“巷子类型”（“Alley”）列只接受两种类型的类别值“Pave”和“NaN”，
+`pandas`可以自动将此列转换为两列“Alley_Pave”和“Alley_nan”。
+巷子类型为“Pave”的行会将“Alley_Pave”的值设置为1，“Alley_nan”的值设置为0。
+缺少巷子类型的行会将“Alley_Pave”和“Alley_nan”分别设置为0和1。
+
+```python
+inputs = pd.get_dummies(inputs, dummy_na=True)
+print(inputs)
+```
+
+## 转换为张量格式
+
+**现在`inputs`和`outputs`中的所有条目都是数值类型，它们可以转换为张量格式。**
+当数据采用张量格式后，可以通过在相关章节中引入的那些张量函数来进一步操作。
+
+```python
+import torch
+
+X = torch.tensor(inputs.to_numpy(dtype=float))
+y = torch.tensor(outputs.to_numpy(dtype=float))
+X, y
+```
+
+## 小结
+
+- `pandas`软件包是Python中常用的数据分析工具中，`pandas`可以与张量兼容。
+
+- 用`pandas`处理缺失的数据时，我们可根据情况选择用插值法和删除法。
+
+## 练习
+
+创建包含更多行和列的原始数据集。
+
+1. 删除缺失值最多的列。
+
+2. 将预处理后的数据集转换为张量格式。
+
+[Discussions](https://discuss.d2l.ai/t/1750)
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

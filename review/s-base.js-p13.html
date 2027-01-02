@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 13 / 75 段　起始行 L2630</small><nav><a href="s-base.js-p12.html">上一段</a><a href="s-base.js-p14.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          d="M15.05 23.995V5.033m0 0c0-.107-1.069-4.962-2.662-4.96L2.803.09C1.193.09.05 4.926.05 5.033v18.962c0 .107.086.192.192.192h14.616a.192.192 0 00.192-.192M7.615.948h.004c1.08 0 1.956.847 1.956 1.892s-.876 1.892-1.956 1.892-1.956-.847-1.956-1.892c0-1.044.873-1.89 1.952-1.892zM4.967 8.66H5.9a.21.21 0 01.211.21v.935a.21.21 0 01-.21.21h-.934a.21.21 0 01-.212-.21V8.87a.21.21 0 01.212-.211zm2.168 0h.934a.21.21 0 01.21.21v.935a.21.21 0 01-.21.21h-.934a.21.21 0 01-.21-.21V8.87a.21.21 0 01.21-.211zm2.152 0h.935a.21.21 0 01.21.21v.935a.21.21 0 01-.21.21h-.935a.21.21 0 01-.21-.21V8.87a.21.21 0 01.21-.211zm5.757 0v1.356m0 0h-3.217a.553.553 0 01-.554-.554v-.249a.55.55 0 01.554-.553h3.217M.05 8.66h3.282c.307 0 .554.247.554.553v.25a.552.552 0 01-.554.553H.05m0 1.054h3.282c.307 0 .554.247.554.554v.249a.552.552 0 01-.554.554H.05m4.917-1.357H5.9a.21.21 0 01.211.211v.934a.21.21 0 01-.21.211h-.934a.21.21 0 01-.212-.21v-.935a.21.21 0 01.212-.21zm2.168 0h.934a.21.21 0 01.211.211v.934a.21.21 0 01-.211.211h-.934a.21.21 0 01-.21-.21v-.935a.21.21 0 01.21-.21zm2.153 0h.934a.21.21 0 01.21.211v.934a.21.21 0 01-.21.211h-.934a.21.21 0 01-.211-.21v-.935a.21.21 0 01.21-.21zm2.539 0h3.217v1.356h-3.217a.552.552 0 01-.554-.553v-.25c0-.306.247-.553.554-.553zM.05 13.547h3.282c.307 0 .553.247.553.554v.249a.552.552 0 01-.553.553H.05m4.916-1.356H5.9a.21.21 0 01.211.211v.934a.21.21 0 01-.21.211h-.935a.21.21 0 01-.21-.21v-.935a.21.21 0 01.21-.21zm2.169 0h.933a.21.21 0 01.212.211v.934a.21.21 0 01-.212.211h-.933a.21.21 0 01-.211-.21v-.935a.21.21 0 01.21-.21zm2.152 0h.934a.21.21 0 01.211.211v.934a.21.21 0 01-.21.211h-.935a.21.21 0 01-.21-.21v-.935a.21.21 0 01.21-.21zm5.757 1.356h-3.217a.552.552 0 01-.554-.553v-.25c0-.306.247-.553.554-.553h3.217m0 3.791h-3.218a.553.553 0 01-.553-.554v-.249c0-.306.247-.553.553-.553h3.218m-14.994 0h3.282c.307 0 .553.247.553.553v.25a.552.552 0 01-.553.553H.05m4.916-1.356H5.9a.21.21 0 01.211.211v.934a.21.21 0 01-.21.21h-.935a.21.21 0 01-.21-.21v-.934a.21.21 0 01.21-.21zm2.169 0h.934a.21.21 0 01.21.211v.934a.21.21 0 01-.21.21h-.934a.21.21 0 01-.211-.21v-.934a.21.21 0 01.211-.21zm2.152 0h.934a.21.21 0 01.211.211v.934a.21.21 0 01-.21.21h-.935a.21.21 0 01-.21-.21v-.934a.21.21 0 01.21-.21zM.05 18.362h3.282c.307 0 .553.247.553.554v.25a.552.552 0 01-.553.552H.05m4.916-1.355H5.9a.21.21 0 01.211.21v.934a.21.21 0 01-.21.211h-.935a.21.21 0 01-.21-.21v-.934a.21.21 0 01.21-.211zm2.169 0h.933a.21.21 0 01.212.21v.934a.21.21 0 01-.212.211h-.933a.21.21 0 01-.211-.21v-.934a.21.21 0 01.21-.211zm2.152 0h.934a.21.21 0 01.211.21v.934a.21.21 0 01-.21.211h-.935a.21.21 0 01-.21-.21v-.934a.21.21 0 01.21-.211zm5.757 1.355h-3.218a.552.552 0 01-.553-.553v-.25c0-.306.247-.552.553-.552h3.218M10.49 5.056V7.31a.192.192 0 01-.193.193h-.85a.192.192 0 01-.193-.193V5.056H8.23v2.286a.192.192 0 01-.192.192h-.851a.192.192 0 01-.193-.192V5.056H5.94v2.286a.192.192 0 01-.193.192h-.85a.192.192 0 01-.193-.192V5.056C.033 5.025.05 5.033.05 5.033m15 0l-4.56.023v0"
+          fill="#f2f2f2"
+          stroke="#000"
+          stroke-linecap="round"
+          stroke-width=".1"
+        /&gt;
+        &lt;text
+          x="3.7415893"
+          y="22.863354"
+          fill="#000000"
+          font-family="sans-serif"
+          font-size="2.2px"
+          stroke-width=".05"
+          style="line-height:1.25"
+        &gt;
+          DHT22
+        &lt;/text&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      Z1 = S3([I("wokwi-dht22")], Z1);
+    });
+    var Vl, Zn, Gl = F(() =&gt; {
+      g();
+      R();
+      ee();
+      Vl = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, Zn = class extends T {
+        constructor() {
+          super(...arguments), this.values = [0, 0, 0, 0, 0, 0, 0, 0], this.pinInfo = [{ name: "1a", number: 1, y: 51.3, x: 8.1, signals: [] }, { name: "2a", number: 2, y: 51.3, x: 17.7, signals: [] }, { name: "3a", number: 3, y: 51.3, x: 27.3, signals: [] }, { name: "4a", number: 4, y: 51.3, x: 36.9, signals: [] }, { name: "5a", number: 5, y: 51.3, x: 46.5, signals: [] }, { name: "6a", number: 6, y: 51.3, x: 56.1, signals: [] }, { name: "7a", number: 7, y: 51.3, x: 65.7, signals: [] }, { name: "8a", number: 8, y: 51.3, x: 75.3, signals: [] }, { name: "8b", number: 9, y: 3, x: 75.3, signals: [] }, { name: "7b", number: 10, y: 3, x: 65.7, signals: [] }, { name: "6b", number: 11, y: 3, x: 56.1, signals: [] }, { name: "5b", number: 12, y: 3, x: 46.5, signals: [] }, { name: "4b", number: 13, y: 3, x: 36.9, signals: [] }, { name: "3b", number: 14, y: 3, x: 27.3, signals: [] }, { name: "2b", number: 15, y: 3, x: 17.7, signals: [] }, { name: "1b", number: 16, y: 3, x: 8.1, signals: [] }];
+        }
+        toggleSwitch(t) {
+          this.values[t] = this.values[t] ? 0 : 1, this.dispatchEvent(new InputEvent("switch-change", { detail: t })), this.requestUpdate();
+        }
+        onKeyDown(t) {
+          t.stopPropagation();
+          let i = ["1", "2", "3", "4", "5", "6", "7", "8"].indexOf(t.key);
+          i !== -1 &amp;&amp; this.toggleSwitch(i);
+        }
+        drawSwitch(t, s) {
+          return q` 
+        &lt;rect
+        @click=${() =&gt; this.toggleSwitch(t)}
+        x="${s + 4.693}"
+        y="21.2"
+        width="5.8168"
+        height="13"
+      /&gt;
+      &lt;use
+        @click=${() =&gt; this.toggleSwitch(t)}
+        xlink:href="#switch"
+        x="${s}"
+        y=${this.values[t] ? -7.2 : 0}
+      /&gt;`;
+        }
+        preventTextSelection(t) {
+          t.detail &gt; 1 &amp;&amp; t.preventDefault();
+        }
+        render() {
+          return O`
+      &lt;svg
+        tabindex="0"
+        @keydown=${this.onKeyDown}
+        @mousedown=${this.preventTextSelection}
+        width="82.87"
+        height="55.355"
+        version="1.1"
+        viewBox="0 0 82.87 55.355"
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+      &gt;
+        &lt;defs&gt;
+          &lt;path
+            id="switch"
+            transform="translate(-66.856 -41.367)"
+            fill="#fffef4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width=".77094"
+            d="m72.096 69.764s1.3376 0.38247 2.1066 0.39196c0.76893 0.0095 2.44-0.39196 2.44-0.39196 0.39596-0.06361 0.72389 0.32286 0.72389 0.72389v4.3678c0 0.40104-0.52337 0.72389-0.72389 0.72389s-1.6592-0.41225-2.4288-0.40316c-0.76958 0.0091-2.1177 0.40316-2.1177 0.40316-0.39396 0.075-0.72389-0.32286-0.72389-0.72389v-4.3678c0-0.40104 0.32286-0.72389 0.72389-0.72389z"
+          /&gt;
+        &lt;/defs&gt;
+
+        &lt;!-- Pins --&gt;
+        &lt;g
+          transform="translate(-66.856 -41.367)"
+          fill="#454837"
+          fill-opacity=".49194"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width=".76744"
+        &gt;
+          &lt;rect x="73" y="87" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="82.6" y="87" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="92.2" y="87" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="101.8" y="87" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="111.4" y="87" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="121" y="87" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="130.6" y="87" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="140.2" y="87" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+
+          &lt;rect x="73" y="44.4" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="82.6" y="44.4" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="92.2" y="44.4" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="101.8" y="44.4" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="111.4" y="44.4" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="121" y="44.4" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="130.6" y="44.4" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+          &lt;rect x="140.2" y="44.4" width="2" height="6.5" rx=".7" ry=".7" /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Board --&gt;
+        &lt;rect x="0" y="8.5" width="90.5" height="38.0831" fill="#d72c2c" /&gt;
+
+        &lt;!-- Text --&gt;
+        &lt;text fill="#fffef4" font-family="sans-serif" font-size="7.66px" style="line-height:1.25"&gt;
+          &lt;tspan x="6.340" y="18.03"&gt;ON&lt;/tspan&gt;
+          &lt;tspan x="4.35" y="43.28"&gt;1&lt;/tspan&gt;
+          &lt;tspan x="14.485" y="43.28"&gt;2&lt;/tspan&gt;
+          &lt;tspan x="23.956" y="43.28"&gt;3&lt;/tspan&gt;
+          &lt;tspan x="33.57" y="43.28"&gt;4&lt;/tspan&gt;
+          &lt;tspan x="43.05" y="43.28"&gt;5&lt;/tspan&gt;
+          &lt;tspan x="52.36" y="43.28"&gt;6&lt;/tspan&gt;
+          &lt;tspan x="62.45" y="43.28"&gt;7&lt;/tspan&gt;
+          &lt;tspan x="71.92" y="43.28"&gt;8&lt;/tspan&gt;
+        &lt;/text&gt;
+
+        &lt;!-- Switches --&gt;
+        &lt;g fill="#917c6f" stroke-width=".77094"&gt;
+          ${this.drawSwitch(0, 0)}&lt;!-- --&gt;
+          ${this.drawSwitch(1, 9.6)}&lt;!-- --&gt;
+          ${this.drawSwitch(2, 19.4)}&lt;!-- --&gt;
+          ${this.drawSwitch(3, 29.1)}&lt;!-- --&gt;
+          ${this.drawSwitch(4, 38.5)}&lt;!-- --&gt;
+          ${this.drawSwitch(5, 48.1)}&lt;!-- --&gt;
+          ${this.drawSwitch(6, 57.7)}&lt;!-- --&gt;
+          ${this.drawSwitch(7, 67.3)}&lt;!-- --&gt;
+        &lt;/g&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      Vl([N({ type: Array })], Zn.prototype, "values", void 0);
+      Zn = Vl([I("wokwi-dip-switch-8")], Zn);
+    });
+    var E3, Q1, Hl = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      E3 = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, Q1 = class extends T {
+        constructor() {
+          super(...arguments), this.pinInfo = [{ name: "GND", y: 15, x: 9.5, number: 1, signals: [ge()] }, { name: "5V", y: 25, x: 9.5, number: 2, signals: [xe(5)] }, { name: "SDA", y: 34.5, x: 9.5, number: 3, signals: [ve("SDA")] }, { name: "SCL", y: 44, x: 9.5, number: 4, signals: [ve("SCL")] }, { name: "SQW", y: 54, x: 9.5, number: 5, signals: [] }];
+        }
+        render() {
+          return O`
+      &lt;svg
+        width="25.8mm"
+        height="22.212mm"
+        version="1.1"
+        viewBox="0 0 25.8 22.212"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;path
+</pre><nav><a href="s-base.js-p12.html">上一段</a><a href="s-base.js-p14.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

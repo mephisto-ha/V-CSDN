@@ -1,0 +1,299 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>创建 widget · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>创建 widget</h1><p>课号　app.3　<a href="../ai/l/fl-9e79a8.md">原始 Markdown</a>　<a href="../#l-app.3">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 创建 widget
+
+- 课号：app.3
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-app.3
+- 来源：Flutter 官方文档（中文） https://github.com/cfug/flutter.cn/blob/main/sites/docs/src/content/learn/pathway/tutorial/widget-fundamentals.md
+- 许可：CC BY 4.0
+
+---
+
+**站内导读**　自定义组件的输入怎样传给子组件？
+
+学习创建自定义 widget，并使用最常见的 SDK widget，
+例如 Container、Center 和 Text。
+
+---
+
+### 开始之前
+
+本应用依赖一些与 UI 无关的游戏逻辑，
+因此不在本教程范围内。
+在继续之前，你需要将此逻辑添加到你的应用中。
+
+1.
+Download the following Dart file and save it
+    as `lib/game.dart` in your project directory.
+
+下载以下 Dart 文件，并将其保存为
+项目目录中的 `lib/game.dart`。
+
+2.
+To enable access to the types defined in the `game.dart` library,
+    add an import to it from your `lib/main.dart` file:
+
+要访问 `game.dart` 库中定义的类型，
+请在你的 `lib/main.dart` 文件中添加对它的 import：
+
+```dart
+import 'package:material_ui/material_ui.dart';
+
+import 'game.dart';
+```
+
+### StatelessWidget 的结构
+
+`Widget` 是一个继承 Flutter widget 类之一的 Dart 类，
+此处为 [`StatelessWidget`][]。
+
+打开 `main.dart` 文件，在 `MainApp` 类下方添加以下代码，
+其中定义了一个名为 `Tile` 的新 widget。
+
+```dart
+class Tile extends StatelessWidget {
+  const Tile(this.letter, this.hitType, {super.key});
+
+  final String letter;
+  final HitType hitType;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container();
+  }
+}
+```
+
+#### 构造函数
+
+`Tile` 类有一个 [constructor](https://dart.cn/language/constructors)，用于定义
+渲染 widget 时需要传入哪些数据。
+此处，构造函数接受两个参数：
+
+- A `String` representing the guessed letter of the tile.
+
+表示方块猜测字母的 `String`。
+
+- A `HitType` [enum value](https://dart.cn/language/enums) represent the guess result and
+  used to determine the color of the tile.
+  For example, `HitType.hit` results in a green tile.
+
+表示猜测结果的 `HitType` [enum value](https://dart.cn/language/enums)，
+  用于确定方块颜色。
+  例如，`HitType.hit` 会得到绿色方块。
+
+向 widget 构造函数传入数据是使 widget 可复用的核心。
+
+#### Build 方法
+
+最后，还有至关重要的 `build` 方法，每个 widget 都必须定义它，
+且它始终返回另一个 widget。
+
+```dart
+class Tile extends StatelessWidget {
+  const Tile(this.letter, this.hitType, {super.key});
+
+  final String letter;
+  final HitType hitType;
+
+  @override
+  Widget build(BuildContext context) {
+    // TODO: Replace Container with widgets.
+    return Container();
+  }
+}
+```
+
+### 使用自定义 widget
+
+应用开发完成后，
+屏幕上将会有 25 个该 widget 的实例。
+不过现在只显示一个，以便你能看到每次更新调整后的效果。
+在 `MainApp.build` 方法中，将 `Text` widget 替换为 `Tile` widget：
+
+```dart
+class MainApp extends StatelessWidget {
+  const MainApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Tile('A', HitType.hit), // NEW
+        ),
+      ),
+    );
+  }
+}
+```
+
+目前，你的应用会是空白的，
+因为 `Tile` widget 返回空的 `Container`，
+默认情况下不会显示任何内容。
+
+### Container widget
+
+`Tile` widget 由三个最常见的核心 widget 组成：
+`Container`、`Center` 和 `Text`。
+[`Container`][] 是一个便捷 widget，封装了多个核心样式 widget，
+例如 [`Padding`][]、[`ColoredBox`][]、[`SizedBox`][] 和 [`DecoratedBox`][]。
+
+因为完成的 UI 包含 25 个整齐排列的 `Tile` widget，
+它应有明确尺寸。
+在 `Container` 上设置 width 和 height 属性。
+（你也可以用 `SizedBox` widget 实现，但接下来你会用到 `Container` 的更多属性。）
+
+```dart
+class Tile extends StatelessWidget {
+  const Tile(this.letter, this.hitType, {super.key});
+
+  final String letter;
+  final HitType hitType;
+
+  @override
+  Widget build(BuildContext context) {
+    // NEW
+    return Container(
+      width: 60,
+      height: 60,
+      // TODO: Add needed widgets
+    );
+  }
+}
+```
+
+### BoxDecoration 装饰
+
+接下来，使用以下代码为方块添加 [`Border`][]：
+
+```dart
+class Tile extends StatelessWidget {
+  const Tile(this.letter, this.hitType, {super.key});
+
+  final String letter;
+  final HitType hitType;
+
+  @override
+  Widget build(BuildContext context) {
+    // NEW
+    return Container(
+      width: 60,
+      height: 60,
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        // TODO: add background color
+      ),
+    );
+  }
+}
+```
+
+`BoxDecoration` 是一个知道如何为 widget 添加多种装饰的对象，
+从背景色到边框、盒子阴影等。
+此处，你添加了边框。
+热重载后，白色方块周围应出现浅色边框。
+
+游戏完成后，
+方块颜色将取决于用户的猜测。
+用户猜对时方块为绿色，
+字母正确但位置错误时为黄色，
+字母和位置都错误时为灰色。
+
+下图展示了三种情况。
+
+要在 UI 中实现这一点，
+使用 [switch expression](https://dart.cn/language/branches#switch-expressions) 设置 `BoxDecoration` 的 `color`。
+
+```dart
+class Tile extends StatelessWidget {
+  const Tile(this.letter, this.hitType, {super.key});
+
+  final String letter;
+  final HitType hitType;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 60,
+      height: 60,
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        color: switch (hitType) {
+          HitType.hit =&gt; Colors.green,
+          HitType.partial =&gt; Colors.yellow,
+          HitType.miss =&gt; Colors.grey,
+          _ =&gt; Colors.white,
+        },
+        // TODO: add children
+      ),
+    );
+  }
+}
+```
+
+### 子 widget
+
+最后，将 `Center` 和 `Text` widget 添加到 `Container.child` 属性。
+
+Flutter SDK 中的大多数 widget 都有 `child` 或 `children` 属性，
+分别用于传入 widget 或 widget 列表。
+在自己的自定义 widget 中使用相同的命名约定是最佳实践。
+
+```dart
+class Tile extends StatelessWidget {
+  const Tile(this.letter, this.hitType, {super.key});
+
+  final String letter;
+  final HitType hitType;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 60,
+      height: 60,
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        color: switch (hitType) {
+          HitType.hit =&gt; Colors.green,
+          HitType.partial =&gt; Colors.yellow,
+          HitType.miss =&gt; Colors.grey,
+          _ =&gt; Colors.white,
+        },
+      ),
+      child: Center(
+        child: Text(
+          letter.toUpperCase(),
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+      ),
+    );
+  }
+}
+```
+
+热重载后，应用中心会出现一个包含 **A** 字母的绿色方块。
+要测试不同的颜色，
+请尝试将 MainApp 中的 Tile widget 替换为以下任一示例，然后进行热重载：
+
+```dart
+// main.dart line ~16
+// green
+Tile('A', HitType.hit);
+// grey
+Tile('A', HitType.miss);
+// yellow
+Tile('A', HitType.partial);
+```
+
+很快，这个小方块将成为屏幕上众多 widget 之一。在下一课中，
+你将开始构建一个 5x5 网格游戏棋盘。
+
+### 回顾
+
+### 自测
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

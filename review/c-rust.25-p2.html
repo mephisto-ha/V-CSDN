@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>重构改进模块性和错误处理 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>重构改进模块性和错误处理</h1><p>课号　rust.25　<a href="../ai/l/rust-a72c42.md">原始 Markdown</a>　<a href="../#l-rust.25">交互版课程</a></p><p>来源与许可　MIT / Apache-2.0</p><small>第 2 / 2 段</small><nav><a href="c-rust.25.html">上一段</a></nav><pre class="text">    // --snip--
+```
+
+我们使用 `if let` 来检查 `run` 是否返回一个 `Err` 值，不同于 `unwrap_or_else`，并在出错时调用 `process::exit(1)`。`run` 并不返回像 `Config::build` 返回的 `Config` 实例那样需要 `unwrap` 的值。因为 `run` 在成功时返回 `()`，而我们只关心检测错误，所以并不需要 `unwrap_or_else` 来返回未封装的值，因为它只会是 `()`。
+
+不过两个例子中 `if let` 和 `unwrap_or_else` 的函数体都一样：打印出错误并退出。
+
+### 将代码拆分到库 crate
+
+现在我们的 `minigrep` 项目看起来好多了！现在我们将要拆分 src/main.rs 并将一些代码放入 src/lib.rs，这样就能测试它们并拥有一个含有更少功能的 `main` 函数。
+
+让我们在 src/lib.rs 而不是 src/main.rs 中定义具有搜索功能的代码，这样我们（或任何其他使用我们 `minigrep` 库的人）就可以在比我们 `minigrep` 二进制 crate 有更多上下文的代码中调用这个搜索函数。
+
+首先，在示例 12-13 中我们定义了 `search` 函数签名，并使用 `unimplemented!` 宏作为函数主体。我们将在实现函数细节时更详细地解释函数签名。
+
+```rust
+pub fn search&lt;'a&gt;(query: &amp;str, contents: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
+    unimplemented!();
+}
+```
+
+我们在函数定义中使用 `pub` 关键字来指定 `search` 函数作为我们库的公共 API 之一。现在我们可以测试或者在二进制 crate 中使用这个库 crate 了！
+
+现在需要在 src/main.rs 中将定义在 src/lib.rs 的代码引入二进制 crate 的作用域中并调用，如示例 12-14 所示：
+
+```rust
+// --snip--
+use minigrep::search;
+
+fn main() {
+    // --snip--
+```
+
+我们添加一行 `use minigrep::search` 来把 `search` 函数从库 crate 引入到二进制 crate 作用域中，然后在 `run` 函数中，我们调用 `search` 函数替代打印文件数据，并将 `config.query` 和 `contents` 作为函数输入参数。然后，`run` 函数使用 `for` 循环打印所有匹配 `query` 的行。这也是移除 `main` 函数中 `println!` 显示 `query` 和 `file_path` 的好时机，这样我们的程序只会打印搜索结果（如果没有错误的话）。
+
+注意，搜索功能会在打印前将所有结果收集到 vector 中。这种实现在搜索大型文件时显示结果可能会很慢，因为结果不会像找到的那样打印；我们将在 13 章讨论使用迭代器作为解决这个问题的可能方法。
+
+呼！我们做了大量的工作，不过我们为将来的成功打下了基础。现在处理错误将更容易，同时代码也更加模块化。从现在开始几乎所有的工作都将在 src/lib.rs 中进行。
+
+让我们利用这些新创建的模块的优势来进行一些在旧代码中难以展开的工作，这些工作在新代码中非常容易实现：那就是编写测试！
+</pre><nav><a href="c-rust.25.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

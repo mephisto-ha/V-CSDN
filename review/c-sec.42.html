@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>AI 安全能力 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>AI 安全能力</h1><p>课号　sec.42　<a href="../ai/l/s101-6cc890.md">原始 Markdown</a>　<a href="../#l-sec.42">交互版课程</a></p><p>来源与许可　CC0 1.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># AI 安全能力
+
+- 课号：sec.42
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-sec.42
+- 来源：Security-101（微软） https://github.com/microsoft/Security-101/blob/main/translations/zh/8.2%20AI%20security%20capabilities.md
+- 许可：CC0 1.0
+- 说明：中文由上游机器翻译
+
+---
+
+**站内导读**　评估和监控各负责哪个阶段？
+
+[（图：观看视频）](https://learn-video.azurefd.net/vod/player?id=e0a6f844-d884-4f76-99bd-4ce9f7f73d22)
+
+## 我们目前有哪些工具和能力来保护 AI 系统？
+
+目前，有多种工具和能力可用于保护 AI 系统：
+
+- **Counterfit**：一个开源自动化工具，用于对 AI 系统进行安全测试，帮助组织进行 AI 安全风险评估并确保算法的稳健性。
+
+- **对抗性机器学习工具**：这些工具评估机器学习模型在面对对抗性攻击时的稳健性，帮助识别并减轻漏洞。
+
+- **AI 安全工具包**：提供保护 AI 系统的开源工具包，包括用于实施安全措施的库和框架。
+
+- **协作平台**：公司与 AI 社区之间的合作，开发专门针对 AI 的安全扫描器及其他工具，以保护 AI 供应链。
+
+这些工具和能力是一个不断发展的领域，致力于增强 AI 系统在各种威胁下的安全性。它们结合了研究、实用工具和行业合作，旨在解决 AI 技术带来的独特挑战。
+
+## 那么 AI 红队测试呢？它与传统安全红队测试有何不同？
+
+AI 红队测试与传统安全红队测试在几个关键方面有所不同：
+
+- **专注于 AI 系统**：AI 红队测试专门针对 AI 系统的独特漏洞，例如机器学习模型和数据管道，而不是传统的 IT 基础设施。
+
+- **测试 AI 行为**：它测试 AI 系统如何应对异常或意外输入，从而揭示可能被攻击者利用的漏洞。
+
+- **探索 AI 失败**：AI 红队测试不仅关注恶意失败，还包括善意失败，考虑更广泛的角色和潜在系统故障，而不仅仅是安全漏洞。
+
+- **提示注入和内容生成**：AI 红队测试还包括探测诸如提示注入等失败情况，攻击者可能通过操控 AI 系统生成有害或不准确的内容。
+
+- **伦理与负责任的 AI**：它是确保设计负责任 AI 的一部分，确保 AI 系统能够抵御试图让其产生意外行为的攻击。
+
+总体而言，AI 红队测试是一种扩展的实践，不仅涵盖安全漏洞的探测，还包括测试 AI 技术特有的其他类型的系统故障。它是开发更安全 AI 系统的重要组成部分，通过理解和减轻 AI 部署相关的新风险来实现。
+
+## 延伸阅读
+
+- [Microsoft AI Red Team building future of safer AI | Microsoft Security Blog](https://www.microsoft.com/en-us/security/blog/2023/08/07/microsoft-ai-red-team-building-future-of-safer-ai/?WT.mc_id=academic-96948-sayoung)
+
+- [Announcing Microsoft’s open automation framework to red team generative AI Systems | Microsoft Security Blog](https://www.microsoft.com/en-us/security/blog/2024/02/22/announcing-microsofts-open-automation-framework-to-red-team-generative-ai-systems/?WT.mc_id=academic-96948-sayoung)
+
+- [AI Security Tools: The Open-Source Toolkit | Wiz](https://www.wiz.io/academy/ai-security-tools)
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

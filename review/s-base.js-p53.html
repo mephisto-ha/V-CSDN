@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 53 / 75 段　起始行 L10334</small><nav><a href="s-base.js-p52.html">上一段</a><a href="s-base.js-p54.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">cm = us / 58 if us &gt; 0 else None        # 没有回波不能当成 0` }, { id: "servo", n: "舵机", one: "脉冲宽度决定角度", C: S2, link: "hw-modules", code: `servo = PWM(Pin(13), freq=50)
+servo.duty_ns(1_500_000)      # 1.5 毫秒，中间位置` }, { id: "bridge", n: "H 桥驱动电机", one: "四个开关怎样让电机正反转", C: E2, link: "arduino-car", code: `digitalWrite(IN1, speed &gt; 0);   // 方向
+digitalWrite(IN2, speed &lt; 0);
+analogWrite(PWM_PIN, abs(speed)); // 速度` }, { id: "filter", n: "读数滤波", one: "平均和中位数各适合什么", C: z2, link: "esp32-station", code: `self.buf.append(x)
+if len(self.buf) &gt; 5:
+    self.buf.pop(0)
+return sorted(self.buf)[len(self.buf) // 2]` }, { id: "station", n: "报警状态机", one: "延时确认、回差和断网补发", C: M2, link: "esp32-station", code: `if self.state == self.OK and temp &gt;= self.high:
+    self.state, self.since = self.PENDING, now
+elif self.state == self.ALARM and temp &lt;= self.low:
+    self.state = self.OK` }, { id: "rc", n: "RC 充电与滤波", one: "时间常数和截止频率", C: A2, link: "exam-mcu", code: `τ = R × C
+V(t) = Vcc × (1 − e^(−t/τ))
+f = 1 ÷ (2π R C)` }];
+    function Js({ id: n }) {
+      let t = S1.find((o) =&gt; o.id === n) ?? S1[0], { go: s } = Se(), i = ze.get(t.link);
+      return e.createElement("div", { className: "full" }, e.createElement("header", { className: "card phead" }, e.createElement("h1", null, "信号实验"), e.createElement("p", null, "固件与接线编辑请使用", e.createElement(D, { to: "/sim" }, "仿真台"), "。本页按协议生成信号波形，支持串口与 I2C 解码。")), e.createElement("div", { className: "desk sim" }, e.createElement("div", { className: "desk-list" }, e.createElement("label", { className: "desk-pick" }, "选择实验", e.createElement("select", { value: t.id, onChange: (o) =&gt; s("/sim/" + o.target.value) }, S1.map((o) =&gt; e.createElement("option", { key: o.id, value: o.id }, o.n)))), e.createElement("div", { className: "desk-nav" }, e.createElement("ul", null, S1.map((o) =&gt; e.createElement("li", { key: o.id }, e.createElement("button", { "aria-current": o.id === t.id ? "page" : void 0, onClick: () =&gt; s("/sim/" + o.id) }, o.n)))))), e.createElement("section", { className: "sim-main", "aria-label": t.n }, e.createElement("h2", null, t.n, e.createElement("span", null, t.one)), e.createElement(t.C, { key: t.id }), e.createElement("div", { className: "sim-code" }, e.createElement("p", null, e.createElement("b", null, t.id === "fault" ? "排查顺序" : t.id === "rc" ? "公式" : "对应的代码"), e.createElement(oe, { className: "link", text: t.code })), e.createElement("pre", null, t.code)), e.createElement("p", null, "详细讲解：", e.createElement(D, { to: (i.kind === "example" ? "/x/" : "/a/") + i.id, className: "lk" }, i.title)))));
+    }
+    var Zs = ["浏览器", "后端", "数据库", "后端", "浏览器"], P2 = { none: { at: 99, code: "200", user: "已发送" }, net: { at: 0, code: "没有状态码", user: "网络断开了。内容已保留，恢复后点这里重试" }, auth: { at: 1, code: "403", user: "你没有权限在这里留言，请换一个账号" }, db: { at: 2, code: "500", user: "服务器暂时出错，留言没有保存，请稍后再试" } };
+    function _2() {
+      let [n, t] = (0, $e.useState)("none"), [s, i] = (0, $e.useState)(-1), o = (0, $e.useRef)(void 0), r = P2[n], l = s &gt;= 0 &amp;&amp; s === r.at, a = s &gt;= 4;
+      return (0, $e.useEffect)(() =&gt; () =&gt; clearTimeout(o.current), []), e.createElement("div", null, e.createElement("div", { className: "demo-ctl" }, e.createElement("button", { className: "btn", onClick: () =&gt; {
+        clearTimeout(o.current);
+        let d = (u) =&gt; {
+          i(u), u &lt; 4 &amp;&amp; u !== r.at &amp;&amp; (o.current = setTimeout(() =&gt; d(u + 1), 520));
+        };
+        d(0);
+      } }, "发送一条留言"), e.createElement("div", { className: "seg", role: "group", "aria-label": "模拟故障" }, [["none", "一切正常"], ["net", "断网"], ["auth", "没有权限"], ["db", "数据库出错"]].map(([d, u]) =&gt; e.createElement("button", { key: d, "aria-pressed": n === d, onClick: () =&gt; {
+        clearTimeout(o.current), t(d), i(-1);
+      } }, u)))), e.createElement("ol", { className: "trip" }, Zs.map((d, u) =&gt; e.createElement("li", { key: u, className: u === s &amp;&amp; l ? "bad" : u &lt;= s ? "lit" : "" }, e.createElement("b", null, d), e.createElement("span", null, ["打包请求", "检查权限", "写入数据", "组织响应", "更新页面"][u])))), e.createElement("p", { className: "demo-say", "aria-live": "polite" }, s &lt; 0 ? "点发送，看这条留言走到哪里。" : l ? e.createElement(e.Fragment, null, "停在", Zs[s], "。状态码：", r.code, "。用户应该看到：“", r.user, "”。") : a ? e.createElement(e.Fragment, null, "走完全程。状态码：200。用户看到：“已发送”。") : `正在经过${Zs[s]}……`));
+    }
+    var E1 = { lin: { n: "匀速", f: (n) =&gt; n, say: "每格距离相同，看不出重量，像被传送带拖着走。" }, io: { n: "缓入缓出", f: (n) =&gt; n * n * (3 - 2 * n), say: "两头密、中间疏，像有质量的东西启动再停下。" }, out: { n: "快出慢停", f: (n) =&gt; 1 - (1 - n) ** 3, say: "开头疏、结尾密，反应干脆，适合界面里的进入动作。" }, over: { n: "冲过头再回来", f: (n) =&gt; 1 + 2.7 * (n - 1) ** 3 + 1.7 * (n - 1) ** 2, say: "越过终点再收回来，显得有弹性，用多了会轻浮。" } };
+    function O2() {
+      let [n, t] = (0, $e.useState)("io"), [s, i] = (0, $e.useState)(12), [o, r] = (0, $e.useState)(0), l = (0, $e.useRef)(0), a = (0, $e.useMemo)(() =&gt; Array.from({ length: s + 1 }, (u, c) =&gt; E1[n].f(c / s)), [n, s]), h = (u) =&gt; 40 + u * 480, d = () =&gt; {
+        cancelAnimationFrame(l.current);
+        let u = performance.now(), c = (m) =&gt; {
+          let p = Math.floor((m - u) / 1e3 * 12);
+          r(Math.min(s, p)), p &lt; s &amp;&amp; (l.current = requestAnimationFrame(c));
+        };
+        l.current = requestAnimationFrame(c);
+      };
+      return (0, $e.useEffect)(() =&gt; () =&gt; cancelAnimationFrame(l.current), []), e.createElement("div", null, e.createElement("div", { className: "demo-ctl" }, e.createElement("button", { className: "btn", onClick: d }, "播放"), e.createElement("div", { className: "seg", role: "group", "aria-label": "间距类型" }, Object.entries(E1).map(([u, c]) =&gt; e.createElement("button", { key: u, "aria-pressed": n === u, onClick: () =&gt; {
+        t(u), r(0);
+      } }, c.n))), e.createElement("label", { className: "slide" }, "张数 ", s, e.createElement("input", { type: "range", min: 4, max: 24, value: s, onChange: (u) =&gt; {
+        i(+u.target.value), r(0);
+      } }))), e.createElement("svg", { viewBox: "0 0 600 130", className: "demo-svg", role: "img", "aria-label": `${E1[n].n}的间距图` }, e.createElement("line", { x1: "40", x2: "560", y1: "100", y2: "100", className: "ax" }), a.map((u, c) =&gt; e.createElement("g", { key: c }, e.createElement("circle", { cx: h(u), cy: "55", r: "20", className: "ghost" }), e.createElement("line", { x1: h(u), x2: h(u), y1: "94", y2: "106", className: "ax" }))), e.createElement("circle", { cx: h(a[Math.min(o, s)]), cy: "55", r: "20", className: "ball" })), e.createElement("p", { className: "demo-say" }, E1[n].say, "按每秒 12 张播放，刻度越稀，动得越快。"));
+    }
+    var fo = { a: { n: "只靠色相区分", bg: "#c98a78", sub: "#7fa06b", main: "#7c93c9" }, b: { n: "明度也拉开", bg: "#e9dccb", sub: "#9fb08d", main: "#24386b" } };
+    function T2() {
+      let [n, t] = (0, $e.useState)("a"), [s, i] = (0, $e.useState)(false), o = fo[n];
+      return e.createElement("div", null, e.createElement("div", { className: "demo-ctl" }, e.createElement("div", { className: "seg", role: "group", "aria-label": "配色方案" }, ["a", "b"].map((r) =&gt; e.createElement("button", { key: r, "aria-pressed": n === r, onClick: () =&gt; t(r) }, fo[r].n))), e.createElement("label", { className: "tick" }, e.createElement("input", { type: "checkbox", checked: s, onChange: (r) =&gt; i(r.target.checked) }), "去掉颜色")), e.createElement("svg", { viewBox: "0 0 600 220", className: "demo-svg", style: { filter: s ? "grayscale(1)" : "none" }, role: "img", "aria-label": "山坡上的小屋和人物" }, e.createElement("rect", { width: "600", height: "220", fill: o.bg }), e.createElement("path", { d: "M0 170 L140 80 L260 150 L390 70 L600 165 V220 H0Z", fill: o.sub }), e.createElement("g", { fill: o.main }, e.createElement("path", { d: "M388 128l44-34 44 34v46h-88z" }), e.createElement("circle", { cx: "300", cy: "140", r: "9" }), e.createElement("path", { d: "M291 150h18l5 34h-28z" }))), e.createElement("p", { className: "demo-say" }, s ? n === "a" ? "去色后，小屋和人融进了山里。明度没有拉开，颜色再漂亮也托不住主角。" : "去色后主角依然清楚。明暗关系已经把画面立住了。" : "先勾选“去掉颜色”，再比较两种配色。"));
+    }
+    function L2() {
+      let [n, t] = (0, $e.useState)(20), [s, i] = (0, $e.useState)(false), [o, r] = (0, $e.useState)(1), l = (0, $e.useMemo)(() =&gt; {
+        let u = o * 9301 + 49297, c = () =&gt; (u = u * 16807 % 2147483647) / 2147483647;
+        return c(), c(), Array.from({ length: 200 }, () =&gt; Array.from({ length: n }, c));
+      }, [n, o]), a = s ? 0.05 / n : 0.05, h = l.filter((u) =&gt; u.some((c) =&gt; c &lt; a)).length, d = Math.round(h / 200 * 100);
+      return e.createElement("div", null, e.createElement("div", { className: "demo-ctl" }, e.createElement("button", { className: "btn", onClick: () =&gt; r((u) =&gt; u + 1) }, "重做 200 次实验"), e.createElement("label", { className: "slide" }, "每次检验 ", n, " 个指标", e.createElement("input", { type: "range", min: 1, max: 40, value: n, onChange: (u) =&gt; t(+u.target.value) })), e.createElement("label", { className: "tick" }, e.createElement("input", { type: "checkbox", checked: s, onChange: (u) =&gt; i(u.target.checked) }), "做多重比较校正")), e.createElement("div", { className: "noise", role: "img", "aria-label": `200 次实验中有 ${h} 次出现假阳性` }, l.map((u, c) =&gt; e.createElement("i", { key: c, className: u.some((m) =&gt; m &lt; a) ? "hot" : "" }))), e.createElement("p", { className: "demo-say" }, "这里的所有指标其实都没有真实差别，但 ", d, "% 的实验至少碰出了一个“显著”。", s ? "校正之后，误报回到了 5% 左右。" : "指标越多，越容易碰巧。试试勾选校正。"));
+    }
+    function I2() {
+      let [n, t] = (0, $e.useState)(5), [s, i] = (0, $e.useState)(10), [o, r] = (0, $e.useState)(20), l = n / (s + o), a = l * o, h = l * l * s, d = a &gt; 3.3;
+      return e.createElement("div", null, e.createElement("div", { className: "demo-ctl" }, e.createElement("label", { className: "slide" }, "输入 ", n.toFixed(1), " V", e.createElement("input", { type: "range", min: 3, max: 12, step: 0.5, value: n, onChange: (u) =&gt; t(+u.target.value) })), e.createElement("label", { className: "slide" }, "上电阻 ", s, " kΩ", e.createElement("input", { type: "range", min: 1, max: 50, value: s, onChange: (u) =&gt; i(+u.target.value) })), e.createElement("label", { className: "slide" }, "下电阻 ", o, " kΩ", e.createElement("input", { type: "range", min: 1, max: 50, value: o, onChange: (u) =&gt; r(+u.target.value) }))), e.createElement("svg", { viewBox: "0 0 600 170", className: "demo-svg", role: "img", "aria-label": `输出电压 ${a.toFixed(2)} 伏` }, e.createElement("g", { className: "wire" }, e.createElement("path", { d: "M60 40H230M290 40H350V60M350 110V130H60" }), e.createElement("rect", { x: "230", y: "30", width: "60", height: "20" }), e.createElement("rect", { x: "340", y: "60", width: "20", height: "50" }), e.createElement("path", { d: "M350 50H470" })), e.createElement("circle", { cx: "350", cy: "50", r: "4", className: "dot" }), e.createElement("text", { x: "60", y: "28" }, n.toFixed(1), " V"), e.createElement("text", { x: "235", y: "20" }, s, " kΩ"), e.createElement("text", { x: "372", y: "90" }, o, " kΩ"), e.createElement("text", { x: "482", y: "56", className: d ? "hot" : "" }, a.toFixed(2), " V"), e.createElement("text", { x: "60", y: "152" }, "地")), e.createElement("p", { className: "demo-say" }, "电流 ", l.toFixed(2), " mA，上电阻发热 ", h.toFixed(2), " mW。", d ? "输出超过 3.3 V，会损坏多数 3.3 V 单片机的引脚。把下电阻调小。" : "输出在 3.3 V 以内，可以接到 3.3 V 单片机的模拟引脚。"));
+    }
+    function B2() {
+      let { three: n } = ae(), t = (0, $e.useRef)(null), s = (0, $e.useRef)(null), [i, o] = (0, $e.useState)({ n: 200, inst: false, light: true, loop: false }), [r, l] = (0, $e.useState)({ calls: 0, frames: 0 }), [a, h] = (0, $e.useState)("");
+      (0, $e.useEffect)(() =&gt; {
+        let u = false, c = () =&gt; {
+        };
+</pre><nav><a href="s-base.js-p52.html">上一段</a><a href="s-base.js-p54.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>设置项目 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>设置项目</h1><p>课号　game.6　<a href="../ai/l/gd-992f44.md">原始 Markdown</a>　<a href="../#l-game.6">交互版课程</a></p><p>来源与许可　CC BY 3.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 设置项目
+
+- 课号：game.6
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-game.6
+- 来源：Godot 官方文档（中文） https://docs.godotengine.org/zh-cn/4.x/getting_started/first_2d_game/01.project_setup.html
+- 许可：CC BY 3.0
+
+---
+
+**站内导读**　窗口和输入设置在哪里统一配置？
+
+在这个简短的第一部分中，我们将设置和组织项目。
+
+启动 Godot 然后新建一个项目。
+
+（图）
+创建新项目时，你只需要选择一个有效的 项目路径。你可以保留其他默认设置。
+
+你的项目文件夹应如下所示。
+
+（图）
+本游戏设计为竖屏模式，因此我们需要调整游戏窗口的大小。点击项目 -&gt; 项目设置打开项目设置窗口，在左侧栏中打开显示 -&gt; 窗口选项卡。在那里，将"视口宽度"设置为 `480`，"视口高度"设置为 `720`。你可以在左上角看到"项目"菜单。
+
+（图）
+另外，滚动到该小节的底部，在**拉伸**选项中，将**模式**设置为 `canvas_items`，将**比例**设置为 `keep`。这样就可以保证在不同大小的屏幕上，游戏都能够进行一致的比例缩放。
+
+（图）
+
+## 组织项目
+
+在这个项目中，我们将制作 3 个独立的场景：`Player`、`Mob` 以及 `HUD`，我们将把这些场景合并成游戏的 `Main` 场景。
+
+在更大的项目中，为各个场景及对应的脚本创建各自的文件夹会比较好。而这是一个相对小型的游戏，你可以把场景和脚本放在项目的根文件夹里，根文件夹用 `res://` 表示。可以在左下角的“文件系统”面板中查看项目文件夹：
+
+（图）
+项目准备就绪后，我们已准备好在下一课中设计玩家场景。
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

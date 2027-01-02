@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/main.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/main.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/main.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/main.jsx">原始文件</a></p><small>SHA-256　54ac891669dbbd789dffe422bd228cfd620108391ea5bb972156e27b0a853a8e</small><small>第 2 / 4 段　起始行 L400</small><nav><a href="s-main.jsx.html">上一段</a><a href="s-main.jsx-p3.html">下一段</a><a href="s-main.jsx.html">回到开头</a></nav><pre class="">          &lt;p&gt;{f.audit[2]}&lt;/p&gt;
+        &lt;/section&gt;
+        &lt;div className="ed-source"&gt;
+          {F.indexOf(f)&lt;3?&lt;D to={f.related[0]}&gt;查看项目原件与研究记录 ›&lt;/D&gt;:&lt;&gt;审稿案例　&lt;D to={"/review/" + f.id}&gt;{decisions[F.indexOf(f)][0]} ›&lt;/D&gt;&lt;/&gt;}
+        &lt;/div&gt;
+        &lt;div className="ed-source"&gt;
+          参考资料　&lt;A url={f.source[1]}&gt;{f.source[0]}&lt;/A&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      &lt;aside&gt;
+        &lt;section className="ed-box ed-pane"&gt;
+          &lt;h3&gt;文章目录&lt;/h3&gt;
+          {[...f.sections, f.audit].map(([h], i) =&gt; (
+            &lt;button
+              key={h}
+              onClick={() =&gt; document.getElementById("ed" + i).scrollIntoView()}
+            &gt;
+              {h}
+            &lt;/button&gt;
+          ))}
+        &lt;/section&gt;
+        &lt;Pane
+          title="关联资料"
+          rows={[
+            F.indexOf(f)&lt;3?f.related:["/review/" + f.id, decisions[F.indexOf(f)][0]],
+            f.related,
+            f.next,
+          ]}
+          D={D}
+        /&gt;
+        &lt;Pane
+          D={D}
+          title="进阶专栏"
+          rows={F.filter((x) =&gt; x !== f).map((x) =&gt; [
+            "/topic/" + x.id,
+            x.title,
+          ])}
+        /&gt;
+      &lt;/aside&gt;
+    &lt;/div&gt;
+  );
+}
+function Table({ D, kind, id }) {
+  const art = kind === "design",
+    items = art ? designs : repos;
+  const [q, Q] = S(
+      items.find((a) =&gt; (art ? a.slug === id : a.repo.split("/")[1] === id))
+        ?.name || "",
+    ),
+    [cat, C] = S("全部");
+
+  const list = items.filter(
+    (a) =&gt;
+      (cat === "全部" || cat === a.group) &amp;&amp;
+      Object.values(a).join(" ").toLowerCase().includes(q.toLowerCase().trim()),
+  );
+  return (
+    &lt;Section
+      D={D}
+      title={art ? "商业设计案例" : "开源项目"}
+      sub={
+        art
+          ? "31 项商业委托 · 设计团队的原始图版需联网查看。下方的版面分析与审稿建议由本站整理。"
+          : "40 个开源项目 · 小型工程与成熟产品的功能分析。仓库中的源码、构建方式和许可随项目更新。"
+      }
+      back={art ? "/art" : "/x"}
+      label={art ? "商业视觉与产品设计" : "范例工程"}
+    &gt;
+      &lt;div className="ed-box ed-catalog"&gt;
+        &lt;div className="ed-bar"&gt;
+          &lt;div className="ed-tabs"&gt;
+            {["全部", ...new Set(items.map((a) =&gt; a.group))].map((t) =&gt; (
+              &lt;button key={t} aria-pressed={cat === t} onClick={() =&gt; C(t)}&gt;
+                {t}
+              &lt;/button&gt;
+            ))}
+          &lt;/div&gt;
+          &lt;input
+            aria-label="筛选项目"
+            type="search"
+            placeholder="筛选项目"
+            value={q}
+            onChange={(e) =&gt; Q(e.target.value)}
+          /&gt;
+        &lt;/div&gt;
+        {!list.length &amp;&amp; &lt;p className="ed-pad"&gt;没有匹配的项目。&lt;/p&gt;}
+        {list.map((a, i) =&gt; (
+          &lt;section key={a.name} className="ed-item"&gt;
+            &lt;div&gt;
+              &lt;small&gt;
+                {String(items.indexOf(a) + 1).padStart(2, "0")}　{a.group}
+              &lt;/small&gt;
+              &lt;h2&gt;{a.name}&lt;/h2&gt;
+              &lt;small&gt;{a.firm || a.repo}&lt;/small&gt;
+            &lt;/div&gt;
+            &lt;div&gt;
+              {art ? (
+                &lt;&gt;
+                  &lt;p&gt;{a.analysis}&lt;/p&gt;
+                  &lt;p className="ed-quiet"&gt;{a.review}&lt;/p&gt;
+                &lt;/&gt;
+              ) : (
+                &lt;&gt;
+                  &lt;h4&gt;{a.area}&lt;/h4&gt;
+                  &lt;p&gt;{a.note}&lt;/p&gt;
+                &lt;/&gt;
+              )}
+            &lt;/div&gt;
+            &lt;A url={a.url}&gt;{art ? "设计原案" : "源码仓库"}&lt;/A&gt;
+          &lt;/section&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/Section&gt;
+  );
+}
+function Papers({ D, id }) {
+  const t = papers.find((a) =&gt; a.slug === id);
+  if (!t)
+    return (
+      &lt;Section
+        D={D}
+        title="学生论文选读"
+        sub="7 篇会议论文 · 作者身份以校方报道为准。各篇包含研究问题、原始资料和可独立验证的局部问题。"
+        back="/x"
+        label="范例工程"
+      &gt;
+        &lt;div className="ed-strip ed-box"&gt;
+          &lt;D to="/topic/research"&gt;科研专栏&lt;/D&gt;
+          &lt;D to="/lab"&gt;研究数据与代码&lt;/D&gt;
+        &lt;/div&gt;
+        &lt;div className="ed-box ed-catalog"&gt;
+          {papers.map((a, i) =&gt; (
+            &lt;D key={a.slug} to={"/paper/" + a.slug} className="ed-item"&gt;
+              &lt;div&gt;
+                &lt;small&gt;{a.venue}&lt;/small&gt;
+                &lt;h2&gt;{a.name}&lt;/h2&gt;
+                &lt;small&gt;{a.student}&lt;/small&gt;
+              &lt;/div&gt;
+              &lt;div&gt;
+                &lt;h4&gt;{a.title}&lt;/h4&gt;
+                &lt;p&gt;{a.analysis}&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;b&gt;查看导读 ›&lt;/b&gt;
+            &lt;/D&gt;
+          ))}
+        &lt;/div&gt;
+      &lt;/Section&gt;
+    );
+  const ix = papers.indexOf(t);
+  return (
+    &lt;Section
+      D={D}
+      title={t.name + " · " + t.title}
+      sub={t.venue + "　/　第一作者　" + t.student}
+      back="/top"
+      label="学生论文"
+    &gt;
+      &lt;article className="ed-box ed-post"&gt;
+        &lt;h2&gt;研究问题&lt;/h2&gt;
+        &lt;p&gt;{t.analysis}&lt;/p&gt;
+        &lt;div className="ed-source"&gt;
+          &lt;A url={t.url}&gt;论文或作者项目页&lt;/A&gt;　&lt;A url={t.school}&gt;校方报道&lt;/A&gt;　
+          {t.repo &amp;&amp; (
+            &lt;A url={t.repo}&gt;
+              {t.slug === "cluecart" ? "项目主页" : "论文代码（未附许可）"}
+            &lt;/A&gt;
+          )}
+        &lt;/div&gt;
+        {t.slug === "codesync" &amp;&amp; &lt;Drift save={saveFile} D={D} /&gt;}
+        &lt;h2&gt;可单独验证的部分&lt;/h2&gt;
+        &lt;p&gt;{t.review}&lt;/p&gt;
+        &lt;p className="ed-quiet"&gt;
+          这里给出的是本站拟定的局部验证方案。完整实验设置与结果请查阅论文。
+        &lt;/p&gt;
+        &lt;h2&gt;分析时的注意事项&lt;/h2&gt;
+        &lt;p&gt;{t.audit}&lt;/p&gt;
+        &lt;D
+          to={
+            [
+              "/topic/research",
+              "/topic/game",
+              "/topic/research",
+              "/topic/research",
+              "/topic/painting",
+              "/topic/design",
+              "/topic/research",
+            ][ix]
+          }
+        &gt;
+          关联专栏 ›
+        &lt;/D&gt;
+      &lt;/article&gt;
+      &lt;Pane
+        D={D}
+        rows={papers
+          .filter((p) =&gt; t !== p)
+          .map((p) =&gt; ["/paper/" + p.slug, p.name + " · " + p.title])}
+        title="其他论文"
+      /&gt;
+    &lt;/Section&gt;
+  );
+}
+const roles = [
+  [
+    "检索问答的引用与权限",
+    "给出检索片段、原文位置和无结果时的行为。抽查回答中每项事实能否回到原文。",
+    "/x/agent-cli",
+  ],
+  [
+    "模型评测与误差归因",
+    "记录版本、数据划分、基线和失败样本。同一组输入上解释指标变化的来源。",
+    "/paper/codesync",
+  ],
+  [
+    "批处理与推理延迟",
+    "在同一硬件配置下报告吞吐与尾延迟。说明预热、批大小和峰值内存的影响。",
+    "/learn/mlsys",
+  ],
+  [
+    "列表筛选与异步更新",
+    "保留加载、空数据、失败重试与键盘操作的界面。快速连续筛选时检查旧响应是否覆盖新结果。",
+    "/x/react-todo",
+  ],
+  [
+    "订单一致性与库存扣减",
+    "展示数据库约束、并发测试和错误返回。重复提交应当有可核验的写入记录。",
+    "/x/fastapi-shop",
+  ],
+  [
+    "移动端离线缓存",
+    "说明弱网、切后台和进程重启后数据的去向。将未同步修改与服务端版本分开显示。",
+    "/learn/app",
+  ],
+  [
+    "传感器采样与状态机",
+    "保留引脚配置、串口输出与阈值两侧的读数。区分程序行为和器件精度。",
+    "/sim",
+  ],
+  [
+    "访问控制与日志审查",
+    "按账号角色列出允许的操作。保留拒绝记录并检查日志中是否泄露个人信息。",
+    "/learn/sec",
+  ],
+  [
+    "关卡机制与输入反馈",
+    "将录像时间点对应到输入、碰撞和状态切换。说明帧率变化如何影响操作。",
+    "/x/canvas-game",
+  ],
+  [
+    "分镜与镜头连续性",
+    "列出角色视线、动作方向和光源。对照分镜和成片解释剪接点的变化。",
+    "/art",
+  ],
+  [
+    "产品范围与成本核算",
+    "写明客户群、服务期、成本口径和退出条件。交付明细表以及一份可复查的敏感性分析。",
+    "/topic/business",
+  ],
+];
+function Jobs({ D, data }) {
+  return (
+    &lt;Section
+      D={D}
+      title="岗位与工程参考"
+      sub="从岗位要求查找可以公开展示的代码、设计稿或复现材料。"
+      back="/learn"
+      label="课程"
+    &gt;
+      &lt;div className="ed-box kb9-pad"&gt;&lt;h2&gt;项目机会和参与条件&lt;/h2&gt;
+       &lt;p&gt;&lt;D to="/l/research.11"&gt;开源之夏　·　学籍条件、申请材料与结项报酬&lt;/D&gt;　&lt;D to="/l/career.3"&gt;GitHub　·　从 issue 到可核对的贡献&lt;/D&gt;&lt;/p&gt;
+       &lt;p&gt;&lt;D to="/l/research.10"&gt;JOSS　·　研究软件与评审要求&lt;/D&gt;　&lt;D to="/l/biz.4"&gt;软件开发服务　·　成交公告与范围&lt;/D&gt;　&lt;D to="/l/sec.48"&gt;安全运维　·　交付和供应商条件&lt;/D&gt;&lt;/p&gt;&lt;/div&gt;
+      &lt;div className="ed-box ed-catalog"&gt;
+        {data.roles.map((r, i) =&gt; (
+          &lt;section key={r.id} className="ed-item"&gt;
+            &lt;div&gt;
+              &lt;h2&gt;{r.n}&lt;/h2&gt;
+              &lt;small&gt;{roles[i][0]}&lt;/small&gt;
+            &lt;/div&gt;
+            &lt;div&gt;
+              &lt;p&gt;{roles[i][1]}&lt;/p&gt;
+              &lt;div className="ed-inline"&gt;
+                {r.must
+                  .map((s) =&gt; s.split(":")[0])
+                  .map((k) =&gt; (
+                    &lt;D key={k} to={"/learn/" + k}&gt;
+                      {data.course.tracks.find((a) =&gt; a.id === k)?.n}
+                    &lt;/D&gt;
+                  ))}
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;D to={roles[i][2]}&gt;关联资料 ›&lt;/D&gt;
+          &lt;/section&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/Section&gt;
+  );
+}
+function Samples({ D, data }) {
+  return (
+    &lt;Section
+      D={D}
+      title="范例工程"
+      sub="14 个多文件工程。详情包含文件目录、带注释的源码与运行说明。"
+      back="/oss"
+      label="开源项目"
+    &gt;
+      &lt;div className="ed-box ed-strip"&gt;
+        &lt;D to="/top"&gt;学生论文&lt;/D&gt;
+        &lt;D to="/oss"&gt;开源项目&lt;/D&gt;
+        &lt;D to="/design"&gt;商业设计案例&lt;/D&gt;
+        &lt;D to="/c/cases"&gt;开源项目拆解&lt;/D&gt;
+      &lt;/div&gt;
+      &lt;div className="ed-box ed-catalog"&gt;
+        {data.articles
+          .filter((a) =&gt; a.kind === "example")
+          .map((a) =&gt; {
+            const files = window.__D.articles[a.id].files;
+            return (
+              &lt;D className="ed-item" to={link(a)} key={a.id}&gt;
+                &lt;div&gt;
+                  &lt;small&gt;
+                    {a.id} · {files.length} 个文件
+                  &lt;/small&gt;
+                  &lt;h2&gt;{a.title}&lt;/h2&gt;
+                &lt;/div&gt;
+                &lt;div&gt;
+                  &lt;b&gt;{files[0].path}&lt;/b&gt;
+                  &lt;p&gt;{files[0].note}&lt;/p&gt;
+                  &lt;small&gt;
+                    {files
+                      .slice(1, 4)
+                      .map((f) =&gt; f.path)
+                      .join("　")}
+                  &lt;/small&gt;
+                &lt;/div&gt;
+                &lt;b&gt;源码与说明 ›&lt;/b&gt;
+              &lt;/D&gt;
+            );
+          })}
+      &lt;/div&gt;
+    &lt;/Section&gt;
+  );
+}
+export const index = () =&gt;
+  [
+    ...sourceRows7(), ...Object.entries(designResearch).map(([k,p])=&gt;[p.title,p.by+" "+p.name+" "+p.q,"设计研究","/l/"+k]),
+    ...F.map((f) =&gt; [f.title, f.summary, f.cat, "/topic/" + f.id]),
+    ...F.map((f, k) =&gt; k&lt;3 ? [f.title,f.summary,f.cat,"/l/art."+[2,9,4][k]] : [
+      decisions[k][0],
+      decisions[k][1],
+      f.cat + " · 审稿案例",
+      "/review/" + f.id,
+    ]),
+    ...papers.map((p) =&gt; [
+      p.name,
+      p.title + " " + p.student,
+      p.venue,
+      "/paper/" + p.slug,
+    ]),
+    ...designs.map((d) =&gt; [
+      d.name,
+      d.firm + " · " + d.analysis,
+      "商业设计",
+      "/design/" + d.slug,
+    ]),
+    ...repos.map((a) =&gt; [
+      a.name,
+      a.note,
+      "开源项目",
+      "/oss/" + a.repo.split("/")[1],
+    ]),
+    ...shortcuts.map(([to, t]) =&gt; [t, "专题目录", "索引", to]),
+    ["知识库", (__VCS_STATIC__?"课程资料 私人 本机笔记 检索":"精选 私人 公共 企业 资料 检索 登录 账号"), "工具", "/kb"],
+    ["工作流", "项目流程 工程源码 交付", "项目", "/now"],["概念网络","知识网络 课程和资料关联","图谱","/graph"],["思维导图","按技术栈查知识点","图谱","/mind"],["工程选型图","技术方案","图谱","/atlas"],
+    ["AI 访问", (__VCS_STATIC__?"Markdown llms.txt CLI":"MCP llms.txt 令牌 接口 Claude"), "工具", "/kb/ai"],
+    [
+      "固件仿真台",
+      "Arduino Uno ATmega328P AVR8js Three.js 接线",
+      "仿真台",
+      "/sim",
+    ],
+  ].map(([title, sub, tag, to]) =&gt; ({
+    title,
+    sub,
+    tag,
+    to,
+    hay: [title, sub, tag].join(" ").toLowerCase(),
+    w: 5,
+  }));
+const aliases = {
+  "writing-gap": 0,
+  "drawing-gap": 2,
+  "no-ai": 6,
+  "rebuild-method": 4,
+};
+export const handles = (o, r) =&gt; ["sources","plan","make","contribute","prompts","resources","map","graph","desk"].includes(o) ||
+  [
+    "lib", "read", "eyes", "kit", "kb", "flow", "login",
+    "columns",
+    "feed",
+    "now",
+    "review",
+    "topic",
+    "job",
+    "work",
+    "studio",
+    "career",
+    "art",
+    "top",
+    "paper",
+    "oss",
+    "design",
+    "code",
+  ].includes(o) ||
+  (["x", "sim", "lab"].includes(o) &amp;&amp; !r) ||
+  (o === "a" &amp;&amp; Object.hasOwn(aliases, r));
+export function Page(props) {
+  const { route: o, id, D } = props;
+</pre><nav><a href="s-main.jsx.html">上一段</a><a href="s-main.jsx-p3.html">下一段</a><a href="s-main.jsx.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

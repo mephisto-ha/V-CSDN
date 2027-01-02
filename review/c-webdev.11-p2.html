@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>构建一个太空游戏 第一部分: 介绍 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>构建一个太空游戏 第一部分: 介绍</h1><p>课号　webdev.11　<a href="../ai/l/web-428412.md">原始 Markdown</a>　<a href="../#l-webdev.11">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-webdev.11.html">上一段</a></nav><pre class="text">- [ ] 完成包含所有计划功能的完整太空游戏
+
+- [ ] 添加精细的图形、音效和流畅动画
+
+- [ ] 实现游戏状态（开始界面、游戏中、游戏结束）
+
+- [ ] 创建计分系统和玩家进度追踪
+
+- [ ] 让游戏响应式兼容多设备
+
+- [ ] 在线分享游戏并收集玩家反馈
+
+### 🌟 你的一月游戏开发计划
+
+- [ ] 开发多个不同类型和机制的游戏
+
+- [ ] 学习使用像Phaser或Three.js这样的游戏开发框架
+
+- [ ] 参与开源游戏开发项目
+
+- [ ] 精通高级游戏编程模式和优化技巧
+
+- [ ] 创建展示游戏开发技能的作品集
+
+- [ ] 指导对游戏开发和互动媒体感兴趣的新人
+
+## 🎯 你的游戏开发精通时间表
+
+```
+timeline
+    title 游戏架构学习进度
+    
+    section 对象模式（20分钟）
+        代码组织：类继承
+                     ：组合模式
+                     ：工厂函数
+                     ：行为混合
+        
+    section 通信系统（25分钟）
+        事件架构：发布/订阅实现
+                     ：消息设计
+                     ：事件发射器
+                     ：松耦合
+        
+    section 游戏对象设计（30分钟）
+        实体系统：属性管理
+                     ：行为组合
+                     ：状态处理
+                     ：生命周期管理
+        
+    section 架构模式（35分钟）
+        系统设计：组件系统
+                     ：观察者模式
+                     ：命令模式
+                     ：状态机
+        
+    section 高级概念（45分钟）
+        可扩展架构：性能优化
+                     ：内存管理
+                     ：模块化设计
+                     ：测试策略
+        
+    section 游戏引擎概念（1周）
+        专业开发：场景图
+                     ：资源管理
+                     ：渲染管线
+                     ：物理整合
+        
+    section 框架精通（2周）
+        现代游戏开发：React游戏模式
+                         ：Canvas优化
+                         ：WebGL基础
+                         ：PWA游戏
+        
+    section 行业实践（1个月）
+        专业技能：团队协作
+                     ：代码审查
+                     ：游戏设计模式
+                     ：性能剖析
+```
+
+### 🛠️ 你的游戏架构工具包总结
+
+完成本课后，你已有：
+- **设计模式精通**：理解继承与组合的权衡
+- **事件驱动架构**：发布/订阅实现的可扩展通信
+- **面向对象设计**：类层级和行为组合
+- **现代JavaScript**：工厂函数、展开语法以及ES6+模式
+- **可扩展架构**：低耦合和模块化设计原则
+- **游戏开发基础**：实体系统和组件模式
+- **专业模式**：业界标准代码组织方法
+
+**现实应用场景**：这些模式适用于：
+- **前端框架**：React/Vue组件架构和状态管理
+- **后端服务**：微服务通信和事件驱动系统
+- **移动开发**：iOS/Android应用架构和通知系统
+- **游戏引擎**：Unity、Unreal及基于Web的游戏开发
+- **企业软件**：事件溯源和分布式系统设计
+- **API设计**：RESTful服务和实时通信
+
+**获得的专业技能**：你现在能：
+- **设计**可扩展的软件架构，使用成熟的设计模式
+- **实现**能够处理复杂交互的事件驱动系统
+- **选择**适合不同场景的代码组织策略
+- **调试**并维护低耦合系统
+- **沟通**使用业界标准术语表达技术决策
+
+**下一步**：你已准备好在实际游戏中实现这些模式，探索高级游戏开发主题，或将这些架构理念应用于网页应用！
+
+🌟 **成就解锁**：你已掌握支持从简单游戏到复杂企业系统的基础软件架构模式！
+
+## 任务
+
+[设计一个游戏](https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/6-space-game/1-introduction/assignment.md)
+</pre><nav><a href="c-webdev.11.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

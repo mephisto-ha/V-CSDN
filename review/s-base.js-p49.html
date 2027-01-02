@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 49 / 75 段　起始行 L9975</small><nav><a href="s-base.js-p48.html">上一段</a><a href="s-base.js-p50.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          p = [x, E, x, E + $, v, E + $, v, E];
+        } else {
+          let x = c.row &lt; m.row, v = l(d.a, x ? "b" : "t", u), E = l(d.b, x ? "t" : "b", u), $ = x ? c.y + Ht : c.y, S = x ? m.y : m.y + Ht, A = (S - $) * 0.5;
+          p = [v, $, v, $ + A, E, S - A, E, S];
+        }
+        let f = (x, v) =&gt; (1 - x) ** 3 * p[v] + 3 * (1 - x) ** 2 * x * p[v + 2] + 3 * (1 - x) * x * x * p[v + 4] + x ** 3 * p[v + 6], y = g2(d.t) + 8, b = null;
+        if (d.t) for (let x of [0.5, 0.38, 0.62, 0.28, 0.72, 0.2, 0.8, 0.14, 0.86]) {
+          let v = Math.max(y / 2, Math.min(t - y / 2, f(x, 0))), E = f(x, 1), $ = [v - y / 2, E - 9, v + y / 2, E + 9];
+          if (!a.some((S) =&gt; S[0] &lt; $[2] &amp;&amp; $[0] &lt; S[2] &amp;&amp; S[1] &lt; $[3] &amp;&amp; $[1] &lt; S[3])) {
+            a.push($), b = { x: v, y: E, w: y };
+            break;
+          }
+        }
+        return { e: d, d: `M${p[0]} ${p[1]}C${p[2]} ${p[3]} ${p[4]} ${p[5]} ${p[6]} ${p[7]}`, lab: b };
+      });
+      return { W: t, H: i + 14, at: s, edges: h };
+    }
+    function x1({ d: n, name: t, onOpen: s, repo: i }) {
+      let o = (0, yn.useMemo)(() =&gt; y2(n), [n]), r = (0, yn.useMemo)(() =&gt; n.rows.flatMap((c) =&gt; c.nodes), [n]), [l, a] = (0, yn.useState)(r[0].id), h = r.find((c) =&gt; c.id === l), d = n.edges.filter((c) =&gt; c.a === l || c.b === l), u = (c) =&gt; r.find((m) =&gt; m.id === c).label;
+      return e.createElement("section", { className: "dia", "aria-label": "架构图" }, e.createElement("h2", { id: "dia" }, "架构图"), e.createElement("details", { className: "howread" }, e.createElement("summary", null, "这张图怎么读"), e.createElement("p", null, "横条是一层，方块是一个文件或服务，箭头从“发起的人”指向“被找的人”。从最上面的方块开始，沿一条红线走到底，先不管其他线。点任意方块，会标出和它有关的线，下方说明它负责什么。虚线是可选或间接的关系。")), e.createElement("div", { className: "dia-in" }, e.createElement("svg", { viewBox: `0 0 ${o.W} ${o.H}`, style: { minWidth: Math.min(o.W, 1100) * 0.82, maxWidth: o.W }, role: "group", "aria-label": t + "的架构图" }, e.createElement("defs", null, ["", "on"].map((c) =&gt; e.createElement("marker", { key: c, id: "ar" + c, viewBox: "0 0 8 8", refX: "7", refY: "4", markerWidth: "8", markerHeight: "8", orient: "auto" }, e.createElement("path", { className: "ah " + c, d: "M0 .5L7.5 4 0 7.5z" })))), n.rows.map((c, m) =&gt; {
+        let p = c.nodes.map((y) =&gt; o.at.get(y.id)), f = Math.min(...p.map((y) =&gt; y.x)) - L0;
+        return e.createElement("g", { key: c.name }, e.createElement("rect", { className: "band c" + m % 6, x: f + 2, y: p[0].y - gn + 1, width: Math.max(...p.map((y) =&gt; y.x)) + at + L0 - f - 4, height: gn + Ht + L0 - 4, rx: "6" }), e.createElement("text", { className: "bn c" + m % 6, x: f + 14, y: p[0].y - 10 }, c.name));
+      }), o.edges.map(({ e: c, d: m }, p) =&gt; {
+        let f = c.a === l || c.b === l;
+        return e.createElement("path", { key: p, className: "eg" + (f ? " on" : "") + (c.o ? " opt" : ""), d: m, markerEnd: `url(#ar${f ? "on" : ""})` });
+      }), o.edges.map(({ e: c, lab: m }, p) =&gt; m &amp;&amp; e.createElement("g", { key: p, className: "el" + (c.a === l || c.b === l ? " on" : "") }, e.createElement("rect", { x: m.x - m.w / 2, y: m.y - 9, width: m.w, height: "18", rx: "3" }), e.createElement("text", { x: m.x, y: m.y + 4.5 }, c.t))), n.rows.map((c, m) =&gt; c.nodes.map((p) =&gt; {
+        let f = o.at.get(p.id);
+        return e.createElement("g", { key: p.id, className: "nd c" + m % 6 + (p.id === l ? " on" : ""), role: "button", tabIndex: 0, "aria-pressed": p.id === l, "aria-label": p.label + "，" + p.note, onClick: () =&gt; a(p.id), onKeyDown: (y) =&gt; {
+          (y.key === "Enter" || y.key === " ") &amp;&amp; (y.preventDefault(), a(p.id));
+        } }, e.createElement("rect", { x: f.x, y: f.y, width: at, height: Ht, rx: "5" }), e.createElement("text", { className: "t", x: f.x + at / 2, y: f.y + 22 }, Yr(p.label, at - 16)), e.createElement("text", { className: "p", x: f.x + at / 2, y: f.y + 40 }, Yr(p.path.split("/").slice(-2).join("/"), at - 18)));
+      })))), e.createElement("div", { className: "dia-say", "aria-live": "polite" }, e.createElement("p", null, e.createElement("b", null, h.label), e.createElement("code", null, h.path)), e.createElement("p", null, h.note), e.createElement("ul", null, d.map((c, m) =&gt; e.createElement("li", { key: m }, c.a === l ? e.createElement(e.Fragment, null, "去往 ", e.createElement("button", { onClick: () =&gt; a(c.b) }, u(c.b))) : e.createElement(e.Fragment, null, "来自 ", e.createElement("button", { onClick: () =&gt; a(c.a) }, u(c.a))), c.t &amp;&amp; e.createElement("span", null, c.t)))), s &amp;&amp; e.createElement("button", { className: "btn", onClick: () =&gt; s(h.path) }, "看这个文件的代码"), i &amp;&amp; e.createElement("a", { className: "btn", href: `${i}/${h.path.endsWith("/") ? "tree" : "blob"}/HEAD/${h.path.replace(/\/$/, "")}`, target: "_blank", rel: "noreferrer" }, "在 GitHub 打开")));
+    }
+    g();
+    function Jr({ id: n, questions: t }) {
+      let [s, i] = Z("quiz:" + n, {}), o = Object.keys(s).length, r = t.filter((l, a) =&gt; s[a] === l.a).length;
+      return e.createElement("section", { className: "quiz", "aria-labelledby": "quiz" }, e.createElement("h2", { id: "quiz" }, "自测题"), e.createElement("p", { className: "hint", "aria-live": "polite" }, o ? `已答 ${o} / ${t.length}，答对 ${r} 道。` : "选一个答案，马上看到解释。建议先做题再回头看正文。", o &gt; 0 &amp;&amp; e.createElement("button", { className: "link", onClick: () =&gt; i({}) }, "重做")), e.createElement("ol", null, t.map((l, a) =&gt; {
+        let h = s[a], d = h !== void 0;
+        return e.createElement("li", { key: a }, e.createElement("fieldset", { disabled: d }, e.createElement("legend", null, l.q), l.o.map((u, c) =&gt; e.createElement("label", { key: c, className: d ? c === l.a ? "yes" : c === h ? "no" : "" : "" }, e.createElement("input", { type: "radio", name: `${n}-${a}`, checked: h === c, onChange: () =&gt; i((m) =&gt; ({ ...m, [a]: c })) }), e.createElement("span", null, String.fromCharCode(65 + c), ". ", u)))), d &amp;&amp; e.createElement("p", { className: "why", role: "status" }, e.createElement("b", null, h === l.a ? "答对了。" : `正确答案是 ${String.fromCharCode(65 + l.a)}。`), l.w));
+      })));
+    }
+    g();
+    var bn = ie(le());
+    g();
+    var Fs=Editorial.Force94, Zr=Editorial.groupOf94;
+    function b1(n) {
+      let t = j.terms.filter((l) =&gt; !n.off?.has(Zr(l.c))), s = new Set(t.map((l) =&gt; l.id)), i = t.map((l) =&gt; ({ id: l.id, label: l.n, kind: "term", g: Zr(l.c) })), o = /* @__PURE__ */ new Map(), r = (l, a) =&gt; {
+        let h = l &lt; a ? l + " " + a : a + " " + l;
+        o.has(h) || o.set(h, [l, a]);
+      };
+      if (t.forEach((l) =&gt; l.r.forEach((a) =&gt; s.has(a) &amp;&amp; r(l.id, a))), n.arts) {
+        let l = /* @__PURE__ */ new Set();
+        t.forEach((a) =&gt; a.arts.forEach((h) =&gt; {
+          let d = "@" + h;
+          l.has(h) || (l.add(h), i.push({ id: d, label: ze.get(h).title.split("：")[0], kind: "art", g: -1 })), r(a.id, d);
+        }));
+      }
+      return { nodes: i, links: [...o.values()] };
+    }
+    function v1(n, t, s) {
+      let i = /* @__PURE__ */ new Map();
+      n.links.forEach(([l, a]) =&gt; {
+        i.set(l, [...i.get(l) ?? [], a]), i.set(a, [...i.get(a) ?? [], l]);
+      });
+      let o = new Set(t), r = t;
+      for (let l = 0; l &lt; s; l++) r = r.flatMap((a) =&gt; i.get(a) ?? []).filter((a) =&gt; !o.has(a)), r.forEach((a) =&gt; o.add(a));
+      return { nodes: n.nodes.filter((l) =&gt; o.has(l.id)), links: n.links.filter(([l, a]) =&gt; o.has(l) &amp;&amp; o.has(a)) };
+    }
+    function eo({ id: n, terms: t }) {
+      let { go: s } = Se(), [i, o] = (0, bn.useState)(false), [r, l] = (0, bn.useState)(""), a = (0, bn.useMemo)(() =&gt; v1(b1({ arts: false }), t, 1), [t]);
+      return e.createElement("section", { className: "rel", "aria-label": "本文概念" }, e.createElement("h2", null, "本文涉及的概念"), e.createElement("div", { className: "chips" }, t.map((h) =&gt; e.createElement("button", { key: h, "aria-pressed": r === h, onClick: () =&gt; l(r === h ? "" : h) }, a0.get(h).n))), r &amp;&amp; e.createElement("div", { className: "rel-card" }, e.createElement(Gt, { id: r, onTerm: l })), e.createElement("button", { className: "btn", "aria-expanded": i, onClick: () =&gt; o(!i) }, i ? "收起关系图" : "看这些概念的关系图"), i &amp;&amp; e.createElement(e.Fragment, null, e.createElement(Fs, { key: n, net: a, sel: r, onPick: l, wheel: false }), e.createElement("p", { className: "hint" }, "点圆点看解释，按住 Ctrl 滚动可缩放。", e.createElement("button", { className: "link", onClick: () =&gt; s("/graph") }, "打开完整的概念网络"))), !i &amp;&amp; e.createElement(D, { to: "/graph", className: "all" }, "完整的概念网络"));
+    }
+    g();
+    var ct = ie(le());
+    var to = (n) =&gt; n ? /^(ide_|w_|hw_)/.test(n) ? "图：Arduino 官方文档，CC BY-SA 4.0" : n.startsWith("ws_") ? "实际截图：Wireshark，抓的是本站的范例程序" : n.startsWith("gd_") ? "图：Godot 官方文档，CC BY 3.0" : /^(sch|erc|pcb|t_menu)/.test(n) ? "实际截图：KiCad 及其自带示例工程" : n.startsWith("bl_") ? "实际截图：Blender" : n.startsWith("dsh") ? "实际截图：DeepSeek Harness 预览版" : "实际截图" : "本站实际运行的输出";
+    function Gs({ s: n, big: t }) {
+      let { shot: s } = ae();
+      if (n.term) return e.createElement("pre", { className: "tty", tabIndex: 0, "aria-label": n.t + "的终端输出" }, n.term.split(`
+`).map((o, r) =&gt; e.createElement("span", { key: r, className: o.startsWith("$ ") ? "cmd" : /^(FAILED|E |.*(Error|ERROR|error:|undefined reference))/.test(o) ? "bad" : "" }, o || " ")));
+      let i = e.createElement("img", { src: s(n.img), alt: n.t + "。" + n.cap, loading: "lazy" });
+      return t ? e.createElement("button", { className: "pic", onClick: t, "aria-label": "放大：" + n.t }, i) : i;
+    }
+    function v2({ s: n, close: t }) {
+      let s = (0, ct.useRef)(null);
+      return (0, ct.useEffect)(() =&gt; {
+        s.current?.showModal();
+      }, []), e.createElement("dialog", { className: "zoomer", ref: s, onClose: t, onClick: (i) =&gt; {
+        i.target === s.current &amp;&amp; s.current.close();
+      } }, e.createElement(Gs, { s: n }), e.createElement("p", null, e.createElement("b", null, n.t), n.cap), e.createElement("button", { className: "btn", onClick: () =&gt; s.current.close() }, "关闭"));
+    }
+    function k1({ steps: n, now: t, toc: s }) {
+      let i = (0, ct.useMemo)(() =&gt; new Map(s.map((u, c) =&gt; [u.id, c])), [s]), [o, r] = (0, ct.useState)(0), [l, a] = (0, ct.useState)(false), h = (0, ct.useRef)("");
+      (0, ct.useEffect)(() =&gt; {
+        if (!t || t === h.current) return;
+        h.current = t;
+        let u = i.get(t) ?? 0, m = n.findIndex((p) =&gt; p.s === t);
+        m &lt; 0 &amp;&amp; n.forEach((p, f) =&gt; {
+          (i.get(p.s ?? "") ?? 0) &lt;= u &amp;&amp; (m = f);
+        }), m &gt;= 0 &amp;&amp; r(m);
+      }, [t, n, i]);
+      let d = n[o];
+      return e.createElement("section", { className: "dock", "aria-label": "操作配图" }, e.createElement("h2", null, "操作图 ", o + 1, " / ", n.length), e.createElement("p", { className: "dock-t" }, e.createElement("b", null, d.t)), e.createElement(Gs, { s: d, big: () =&gt; a(true) }), e.createElement("p", { className: "dock-c" }, d.cap, "。"), e.createElement("p", { className: "cred" }, to(d.img)), e.createElement("div", { className: "dock-b" }, e.createElement("button", { className: "btn", disabled: !o, onClick: () =&gt; r(o - 1) }, "上一步"), e.createElement("button", { className: "btn", disabled: o === n.length - 1, onClick: () =&gt; r(o + 1) }, "下一步"), d.s &amp;&amp; e.createElement("button", { className: "link", onClick: () =&gt; document.getElementById(d.s)?.scrollIntoView() }, "到对应正文")), l &amp;&amp; e.createElement(v2, { s: d, close: () =&gt; a(false) }));
+    }
+    function $1({ steps: n }) {
+</pre><nav><a href="s-base.js-p48.html">上一段</a><a href="s-base.js-p50.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

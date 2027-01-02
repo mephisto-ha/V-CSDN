@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/cc-front.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/cc-front.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/cc-front.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/cc-front.js">原始文件</a></p><small>SHA-256　b1347a29e2eb7d6e053c143d87878f66b2a45d1247b0a1bbbf15166c6682f7ea</small><small>第 3 / 4 段　起始行 L468</small><nav><a href="s-cc-front.js-p2.html">上一段</a><a href="s-cc-front.js-p4.html">下一段</a><a href="s-cc-front.js.html">回到开头</a></nav><pre class="">      if (typeAt()) { const s = spec(); let ty = s.t; while (eat("*")) ty = ptr(ty); sz = ty.size; } else sz = expr().t.size;
+      need(")");
+      return num(sz, U16, ln);
+    }
+    return postfix();
+  }
+  const PREC = { "*": 10, "/": 10, "%": 10, "+": 9, "-": 9, "&lt;&lt;": 8, "&gt;&gt;": 8, "&lt;": 7, "&gt;": 7, "&lt;=": 7, "&gt;=": 7, "==": 6, "!=": 6, "&amp;": 5, "^": 4, "|": 3, "&amp;&amp;": 2, "||": 1 };
+  function bin(op, a, b, ln) {
+    if (a.t.k === "void" || b.t.k === "void") err("没有返回值的函数不能参与运算", ln);
+    if (op === "&amp;&amp;" || op === "||") return N({ k: "log", op, a, b, t: I16, ln });
+    const cmp = ["&lt;", "&gt;", "&lt;=", "&gt;=", "==", "!="].includes(op);
+    if (isPtr(a.t) || isPtr(b.t)) {
+      if (cmp) return N({ k: "bin", op, a, b, t: I16, ct: U16, ln });
+      if (op === "+" &amp;&amp; !isPtr(a.t)) [a, b] = [b, a];
+      if (op !== "+" &amp;&amp; op !== "-") err(`指针不能做 ${op} 运算`, ln);
+      const el = prom(a.t).to;
+      if (isPtr(b.t)) return bin("/", N({ k: "bin", op: "-", a, b, t: I16, ct: U16, ln }), num(el.size, I16, ln), ln);
+      const c = cv(b), off = c !== null ? num(c * el.size, I16, ln) : el.size === 1 ? b : bin("*", b, num(el.size, I16, ln), ln);
+      return N({ k: "bin", op, a, b: off, t: prom(a.t), ct: U16, ln });
+    }
+    const sh = op === "&lt;&lt;" || op === "&gt;&gt;", ct = sh ? prom(a.t) : arith(a.t, b.t);
+    const x = cv(a), y = cv(b);
+    if ((op === "/" || op === "%") &amp;&amp; y === 0) err("除数是 0", ln);
+    if (sh &amp;&amp; y !== null &amp;&amp; (y &lt; 0 || y &gt;= ct.size * 8)) warn(ln, `移动 ${y} 位超出了 ${ct.size * 8} 位整数的宽度`, "先转成更宽的类型，例如 (uint32_t)1 &lt;&lt; 20。");
+    if (x !== null &amp;&amp; y !== null) {
+      const l = wrap(x, ct), r = sh ? y : wrap(y, ct);
+      const f = { "+": () =&gt; l + r, "-": () =&gt; l - r, "*": () =&gt; (ct.size === 4 ? Math.imul(l, r) : l * r), "/": () =&gt; Math.trunc(l / r), "%": () =&gt; l % r, "&amp;": () =&gt; l &amp; r, "|": () =&gt; l | r, "^": () =&gt; l ^ r, "&lt;&lt;": () =&gt; l * 2 ** r, "&gt;&gt;": () =&gt; (ct.u ? l &gt;&gt;&gt; r : l &gt;&gt; r), "&lt;": () =&gt; +(l &lt; r), "&gt;": () =&gt; +(l &gt; r), "&lt;=": () =&gt; +(l &lt;= r), "&gt;=": () =&gt; +(l &gt;= r), "==": () =&gt; +(l === r), "!=": () =&gt; +(l !== r) }[op]();
+      const res = num(f, cmp ? I16 : ct, ln);
+      if (cmp) res.cmp = true;
+      const big = op === "*" &amp;&amp; ct.size === 4 ? l * r : f;
+      if (!cmp &amp;&amp; !ct.u &amp;&amp; big !== res.v &amp;&amp; !["&amp;", "|", "^", "~"].includes(op)) warn(ln, `${l} ${op} ${r} 溢出了：int 在这块芯片上只有 ${ct.size * 8} 位，结果变成 ${res.v}`, "给其中一个数加后缀 UL，例如 1000UL * 60。");
+      return res;
+    }
+    return N({ k: "bin", op, a, b, t: cmp ? I16 : ct, ct, ln });
+  }
+  function binary(min) {
+    let a = unary();
+    for (;;) {
+      const t = T(), pr = t.k === "p" ? PREC[t.v] : 0;
+      if (!pr || pr &lt; min) return a;
+      p++;
+      const b = binary(pr + 1);
+      if ((t.v === "&amp;" || t.v === "|" || t.v === "^") &amp;&amp; [a, b].some((e) =&gt; (e.cmp || (e.k === "bin" &amp;&amp; ["==", "!=", "&lt;", "&gt;", "&lt;=", "&gt;="].includes(e.op))) &amp;&amp; !e.par))
+        warn(t.ln, `${t.v} 的优先级比 == 低，这里先算了比较`, "加上括号：(PIND &amp; (1 &lt;&lt; PD2)) == 0");
+      a = bin(t.v, a, b, t.ln);
+    }
+  }
+  function cond() {
+    const c = binary(1);
+    if (!is("?")) return c;
+    const ln = T().ln;
+    p++;
+    const a = expr();
+    need(":");
+    const b = cond(), v = cv(c);
+    if (v !== null) return v ? a : b;
+    return N({ k: "cond", c, a, b, t: isPtr(a.t) ? prom(a.t) : a.t.k === "void" ? VOID : arith(a.t, b.t), ln });
+  }
+  function asg() {
+    const l = cond(), t = T();
+    if (t.k !== "p" || !/^([-+*/%&amp;|^]|&lt;&lt;|&gt;&gt;)?=$/.test(t.v)) return l;
+    p++;
+    lv(l, t.ln, "赋值");
+    const r = asg();
+    if (r.t.k === "void") err("这个函数没有返回值，不能用来赋值", t.ln);
+    const v = t.v === "=" ? cv(r) : null;
+    if (v !== null &amp;&amp; l.t.k === "int" &amp;&amp; l.t.size &lt; 4) {
+      const lo = l.t.u ? 0 : -(2 ** (l.t.size * 8 - 1)), hi = 2 ** (l.t.size * 8) - 1;
+      if (v &lt; lo - (l.t.u ? 2 ** (l.t.size * 8 - 1) : 0) || v &gt; hi) warn(t.ln, `${v} 放不进 ${tname(l.t)}，会变成 ${wrap(v, l.t)}`, "换成更宽的类型。");
+    }
+    if (l.k === "var") { l.s.set = true; if (fn) (l.s.setBy ??= new Set()).add(fn.isr ? "isr" : "main"); }
+    if (t.v === "=" &amp;&amp; l.k === "reg" &amp;&amp; /^(PORT|DDR)/.test(l.name) &amp;&amp; v === null) void 0;
+    return N({ k: "asg", op: t.v.slice(0, -1), l, r, t: l.t, ln: t.ln });
+  }
+  function expr() {
+    let e = asg();
+    while (is(",")) { const ln = toks[p++].ln; const b = asg(); e = N({ k: "comma", a: e, b, t: b.t, ln }); }
+    return e;
+  }
+
+  /* ---- 语句 ---- */
+  const test = (e) =&gt; {
+    if (e.k === "asg" &amp;&amp; !e.op) warn(e.ln, "条件里写的是赋值 =，不是比较 ==", "想比较就写两个等号。");
+    if (e.t.k === "void") err("没有返回值的函数不能当条件", e.ln);
+    return e;
+  };
+  function declare(s, d, init) {
+    if (scope.m.has(d.name)) err(`${d.name} 在这一层已经声明过了`, d.ln);
+    if (d.t.k === "void") err("变量不能是 void 类型", d.ln);
+    const sym = { name: d.name, t: d.t, ln: d.ln, vol: s.vol, cst: s.cst, kind: s.sta ? "glob" : "loc", init };
+    scope.m.set(d.name, sym);
+    if (s.sta) { sym.name = fn.name + "." + d.name; statics.push(sym); } else fn.locals.push(sym);
+    return sym;
+  }
+  const statics = [];
+  function localDecl() {
+    const s = spec(), out = [];
+    if (s.td) { const d = declr(s); tdefs.set(d.name, d.t); need(";"); return { k: "blk", b: [] }; }
+    if (is(";")) { p++; return { k: "blk", b: [] }; }
+    do {
+      const d = declr(s);
+      if (s.sta) {
+        const sym = declare(s, d);
+        if (eat("=")) sym.init = initBytes(sym.t, d.ln);
+        if (sym.t.k === "arr" &amp;&amp; !sym.t.n) err("数组要写明长度", d.ln);
+        continue;
+      }
+      if (eat("=")) {
+        if (d.t.k === "arr") {
+          const b = initBytes(d.t, d.ln), sym = declare(s, d);
+          const src = { name: fn.name + "." + d.name + ".init", t: d.t, ln: d.ln, kind: "glob", init: b, used: true, hide: true };
+          statics.push(src);
+          out.push({ k: "copy", to: sym, from: src, n: b.length, ln: d.ln });
+        } else {
+          const e = asg(), sym = declare(s, d);
+          if (e.t.k === "void") err("这个函数没有返回值", d.ln);
+          const v = cv(e);
+          if (v !== null &amp;&amp; d.t.k === "int" &amp;&amp; wrap(v, d.t) !== v &amp;&amp; !(d.t.size === e.t.size)) warn(d.ln, `${v} 放不进 ${tname(d.t)}，会变成 ${wrap(v, d.t)}`, "换成更宽的类型。");
+          sym.set = true;
+          out.push({ k: "expr", e: N({ k: "asg", op: "", l: { k: "var", s: sym, t: sym.t, ln: d.ln }, r: e, t: sym.t, ln: d.ln }), ln: d.ln });
+        }
+      } else {
+        const sym = declare(s, d);
+        if (sym.t.k === "arr" &amp;&amp; !sym.t.n) err("数组要写明长度", d.ln);
+        sym.raw = true;
+      }
+    } while (eat(","));
+    need(";");
+    return { k: "blk", b: out, flat: true };
+  }
+  function block() {
+    need("{");
+    scope = { m: new Map(), up: scope };
+    const b = [];
+    while (!is("}")) { if (T().k === "eof") need("}"); b.push(stmt()); }
+    p++;
+    scope = scope.up;
+    return { k: "blk", b };
+  }
+  function stmt() {
+    const t = T(), ln = t.ln;
+    if (is("{")) return block();
+    if (eat(";")) return { k: "blk", b: [] };
+    if (typeAt()) return localDecl();
+    if (t.k === "id") {
+      if (t.v === "if") {
+        p++; need("(", "if 的条件要放在小括号里。");
+        const c = test(expr()); need(")");
+        if (is(";")) warn(T().ln, "if 后面多了一个分号，下面的语句不受条件控制", "删掉这个分号。");
+        const a = stmt(), b = eat("else") ? stmt() : null;
+        return { k: "if", c, a, b, ln };
+      }
+      if (t.v === "while") {
+        p++; need("(");
+        const c = test(expr()); need(")");
+        const semi = is(";"), b = stmt();
+        if (semi &amp;&amp; cv(c)) { /* while(1); 停在这里，合法 */ }
+        return { k: "while", c, b, ln, spin: semi };
+      }
+      if (t.v === "do") { p++; const b = stmt(); if (!eat("while")) err("do 后面要有 while (条件);"); need("("); const c = test(expr()); need(")"); need(";"); return { k: "do", c, b, ln }; }
+      if (t.v === "for") {
+        p++; need("(");
+        scope = { m: new Map(), up: scope };
+        const i = is(";") ? (p++, null) : typeAt() ? localDecl() : (() =&gt; { const e = expr(); need(";"); return { k: "expr", e, ln }; })();
+        const c = is(";") ? null : test(expr()); need(";", "for 的小括号里要有两个分号。");
+        const s = is(")") ? null : expr(); need(")");
+        if (is(";")) warn(T().ln, "for 后面多了一个分号，循环体是空的", "删掉这个分号。");
+        const b = stmt();
+        scope = scope.up;
+        return { k: "for", i, c, s, b, ln };
+      }
+      if (t.v === "switch") {
+        p++; need("("); const e = expr(); need(")");
+        const sw = { k: "switch", e, cases: [], ln }, up = fn.sw;
+        fn.sw = sw; sw.b = stmt(); fn.sw = up;
+        return sw;
+      }
+      if (t.v === "case" || t.v === "default") {
+        p++;
+        if (!fn.sw) err(`${t.v} 只能写在 switch 里`, ln);
+        const v = t.v === "case" ? constant("case 后面的值") : null;
+        need(":");
+        if (fn.sw.cases.some((c) =&gt; c.v === v)) err(v === null ? "有两个 default" : `case ${v} 重复了`, ln);
+        const c = { k: "case", v, ln };
+        fn.sw.cases.push(c);
+        return c;
+      }
+      if (t.v === "break" || t.v === "continue") { p++; need(";"); return { k: t.v, ln }; }
+      if (t.v === "return") {
+        p++;
+        const e = is(";") ? null : expr();
+        need(";");
+        if (e &amp;&amp; fn.t.k === "void") err(`${fn.name} 声明成 void，不能返回值`, ln);
+        if (!e &amp;&amp; fn.t.k !== "void") err(`${fn.name} 要返回 ${tname(fn.t)}，这里没有给值`, ln);
+        return { k: "ret", e, ln };
+      }
+      if (t.v === "goto") err("不支持 goto", ln);
+      if (t.v === "else") err("else 找不到对应的 if", ln, "检查前一个 if 的大括号有没有写对。");
+    }
+    const e = expr();
+    if (["bin", "num", "var", "un", "log"].includes(e.k)) warn(ln, "这一行算出了结果，却没有用它", e.op === "==" ? "赋值用一个等号。" : undefined);
+    need(";");
+    return { k: "expr", e, ln };
+  }
+
+  /* ---- 顶层 ---- */
+  function func(s, d) {
+    const params = [];
+    if (!is(")")) {
+      if (is("void") &amp;&amp; T(1).v === ")") p++;
+      else do { const ps = spec(), pd = is(",") || is(")") || (T().v === "*" &amp;&amp; T(1).k !== "id") ? (eat("*") ? { t: ptr(ps.t) } : { t: ps.t }) : declr(ps); if (pd.t.k === "arr") pd.t = ptr(pd.t.of); params.push({ ...pd, vol: ps.vol, cst: false }); } while (eat(","));
+    }
+    need(")");
+    const old = funcs.get(d.name);
+    if (eat(";")) { if (!old) funcs.set(d.name, { name: d.name, t: s.t === d.t ? s.t : d.t, params, ln: d.ln }); return; }
+    if (!is("{")) err(`函数 ${d.name} 后面要接 {`, T().ln);
+    if (old?.body) err(`函数 ${d.name} 写了两遍`, d.ln);
+    if (globals.has(d.name)) err(`${d.name} 已经是变量名了`, d.ln);
+    const f = { name: d.name, t: d.t, params, ln: d.ln, locals: [] };
+    funcs.set(d.name, f);
+    body(f, params);
+  }
+  function body(f, params) {
+    fn = f;
+    scope = { m: new Map(), up: null };
+    f.args = params.map((q) =&gt; {
+      if (!q.name) err("参数要有名字", f.ln);
+      const y = { name: q.name, t: q.t, ln: q.ln, kind: "loc", vol: q.vol, set: true };
+      scope.m.set(q.name, y);
+      f.locals.push(y);
+      return y;
+    });
+    f.body = block();
+    f.end = toks[p - 1].ln;
+    fn = null;
+    scope = null;
+  }
+  while (T().k !== "eof") {
+    if (eat(";")) continue;
+    if (is("ISR")) {
+      const ln = toks[p++].ln;
+      if (!has("avr/interrupt.h")) err("用 ISR 之前要包含头文件", ln, "在文件开头加 #include &lt;avr/interrupt.h&gt;");
+      need("(");
+      const v = toks[p++], nm = v?.v?.replace?.(/_vect$/, "");
+      if (!(nm in VECTORS) || nm === v.v) err(`没有中断 ${show(v)}`, ln, "例如 TIMER1_COMPA_vect、INT0_vect、USART_RX_vect。");
+      need(")");
+      const f = { name: "__vector_" + VECTORS[nm], show: v.v, isr: VECTORS[nm], t: VOID, params: [], ln, locals: [] };
+      if (funcs.has(f.name)) err(`${v.v} 写了两个处理函数`, ln);
+      funcs.set(f.name, f);
+      body(f, []);
+      continue;
+    }
+</pre><nav><a href="s-cc-front.js-p2.html">上一段</a><a href="s-cc-front.js-p4.html">下一段</a><a href="s-cc-front.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

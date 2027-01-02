@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 72 / 75 段　起始行 L12830</small><nav><a href="s-base.js-p71.html">上一段</a><a href="s-base.js-p73.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          if (d.current &amp;&amp; (d.current.g.gain.value = Ae ? 0.04 : 0, Ae &amp;&amp; (d.current.o.frequency.value = Ae)), te - U &gt; 90 &amp;&amp; (y({ t: de.t / 1e6, sp: ue ? Math.round(se / 10 / ue) : 100, serial: de.serial, line: de.line }), U = te, ue &gt; 1500 &amp;&amp; (se *= 0.5, ue *= 0.5)), de.err) {
+            let _e = de.err.match(/^第 (\d+) 行：(.*)$/);
+            p({ l: _e ? +_e[1] : 0, m: _e ? _e[2] : de.err }), y({ t: de.t / 1e6, sp: 0, serial: de.serial, line: de.line }), c(false), W();
+            return;
+          }
+          M = requestAnimationFrame(J);
+        };
+        return M = requestAnimationFrame(J), () =&gt; cancelAnimationFrame(M);
+      }, [u]), (0, Me.useEffect)(() =&gt; {
+        me.current &amp;&amp; (me.current.scrollTop = me.current.scrollHeight);
+      }, [f.serial]);
+      let Ne = (M) =&gt; {
+        i((L) =&gt; ({ ...L, [n.id]: M })), p(null);
+      }, Ue = o.split(`
+`).length, ot = m?.l || (u ? f.line : 0), h1 = (M) =&gt; `${String(Math.floor(M / 60)).padStart(2, "0")}:${(M % 60).toFixed(2).padStart(5, "0")}`, Ft = () =&gt; {
+        if (v) {
+          W(), E(false);
+          return;
+        }
+        if (!d.current) {
+          let M = new AudioContext(), L = M.createOscillator(), U = M.createGain();
+          L.type = "square", U.gain.value = 0, L.connect(U).connect(M.destination), L.start(), d.current = { c: M, o: L, g: U };
+        }
+        E(true);
+      }, Vt = (M, L, U, se, ue, J, te = 1) =&gt; e.createElement("label", { key: M, className: "knob" }, e.createElement("span", null, L), e.createElement("input", { type: "range", min: U, max: se, step: ue, value: (P[M] ?? 0) * te, onChange: (de) =&gt; {
+        C(M, +de.target.value / te);
+        let ne = a.current.get(M);
+        ne &amp;&amp; n.parts.find((ye) =&gt; ye.id === M)?.type === "potentiometer" &amp;&amp; (ne.value = Math.round(+de.target.value / te * 1023));
+      } }), e.createElement("b", null, Math.round((P[M] ?? 0) * te * 10) / 10, J));
+      return e.createElement("div", { className: "bench" }, e.createElement("header", { className: "bn-top" }, e.createElement("label", null, e.createElement("span", null, "项目"), e.createElement("select", { value: n.id, onChange: (M) =&gt; t("/sim/" + M.target.value) }, ["bluepill", "uno", "esp32"].map((M) =&gt; e.createElement("optgroup", { key: M, label: q0[M].n }, H0.filter((L) =&gt; L.kind === M).map((L) =&gt; e.createElement("option", { key: L.id, value: L.id }, L.n)))))), e.createElement("p", null, n.one), e.createElement(D, { to: "/sim", className: "btn" }, "固件仿真台"), e.createElement(D, { to: "/sim/lab", className: "btn" }, "信号实验")), e.createElement("div", { className: "bn-main" }, e.createElement("section", { className: "bn-l", "aria-label": "代码" }, e.createElement("div", { className: "bn-tabs", role: "tablist" }, [["code", "sketch.ino"], ["wire", "接线表"], ["try", "参数说明"]].map(([M, L]) =&gt; e.createElement("button", { key: M, role: "tab", "aria-selected": z === M, onClick: () =&gt; X(M) }, L)), s[n.id] !== void 0 &amp;&amp; s[n.id] !== n.src &amp;&amp; e.createElement("button", { className: "rst", onClick: () =&gt; {
+        i((M) =&gt; {
+          let L = { ...M };
+          return delete L[n.id], L;
+        }), p(null);
+      } }, "还原代码")), z === "code" &amp;&amp; e.createElement("div", { className: "ed" }, e.createElement("pre", { className: "gut", "aria-hidden": "true" }, Array.from({ length: Ue }, (M, L) =&gt; L + 1).join(`
+`)), e.createElement("div", { className: "ed-in", style: { height: Ue * 21 + 24 } }, ot &gt; 0 &amp;&amp; e.createElement("i", { className: m ? "ln-bad" : "ln-now", style: { top: (ot - 1) * 21 + 10 } }), e.createElement("pre", { "aria-hidden": "true", dangerouslySetInnerHTML: { __html: Q3(o) + `
+` } }), e.createElement("textarea", { "aria-label": "Arduino 代码", spellCheck: false, wrap: "off", value: o, onChange: (M) =&gt; Ne(M.target.value), onKeyDown: (M) =&gt; {
+        if (M.key === "Tab" &amp;&amp; !M.shiftKey) {
+          M.preventDefault();
+          let L = M.currentTarget, U = L.selectionStart;
+          Ne(o.slice(0, U) + "  " + o.slice(L.selectionEnd)), requestAnimationFrame(() =&gt; L.setSelectionRange(U + 2, U + 2));
+        }
+        M.key === "Enter" &amp;&amp; (M.ctrlKey || M.metaKey) &amp;&amp; (M.preventDefault(), B());
+      } }))), z === "wire" &amp;&amp; e.createElement("div", { className: "bn-doc" }, e.createElement("p", null, "把鼠标放到一行上，右边对应的线会变粗。先接地，再接电源，最后接信号。"), e.createElement("table", null, e.createElement("thead", null, e.createElement("tr", null, e.createElement("th", null, "元件"), e.createElement("th", null, "脚"), e.createElement("th", null, "接到板子"), e.createElement("th", null, "线色"))), e.createElement("tbody", null, k.map((M) =&gt; e.createElement("tr", { key: M.k, className: _ === M.k ? "on" : "", onPointerEnter: () =&gt; G(M.k), onPointerLeave: () =&gt; G("") }, e.createElement("td", null, ec[M.p.type], M.p.a?.color ? `（${tc[String(M.p.a.color)] ?? ""}）` : ""), e.createElement("td", null, nc[M.a] ?? M.a), e.createElement("td", null, e.createElement("b", null, M.to.replace(/\.\d$/, ""))), e.createElement("td", null, e.createElement("i", { style: { background: M.c } })))))), e.createElement("h3", null, "为什么这样接"), e.createElement("ul", null, n.why.map((M) =&gt; e.createElement("li", { key: M }, M)))), z === "try" &amp;&amp; e.createElement("div", { className: "bn-doc" }, e.createElement("h3", null, "改一改，再点运行"), e.createElement("ol", null, n.tryit.map((M) =&gt; e.createElement("li", { key: M }, M))), e.createElement(oe, { className: "btn", text: `这是我在仿真器里的 Arduino 代码（${q0[n.kind].n}）。我想做到：${n.tryit[0]}。
+请先不要给完整代码，告诉我要改哪一行、为什么，再给我一个能验证的办法。
+
+${o}` }, "复制给 AI 陪练"), e.createElement("p", { className: "hint" }, "支持变量、数组、函数、循环、switch、enum、String 和常用库；不支持指针、struct 和自己写的类。时间按语句估算，不是逐条指令仿真，微秒级的时序以真板子为准。")), m &amp;&amp; e.createElement("p", { className: "bn-err", role: "alert" }, m.l ? e.createElement("button", { onClick: () =&gt; {
+        X("code");
+      } }, "第 ", m.l, " 行") : null, m.m)), e.createElement("section", { className: "bn-r", "aria-label": "仿真" }, e.createElement("div", { className: "bn-bar" }, u ? e.createElement(e.Fragment, null, e.createElement("button", { className: "run stop", onClick: V, "aria-label": "停止" }, e.createElement("i", null)), e.createElement("button", { className: "run re", onClick: B, "aria-label": "重新开始" }, "↻")) : e.createElement("button", { className: "run", onClick: B, disabled: !K, "aria-label": "运行" }, e.createElement("i", null)), e.createElement("span", { className: "clk", role: "timer" }, u || f.t ? h1(f.t) : "点绿色按钮运行"), u &amp;&amp; e.createElement("span", { className: "sp" }, Math.min(100, f.sp), "%"), n.parts.some((M) =&gt; M.type === "buzzer") &amp;&amp; e.createElement("button", { className: "link", "aria-pressed": v, onClick: Ft }, v ? "关掉声音" : "打开声音")), e.createElement("div", { className: "bstage", ref: l, style: { height: Nr * $ } }, e.createElement("div", { style: { width: $r, height: Nr, transform: `scale(${$})`, transformOrigin: "0 0", position: "relative" } }, e.createElement("div", { ref: r }), e.createElement("svg", { className: "wires", width: $r, height: Nr, "aria-hidden": "true" }, A.map((M) =&gt; e.createElement("g", { key: M.k, className: _ === M.k ? "on" : "" }, e.createElement("path", { d: M.d, stroke: "#fff", strokeWidth: "5" }), e.createElement("path", { d: M.d, stroke: M.c, strokeWidth: "2.600" })))), n.parts.filter((M) =&gt; M.label).map((M) =&gt; e.createElement("span", { key: M.id, className: "plab", style: { left: M.x - 14, top: M.y - 18 } }, M.label)))), n.parts.some((M) =&gt; ["dht22", "hc-sr04", "photoresistor-sensor", "potentiometer"].includes(M.type)) &amp;&amp; e.createElement("div", { className: "knobs" }, n.parts.flatMap((M) =&gt; M.type === "dht22" ? [Vt(M.id + ".t", "温度", -10, 50, 0.5, "°C"), Vt(M.id + ".h", "湿度", 0, 100, 1, "%")] : M.type === "hc-sr04" ? [Vt(M.id, "障碍物距离", 2, 450, 1, " cm")] : M.type === "photoresistor-sensor" ? [Vt(M.id, "光线", 0, 100, 1, "%", 100)] : M.type === "potentiometer" ? [Vt(M.id, "旋钮", 0, 100, 1, "%", 100)] : [])), e.createElement("div", { className: "ser" }, e.createElement("p", null, e.createElement("b", null, "串口监视器"), f.serial &amp;&amp; e.createElement("button", { className: "link", onClick: () =&gt; {
+        h.current &amp;&amp; (h.current.serial = ""), y((M) =&gt; ({ ...M, serial: "" }));
+      } }, "清空")), e.createElement("pre", { ref: me, tabIndex: 0, "aria-live": "off" }, f.serial || (u ? "" : "Serial.println 打印的内容会出现在这里")), e.createElement("div", { className: "ser-in" }, e.createElement("input", { "aria-label": "发送到串口", value: b, placeholder: "输入后回车发送", onChange: (M) =&gt; x(M.target.value), onKeyDown: (M) =&gt; {
+        M.key === "Enter" &amp;&amp; h.current &amp;&amp; b &amp;&amp; (h.current.rx.push(...[...b + `
+`].map((L) =&gt; L.charCodeAt(0) &amp; 255)), x(""));
+      } }))))));
+    }
+    var ec = { led: "发光二极管", pushbutton: "按键", potentiometer: "旋钮", servo: "舵机", buzzer: "蜂鸣器", dht22: "DHT22 温湿度", "hc-sr04": "HC-SR04 超声波", lcd1602: "LCD1602 屏幕", ssd1306: "OLED 屏幕", "led-ring": "彩色灯环", "photoresistor-sensor": "光敏模块" }, tc = { red: "红", green: "绿", yellow: "黄", white: "白", blue: "蓝", black: "黑" }, nc = { A: "长脚（正极）", C: "短脚（负极）", "1.l": "左上脚", "2.l": "左下脚", 1: "正极", 2: "负极", AO: "模拟输出 AO", SIG: "中间脚 SIG", DATA: "DATA（SDA）", CLK: "CLK（SCL）" };
+    g();
+    var Ze = ie(le());
+    var { tracks: Sr } = j.course, sc = Sr.reduce((n, t) =&gt; n + dt(t).length, 0), a1 = [{ "img": "hw_uno", "cap": "Arduino UNO 开发板", "to": "/hw/uno", "key": "white" }, { "img": "lab_reduce_dim", "cap": "手写数字的降维投影", "to": "/lab/reduce_dim", "key": "white" }, { "img": "uiDash", "cap": "shadcn/ui 经营看板", "to": "/l/art.9", "key": "none" }, { "img": "uiTasks", "cap": "任务列表的状态与配色", "to": "/l/art.5", "key": "none" }], ic = [{ "v": "clip_traffic", "h": "Arduino 交通灯控制", "p": "信号灯的切换顺序与程序中的引脚状态、延时参数相对应。", "to": "/sim/uno-traffic", "go": "查看控制程序" }, { "v": "clip_oled", "h": "ESP32 与 OLED 显示", "p": "开发板读取光照传感器的采样值。显示屏上的曲线随输入变化。", "to": "/sim/esp32-oled", "go": "查看接线与程序" }, { "v": "clip_game", "h": "Canvas 平台跳跃", "p": "范例工程中可以查看按键输入、碰撞检测、运动更新和画面绘制的实现。", "to": "/x/canvas-game", "go": "查看游戏源码" }], rc = `attribute vec3 a;attribute vec3 ca;attribute vec3 b;attribute vec3 cb;attribute float r;uniform float m,t,px,asp;uniform vec2 p;uniform float hold,ox;varying vec3 c;varying float al;
+void main(){float d=clamp(m*1.7-r*.7,0.,1.);d=d*d*(3.-2.*d);vec3 q=mix(a,b,d);float s=sin(3.14159*d);float g=r*6.283+t*.25;q.xy+=s*vec2(cos(g+q.y*3.),sin(g*1.3+q.x*3.))*(.16+.5*r);q.z+=s*(r-.5)*1.6;q.z+=sin(t*.6+q.x*2.2+r*6.)*.02;
+float yw=p.x*.22,pt=-p.y*.16;q.xz=mat2(cos(yw),-sin(yw),sin(yw),cos(yw))*q.xz;q.yz=mat2(cos(pt),-sin(pt),sin(pt),cos(pt))*q.yz;float w=1./(2.1-q.z);vec2 o=q.xy*w*2.1;o.x+=ox;vec2 e=o*vec2(1.,1.)-p*vec2(asp,1.);float l=length(e);o+=normalize(e+1e-4)*hold*.16*exp(-l*l*9.);
+gl_Position=vec4(o.x/asp,o.y,0.,1.);gl_PointSize=px*w*2.1*(1.+s*1.4);c=mix(ca,cb,d);al=1.-s*.35;}`, oc = "precision mediump float;varying vec3 c;varying float al;void main(){vec2 u=gl_PointCoord-.5;float d=dot(u,u);if(d&gt;.25)discard;gl_FragColor=vec4(c,al*smoothstep(.25,.12,d));}";
+    async function lc(n, t, s) {
+      let i = new Image();
+      i.src = n, await i.decode();
+      let o = 340, r = Math.round(i.height / i.width * o), l = document.createElement("canvas");
+      l.width = o, l.height = r;
+      let a = l.getContext("2d", { willReadFrequently: true });
+      a.drawImage(i, 0, 0, o, r);
+      let h = a.getImageData(0, 0, o, r).data, d = [];
+      for (let f = 0; f &lt; o * r; f++) {
+        let y = h[f * 4], b = h[f * 4 + 1], x = h[f * 4 + 2], v = Math.max(y, b, x), E = Math.min(y, b, x);
+        (t === "white" ? E &lt; 226 || v - E &gt; 22 : v &gt; 14) &amp;&amp; d.push(f);
+      }
+</pre><nav><a href="s-base.js-p71.html">上一段</a><a href="s-base.js-p73.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

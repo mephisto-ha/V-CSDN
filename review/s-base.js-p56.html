@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 56 / 75 段　起始行 L10654</small><nav><a href="s-base.js-p55.html">上一段</a><a href="s-base.js-p57.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      } }, w.lines.map((_, G) =&gt; e.createElement("span", { key: G }, _))), w.node.children.length &gt; 0 &amp;&amp; w.depth &gt; 0 &amp;&amp; e.createElement("button", { className: "fold", "aria-label": i[w.node.id] ? "展开" : "收起", onClick: () =&gt; o((_) =&gt; ({ ..._, [w.node.id]: !_[w.node.id] })) }, w.hidden || "")))), e.createElement("div", { className: "zoom", onPointerDown: (w) =&gt; w.stopPropagation() }, e.createElement("button", { "aria-label": "缩小", onClick: () =&gt; v(0.8) }, "−"), e.createElement("button", { onClick: x }, "适应"), e.createElement("button", { "aria-label": "放大", onClick: () =&gt; v(1.25) }, "+")));
+    }
+    g();
+    g();
+    var H2 = ie(le());
+    function P1({ a: n, done: t, showColumn: s = true }) {
+      let { shot: i } = ae();
+      return e.createElement("li", { className: "item" + (n.cover ? " pic-r" : "") }, n.cover &amp;&amp; e.createElement(D, { to: Ve(n), className: "cov" }, e.createElement("img", { src: i(n.cover), alt: n.title, loading: "lazy" })), e.createElement("h3", null, e.createElement(D, { to: Ve(n) }, n.title)), e.createElement("p", null, n.summary), e.createElement("div", { className: "meta" }, s &amp;&amp; e.createElement(D, { to: "/c/" + n.column }, ut.get(n.column).name), (n.kind === "tutorial" || n.kind === "example") &amp;&amp; e.createElement("span", null, n.level), e.createElement("span", null, n.lines ? `${n.lines} 行代码` : `${n.words} 字`), n.tags.map((o) =&gt; e.createElement("span", { className: "tag", key: o }, o)), t &amp;&amp; e.createElement("span", { className: "ok" }, "已学完")));
+    }
+    function ti({ id: n }) {
+      let [t] = Ke(), s = n ? ut.get(n) : void 0;
+      if (!s) return e.createElement("div", { className: "narrow" }, e.createElement(Oe, { title: "全部专栏", lead: "技术与创作文章索引。" }), e.createElement("ul", { className: "columns" }, j.columns.map((o) =&gt; {
+        let r = _0(o.id);
+        return e.createElement("li", { className: "card", key: o.id }, e.createElement("h2", null, e.createElement(D, { to: "/c/" + o.id }, o.name)), e.createElement("p", null, o.brief), e.createElement("ul", null, r.slice(0, 4).map((l) =&gt; e.createElement("li", { key: l.id }, e.createElement(D, { to: Ve(l) }, l.title)))), e.createElement(D, { className: "all", to: "/c/" + o.id }, "全部 ", r.length, " 篇"));
+      })));
+      let i = _0(s.id);
+      return e.createElement("div", { className: "cols col" }, e.createElement("aside", { className: "card side" }, e.createElement("h2", null, "专栏"), e.createElement("ul", null, j.columns.map((o) =&gt; e.createElement("li", { key: o.id }, e.createElement(D, { to: "/c/" + o.id, "aria-current": o.id === s.id ? "page" : void 0 }, o.name))))), e.createElement("div", null, e.createElement(Oe, { title: s.name, lead: s.brief }), e.createElement(Editorial.Strip, { D, id: s.id }), ["tutorial", "example", "case", "note"].map((o) =&gt; {
+        let r = i.filter((l) =&gt; l.kind === o);
+        return r.length &gt; 0 &amp;&amp; e.createElement("section", { className: "card block", key: o }, e.createElement("h2", null, c0[o]), e.createElement("ul", { className: "list" }, r.map((l) =&gt; e.createElement(P1, { key: l.id, a: l, done: t[l.id], showColumn: false }))));
+      })));
+    }
+    g();
+    var m0 = ie(le());
+    var wo = { domain: "web", title: "", one: "", l1: "", l2: "", l3: "", check: "", prompt: "", breaks: "", source: "", author: "" }, ko = [{ k: "title", n: "主题名称", ph: "表单校验", min: 2, max: 40 }, { k: "one", n: "一句话说明", ph: "让错误在提交之前就被发现", min: 4, max: 80 }, { k: "l1", n: "先弄懂", ph: "用打比方或日常经验，说清它是什么", min: 10, max: 1200, rows: 3 }, { k: "l2", n: "怎么选、怎么定", ph: "什么情况下选什么，理由是什么", min: 10, max: 1200, rows: 3 }, { k: "l3", n: "出了问题怎么查", ph: "出问题时先看哪里，常见的错在哪", min: 10, max: 1200, rows: 3 }, { k: "check", n: "过关标准", ph: "学会的人能做到什么", min: 4, max: 200 }, { k: "prompt", n: "需求说明", ph: "做一个……", min: 10, max: 1200, rows: 3 }, { k: "breaks", n: "故意弄坏哪里", ph: "绕过前端，直接请求接口", min: 4, max: 300 }, { k: "source", n: "资料来源（选填）", ph: "官方文档或论文的链接", min: 0, max: 500 }, { k: "author", n: "署名（选填）", ph: "不填则显示匿名", min: 0, max: 40 }], q2 = (n) =&gt; ["- id: 请起一个英文编号", ...[["title", n.title], ["one", n.one], ["l1", n.l1], ["l2", n.l2], ["l3", n.l3], ["pass", n.check]].map(([t, s]) =&gt; `  ${t}: ${JSON.stringify(s)}`), "  vc:", `    name: ${JSON.stringify(n.title + "示例")}`, `    prompt: ${JSON.stringify(n.prompt)}`, `    break: ${JSON.stringify(n.breaks)}`, "  next: []", `# 专栏 ${n.domain}  来源 ${n.source || "未填"}  作者 ${n.author || "匿名"}`].join(`
+`);
+    function ni() {
+      let n = ae(), [t, s] = Z("entry", wo), [i, o] = (0, m0.useState)(false), [r, l] = (0, m0.useState)(""), [a, h] = (0, m0.useState)(""), [d, u] = (0, m0.useState)([]);
+      (0, m0.useEffect)(() =&gt; {
+        n.published().then(u).catch(() =&gt; u([]));
+      }, [n]);
+      let c = (p) =&gt; {
+        let f = t[p.k].trim().length;
+        return f &lt; p.min ? f ? `再写 ${p.min - f} 个字` : "这一项必填" : f &gt; p.max ? `超出 ${f - p.max} 个字` : "";
+      }, m = async () =&gt; {
+        o(true), h("");
+        let p = ko.find(c);
+        if (p) {
+          document.getElementById("f-" + p.k)?.focus();
+          return;
+        }
+        l("run");
+        try {
+          await n.submit({ ...t, author: t.author.trim() || "匿名" }), l("ok"), s(wo), o(false);
+        } catch (f) {
+          l(""), h(f.message);
+        }
+      };
+      return e.createElement("div", { className: "narrow" }, e.createElement(Oe, { title: "投稿", lead: "按固定格式写一个知识点。提交后先审核再发布。" }), d.length &gt; 0 &amp;&amp; e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "已发布的投稿"), e.createElement("ul", { className: "pub" }, d.map((p) =&gt; e.createElement("li", { key: p.id }, e.createElement("details", null, e.createElement("summary", null, e.createElement("b", null, p.title), e.createElement("span", null, p.one)), e.createElement("h3", null, "先弄懂"), e.createElement("p", null, p.l1), e.createElement("h3", null, "怎么选、怎么定"), e.createElement("p", null, p.l2), e.createElement("h3", null, "出了问题怎么查"), e.createElement("p", null, p.l3), e.createElement("p", { className: "hint" }, p.author, p.source &amp;&amp; `，来源：${p.source}`)))))), e.createElement("div", { className: "card pad form" }, e.createElement("label", { className: "field" }, "专栏", e.createElement("select", { value: t.domain, onChange: (p) =&gt; s((f) =&gt; ({ ...f, domain: p.target.value })) }, j.columns.filter((p) =&gt; p.id !== "cases").map((p) =&gt; e.createElement("option", { key: p.id, value: p.id }, p.name)))), ko.map((p) =&gt; {
+        let f = i ? c(p) : "", y = { id: "f-" + p.k, value: t[p.k], placeholder: p.ph, "aria-invalid": !!f, "aria-describedby": f ? "e-" + p.k : void 0, onChange: (b) =&gt; {
+          l(""), s((x) =&gt; ({ ...x, [p.k]: b.target.value }));
+        } };
+        return e.createElement("label", { className: "field", key: p.k }, p.n, p.rows ? e.createElement("textarea", { rows: p.rows, ...y }) : e.createElement("input", { ...y }), f &amp;&amp; e.createElement("span", { className: "err", id: "e-" + p.k }, f));
+      }), e.createElement("div", { className: "acts" }, n.full &amp;&amp; e.createElement("button", { className: "btn main", onClick: m, disabled: r === "run" }, r === "run" ? "正在提交" : "提交审核"), e.createElement(oe, { className: n.full ? "btn" : "btn main", text: () =&gt; q2(t) }, "复制为内容文件")), e.createElement("p", { className: "hint", "aria-live": "polite" }, r === "ok" ? "已提交，审核通过后会出现在这一页。" : n.full ? "草稿自动保存在这台设备上，提交后由管理员审核。" : "这是预览版，草稿只保存在这台设备上。部署完整版后，投稿会进入审核队列。"), a &amp;&amp; e.createElement("p", { className: "err", role: "alert" }, a)));
+    }
+    g();
+    var gt = ie(le());
+    g();
+    function _1(n) {
+      let t = new Map(n.map((l) =&gt; [l.id, l])), s = [], i = /* @__PURE__ */ new Map(), o = "", r = (l) =&gt; {
+        if (!(o || i.get(l.id) === 2)) {
+          if (i.get(l.id) === 1) {
+            o = `“${l.n}”绕了一圈又依赖自己`;
+            return;
+          }
+          i.set(l.id, 1);
+          for (let a of l.dep) {
+            let h = t.get(a);
+            h ? r(h) : o || (o = `“${l.n}”依赖了不存在的任务 ${a}`);
+          }
+          i.set(l.id, 2), s.push(l);
+        }
+      };
+      return n.forEach(r), o ? { err: o } : { ok: s };
+    }
+    function Nn(n, t) {
+      let s = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map();
+      for (let l of n) {
+        let a = Math.max(0, ...l.dep.map((h) =&gt; i.get(h)));
+        s.set(l.id, a), i.set(l.id, a + t(l));
+      }
+      let o = Math.max(0, ...i.values()), r = /* @__PURE__ */ new Map();
+      for (let l of [...n].reverse()) r.set(l.id, Math.min(o, ...n.filter((a) =&gt; a.dep.includes(l.id)).map((a) =&gt; r.get(a.id) - t(a))));
+      return { end: o, rows: n.map((l) =&gt; ({ t: l, s: s.get(l.id), e: i.get(l.id), slack: Math.round((r.get(l.id) - i.get(l.id)) * 100) / 100 })) };
+    }
+    function U2(n, t) {
+      let { a: s, m: i, b: o } = n;
+      if (o &lt;= s) return s;
+      let r = (i - s) / (o - s);
+      return t &lt; r ? s + Math.sqrt(t * (o - s) * (i - s)) : o - Math.sqrt((1 - t) * (o - s) * (o - i));
+    }
+    function $o(n, t, s = 5e3) {
+      let i = [], o = /* @__PURE__ */ new Map();
+      for (let l = 0; l &lt; s; l++) {
+        let a = new Map(n.map((d) =&gt; [d.id, U2(d, t())])), h = Nn(n, (d) =&gt; a.get(d.id));
+        i.push(h.end), h.rows.forEach((d) =&gt; {
+          d.slack &lt; 1e-6 &amp;&amp; o.set(d.t.id, (o.get(d.t.id) ?? 0) + 1);
+        });
+      }
+      i.sort((l, a) =&gt; l - a);
+      let r = (l) =&gt; i[Math.min(s - 1, Math.floor(l * s))];
+      return { p50: r(0.5), p80: r(0.8), p95: r(0.95), within: (l) =&gt; i.filter((a) =&gt; a &lt;= l).length / s, crit: new Map([...o].map(([l, a]) =&gt; [l, a / s])), ends: i };
+    }
+    function si(n) {
+      let t = n.price * n.margin, s = n.churn &gt; 0 ? t / n.churn : 1 / 0;
+      return { gross: t, ltv: s, ratio: n.cac &gt; 0 ? s / n.cac : 1 / 0, payback: t &gt; 0 ? n.cac / t : 1 / 0, breakeven: t &gt; 0 ? Math.ceil(n.fixed / t) : 1 / 0 };
+    }
+    g();
+    var Qe = ie(le());
+    g();
+    function yt(n) {
+      let t = n &gt;&gt;&gt; 0, s = () =&gt; {
+        t = t + 1831565813 &gt;&gt;&gt; 0;
+        let o = t;
+        return o = Math.imul(o ^ o &gt;&gt;&gt; 15, o | 1), o ^= o + Math.imul(o ^ o &gt;&gt;&gt; 7, o | 61), ((o ^ o &gt;&gt;&gt; 14) &gt;&gt;&gt; 0) / 4294967296;
+      }, i = (o, r) =&gt; o + Math.floor(s() * (r - o + 1));
+      return { int: i, pick: (o) =&gt; o[i(0, o.length - 1)], shuffle: (o) =&gt; {
+        let r = [...o];
+        for (let l = r.length - 1; l &gt; 0; l--) {
+          let a = i(0, l);
+          [r[l], r[a]] = [r[a], r[l]];
+        }
+        return r;
+      } };
+    }
+    function Ye(n, t, s, i = "") {
+      let o = /* @__PURE__ */ new Set([t]);
+      for (let l of s) o.size &lt; 4 &amp;&amp; Number.isFinite(l) &amp;&amp; l &gt;= 0 &amp;&amp; o.add(Math.round(l * 100) / 100);
+      for (let l = 1; o.size &lt; 4; l++) o.add(t + l), o.size &lt; 4 &amp;&amp; t - l &gt;= 0 &amp;&amp; o.add(t - l);
+      let r = n.shuffle([...o]);
+      return { o: r.map((l) =&gt; `${l}${i}`), a: r.indexOf(t) };
+    }
+    var Ut = (n) =&gt; [24, 16, 8, 0].map((t) =&gt; n &gt;&gt;&gt; t &amp; 255).join(".");
+    function No(n, t, s = 0) {
+      let i = new Map(n.map((d) =&gt; [d.name, d.run])), o = [], r = [...n].sort((d, u) =&gt; d.at - u.at), l = (d, u, c) =&gt; {
+        let m = o[o.length - 1];
+        m &amp;&amp; m[0] === d &amp;&amp; m[2] === u ? m[2] = c : o.push([d, u, c]);
+      }, a = 0;
+      if (t === "rr") {
+        let d = [], u = [...r];
+        for (; u.length || d.length; ) {
+          for (d.length || (a = Math.max(a, u[0].at)); u.length &amp;&amp; u[0].at &lt;= a; ) d.push(u.shift());
+          let c = d.shift(), m = Math.min(s, i.get(c.name));
+</pre><nav><a href="s-base.js-p55.html">上一段</a><a href="s-base.js-p57.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

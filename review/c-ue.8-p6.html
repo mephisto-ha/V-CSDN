@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>UE4 项目命名规范与版本差异 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>UE4 项目命名规范与版本差异</h1><p>课号　ue.8　<a href="../ai/l/ues-04c6e9.md">原始 Markdown</a>　<a href="../#l-ue.8">交互版课程</a></p><p>来源与许可　MIT</p><small>第 6 / 6 段</small><nav><a href="c-ue.8-p5.html">上一段</a><a href="c-ue.8.html">回到开头</a></nav><pre class="text">#### 3.4.6 Graphs Should Not Have Any Dangling / Loose / Dead Nodes
+
+All nodes in all blueprint graphs must have a purpose. You should not leave dangling blueprint nodes around that have no purpose or are not executed.
+
+**⬆ Back to Top**
+
+## 4. Static Meshes
+
+This section will focus on Static Mesh assets and their internals.
+
+### 4.1 Static Mesh UVs
+
+If Linter is reporting bad UVs and you can't seem to track it down, open the resulting `.log` file in your project's `Saved/Logs` folder for exact details as to why it's failing. I am hoping to include these messages in the Lint report in the future.
+
+#### 4.1.1 All Meshes Must Have UVs
+
+Pretty simple. All meshes, regardless how they are to be used, should not be missing UVs.
+
+#### 4.1.2 All Meshes Must Not Have Overlapping UVs for Lightmaps
+
+Pretty simple. All meshes, regardless how they are to be used, should have valid non-overlapping UVs.
+
+### 4.2 LODs Should Be Set Up Correctly
+
+This is a subjective check on a per-project basis, but as a general rule any mesh that can be seen at varying distances should have proper LODs.
+
+### 4.3 Modular Socketless Assets Should Snap To The Grid Cleanly
+
+This is a subjective check on a per-asset basis, however any modular socketless assets should snap together cleanly based on the project's grid settings.
+
+It is up to the project whether to snap based on a power of 2 grid or on a base 10 grid. However if you are authoring modular socketless assets for the marketplace, Epic's requirement is that they snap cleanly when the grid is set to 10 units or bigger.
+
+### 4.4 All Meshes Must Have Collision
+
+Regardless of whether an asset is going to be used for collision in a level, all meshes should have proper collision defined. This helps the engine with things such as bounds calculations, occlusion, and lighting. Collision should also be well-formed to the asset.
+
+### 4.5 All Meshes Should Be Scaled Correctly
+
+This is a subjective check on a per-project basis, however all assets should be scaled correctly to their project. Level designers or blueprint authors should not have to tweak the scale of meshes to get them to confirm in the editor. Scaling meshes in the engine should be treated as a scale override, not a scale correction.
+
+**⬆ Back to Top**
+
+## 5. Niagara
+
+This section will focus on Niagara assets and their internals.
+
+### 5.1 No Spaces, Ever
+
+As mentioned in 00.1 Forbidden Identifiers, spaces and all white space characters are forbidden in identifiers. This is especially true for Niagara systems as it makes working with things significantly harder if not impossible when working with HLSL or other means of scripting within Niagara and trying to reference an identifier.
+
+(Original Contribution by [@dunenkoff](https://github.com/Allar/ue5-style-guide/issues/58))
+
+**⬆ Back to Top**
+
+## 6. Levels / Maps
+
+See Terminology Note regarding "levels" vs "maps".
+
+This section will focus on Level assets and their internals.
+
+### 6.1 No Errors Or Warnings
+
+All levels should load with zero errors or warnings. If a level loads with any errors or warnings, they should be fixed immediately to prevent cascading issues.
+
+You can run a map check on an open level in the editor by using the console command "map check".
+
+Please note: Linter is even more strict on this than the editor is currently, and will catch load errors that the editor will resolve on its own.
+
+### 6.2 Lighting Should Be Built
+
+It is normal during development for levels to occasionally not have lighting built. When doing a test/internal/shipping build or any build that is to be distributed however, lighting should always be built.
+
+### 6.3 No Player Visible Z Fighting
+
+Levels should not have any [z-fighting](https://en.wikipedia.org/wiki/Z-fighting) in all areas visible to the player.
+
+### 6.4 Marketplace Specific Rules
+
+If a project is to be sold on the UE4 Marketplace, it must follow these rules.
+
+#### 6.4.1 Overview Level
+
+If your project contains assets that should be visualized or demoed, you must have a map within your project that contains the name "Overview".
+
+This overview map, if it is visualizing assets, should be set up according to [Epic's guidelines](http://help.epicgames.com/customer/en/portal/articles/2592186-marketplace-submission-guidelines-preparing-your-assets#Required%20Levels%20and%20Maps).
+
+For example, `InteractionComponent_Overview`.
+
+#### 6.4.2 Demo Level
+
+If your project contains assets that should be demoed or come with some sort of tutorial, you must have a map within your project that contains the name "Demo". This level should also contain documentation within it in some form that illustrates how to use your project. See Epic's Content Examples project for good examples on how to do this.
+
+If your project is a gameplay mechanic or other form of system as opposed to an art pack, this can be the same as your "Overview" map.
+
+For example, `InteractionComponent_Overview_Demo`, `ExplosionKit_Demo`.
+
+**⬆ Back to Top**
+
+## 7. Textures
+
+This section will focus on Texture assets and their internals.
+
+### 7.1 Dimensions Are Powers of 2
+
+All textures, except for UI textures, must have its dimensions in multiples of powers of 2. Textures do not have to be square.
+
+For example, `128x512`, `1024x1024`, `2048x1024`, `1024x2048`, `1x512`.
+
+### 7.2 Texture Density Should Be Uniform
+
+All textures should be of a size appropriate for their standard use case. Appropriate texture density varies from project to project, but all textures within that project should have a consistent density.
+
+For example, if a project's texture density is 8 pixel per 1 unit, a texture that is meant to be applied to a 100x100 unit cube should be 1024x1024, as that is the closest power of 2 that matches the project's texture density.
+
+### 7.3 Textures Should Be No Bigger than 8192
+
+No texture should have a dimension that exceeds 8192 in size, unless you have a very explicit reason to do so. Often, using a texture this big is simply just a waste of resources.
+
+### 7.4 Textures Should Be Grouped Correctly
+
+Every texture has a Texture Group property used for LODing, and this should be set correctly based on its use. For example, all UI textures should belong in the UI texture group.
+
+**⬆ Back to Top**
+
+## Major Contributors
+
+- [Michael Allar](http://allarsblog.com): [GitHub](https://github.com/Allar), [Twitter](https://twitter.com/michaelallar)
+
+- [CosmoMyzrailGorynych](https://github.com/CosmoMyzrailGorynych)
+
+- billymcguffin（原链接已失效）
+
+- [akenatsu](https://github.com/akenatsu)
+
+## License
+
+Copyright (c) 2016 Gamemakin LLC
+
+See [LICENSE](https://github.com/LICENSE)
+
+**⬆ Back to Top**
+
+## Amendments
+
+We encourage you to fork this guide and change the rules to fit your team's style guide. Below, you may list some amendments to the style guide. This allows you to periodically update your style guide without having to deal with merge conflicts.
+
+# };
+</pre><nav><a href="c-ue.8-p5.html">上一段</a><a href="c-ue.8.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

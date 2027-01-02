@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>tests/pages.cjs · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>tests/pages.cjs</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/tests/pages.cjs">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/tests/pages.cjs">原始文件</a></p><small>SHA-256　100fbab10b3d03f2eb35afe60b208e44c894eaf0c5ee7b5440614e13c5a5bb80</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">const {chromium}=require(process.env.PLAYWRIGHT||'playwright'),serve=require('./serve.cjs'),path=require('node:path'),assert=require('node:assert/strict');
+(async()=&gt;{
+ const s=await serve(path.join(__dirname,'..','dist-pages'),0)
+ const b=await chromium.launch({executablePath:process.env.VC_BROWSER||undefined,proxy:process.env.VC_TEST_PROXY?{server:process.env.VC_TEST_PROXY}:undefined})
+ try{
+  const base=process.argv[2]||'http://127.0.0.1:'+s.address().port+'/V-CSDN/'
+  const p=await b.newPage({viewport:{width:390,height:850}}),err=[],bad=[]
+  p.on('pageerror',e=&gt;err.push(e.message))
+  p.on('request',r=&gt;{if(r.url().includes('/api/'))err.push('api '+r.url())})
+  p.on('response',r=&gt;{if(r.status()&gt;=400)bad.push([r.status(),r.url().slice(0,130)])})
+  p.setDefaultTimeout(35000)
+  await p.goto(base+'#graph',{waitUntil:'domcontentloaded'})
+  await p.locator('.graph94 canvas[aria-label*="221 个点"]').waitFor()
+  await p.getByLabel('显示教程').check()
+  await p.locator('.graph94 canvas[aria-label*="886 个点"]').waitFor()
+  console.log('graph checked')
+  await p.goto(base+'#kb-curated')
+  await p.locator('.ask11').first().click()
+  await p.getByText('请求退款 · L128').first().click()
+  await p.locator('.e8-code .now8[data-row="128"]').waitFor()
+  console.log('refund L128 checked')
+  await p.goto(base+'#l-art.9')
+  await p.waitForFunction(()=&gt;document.querySelector('.shot10 img')?.naturalWidth&gt;0)
+  console.log('art checked')
+  for(const tab of ['ai','private','public','org']){
+   await p.goto(base+'#kb-'+tab)
+   await p.locator('.kb9-tabs').waitFor()
+   const body=await p.locator('body').innerText()
+   assert.doesNotMatch(body,/新建企业|开通会员|登录后投稿|登录后可以|创建令牌|领取优惠|登录账号|企业知识库|开通 VIP|令牌、MCP|注册账号/)
+   console.log(tab, (await p.locator('.kb9-tabs').innerText()).replace(/\s+/g,' '))
+  }
+  await p.goto(base+'#kb-private')
+  await p.locator('.kb9').getByRole('button',{name:'新建',exact:true}).click()
+  await p.locator('.edt9 input').first().fill('Pages note')
+  await p.locator('.edt9 textarea').fill('Local persistence test')
+  await p.locator('.edt9 .btn.main').click()
+  await p.getByRole('heading',{name:'Pages note',exact:true}).waitFor()
+  await p.reload({waitUntil:'domcontentloaded'})
+  await p.getByRole('heading',{name:'Pages note',exact:true}).waitFor()
+  console.log('local note saved across reload')
+  await p.setViewportSize({width:1440,height:900})
+  await p.goto(base+'#home')
+  await p.waitForTimeout(900)
+  console.log('home '+(await p.locator('body').innerText()).slice(0,115).replace(/\s+/g,' '))
+  const m=await (await p.request.get(base+'ai/projects/eng.18.md')).text()
+  assert.ok(m.includes('https://mephisto-ha.github.io/V-CSDN/#l-eng.18')&amp;&amp;!m.includes('127.0.0.1:8787'))
+  assert.equal((await p.request.get(base+'source/guide.json')).status(),404)
+  assert.equal((await p.request.get(base+'api/state')).status(),404)
+  console.log('failures',bad.slice(0,6),err.slice(0,6))
+  assert.deepEqual(err,[])
+  assert.deepEqual(bad,[])
+  console.log('PASS '+base)
+ } finally{await b.close();s.close()}
+})().catch(e=&gt;{console.log(e.message.slice(0,330));process.exitCode=1})</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

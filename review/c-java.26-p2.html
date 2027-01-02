@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Java 虚拟机之垃圾收集 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Java 虚拟机之垃圾收集</h1><p>课号　java.26　<a href="../ai/l/jc-8b1091.md">原始 Markdown</a>　<a href="../#l-java.26">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 2 / 2 段</small><nav><a href="c-java.26.html">上一段</a></nav><pre class="text">如果不计算维护 Remembered Set 的操作，G1 收集器的运作大致可划分为以下几个步骤：
+
+1. **初始标记**
+
+2. **并发标记**
+
+3. **最终标记** - 为了修正在并发标记期间因用户程序继续运作而导致标记产生变动的那一部分标记记录，虚拟机将这段时间对象变化记录在线程的 Remembered Set Logs 里面，最终标记阶段需要把 Remembered Set Logs 的数据合并到 Remembered Set 中。这阶段需要停顿线程，但是可并行执行。
+
+4. **筛选回收** - 首先对各个 Region 中的回收价值和成本进行排序，根据用户所期望的 GC 停顿是时间来制定回收计划。此阶段其实也可以做到与用户程序一起并发执行，但是因为只回收一部分 Region，时间是用户可控制的，而且停顿用户线程将大幅度提高收集效率。
+
+具备如下特点：
+
+- 空间整合：整体来看是基于“标记 - 整理”算法实现的收集器，从局部（两个 Region 之间）上来看是基于“复制”算法实现的，这意味着运行期间不会产生内存空间碎片。
+
+- 可预测的停顿：能让使用者明确指定在一个长度为 M 毫秒的时间片段内，消耗在 GC 上的时间不得超过 N 毫秒。
+
+#### G1 回收年轻代详细步骤
+
+**（1）G1 初始堆空间**
+
+堆空间是一个被分成许多固定大小区域的内存块。
+
+Java 虚拟机启动时选定区域大小。Java 虚拟机通常会指定 2000 个左右的大小相等、每个大小范围在 1 到 32M 的区域。
+
+**（2）G1 堆空间分配**
+
+实际上，这些区域被映射成 Eden、Survivor、年老代空间的逻辑表述形式。
+
+图片中的颜色表明了哪个区域被关联上什么角色。活跃对象从一个区域疏散（复制、移动）到另一个区域。区域被设计为并行的方式收集，可以暂停或者不暂停所有的其它用户线程。
+
+明显的区域可以被分配成 Eden、Survivor、Old 区域。另外，有第四种类型的区域叫做极大区域 (Humongous regions)。这些区域被设计成保持标准区域大小的 50%或者更大的对象。它们被保存在一个连续的区域集合里。最后，最后一个类型的区域就是堆空间里没有使用的区域。
+
+**注意：**写作此文章时，收集极大对象时还没有被优化。因此，你应该避免创建这个大小的对象。
+
+**（3）G1 的年轻代**
+
+堆空间被分割成大约 2000 个区域。最小 1M，最大 32M，蓝色区域保持年老代对象，绿色区域保持年轻代对象。
+
+**注意：**区域没有必要像旧的收集器一样是保持连续的。
+
+**（4）G1 的年轻代收集**
+
+活跃对象会被疏散（复制、移动）到一个或多个 survivor 区域。如果达到晋升总阈值，对象会晋升到年老代区域。
+
+这是一个 stop the world 暂停。为下一次年轻代垃圾回收计算 Eden 和 Survivor 的大小。保留审计信息有助于计算大小。类似目标暂停时间的事情会被考虑在内。
+
+这个方法使重调区域大小变得很容易，按需把它们调大或调小。
+
+**（5）G1 年轻代回收的尾声**
+
+活跃对象被疏散到 Survivor 或者年老代区域。
+
+最近晋升的对象显示为深蓝色。Survivor 区域显示为绿色。
+
+关于 G1 的年轻代回收做以下总结：
+
+- 堆空间是一块单独的内存空间被分割成多个区域。
+
+- 年轻代内存是由一组非连续的区域组成。这使得需要重调大小变得容易。
+
+- 年轻代垃圾回收是 stop the world 事件，所有应用线程都会因此操作暂停。
+
+- 年轻代垃圾收集使用多线程并行回收。
+
+- 活跃对象被复制到新的 Survivor 区或者年老代区域。
+
+#### G1 回收年老代详细步骤
+
+**（1）初始标记阶段**
+
+年轻代垃圾收集肩负着活跃对象初始标记的任务。在日志文件中被标为* GC pause (young)(inital-mark)*
+
+**（2）并发标记阶段**
+
+如果发现空区域 (“X”标示的），在重新标记阶段它们会被马上清除掉。当然，决定活性的审计信息也在此时被计算。
+
+**（3）重新标记阶段**
+
+空的区域被清除和回收掉。所有区域的活性在此时计算。
+
+**（4）复制/清理阶段**
+
+G1 选择活性最低的区域，这些区域能够以最快的速度回收。然后这些区域会在年轻代垃圾回收过程中被回收。在日志中被指示为* [GC pause (mixed)]*。所以年轻代和年老代在同一时间被回收。
+
+**（5）复制/清理阶段之后**
+
+被选择的区域已经被回收和压缩到图中显示的深蓝色区和深绿色区中。
+
+### 总结
+
+| 收集器 | 串行/并行/并发 | 年轻代/老年代 | 收集算法 | 目标 | 适用场景 |
+| --- | --- | --- | --- | --- | --- |
+| Serial | 串行 | 年轻代 | 标记-复制 | 响应速度优先 | 单 CPU 环境下的 Client 模式 |
+| Serial Old | 串行 | 老年代 | 标记-整理 | 响应速度优先 | 单 CPU 环境下的 Client 模式、CMS 的后备预案 |
+| ParNew | 串行 + 并行 | 年轻代 | 标记-复制 | 响应速度优先 | 多 CPU 环境时在 Server 模式下与 CMS 配合 |
+| Parallel Scavenge | 串行 + 并行 | 年轻代 | 标记-复制 | 吞吐量优先 | 在后台运算而不需要太多交互的任务 |
+| Parallel Old | 串行 + 并行 | 老年代 | 标记-整理 | 吞吐量优先 | 在后台运算而不需要太多交互的任务 |
+| CMS | 并行 + 并发 | 老年代 | 标记-清除 | 响应速度优先 | 集中在互联网站或 B/S 系统服务端上的 Java 应用 |
+| G1 | 并行 + 并发 | 年轻代 + 老年代 | 标记-整理 + 标记-复制 | 响应速度优先 | 面向服务端应用，将来替换 CMS |
+
+## 内存分配与回收策略
+
+对象的内存分配，也就是在堆上分配。主要分配在年轻代的 Eden 区上，少数情况下也可能直接分配在老年代中。
+
+### Minor GC
+
+**当 `Eden` 区空间不足时，触发 Minor GC**。
+
+**Minor GC 发生在年轻代上**，因为年轻代对象存活时间很短，因此 Minor GC 会频繁执行，执行的速度一般也会比较快。
+
+Minor GC 工作流程：
+
+1.
+Java 应用不断创建对象，通常都是分配在 `Eden` 区域，当其空间不足时（达到设定的阈值），触发 minor GC。仍然被引用的对象（绿色方块）存活下来，被复制到 JVM 选择的 Survivor 区域，而没有被引用的对象（黄色方块）则被回收。
+
+2.
+经过一次 Minor GC，Eden 就会空闲下来，直到再次达到 Minor GC 触发条件。这时候，另外一个 Survivor 区域则会成为 `To` 区域，Eden 区域的存活对象和 `From` 区域对象，都会被复制到 `To` 区域，并且存活的年龄计数会被加 1。
+
+3.
+类似第二步的过程会发生很多次，直到有对象年龄计数达到阈值，这时候就会发生所谓的晋升（Promotion）过程，如下图所示，超过阈值的对象会被晋升到老年代。这个阈值是可以通过 `-XX:MaxTenuringThreshold` 参数指定。
+
+### Full GC
+
+**Full GC 发生在老年代上**，老年代对象和年轻代的相反，其存活时间长，因此 Full GC 很少执行，而且执行速度会比 Minor GC 慢很多。
+
+#### 内存分配策略
+
+**（一）对象优先在 Eden 分配**
+
+大多数情况下，对象在年轻代 Eden 区分配，当 Eden 区空间不够时，发起 Minor GC。
+
+**（二）大对象直接进入老年代**
+
+大对象是指需要连续内存空间的对象，最典型的大对象是那种很长的字符串以及数组。
+
+经常出现大对象会提前触发垃圾收集以获取足够的连续空间分配给大对象。
+
+`-XX:PretenureSizeThreshold`，大于此值的对象直接在老年代分配，避免在 Eden 区和 Survivor 区之间的大量内存复制。
+
+**（三）长期存活的对象进入老年代**
+
+为对象定义年龄计数器，对象在 Eden 出生并经过 Minor GC 依然存活，将移动到 Survivor 中，年龄就增加 1 岁，增加到一定年龄则移动到老年代中。
+
+`-XX:MaxTenuringThreshold` 用来定义年龄的阈值。
+
+**（四）动态对象年龄判定**
+
+虚拟机并不是永远地要求对象的年龄必须达到 `MaxTenuringThreshold` 才能晋升老年代，如果在 Survivor 区中相同年龄所有对象大小的总和大于 Survivor 空间的一半，则年龄大于或等于该年龄的对象可以直接进入老年代，无需等到 `MaxTenuringThreshold` 中要求的年龄。
+
+**（五）空间分配担保**
+
+在发生 Minor GC 之前，虚拟机先检查老年代最大可用的连续空间是否大于年轻代所有对象总空间，如果条件成立的话，那么 Minor GC 可以确认是安全的；如果不成立的话虚拟机会查看 `HandlePromotionFailure` 设置值是否允许担保失败，如果允许那么就会继续检查老年代最大可用的连续空间是否大于历次晋升到老年代对象的平均大小，如果大于，将尝试着进行一次 Minor GC，尽管这次 Minor GC 是有风险的；如果小于，或者 `HandlePromotionFailure` 设置不允许冒险，那这时也要改为进行一次 Full GC。
+
+#### Full GC 的触发条件
+
+对于 Minor GC，其触发条件非常简单，当 Eden 区空间满时，就将触发一次 Minor GC。而 Full GC 则相对复杂，有以下条件：
+
+**（1）调用 `System.gc()`**
+
+此方法的调用是建议虚拟机进行 Full GC，虽然只是建议而非一定，但很多情况下它会触发 Full GC，从而增加 Full GC 的频率，也即增加了间歇性停顿的次数。因此强烈建议能不使用此方法就不要使用，让虚拟机自己去管理它的内存。可通过 `-XX:DisableExplicitGC` 来禁止 RMI 调用 `System.gc()`。
+
+**（2）老年代空间不足**
+
+老年代空间不足的常见场景为前文所讲的大对象直接进入老年代、长期存活的对象进入老年代等，当执行 Full GC 后空间仍然不足，则抛出 `java.lang.OutOfMemoryError: Java heap space`。为避免以上原因引起的 Full GC，调优时应尽量做到让对象在 Minor GC 阶段被回收、让对象在年轻代多存活一段时间以及不要创建过大的对象及数组。
+
+**（3）方法区空间不足**
+
+JVM 规范中运行时数据区域中的**方法区**，在 HotSpot 虚拟机中又被习惯称为**永久代**，永久代中存放的是类的描述信息、常量、静态变量等数据，当系统中要加载的类、反射的类和调用的方法较多时，永久代可能会被占满，在未配置为采用 CMS GC 的情况下也会执行 Full GC。如果经过 Full GC 仍然回收不了，那么 JVM 会抛出 `java.lang.OutOfMemoryError: PermGen space` 错误。为避免永久代占满造成 Full GC 现象，可采用的方法为增大 Perm Gen 空间或转为使用 CMS GC。
+
+**（4）Minor GC 的平均晋升空间大小大于老年代可用空间**
+
+如果发现统计数据说之前 Minor GC 的平均晋升大小比目前老年代剩余的空间大，则不会触发 Minor GC 而是转为触发 Full GC。
+
+**（5）对象大小大于 To 区和老年代的可用内存**
+
+由 `Eden` 区、`From` 区向 `To` 区复制时，对象大小大于 To 区可用内存，则把该对象转存到老年代，且老年代的可用内存小于该对象大小。
+
+## 典型应用场景
+
+### 场景一：选择合适的垃圾收集器
+
+根据应用特点选择 GC：低延迟用 G1/ZGC，高吞吐量用 Parallel，小内存用 Serial。
+
+### 场景二：分析 GC 日志
+
+通过 GC 日志分析停顿时间和回收效率：
+
+```bash
+java -Xlog:gc*:file=gc.log:time,tags:filecount=5,filesize=10m -jar app.jar
+```
+
+### 场景三：调整 GC 参数解决停顿问题
+
+```bash
+# 降低 GC 停顿时间
+-XX:+UseG1GC -XX:MaxGCPauseMillis=100 -XX:G1HeapRegionSize=4m
+```
+
+## 最佳实践
+
+1. **JDK 11+ 优先考虑 G1**：默认 GC，平衡延迟和吞吐量。
+
+2. **关注 GC 停顿时间而非总时间**：用户体验取决于单次停顿的延迟。
+
+3. **避免手动调用 `System.gc()`**：不可靠且可能触发 Full GC。
+
+4. **调整新生代比例**：`-Xmn` 影响 Minor GC 频率和停顿时间。
+
+5. **开启 GC 日志**：这是调优的基础，没有日志无法做有效分析。
+
+## 常见问题
+
+### Q1：Minor GC 和 Full GC 有什么区别？
+
+- **Minor GC**：回收新生代，频繁且快速。
+
+- **Full GC**：回收整个堆（包括老年代），耗时长，应尽量避免。
+
+### Q2：G1 和 ZGC 有什么区别？
+
+G1 通过 Region 化堆和混合回收平衡延迟与吞吐量；ZGC 通过读屏障和染色指针实现亚毫秒级停顿，适合对延迟极度敏感的场景。
+
+### Q3：什么时候会发生 Full GC？
+
+老年代空间不足、方法区空间不足、显式调用 `System.gc()`、CMS 并发失败等情况都会触发 Full GC。
+
+## 参考资料
+
+- [《深入理解 Java 虚拟机》](https://book.douban.com/subject/34907497/)
+
+- [从表到里学习 JVM 实现](https://www.douban.com/doulist/2545443/)
+
+- [详解 JVM Garbage First(G1) 垃圾收集器](https://blog.csdn.net/coderlius/article/details/79272773)
+
+- [G1 垃圾收集器入门](https://blog.csdn.net/zhanggang807/article/details/45956325)
+
+- [Getting Started with the G1 Garbage Collector](https://www.oracle.com/webfolder/technetwork/tutorials/obe/java/G1GettingStarted/index.html)
+</pre><nav><a href="c-java.26.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

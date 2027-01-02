@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>装好人工智能的学习环境：Python、Jupyter、PyTorch · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>装好人工智能的学习环境：Python、Jupyter、PyTorch</h1><p>课号　mathai.1 · dl.1 · llm.1　<a href="../ai/a/python-ai-env.md">原始 Markdown</a>　<a href="../#l-mathai.1">交互版课程</a></p><p>来源与许可　站内整理，来源见文末</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 装好人工智能的学习环境：Python、Jupyter、PyTorch
+
+- 课号：mathai.1、dl.1、llm.1
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-mathai.1
+- 来源：V-CSDN 整理
+- 许可：站内整理，来源见文末
+
+---
+
+**站内导读**　怎样确认笔记本和命令行用了相同的 Python 环境？
+
+## 一、要装什么
+
+| 东西 | 干什么用 |
+| --- | --- |
+| Python 3.10 以上 | 写代码 |
+| 虚拟环境 | 每个项目一个独立的房间，互不影响 |
+| JupyterLab | 写一段跑一段，图直接显示在下面 |
+| NumPy、pandas、matplotlib | 算数、处理表格、画图 |
+| PyTorch | 训练神经网络 |
+
+## 二、安装
+
+```bash
+python -m venv ai                      # 建一个叫 ai 的环境
+source ai/bin/activate                 # Windows 用 ai\Scripts\activate
+python -m pip install -U pip
+pip install jupyterlab numpy pandas matplotlib scikit-learn
+pip install torch                      # 显卡版本去官网页面选好系统再复制命令
+jupyter lab                            # 浏览器会自动打开
+```
+
+国内下载慢，可以在 `pip install` 后面加 `-i https://pypi.tuna.tsinghua.edu.cn/simple`。
+
+（图：装好以后的样子：左边是文件，中间写代码，结果直接显示）
+
+## 三、确认能用
+
+```python
+import torch
+x = torch.rand(2, 3)
+print(x @ x.T)                              # 能算矩阵乘法
+print("显卡：", torch.cuda.is_available())   # 苹果电脑看 torch.backends.mps.is_available()
+```
+
+第二行是 False 也没关系，本站的[数学基础](https://mephisto-ha.github.io/V-CSDN/#learn-mathai)和大部分[深度学习课](https://mephisto-ha.github.io/V-CSDN/#learn-dl)用处理器就能跑。
+
+## 四、没有显卡怎么办
+
+- 学原理：用小数据，处理器够用。本站 20 多个[科研小项目](https://mephisto-ha.github.io/V-CSDN/#lab)全部是处理器跑的
+
+- 要训练：Google Colab、Kaggle Notebooks 有免费额度，学校的计算平台通常也能申请
+
+- 微调大模型：按小时租显卡，用完**马上关机**，忘了关是最常见的浪费
+
+## 五、常见报错
+
+| 报错 | 原因 | 怎么办 |
+| --- | --- | --- |
+| No module named torch | 没有激活环境，或 Jupyter 用了别的环境 | 在激活后的终端里启动 Jupyter |
+| CUDA out of memory | 显存不够 | 减小 batch size，或用更小的模型 |
+| Torch not compiled with CUDA | 装成了处理器版本 | 卸载后按官网命令重装 |
+| 中文显示成方块 | 图里没有中文字体 | 见科研画图第四节 |
+
+## 来源
+
+- 动手学深度学习　https://github.com/d2l-ai/d2l-zh　Apache-2.0　用于：课程代码所需环境
+- PyTorch 官方安装页　https://pytorch.org/get-started/locally/　见官网　用于：安装命令生成器
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

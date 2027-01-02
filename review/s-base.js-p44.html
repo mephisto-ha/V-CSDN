@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 44 / 75 段　起始行 L9013</small><nav><a href="s-base.js-p43.html">上一段</a><a href="s-base.js-p45.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      &lt;g transform="translate(6 6)" fill="#59340A" stroke="#BE9B72" stroke-width="0.6px"&gt;
+        &lt;circle cx="130" cy="6" r="5.5" /&gt;
+        &lt;circle cx="6" cy="6" r="5.5" /&gt;
+        &lt;circle cx="130" cy="96" r="5.5" /&gt;
+        &lt;circle cx="6" cy="96" r="5.5" /&gt;
+      &lt;/g&gt;
+
+      &lt;!-- 128 x 64 screen --&gt;
+      &lt;rect x="11.4" y="26" fill="#1A1A1A" width="${i}" height="${o}" /&gt;
+
+      &lt;!-- All texts --&gt;
+      &lt;text
+        fill="#FFF"
+        text-anchor="middle"
+        font-size="5"
+        font-weight="300"
+        font-family="monospace"
+      &gt;
+        &lt;tspan x="37" y="8"&gt;Data&lt;/tspan&gt;
+        &lt;tspan x="56" y="8"&gt;SA0&lt;/tspan&gt;
+        &lt;tspan x="78" y="8"&gt;CS&lt;/tspan&gt;
+        &lt;tspan x="97" y="8"&gt;Vin&lt;/tspan&gt;
+        &lt;tspan x="41" y="23"&gt;C1k&lt;/tspan&gt;
+        &lt;tspan x="53" y="23"&gt;DC&lt;/tspan&gt;
+        &lt;tspan x="64" y="23"&gt;Rst&lt;/tspan&gt;
+        &lt;tspan x="80" y="23"&gt;3v3&lt;/tspan&gt;
+        &lt;tspan x="99" y="23"&gt;Gnd&lt;/tspan&gt;
+      &lt;/text&gt;
+
+      &lt;!-- Star --&gt;
+      &lt;path
+        fill="#FFF"
+        d="M115.5 10.06l-1.59 2.974-3.453.464 2.495 2.245-.6 3.229 3.148-1.528 3.148 1.528-.6-3.23 2.495-2.244-3.453-.464-1.59-2.974z"
+        stroke="#FFF"
+      /&gt;
+
+      &lt;!-- PINS --&gt;
+      &lt;g transform="translate(33 9)" fill="#9D9D9A" stroke-width="0.4"&gt;
+        &lt;circle stroke="#262626" cx="70.5" cy="3.5" r="3.5" /&gt;
+        &lt;circle stroke="#007ADB" cx="60.5" cy="3.5" r="3.5" /&gt;
+        &lt;circle stroke="#9D5B96" cx="50.5" cy="3.5" r="3.5" /&gt;
+        &lt;circle stroke="#009E9B" cx="41.5" cy="3.5" r="3.5" /&gt;
+        &lt;circle stroke="#E8D977" cx="31.5" cy="3.5" r="3.5" /&gt;
+        &lt;circle stroke="#C08540" cx="21.5" cy="3.5" r="3.5" /&gt;
+        &lt;circle stroke="#B4AEAB" cx="12.5" cy="3.5" r="3.5" /&gt;
+        &lt;circle stroke="#E7DBDB" cx="3.5" cy="3.5" r="3.5" /&gt;
+      &lt;/g&gt;
+    &lt;/svg&gt;`;
+        }
+        render() {
+          let { screenWidth: t, screenHeight: s } = this;
+          return O` &lt;div class="container"&gt;
+      ${this.renderSVG()}
+      &lt;canvas width="${t}" height="${s}" class="pixelated"&gt;&lt;/canvas&gt;
+    &lt;/div&gt;`;
+        }
+      };
+      qa([N()], l1.prototype, "imageData", void 0);
+      l1 = qa([I("wokwi-ssd1306")], l1);
+    });
+    var an, kr, Bt, Wa = F(() =&gt; {
+      g();
+      R();
+      ee();
+      _t();
+      an = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, kr = 23, Bt = class extends T {
+        constructor() {
+          super(...arguments), this.angle = 0, this.arrow = "", this.value = "", this.units = "", this.size = kr, this.nemaSpecMap = { 8: { id: 8, frameSize: 20.4, holeRadius: 0.5, shaftRadius: 3.5, cornerRadius: 2.5, cornerOffset: 2.5, bodyRadius: 7.7, textSize: 10, valueYPosition: 16.5, unitsYPosition: 19.7 }, 11: { id: 11, frameSize: 28.2, holeRadius: 1.25, shaftRadius: 5, cornerRadius: 2.5, cornerOffset: 2.5, bodyRadius: 11, textSize: 12, valueYPosition: 21.5, unitsYPosition: 24 }, 14: { id: 14, frameSize: 35.2, holeRadius: 1.5, shaftRadius: 5, cornerRadius: 4.5, cornerOffset: 4.5, bodyRadius: 11, textSize: 14, valueYPosition: 26, unitsYPosition: 32 }, 17: { id: 17, frameSize: 42.3, holeRadius: 1.5, shaftRadius: 5, cornerRadius: 5, cornerOffset: 5.5, bodyRadius: 14, textSize: 16, valueYPosition: 30.5, unitsYPosition: 33.7 }, 23: { id: 23, frameSize: 57.3, holeRadius: 2.5, shaftRadius: 6.35, cornerRadius: 5, cornerOffset: 5.5, bodyRadius: 19.5, textSize: 24, valueYPosition: 41, unitsYPosition: 46 }, 34: { id: 34, frameSize: 86, holeRadius: 3.25, shaftRadius: 14, cornerRadius: 3.25, cornerOffset: 8.4, bodyRadius: 36.5, textSize: 32, valueYPosition: 68, unitsYPosition: 75 } };
+        }
+        get pinInfo() {
+          let t = this.nemaSpecMap[this.size] ?? this.nemaSpecMap[kr], s = (t.frameSize / 2 - 3.75) * 3.78 + 1, i = (t.frameSize + 5) * 3.78;
+          return [{ name: "A-", y: i, x: s, number: 1, signals: [] }, { name: "A+", y: i, x: s + 2.54 * 3.78, number: 2, signals: [] }, { name: "B+", y: i, x: s + 5.08 * 3.78, number: 3, signals: [] }, { name: "B-", y: i, x: s + 7.62 * 3.78, number: 4, signals: [] }];
+        }
+        update(t) {
+          t.has("size") &amp;&amp; this.dispatchEvent(new CustomEvent("pininfo-change")), super.update(t);
+        }
+        render() {
+          let t = this.nemaSpecMap[this.size] ?? this.nemaSpecMap[kr], s = t.cornerRadius, i = t.holeRadius, o = t.shaftRadius, r = t.frameSize, l = t.cornerOffset, a = t.bodyRadius, h = o / 2, d = r / 2, u = i * 0.9, c = i * 1.1, m = Math.sqrt(0.75 * Math.pow(o, 2));
+          return O`&lt;svg
+      width="${r + 1}mm"
+      height="${r + 5}mm"
+      version="1.1"
+      viewBox="0 0 ${(1 + r) * 3.78} ${(5 + r) * 3.78}"
+      xmlns="http://www.w3.org/2000/svg"
+      xmlns:xlink="http://www.w3.org/1999/xlink"
+    &gt;
+      &lt;defs&gt;
+        &lt;linearGradient
+          id="frame-gradient"
+          x1="-${r * 0.2}"
+          x2="${r * 2}"
+          y1="${r}"
+          y2="${r}"
+          gradientUnits="userSpaceOnUse"
+        &gt;
+          &lt;stop stop-color="#666" offset="0" /&gt;
+          &lt;stop stop-color="#fff" offset="1" /&gt;
+        &lt;/linearGradient&gt;
+        &lt;linearGradient
+          id="shaft-gradient"
+          x1="0"
+          x2="0"
+          y1="-5"
+          y2="5"
+          gradientUnits="userSpaceOnUse"
+        &gt;
+          &lt;stop stop-color="#9d9d9d" offset="0" /&gt;
+          &lt;stop stop-color="#9d9d9d" stop-opacity="0" offset="1" /&gt;
+        &lt;/linearGradient&gt;
+        &lt;linearGradient
+          id="body-gradient"
+          x1="${r * 0.1}"
+          x2="${r * 0.7}"
+          y1="${r}"
+          y2="${r}"
+          gradientUnits="userSpaceOnUse"
+        &gt;
+          &lt;stop stop-color="#9d9d9d" offset="0" /&gt;
+          &lt;stop stop-color="#fdfafa" offset=".29501" /&gt;
+          &lt;stop offset="1" stop-color="#2a2a2a" /&gt;
+        &lt;/linearGradient&gt;
+      &lt;/defs&gt;
+      &lt;!-- Body --&gt;
+      &lt;g transform="translate(1,1)"&gt;
+        &lt;g transform="scale(${3.78})"&gt;
+          &lt;!-- Pins --&gt;
+          &lt;path
+            id="pin"
+            transform="translate(${d - 3.75} ${r})"
+            fill="#9f9f9f"
+            d="m 0 0 c .5 0 .5 0 .5 .5 v 4.55 c -.5 .5 -.5 .5 -1 0 v -4.5 c 0 -.5 0 -.5 .5 -.5"
+          /&gt;
+          &lt;use xlink:href="#pin" x="2.54" /&gt;
+          &lt;use xlink:href="#pin" x="5.08" /&gt;
+          &lt;use xlink:href="#pin" x="7.62" /&gt;
+
+          &lt;g stroke-linecap="round" stroke-linejoin="round"&gt;
+            &lt;rect
+              width="${r}"
+              height="${r}"
+              rx="${s}"
+              ry="${s}"
+              fill="url(#frame-gradient)"
+              stroke="#000"
+              stroke-width=".3245"
+            /&gt;
+            &lt;circle cx="${l}" cy="${l}" r="${c}" fill="#666" /&gt;
+            &lt;circle
+              cx="${l}"
+              cy="${l}"
+              r="${u}"
+              fill="#e6e6e6"
+            /&gt;
+            &lt;circle
+              cx="${r - l}"
+              cy="${l}"
+              r="${c}"
+              fill="#666"
+            /&gt;
+            &lt;circle
+              cx="${r - l}"
+              cy="${l}"
+              r="${u}"
+              fill="#e6e6e6"
+            /&gt;
+            &lt;circle
+              cx="${l}"
+              cy="${r - l}"
+              r="${c}"
+              fill="#666"
+            /&gt;
+            &lt;circle
+              cx="${l}"
+              cy="${r - l}"
+              r="${u}"
+              fill="#e6e6e6"
+            /&gt;
+            &lt;circle
+              cx="${r - l}"
+              cy="${r - l}"
+              r="${c}"
+              fill="#666"
+            /&gt;
+            &lt;circle
+              cx="${r - l}"
+              cy="${r - l}"
+              r="${u}"
+              fill="#e6e6e6"
+            /&gt;
+          &lt;/g&gt;
+
+          &lt;!-- motor body --&gt;
+          &lt;circle
+            cx="${d}"
+            cy="${d}"
+            r="${a}"
+            fill="#868686"
+            fill-opacity=".89602"
+            opacity=".73"
+            stroke="url(#body-gradient)"
+            stroke-width="1.41429"
+          /&gt;
+          &lt;!-- Rotator --&gt;
+          &lt;g&gt;
+            &lt;path
+              id="arrow-path"
+              transform="
+                rotate(${this.angle}, ${d},${d}) 
+                translate(${d} ${d})"
+              fill="${this.arrow || "transparent"}"
+              d="m 0 0 l -${o} 0 l ${o} 
+                -${d - 3} l ${o} ${d - 3} z"
+            /&gt;
+            &lt;path
+              id="shaft-path"
+              transform="
+                translate(${d}, ${d}) 
+                rotate(${this.angle}) 
+                translate(0, 0)"
+              d="m -${h} -${m} a ${o} ${o} 0 1 0 ${o} 0 z"
+              fill="#4d4d4d"
+              stroke="url(#shaft-gradient)"
+              stroke-width=".57968"
+            /&gt;
+          &lt;/g&gt;
+
+          &lt;!-- Text --&gt;
+          &lt;text font-family="arial" font-size="14.667px" text-align="center" text-anchor="middle"&gt;
+            &lt;tspan
+              x="${d}"
+              y="${t.valueYPosition}"
+              font-size="${t.textSize / 3.78}px"
+            &gt;
+              ${this.value}
+            &lt;/tspan&gt;
+            &lt;tspan
+              x="${d}"
+              y="${t.unitsYPosition}"
+              font-size="${0.7 * t.textSize / 3.78}px"
+            &gt;
+              ${this.units}
+            &lt;/tspan&gt;
+          &lt;/text&gt;
+        &lt;/g&gt;
+      &lt;/g&gt;
+    &lt;/svg&gt;`;
+        }
+      };
+      an([N({ type: Number })], Bt.prototype, "angle", void 0);
+      an([N()], Bt.prototype, "arrow", void 0);
+      an([N()], Bt.prototype, "value", void 0);
+      an([N()], Bt.prototype, "units", void 0);
+      an([N()], Bt.prototype, "size", void 0);
+      Bt = an([I("wokwi-stepper-motor")], Bt);
+    });
+    var K3, zs, Xa = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      K3 = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, zs = class extends T {
+        constructor() {
+          super(...arguments), this.pinInfo = [{ name: "GND", y: 18, x: 88, number: 1, signals: [ge()] }, { name: "VCC", y: 27.8, x: 88, number: 2, signals: [xe()] }, { name: "OUT", y: 37.5, x: 88, number: 3, signals: [] }];
+        }
+        render() {
+          return O`
+      &lt;svg
+        width="23.4mm"
+        height="14.7mm"
+        version="1.1"
+        viewBox="0 0 88.4 55.6"
+        font-family="sans-serif"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;path
+</pre><nav><a href="s-base.js-p43.html">上一段</a><a href="s-base.js-p45.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

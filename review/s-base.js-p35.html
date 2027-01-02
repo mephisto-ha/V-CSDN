@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 35 / 75 段　起始行 L6806</small><nav><a href="s-base.js-p34.html">上一段</a><a href="s-base.js-p36.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">              d="m2.7808 3.0828-0.0915-0.095h-0.96857l-0.0915 0.1447-3e-3 0.1127c0 0.065-0.12108 0.08-0.12108 0.08h-0.20909c0.55906 0.9376 1.4867 0.9155 1.4867 0.9155 1e-3 -0.3845-2e-3 -0.7692-2e-3 -1.1537z"
+            /&gt;
+          &lt;/g&gt;
+          &lt;path
+            d="m4.053 1.8619c-0.14174 0-0.81494 0.013-0.81494 0.013s-0.24797 0.024-0.23616 0.3084c3e-3 0.077 5e-3 0.3235 9e-3 0.5514h1.247c-2e-3 -0.33-4e-3 -0.6942-4e-3 -0.6942s-0.0593-0.1781-0.20102-0.1781z"
+            fill="#666"
+          /&gt;
+        &lt;/pattern&gt;
+        &lt;rect width="${h}" height="${d}" fill="url(#pixel)"&gt;&lt;/rect&gt;
+        &lt;g style="${r ? "filter: url(#blurLight)" : ""}"&gt;${this.renderPixels()}&lt;/g&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      E0([N()], St.prototype, "rows", void 0);
+      E0([N()], St.prototype, "cols", void 0);
+      E0([N({ attribute: "rowspacing" })], St.prototype, "rowSpacing", void 0);
+      E0([N({ attribute: "colspacing" })], St.prototype, "colSpacing", void 0);
+      E0([N()], St.prototype, "blurLight", void 0);
+      E0([N()], St.prototype, "animation", void 0);
+      St = E0([I("wokwi-neopixel-matrix")], St);
+    });
+    var q3, xs, ka = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      q3 = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, xs = class extends T {
+        constructor() {
+          super(...arguments), this.pinInfo = [{ name: "GND", y: 26.2, x: 135, number: 1, signals: [ge()] }, { name: "VCC", y: 35.8, x: 135, number: 2, signals: [xe()] }, { name: "OUT", y: 45.5, x: 135, number: 3, signals: [Y(0)] }];
+        }
+        render() {
+          return O`
+      &lt;svg
+        width="35.826mm"
+        height="19mm"
+        version="1.1"
+        viewBox="0 0 135.4 71.782"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;defs&gt;
+          &lt;clipPath id="a"&gt;
+            &lt;path
+              d="m15.336 49.725c-0.945 0.682-2.127 1.088-3.411 1.088-3.104 0-5.612-2.374-5.612-5.281s2.508-5.281 5.612-5.281c1.038 0 2.009 0.266 2.842 0.728 2.108 0.79 3.314 1.004 5.699 0.917 0 0-2.134 1.335-1.968 2.97 0.149 1.458 3.053 2.494 3.053 2.494-2.438 0.388-4.177 1.403-6.215 2.365z"
+            /&gt;
+          &lt;/clipPath&gt;
+        &lt;/defs&gt;
+        &lt;path
+          d="m115.3 0h-90.421v71.782h90.421zm-66.145 56.313c3.27 0 5.925 2.608 5.925 5.878s-2.655 5.924-5.925 5.924-5.925-2.654-5.925-5.924 2.655-5.878 5.925-5.878zm16.013-7.96c3.27 0 5.925 2.654 5.925 5.924s-2.655 5.925-5.925 5.925-5.924-2.655-5.924-5.925 2.654-5.924 5.924-5.924zm-33.698 1.324c2.29 0 4.149 1.859 4.149 4.148 0 2.29-1.859 4.149-4.149 4.149-2.289 0-4.148-1.859-4.148-4.149 0-2.289 1.859-4.148 4.148-4.148zm59.914 0.635c2.041 0 3.698 1.657 3.698 3.698s-1.657 3.698-3.698 3.698-3.698-1.657-3.698-3.698 1.657-3.698 3.698-3.698zm-11.4-8.143c2.041 0 3.698 1.657 3.698 3.698s-1.657 3.698-3.698 3.698-3.698-1.657-3.698-3.698 1.657-3.698 3.698-3.698zm-14.816-1.811c2.041 0 3.698 1.657 3.698 3.698s-1.657 3.698-3.698 3.698-3.698-1.657-3.698-3.698 1.657-3.698 3.698-3.698zm0-15.974c2.041 0 3.698 1.657 3.698 3.698s-1.657 3.698-3.698 3.698-3.698-1.657-3.698-3.698 1.657-3.698 3.698-3.698zm14.816-3.203c2.041 0 3.698 1.657 3.698 3.698s-1.657 3.698-3.698 3.698-3.698-1.657-3.698-3.698 1.657-3.698 3.698-3.698zm-14.816-9.601c3.27 0 5.925 2.654 5.925 5.924s-2.655 5.925-5.925 5.925-5.924-2.655-5.924-5.925 2.654-5.924 5.924-5.924zm-33.698 2.228c2.29 0 4.149 1.859 4.149 4.148 0 2.29-1.859 4.149-4.149 4.149-2.289 0-4.148-1.859-4.148-4.149 0-2.289 1.859-4.148 4.148-4.148zm59.914 0.288c2.041 0 3.698 1.657 3.698 3.698s-1.657 3.698-3.698 3.698-3.698-1.657-3.698-3.698 1.657-3.698 3.698-3.698zm-48.154-5.701c0-1.635 2.963-4.729 5.925-4.729s5.925 3.094 5.925 4.729c0 3.27-2.655 7.121-5.925 7.121s-5.925-3.851-5.925-7.121z"
+          fill="#0f3661"
+        /&gt;
+        &lt;path
+          d="m104.45 21.602v28.578h8.389v-28.578z"
+          fill="none"
+          stroke="#fff"
+          stroke-width=".9px"
+        /&gt;
+        &lt;g fill="#29261c"&gt;
+          &lt;path d="m105.37 42.328v6.554h6.554v-6.554z" /&gt;
+          &lt;path d="m105.37 32.604v6.554h6.554v-6.554z" /&gt;
+          &lt;path d="m105.37 22.865v6.554h6.554v-6.554z" /&gt;
+        &lt;/g&gt;
+        &lt;g fill="#9f9f9f"&gt;
+          &lt;path
+            d="m108.85 44.165c-0.382 0-0.749 0.151-1.019 0.422-0.27 0.27-0.422 0.636-0.422 1.018v1e-3c0 0.382 0.152 0.748 0.422 1.018s0.637 0.422 1.019 0.422h26.131c0.234 0 0.424-0.189 0.424-0.423v-2.035c0-0.234-0.19-0.423-0.424-0.423h-26.131z"
+          /&gt;
+          &lt;path
+            d="m108.85 34.441c-0.382 0-0.749 0.151-1.019 0.422-0.27 0.27-0.422 0.636-0.422 1.018v1e-3c0 0.382 0.152 0.748 0.422 1.018s0.637 0.422 1.019 0.422h26.131c0.234 0 0.424-0.189 0.424-0.423v-2.035c0-0.234-0.19-0.423-0.424-0.423h-26.131z"
+          /&gt;
+          &lt;path
+            d="m108.85 24.701c-0.382 0-0.749 0.152-1.019 0.422-0.27 0.271-0.422 0.637-0.422 1.019s0.152 0.749 0.422 1.019 0.637 0.422 1.019 0.422h26.131c0.234 0 0.424-0.19 0.424-0.423v-2.035c0-0.234-0.19-0.424-0.424-0.424h-26.131z"
+          /&gt;
+        &lt;/g&gt;
+        &lt;path d="m96.494 43.126v-14.495h-4.787v14.495z" fill="#bbb9b9" /&gt;
+        &lt;path d="m96.661 39.537v-7.317h-5.121v7.317z" fill="#29261c" /&gt;
+        &lt;g fill="none" stroke="#bbb9b9" stroke-linejoin="miter"&gt;
+          &lt;circle cx="31.465" cy="17.956" r="4.149" stroke-width="2.5px" /&gt;
+          &lt;circle cx="31.465" cy="53.825" r="4.149" stroke-width="2.5px" /&gt;
+          &lt;circle cx="65.163" cy="54.277" r="5.925" stroke-width=".95px" /&gt;
+          &lt;circle cx="65.163" cy="17.504" r="5.925" stroke-width=".95px" /&gt;
+          &lt;circle cx="65.163" cy="28.082" r="3.698" stroke-width="2.23px" /&gt;
+          &lt;circle cx="65.163" cy="44.056" r="3.698" stroke-width="2.23px" /&gt;
+          &lt;circle cx="49.15" cy="62.191" r="5.925" stroke-width=".75px" /&gt;
+          &lt;circle cx="49.15" cy="9.591" r="5.925" stroke-width=".75px" /&gt;
+        &lt;/g&gt;
+        &lt;ellipse cx="48.82" cy="25.397" rx="6.375" ry="4.839" fill="#bababa" /&gt;
+        &lt;ellipse cx="48.82" cy="46.384" rx="6.375" ry="4.839" fill="#bbb9b9" /&gt;
+        &lt;circle cx="48.82" cy="25.397" r="2.612" fill="#eceee9" /&gt;
+        &lt;circle cx="48.82" cy="46.384" r="2.612" fill="#eceee9" /&gt;
+        &lt;path
+          d="m48.82 25.397c-8.828 4.288-19.813 9.008-38 11.393"
+          fill="none"
+          stroke="#d6d8d4"
+          stroke-linejoin="miter"
+          stroke-width=".95px"
+        /&gt;
+        &lt;path
+          d="m48.82 45.922c-9.482-5.223-20.452-6.013-38-4.789"
+          fill="none"
+          stroke="#d8d8d3"
+          stroke-linejoin="miter"
+          stroke-width=".95px"
+        /&gt;
+        &lt;path
+          d="m9.023 43.72c-0.945 0.682-2.127 1.088-3.411 1.088-3.104 0-5.612-2.374-5.612-5.281s2.508-5.281 5.612-5.281c1.038 0 2.009 0.266 2.842 0.728 2.108 0.79 3.314 1.004 5.699 0.917 0 0-2.134 1.335-1.968 2.97 0.149 1.458 3.053 2.494 3.053 2.494-2.438 0.388-4.177 1.403-6.215 2.365z"
+          fill="#151312"
+        /&gt;
+        &lt;g transform="translate(-6.313,-6.005)" clip-path="url(#a)"&gt;
+          &lt;path
+            d="m16.648 41.782c-0.617 0-1.284-0.077-1.895 0-2.276 0.284-4.755 1.806-6.429 3.282-0.732 0.645-1.351 1.332-1.854 2.171-0.172 0.287-0.363 0.562-0.527 0.852-8e-3 0.012-0.215 0.396-0.248 0.362-0.152-0.151-0.044-0.995-0.044-1.151 0-1.394 0.015-2.694 0.341-4.059 0.435-1.827 0.867-4.205 2.407-5.497 0.593-0.497 1.419-0.714 2.138-0.941 0.989-0.311 2.096-0.55 3.145-0.406 1.754 0.241 3.113 2.109 3.428 3.768 0.08 0.421-0.08 0.892-0.08 1.31"
+            fill="#615a59"
+          /&gt;
+        &lt;/g&gt;
+        &lt;g r="3.698" fill="none" stroke="#bbb9b9" stroke-linejoin="miter" stroke-width="2.23px"&gt;
+          &lt;circle cx="91.379" cy="17.794" /&gt;
+          &lt;circle cx="91.379" cy="54.01" /&gt;
+        &lt;/g&gt;
+
+        &lt;path
+          d="m79.979 41.028c3.519 0 6.375 2.168 6.375 4.839 0 2.67-2.856 4.839-6.375 4.839-3.518 0-6.375-2.169-6.375-4.839 0-2.671 2.857-4.839 6.375-4.839zm0 1.141c2.041 0 3.698 1.657 3.698 3.698s-1.657 3.698-3.698 3.698-3.698-1.657-3.698-3.698 1.657-3.698 3.698-3.698z"
+          fill="#bbb9b9"
+        /&gt;
+        &lt;path
+          d="m79.979 20.04c3.519 0 6.375 2.169 6.375 4.839 0 2.671-2.856 4.839-6.375 4.839-3.518 0-6.375-2.168-6.375-4.839 0-2.67 2.857-4.839 6.375-4.839zm0 1.141c2.041 0 3.698 1.657 3.698 3.698s-1.657 3.698-3.698 3.698-3.698-1.657-3.698-3.698 1.657-3.698 3.698-3.698z"
+          fill="#bbb9b9"
+        /&gt;
+        &lt;path
+          d="m89.905 44.462v-17.142h8.391v17.142z"
+          fill="none"
+          stroke="#fff"
+          stroke-linejoin="miter"
+          stroke-width=".65px"
+        /&gt;
+        &lt;text fill="#fffefe" font-family="sans-serif" transform="rotate(-90)"&gt;
+          &lt;tspan x="-39.297 -37.036 -34.776" y="95.418" font-size="3.735px"&gt;103&lt;/tspan&gt;
+          &lt;tspan x="-61.485" y="111.57" font-size="9.778px"&gt;S&lt;/tspan&gt;
+          &lt;tspan x="-15.512" y="111.573" font-size="15.828px"&gt;-&lt;/tspan&gt;
+        &lt;/text&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      xs = q3([I("wokwi-ntc-temperature-sensor")], xs);
+    });
+    var mr, nn, $a = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      mr = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, nn = class extends T {
+        constructor() {
+          super(...arguments), this.ledDO = false, this.ledPower = false, this.pinInfo = [{ name: "VCC", x: 172, y: 16, signals: [xe()] }, { name: "GND", x: 172, y: 26, signals: [ge()] }, { name: "DO", x: 172, y: 35.8, signals: [] }, { name: "AO", x: 172, y: 45.5, signals: [Y(0)] }];
+        }
+        render() {
+          let { ledPower: t, ledDO: s } = this;
+          return O`
+      &lt;svg
+        width="45.95mm"
+        height="16.267mm"
+        version="1.1"
+        viewBox="0 0 174 61.5"
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+      &gt;
+        &lt;!-- board --&gt;
+        &lt;path
+          d="m153 0h-136v61.5h136zm-129 52c1.9 0 3.44 1.5 3.44 3.34s-1.54 3.34-3.44 3.34-3.44-1.5-3.44-3.34 1.54-3.34 3.44-3.34zm98.3-29.8c4.17 0 7.55 3.38 7.55 7.55 0 4.17-3.38 7.55-7.55 7.55s-7.55-3.38-7.55-7.55c0-4.17 3.38-7.55 7.55-7.55zm-98.3-19.4c1.9 0 3.44 1.5 3.44 3.34 0 1.84-1.54 3.34-3.44 3.34s-3.44-1.5-3.44-3.34c0-1.84 1.54-3.34 3.44-3.34z"
+          fill="#1c2546"
+        /&gt;
+
+        &lt;!--Photo sensor--&gt;
+        &lt;rect
+          x="18.9"
+          y="20.1"
+          width="11.2"
+          height="22.2"
+          fill="none"
+          stroke="#fff"
+          stroke-width="1.08px"
+        /&gt;
+        &lt;circle cx="24.5" cy="25.6" r="3.14" fill="#dae3eb" /&gt;
+        &lt;circle cx="24.5" cy="36.8" r="3.14" fill="#dae3eb" /&gt;
+        &lt;path
+</pre><nav><a href="s-base.js-p34.html">上一段</a><a href="s-base.js-p36.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

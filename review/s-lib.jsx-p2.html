@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/lib.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/lib.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/lib.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/lib.jsx">原始文件</a></p><small>SHA-256　221e7c54b9468ee1803a8b15f652da5a20eef06e63886fb8651417fd4336539e</small><small>第 2 / 2 段　起始行 L153</small><nav><a href="s-lib.jsx.html">上一段</a></nav><pre class="">        &lt;section className="ed-box b-head"&gt;&lt;h1&gt;{X.n}&lt;/h1&gt;&lt;p className="b-q"&gt;{X.q}&lt;/p&gt;&lt;/section&gt;
+        &lt;div className="ed-box b-tabs"&gt;&lt;div className="ed-tabs"&gt;{[["all", "全部"], ["read", "原著"], ...kinds.map((a) =&gt; [a, KIND[a]])].map(([a, n]) =&gt; &lt;button key={a} aria-pressed={k === a} onClick={() =&gt; K(a)}&gt;{n}&lt;/button&gt;)}&lt;/div&gt;&lt;/div&gt;
+        {X.parts.map((n, i) =&gt; {
+          const a = k === "all" || k === "read" ? mineT.filter((x) =&gt; x.p === i + 1) : [], b = k === "read" ? [] : out.filter((l) =&gt; l[0] === i + 1 &amp;&amp; (k === "all" || l[1] === k));
+          if (!a.length &amp;&amp; !b.length) return null;
+          return (
+            &lt;section className="ed-box b-part" key={n}&gt;
+              &lt;h2&gt;&lt;i&gt;{i + 1}&lt;/i&gt;{n}&lt;/h2&gt;
+              {a.length &gt; 0 &amp;&amp; &lt;div className="b-shelf"&gt;{a.map((x) =&gt; &lt;Slip key={x.id} x={x} D={D} on={!!(x.body || own(x.id))} /&gt;)}&lt;/div&gt;}
+              {b.map((l) =&gt; &lt;Row key={l[5]} l={l} /&gt;)}
+            &lt;/section&gt;
+          );
+        })}
+        &lt;p className="ed-quiet b-note"&gt;深色书签打开就能读全文，浅色书签要先从原站粘贴一次。带 ✓ 的外部链接，2026-12-27 在搜索结果里查到过该页或同站页面；其余凭记忆登记，还没逐个核对。&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;aside className="ed-rail"&gt;
+        &lt;section className="ed-box ed-pane"&gt;&lt;h3&gt;先读这几篇&lt;/h3&gt;{mineT.slice(0, 6).map((x, i) =&gt; &lt;D key={x.id} to={"/read/" + x.id}&gt;&lt;em&gt;{i + 1}&lt;/em&gt;{x.t.replace(/（.*）/, "")}&lt;/D&gt;)}&lt;/section&gt;
+        {(f === "hua" || f === "she") &amp;&amp; &lt;section className="ed-box ed-pane"&gt;&lt;h3&gt;看原作&lt;/h3&gt;&lt;D to="/art"&gt;商业界面与资产&lt;/D&gt;&lt;D to="/design"&gt;商业设计案例，31 个&lt;/D&gt;&lt;/section&gt;}
+        {t &amp;&amp; &lt;section className="ed-box ed-pane"&gt;&lt;h3&gt;站内讲义&lt;/h3&gt;&lt;D to={"/topic/" + t.id}&gt;{t.title}&lt;/D&gt;&lt;D to={"/review/" + t.id}&gt;审稿案例&lt;/D&gt;&lt;small className="ed-quiet"&gt;AI 起草，供对照，不当范文。&lt;/small&gt;&lt;/section&gt;}
+      &lt;/aside&gt;
+    &lt;/div&gt;
+  );
+}
+function Shelf({ D }) {
+  return (
+    &lt;div className="vsite ed-home b-lib two"&gt;
+      &lt;Side D={D} f="ji" /&gt;
+      &lt;div&gt;
+        &lt;section className="ed-box b-head"&gt;&lt;h1&gt;技术书架&lt;/h1&gt;&lt;p className="b-q"&gt;{FIELDS.ji.q}&lt;/p&gt;&lt;/section&gt;
+        &lt;section className="ed-box b-tech"&gt;{shelf.map(([n, id, l]) =&gt; &lt;div key={id}&gt;&lt;h3&gt;&lt;D to={"/learn/" + id}&gt;{n}&lt;/D&gt;&lt;/h3&gt;&lt;ul&gt;{l.map(([t, u]) =&gt; &lt;li key={u}&gt;&lt;Out u={u}&gt;{t}&lt;/Out&gt;&lt;Mark u={u} /&gt;&lt;/li&gt;)}&lt;/ul&gt;&lt;/div&gt;)}&lt;/section&gt;
+        &lt;p className="ed-quiet b-note"&gt;每个方向先放官方或作者本人维护的。课程学到第二阶段再来读，效率最高。&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+function Hall({ D }) {
+  const m = all.length;
+  return (
+    &lt;div className="vsite b-hall"&gt;
+      &lt;section className="ed-box b-head"&gt;&lt;h1&gt;书库&lt;/h1&gt;&lt;p&gt;设计与写作研究 {Object.keys(papers).length} 篇，其他导读 {m} 篇，外部资料 {outer} 条。&lt;/p&gt;&lt;/section&gt;
+      {Object.entries(FIELDS).map(([k, x]) =&gt; (
+        &lt;section className="ed-box b-wing" key={k}&gt;
+          &lt;div&gt;&lt;h2&gt;&lt;D to={"/lib/" + k}&gt;{x.n}&lt;/D&gt;&lt;/h2&gt;&lt;p&gt;{x.q}&lt;/p&gt;&lt;small&gt;{["wen","hua"].includes(k)?selected(k).length+" 篇研究":k === "ji" ? shelf.length + " 个方向" : `原著 ${all.filter((a) =&gt; a.f === k).length}　外部 ${links[k].length}`}&lt;/small&gt;&lt;/div&gt;
+          {["wen","hua"].includes(k)?&lt;div className="b-chips"&gt;{selected(k).map(([at,p])=&gt;&lt;D key={at} to={'/l/'+at}&gt;{p.title}&lt;/D&gt;)}&lt;/div&gt;:k === "ji" ? &lt;div className="b-chips"&gt;{shelf.slice(0, 14).map(([a]) =&gt; &lt;D key={a} to="/lib/ji"&gt;{a}&lt;/D&gt;)}&lt;/div&gt; : &lt;div className="b-shelf"&gt;{all.filter((a) =&gt; a.f === k).slice(0, 11).map((a) =&gt; &lt;Slip key={a.id} x={a} D={D} on={!!(a.body || own(a.id))} /&gt;)}&lt;/div&gt;}
+        &lt;/section&gt;
+      ))}
+      &lt;Add D={D} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export function LandingShelf(){return null}
+</pre><nav><a href="s-lib.jsx.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 62 / 75 段　起始行 L11361</small><nav><a href="s-base.js-p61.html">上一段</a><a href="s-base.js-p63.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          i.push(a ? `&lt;ol&gt;${h.join("")}&lt;/ol&gt;` : `&lt;ul&gt;${h.join("")}&lt;/ul&gt;`);
+          continue;
+        }
+        if (/^&gt; /.test(l)) {
+          i.push(`&lt;blockquote&gt;&lt;p&gt;${s(l.slice(2))}&lt;/p&gt;&lt;/blockquote&gt;`), r++;
+          continue;
+        }
+        l.trim() &amp;&amp; i.push(`&lt;p&gt;${s(l)}&lt;/p&gt;`), r++;
+      }
+      return i.join("");
+    }
+    var N4 = `# Redis 入门 | 从安装到做一个排行榜
+## 搭环境
+- 安装 Redis，并确认能连上
+## 基本用法
+- 字符串和过期时间
+- 哈希、列表、集合
+## 项目
+- 做一个实时排行榜`;
+    function Pi({ id: n }) {
+      let [t, s] = (0, Yt.useState)(["write", "check", "course"].includes(n ?? "") ? n : "write");
+      return (0, Yt.useEffect)(() =&gt; {
+        ["write", "check", "course"].includes(n ?? "") &amp;&amp; s(n);
+      }, [n]), e.createElement("div", { className: "narrow make" }, e.createElement("header", { className: "lrn-h" }, e.createElement("h1", null, "一起写这个知识库"), e.createElement("p", null, "可以用 AI 帮忙，但标准不降。复制要求给它，写完贴回来检查，通过了再交。")), e.createElement("div", { className: "card pad tabline" }, e.createElement("div", { className: "seg", role: "group", "aria-label": "步骤" }, [["write", "1 复制写稿要求"], ["check", "2 检查和预览"], ["course", "3 搭一门新课"]].map(([i, o]) =&gt; e.createElement("button", { key: i, "aria-pressed": t === i, onClick: () =&gt; s(i) }, o))), e.createElement("p", null, "只想分享一个小知识点，用", e.createElement(D, { to: "/contribute" }, "简短投稿"), "。")), t === "write" ? e.createElement(S4, null) : t === "check" ? e.createElement(E4, null) : e.createElement(z4, null));
+    }
+    function C4({ file: n }) {
+      let t = [["先把上面的要求存成文件", `mkdir -p content/articles &amp;&amp; nano ${n}`], ["Claude Code", `claude -p "$(cat ${n})" &gt; draft.md`], ["Codex", `codex exec "$(cat ${n})" &gt; draft.md`], ["检查格式", "python scripts/kb.py check draft.md"], ["检查通过后入库", "python scripts/kb.py add draft.md 文件名"], ["重建网站数据", "python scripts/build_content.py"]];
+      return e.createElement("div", { className: "cli" }, e.createElement("h3", null, "喜欢用命令行"), e.createElement("p", { className: "hint" }, "在源码包的根目录运行。其他编程智能体同理，把文件内容交给它即可。第一稿之后，要自己读一遍、跑一遍代码。"), t.map(([s, i]) =&gt; e.createElement("div", { key: s }, e.createElement("span", null, s), e.createElement("code", null, i), e.createElement(oe, { className: "link", text: i }))));
+    }
+    function S4() {
+      let [n, t] = Z("make", { topic: "", who: "", column: "eng", level: "入门", src: "" }), s = (o) =&gt; (r) =&gt; t((l) =&gt; ({ ...l, [o]: r.target.value })), i = Mi(n);
+      return e.createElement(e.Fragment, null, e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "八条标准"), e.createElement("ol", { className: "rules" }, zi.map(([o, r]) =&gt; e.createElement("li", { key: o }, e.createElement("b", null, o), r)))), e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "填几项，得到给 AI 的要求"), e.createElement("div", { className: "pf" }, e.createElement("label", { className: "field" }, "主题", e.createElement("input", { value: n.topic, placeholder: "例如：用 Redis 做排行榜", onChange: s("topic") })), e.createElement("label", { className: "field" }, "写给谁", e.createElement("input", { value: n.who, placeholder: "例如：会写 Python，没用过 Redis 的人", onChange: s("who") })), e.createElement("label", { className: "field" }, "专栏", e.createElement("select", { value: n.column, onChange: s("column") }, j.columns.map((o) =&gt; e.createElement("option", { key: o.id, value: o.id }, o.name)))), e.createElement("label", { className: "field" }, "难度", e.createElement("select", { value: n.level, onChange: s("level") }, Ei.map((o) =&gt; e.createElement("option", { key: o }, o))))), e.createElement("label", { className: "field" }, "你确认过授权的资料（选填，一行一个）", e.createElement("textarea", { rows: 3, value: n.src, placeholder: "名称，链接，许可证", onChange: s("src") })), e.createElement("pre", { className: "mdout tall" }, i), e.createElement(oe, { className: "btn main", text: i }, "复制写稿要求"), e.createElement(C4, { file: "prompt.md" })));
+    }
+    function E4() {
+      let [n, t] = Z("draft", ""), [s, i] = Z("drafts", []), [o, r] = (0, Yt.useState)(false), l = (0, Yt.useMemo)(() =&gt; To(n), [n]), a = l.filter((c) =&gt; !c.ok), h = a.filter((c) =&gt; c.must), d = n.match(/^title:\s*(.+)$/m)?.[1] ?? "没有标题", u = (0, Yt.useMemo)(() =&gt; o ? Io(n) : "", [o, n]);
+      return e.createElement(e.Fragment, null, e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "把稿子贴进来"), e.createElement("textarea", { className: "dr", "aria-label": "稿件", rows: 14, spellCheck: false, value: n, placeholder: `---
+title: ……
+---
+## 一、……`, onChange: (c) =&gt; t(c.target.value) }), n.trim() ? e.createElement(e.Fragment, null, e.createElement("p", { className: "say" + (h.length ? " bad" : "") }, h.length ? `还有 ${h.length} 项必须改。` : a.length ? `格式合格。建议再改 ${a.length} 处。` : "全部通过。交之前，找一个新手照着做一遍。"), e.createElement("ul", { className: "pck-l" }, l.map((c) =&gt; e.createElement("li", { key: c.n, className: c.ok ? "ok" : "no" }, e.createElement("b", null, c.ok ? "通过" : c.must ? "必须改" : "建议改", "　", c.n), !c.ok &amp;&amp; e.createElement("span", null, c.fix)))), e.createElement("div", { className: "acts" }, e.createElement("button", { className: "btn", onClick: () =&gt; r(!o) }, o ? "收起预览" : "预览"), e.createElement("button", { className: "btn", disabled: h.length &gt; 0, onClick: () =&gt; i((c) =&gt; [{ id: String(Date.now()), t: d, md: n, at: (/* @__PURE__ */ new Date()).toLocaleDateString("zh-CN") }, ...c].slice(0, 30)) }, "存到我的稿件"), h.length &gt; 0 &amp;&amp; e.createElement(oe, { className: "btn main", text: `这篇稿子没有通过检查，请逐条修改，只改有问题的地方，改完把全文给我：
+${a.map((c, m) =&gt; `${m + 1}. ${c.n}：${c.fix}`).join(`
+`)}
+
+${n}` }, "复制给 AI 修改"), !h.length &amp;&amp; e.createElement(oe, { className: "btn main", text: n }, "复制全文去提交"))) : e.createElement("p", { className: "hint" }, "程序只检查格式和有没有写到，不判断对错。事实、授权和代码要你自己核对。")), o &amp;&amp; e.createElement("section", { className: "card post" }, e.createElement("h1", null, d), e.createElement("div", { className: "md", dangerouslySetInnerHTML: { __html: u } })), s.length &gt; 0 &amp;&amp; e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "我的稿件（只在这台设备）"), e.createElement("ul", { className: "req" }, s.map((c) =&gt; e.createElement("li", { key: c.id }, e.createElement("button", { onClick: () =&gt; {
+        t(c.md), r(true), scrollTo(0, 0);
+      } }, e.createElement("b", null, c.t), e.createElement("span", null, c.at)), e.createElement("button", { className: "link", onClick: () =&gt; i((m) =&gt; m.filter((p) =&gt; p.id !== c.id)) }, "删除"))))));
+    }
+    function z4() {
+      let [n, t] = Z("outline", N4), [s] = Z("make", { topic: "", who: "", column: "eng", level: "入门", src: "" }), i = Lo(n), o = 0;
+      return e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "先写大纲"), e.createElement("p", null, "“# 课名 | 一句话说明”，“## 阶段”，“- 一课”。第一个阶段请从搭环境开始。"), e.createElement("textarea", { className: "dr", "aria-label": "课程大纲", rows: 10, value: n, onChange: (r) =&gt; t(r.target.value) }), i ? e.createElement(e.Fragment, null, e.createElement("p", { className: "say" }, i.n, "：", i.stages.length, " 个阶段，", i.stages.reduce((r, l) =&gt; r + l.l.length, 0), " 课。"), e.createElement("ol", { className: "crs" }, i.stages.map((r, l) =&gt; e.createElement("li", { key: l }, e.createElement("b", null, r.n), e.createElement("ul", null, r.l.map((a) =&gt; {
+        let h = Ai(i, o++);
+        return e.createElement("li", { key: h }, e.createElement("span", null, a, e.createElement("small", null, h, ".md")), e.createElement(oe, { className: "link", text: Mi({ ...s, topic: `${a}（《${i.n}》第 ${o} 课，文件名用 ${h}）` }) }, "复制这一课的要求"));
+      }))))), e.createElement("h3", null, "写完以后"), e.createElement("p", null, "把每一课存成对应的文件名，放进 content/articles，再把下面这段加到 content/learn/curriculum.txt 末尾，重建后就会出现在“课程”里，带进度和搜索。"), e.createElement("pre", { className: "mdout" }, Di(i)), e.createElement(oe, { className: "btn main", text: Di(i) }, "复制课程表")) : e.createElement("p", { className: "say bad" }, "还读不出一门课：需要一个 # 课名、至少一个 ## 阶段和一个 - 课。"));
+    }
+    g();
+    var Ii = ie(le());
+    g();
+    var Pn = ie(le());
+    var G0 = { days: {}, refs: {} }, Dt = (n = /* @__PURE__ */ new Date()) =&gt; n.toLocaleDateString("sv-SE"), Li = 5, Jt = (n) =&gt; Object.values(n ?? {}).reduce((t, s) =&gt; t + s, 0);
+    function L4(n) {
+      let [, t, s] = n.split("/");
+      return t === "l" ? s.split(".")[0] : t === "learn" &amp;&amp; s ? s : { sim: "仿真台", exam: "考试", job: "岗位", work: "工作", top: "论文", plan: "规划", code: "工程", career: "岗位", feed: "刷一刷", lab: "科研", x: "工程", a: "文章", hw: "硬件图册",lib:"书库",read:"书库",eyes:"眼界库",studio:"工作室",kit:"工作室" }[t] ?? "";
+    }
+    function jo(n) {
+      let [, t] = Z("time", G0);
+      (0, Pn.useEffect)(() =&gt; {
+        let s = Date.now(), i = () =&gt; {
+          s = Date.now();
+        }, o = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"];
+        o.forEach((l) =&gt; addEventListener(l, i, { passive: true }));
+        let r = setInterval(() =&gt; {
+          let l = L4(n);
+          !l || document.hidden || Date.now() - s &gt; 12e4 || t((a) =&gt; {
+            let h = Dt(), d = { ...a.days?.[h] ?? {} };
+            d[l] = (d[l] ?? 0) + Li;
+            let u = { ...a.refs ?? {} };
+            return n.startsWith("/l/") &amp;&amp; (u[n.slice(3)] = (u[n.slice(3)] ?? 0) + Li), { days: { ...a.days ?? {}, [h]: d }, refs: u };
+          });
+        }, Li * 1e3);
+        return () =&gt; {
+          clearInterval(r), o.forEach((l) =&gt; removeEventListener(l, i));
+        };
+      }, [n, t]);
+    }
+    var Zt = (n) =&gt; n &lt; 60 ? "不到 1 分钟" : n &lt; 3600 ? Math.floor(n / 60) + " 分钟" : `${Math.floor(n / 3600)} 小时${Math.floor(n / 60) % 60 ? ` ${Math.floor(n / 60) % 60} 分` : ""}`;
+    function Fo() {
+      let [n, t] = Z("pomo", { end: 0, k: "work", n: 0 }), [s, i] = (0, Pn.useState)(0);
+      (0, Pn.useEffect)(() =&gt; {
+        if (i(Date.now()), !n.end) return;
+        let r = setInterval(() =&gt; i(Date.now()), 1e3);
+        return () =&gt; clearInterval(r);
+      }, [n.end]);
+      let o = n.end ? Math.max(0, Math.round((n.end - s) / 1e3)) : 0;
+      return { p: n, left: o, over: n.end &gt; 0 &amp;&amp; s &gt; 0 &amp;&amp; o === 0, start: (r, l) =&gt; {
+        t((a) =&gt; ({ end: Date.now() + l * 6e4, k: r, n: a.n })), i(Date.now());
+      }, stop: (r = false) =&gt; t((l) =&gt; ({ ...l, end: 0, n: l.n + (r &amp;&amp; l.k === "work" ? 1 : 0) })) };
+    }
+    var Vo = ["sources7","cwork","cfree","cstep","cpass","want","planform","rd","mine","own","boards", "done", "time", "goal", "grad", "feed", "pass", "exam:log", "exam:wrong", "ask", "plan", "code", "ino", "unit", "ghp", "pomo", "week", "rebuild", "est", "solo", "peek", "drafts", "outline", "make"];
+    function Bi() {
+      let [n, t] = Z("time", G0), [s] = Ke(), [i] = An(), [o] = Z("week", {}), [r] = Z("goal", 60), [l, a] = (0, Ii.useState)(""), h = n.days ?? {}, d = /* @__PURE__ */ new Date(), u = (d.getDay() + 6) % 7, c = 20, m = Array.from({ length: c * 7 }, (P, H) =&gt; {
+        let K = new Date(d);
+        return K.setDate(d.getDate() - ((c - 1) * 7 + u) + H), { k: Dt(K), f: K &gt; d };
+      }), p = Object.values(h).reduce((P, H) =&gt; P + Jt(H), 0), f = m.slice(-7).reduce((P, H) =&gt; P + Jt(h[H.k]), 0), y = {};
+      Object.values(h).forEach((P) =&gt; Object.entries(P).forEach(([H, K]) =&gt; {
+        y[H] = (y[H] ?? 0) + K;
+      }));
+      let b = Object.entries(y).sort((P, H) =&gt; H[1] - P[1]).slice(0, 10), x = Math.max(1, ...b.map((P) =&gt; P[1])), v = (P) =&gt; j.course.tracks.find((H) =&gt; H.id === P)?.n ?? P, E = 0;
+      for (let P = m.findIndex((H) =&gt; H.k === Dt()); P &gt;= 0; P--) if (Jt(h[m[P].k]) &gt;= 300) E++;
+      else if (m[P].k !== Dt()) break;
+</pre><nav><a href="s-base.js-p61.html">上一段</a><a href="s-base.js-p63.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

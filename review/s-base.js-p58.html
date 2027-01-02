@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 58 / 75 段　起始行 L10942</small><nav><a href="s-base.js-p57.html">上一段</a><a href="s-base.js-p59.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">运算 ${s[0]}%，CPI ${i[0]}；取数 ${s[1]}%，CPI ${i[1]}；存数 ${s[2]}%，CPI ${i[2]}；转移 ${s[3]}%，CPI ${i[3]}。`, parts: [{ q: "求平均 CPI 和 MIPS", p: 3, a: `CPI = ${s.map((a, h) =&gt; `${a / 100}×${i[h]}`).join(" + ")} = ${qe(o)}；MIPS = ${t * 1e3}/${qe(o)} ≈ ${qe(t * 1e3 / o)}` }, { q: "求程序的执行时间", p: 2, a: `10⁹ × ${qe(o)} ÷ (${t}×10⁹) = ${qe(o / t)} 秒` }, { q: `改进后取数指令的 CPI 降为 ${r}，整个程序的加速比是多少`, p: 3, a: `新的 CPI = ${qe(l)}，加速比 = ${qe(o)}/${qe(l)} ≈ ${qe(o / l)}` }] };
+    }], "exam-os": [(n) =&gt; {
+      let t = ["P1", "P2", "P3", "P4"].map((r, l) =&gt; ({ name: r, at: l ? l + n.int(0, 2) : 0, run: n.int(2, 8) }));
+      t.forEach((r, l) =&gt; {
+        l &amp;&amp; r.at &lt;= t[l - 1].at &amp;&amp; (r.at = t[l - 1].at + 1);
+      });
+      let s = n.pick([2, 3]), i = No(t, "srtf"), o = No(t, "rr", s);
+      return { k: "调度", q: `有 4 个进程，到达时间和运行时间如下：
+${t.map((r) =&gt; `${r.name}：到达 ${r.at}，运行 ${r.run}`).join("；")}。
+时间片用完的同时有新进程到达时，新到达的先进入就绪队列。`, parts: [{ q: "采用最短剩余时间优先，画出甘特图，求平均周转时间", p: 4, a: `${Co(i.gantt)}
+周转：${i.rows.map((r) =&gt; `${r.name}=${r.turn}`).join("，")}，平均 ${qe(i.turn)}` }, { q: `采用时间片为 ${s} 的轮转调度，画出甘特图，求平均等待时间`, p: 4, a: `${Co(o.gantt)}
+等待：${o.rows.map((r) =&gt; `${r.name}=${r.wait}`).join("，")}，平均 ${qe(o.wait)}` }] };
+    }, (n) =&gt; {
+      let t = Array.from({ length: 12 }, () =&gt; n.int(1, 6)), s = n.pick([3, 4]), i = Cn(t, s, "lru"), o = Cn(t, s, "opt"), r = n.pick([90, 95]), l = n.pick([100, 200]);
+      return { k: "内存", q: `某进程的页面访问序列为 ${t.join("、")}，系统分配 ${s} 个页框，开始时都为空。`, parts: [{ q: "采用 LRU，写出过程和缺页次数", p: 3, a: `${i.steps.join("，")}
+共 ${i.n} 次，缺页率 ${qe(i.n / 12 * 100)}%` }, { q: "采用最佳置换，缺页次数是多少", p: 2, a: `${o.steps.join("，")}
+共 ${o.n} 次` }, { q: `若使用一级页表，内存访问 ${l} ns，快表访问 10 ns、命中率 ${r}%，忽略缺页，求有效访问时间`, p: 3, a: `${r}%×(10+${l}) + ${100 - r}%×(10+2×${l}) = ${qe((r * (10 + l) + (100 - r) * (10 + 2 * l)) / 100)} ns` }] };
+    }], "exam-net": [(n) =&gt; {
+      let t = n.int(10, 200), s = [n.int(65, 120), n.int(33, 60), n.int(17, 29)], i = s.map((a) =&gt; Math.ceil(Math.log2(a + 2))), o = 0, r = i.map((a) =&gt; {
+        let h = o;
+        return o += 2 ** a, { p: 32 - a, net: `202.118.${t}.${h}`, first: h + 1, last: h + 2 ** a - 2, cast: h + 2 ** a - 1 };
+      }), l = r[1].first + n.int(1, 10);
+      return { k: "网络层", q: `某单位分到地址块 202.118.${t}.0/24，要分给三个部门：甲 ${s[0]} 台，乙 ${s[1]} 台，丙 ${s[2]} 台主机。`, parts: [{ q: "给出划分方案：每个部门的网络地址、前缀长度、可用地址范围", p: 5, a: ["甲", "乙", "丙"].map((a, h) =&gt; `${a}：${r[h].net}/${r[h].p}，可用 .${r[h].first} 到 .${r[h].last}，广播 .${r[h].cast}`).join(`
+`) }, { q: `主机 202.118.${t}.${l} 属于哪个部门？它发给外网的分组，首先要用哪个协议得到什么地址`, p: 2, a: "属于乙。用 ARP 得到默认网关的 MAC 地址。" }, { q: "路由器在对外通告时，应该通告几条路由", p: 2, a: `一条：202.118.${t}.0/24。对外聚合，内部再按更长的前缀区分。` }] };
+    }, (n) =&gt; {
+      let s = n.pick([8, 16]), i = s + n.int(2, 6), o = [], r = Math.floor(i / 2), l = 1;
+      for (; o.length &lt; 40 &amp;&amp; (o.push(l), !(l &gt;= i)); ) l = l &lt; s ? Math.min(l * 2, s) : l + 1;
+      let a = [];
+      for (l = 1; a.length &lt; 7; ) a.push(l), l = l &lt; r ? Math.min(l * 2, r) : l + 1;
+      return { k: "传输层", q: `TCP 连接的拥塞窗口初始为 1 个 MSS，慢开始门限为 ${s} 个 MSS，接收窗口足够大。当拥塞窗口增大到 ${i} 时发生超时。`, parts: [{ q: "写出超时之前每个往返时间的拥塞窗口", p: 3, a: o.join("、") }, { q: "超时后新的门限是多少，写出之后 7 个往返的拥塞窗口", p: 4, a: `门限 ${r}；${a.join("、")}` }, { q: `如果在窗口为 ${i} 时收到的是三个重复确认，窗口会变成多少`, p: 2, a: `门限和窗口都变为 ${r}，然后每个往返加 1（快恢复）。` }] };
+    }] };
+    g();
+    var Je = { "exam-ds": "数据结构", "exam-co": "计算机组成原理", "exam-os": "操作系统", "exam-net": "计算机网络", "exam-db": "数据库", "exam-se": "软件工程", "exam-ml": "机器学习", "exam-security": "信息安全", "exam-mcu": "单片机与电路", "exam-web": "Web 开发", "exam-graphics": "计算机图形学" }, Sn = ["exam-ds", "exam-co", "exam-os", "exam-net"], li = { "exam-ds": { c: 10, b: ["gen", "static"] }, "exam-co": { c: 12, b: ["gen", "gen"] }, "exam-os": { c: 10, b: ["gen", "static"] }, "exam-net": { c: 8, b: ["gen"] } };
+    function ai(n, t, s) {
+      let i = yt(s), o = [], r = [], l = (d, u) =&gt; {
+        let c = i.shuffle(F0[d] ?? []), m = c.slice(0, Math.min(c.length, Math.ceil(u / 3))).map((f) =&gt; f(i)), p = i.shuffle(n[d]?.choice ?? []);
+        i.shuffle([...m, ...p.slice(0, u - m.length)]).forEach((f) =&gt; o.push({ ...a(f), s: d }));
+      }, a = (d) =&gt; {
+        let u = i.shuffle(d.o);
+        return { ...d, o: u, a: u.indexOf(d.o[d.a]) };
+      }, h = (d, u) =&gt; {
+        let c = i.shuffle(Eo[d] ?? []), m = i.shuffle(n[d]?.big ?? []);
+        u.forEach((p) =&gt; {
+          let f = p === "gen" ? c.shift()?.(i) : m.shift();
+          f &amp;&amp; r.push({ ...f, s: d });
+        });
+      };
+      return t === "408" ? (Sn.forEach((d) =&gt; l(d, li[d].c)), Sn.forEach((d) =&gt; h(d, li[d].b)), { id: t, name: "408 全真模拟", seed: s, minutes: 180, choices: o, bigs: r }) : (l(t, Sn.includes(t) ? 15 : 8), Sn.includes(t) &amp;&amp; h(t, li[t].b), { id: t, name: `${Je[t]} 单科卷`, seed: s, minutes: Sn.includes(t) ? 60 : 15, choices: o, bigs: r });
+    }
+    var L1 = (n) =&gt; n.parts.reduce((t, s) =&gt; t + s.p, 0), ci = (n) =&gt; n.choices.length * 2 + n.bigs.reduce((t, s) =&gt; t + L1(s), 0);
+    function zo(n, t) {
+      let s = n.choices.map((a, h) =&gt; t.pick[h] === a.a), i = s.filter(Boolean).length * 2, o = n.bigs.reduce((a, h, d) =&gt; a + h.parts.reduce((u, c, m) =&gt; u + (t.got[`${d}-${m}`] ?? 0), 0), 0), r = /* @__PURE__ */ new Map(), l = (a, h, d, u) =&gt; {
+        let c = a + h, m = r.get(c) ?? { s: a, k: h, got: 0, full: 0 };
+        m.got += d, m.full += u, r.set(c, m);
+      };
+      return n.choices.forEach((a, h) =&gt; l(a.s, a.k, s[h] ? 2 : 0, 2)), n.bigs.forEach((a, h) =&gt; l(a.s, a.k, a.parts.reduce((d, u, c) =&gt; d + (t.got[`${h}-${c}`] ?? 0), 0), L1(a))), { choice: i, big: o, total: i + o, full: ci(n), right: s, topics: [...r.values()].sort((a, h) =&gt; a.got / a.full - h.got / h.full) };
+    }
+    var En = 10, hi = () =&gt; (/* @__PURE__ */ new Date()).toLocaleDateString("sv-SE"), Z2 = () =&gt; new Date(Date.now() - 864e5).toLocaleDateString("sv-SE");
+    function Q2(n, t) {
+      let s = yt(t), i = s.shuffle(Object.entries(n).flatMap(([u, c]) =&gt; c.choice.map((m) =&gt; {
+        let p = s.shuffle(m.o);
+        return { k: "quiz", s: u, q: m.q, o: p, a: p.indexOf(m.o[m.a]), w: m.w };
+      }))), o = j.terms.filter((u) =&gt; u.p), r = s.shuffle(o.map((u) =&gt; ({ k: "plain", t: u, o: s.shuffle([u, ...s.shuffle(o.filter((c) =&gt; c !== u)).slice(0, 2)]) }))), l = s.shuffle(j.labs.map((u) =&gt; ({ k: "lab", l: u }))), a = s.shuffle(j.photos.flatMap((u) =&gt; (u.spots ?? []).map((c, m) =&gt; ({ k: "spot", p: u, i: m })))), h = [], d = [r, i, a, i, l];
+      for (; i.length; ) d.forEach((u) =&gt; {
+        let c = u.shift();
+        c &amp;&amp; h.push(c);
+      });
+      return h;
+    }
+    g();
+    var pi = ie(le());
+    function Mo({ p: n }) {
+      let { shot: t } = ae(), [s, i] = (0, pi.useState)(0), [o, r] = (0, pi.useState)({}), l = n.spots;
+      return e.createElement("section", { className: "hot" }, e.createElement("h2", null, n.t), e.createElement("p", { className: "howto" }, e.createElement("b", null, "怎么看："), n.read), e.createElement("div", { className: "hot-in" }, e.createElement("div", null, e.createElement("figure", { className: "hot-pic" }, e.createElement("img", { src: t(n.img), alt: n.t }), l?.map(([a, h, d], u) =&gt; e.createElement("button", { key: u, style: { left: a + "%", top: h + "%" }, "aria-label": d, "aria-pressed": u === s, onClick: () =&gt; i(u) }, u + 1))), e.createElement("p", { className: "cred" }, "图：", n.credit, "，标注为本站所加")), e.createElement("div", null, l &amp;&amp; e.createElement("ol", { className: "hot-l" }, l.map(([, , a, h], d) =&gt; e.createElement("li", { key: d }, e.createElement("button", { "aria-pressed": d === s, onClick: () =&gt; i(d) }, e.createElement("b", null, d + 1, ". ", a), e.createElement("span", null, h))))), n.steps &amp;&amp; e.createElement(e.Fragment, null, e.createElement("h3", null, "跟着接，做完一步勾一步"), e.createElement("ol", { className: "wire" }, n.steps.map((a, h) =&gt; e.createElement("li", { key: h }, e.createElement("label", null, e.createElement("input", { type: "checkbox", checked: !!o[h], onChange: () =&gt; r((d) =&gt; ({ ...d, [h]: !d[h] })) }), e.createElement("span", null, a)))))))), n.code &amp;&amp; e.createElement("div", { className: "sim-code" }, e.createElement("p", null, e.createElement("b", null, "接好后运行这段"), e.createElement(oe, { className: "link", text: n.code })), e.createElement("pre", null, n.code)), n.bad &amp;&amp; e.createElement("p", { className: "say bad" }, e.createElement("b", null, "接不通时："), n.bad));
+    }
+    function mi({ id: n }) {
+      let t = j.photos.find((o) =&gt; o.id === n) ?? j.photos[0], { go: s } = Se(), { shot: i } = ae();
+      return e.createElement("div", { className: "narrow wide" }, e.createElement("header", { className: "card phead" }, e.createElement("h1", null, "实物图册"), e.createElement("p", null, "开发板与接线图。每个零件都标出名字和用途。接线步骤根据官方资料整理，本站没有逐一实测，通电前请对照你手上模块的说明。")), e.createElement("div", { className: "thumbs card" }, j.photos.map((o) =&gt; e.createElement("button", { key: o.id, "aria-pressed": o.id === t.id, onClick: () =&gt; s("/hw/" + o.id) }, e.createElement("img", { src: i(o.img), alt: "", loading: "lazy" }), e.createElement("span", null, o.t)))), e.createElement("div", { className: "card pad" }, e.createElement(Mo, { key: t.id, p: t })), e.createElement("div", { className: "card pad more-l" }, e.createElement("h2", null, "接下来"), e.createElement("p", null, "信号看不见，去", e.createElement(D, { to: "/sim" }, "仿真台"), "看波形。不知道买哪块板，看", e.createElement(D, { to: "/a/hw-boards" }, "选板指南"), "。接好了不工作，按", e.createElement(D, { to: "/a/hw-debug" }, "排错顺序"), "一步步量。")));
+    }
+    g();
+    var At = ie(le());
+    var e4 = (n) =&gt; `我要复现并扩展一个小实验：${n.t}。
+问题：${n.q}？
+假设：${n.h}。
+设计：${n.d}。
+已知结果：${n.r}。
+局限：${n.lim}。
+
+下一步我想做：${n.next}。
+请先不要写代码：
+1. 说出什么结果会推翻新的假设
+2. 列出自变量、因变量、对照、重复次数
+3. 指出最可能出错的一处实现细节，以及怎样用小例子检查它
+我确认后再写代码，并先用假数据测试。`;
+    function ui({ id: n }) {
+      let t = j.labs.find((s) =&gt; s.id === n);
+      return t ? e.createElement(n4, { key: t.id, l: t }) : e.createElement(t4, null);
+    }
+    function t4() {
+      let { shot: n } = ae(), t = (0, At.useMemo)(() =&gt; [...new Set(j.labs.map((r) =&gt; r.f))], []), [s, i] = (0, At.useState)(""), o = j.labs.filter((r) =&gt; !s || r.f === s);
+      return e.createElement("div", { className: "narrow wide" }, e.createElement(Oe, { title: "科研项目", lead: "20 个能在普通电脑上跑完的小研究。每个都有问题、假设、对照、真实结果、局限和论文写法。结果图全部由本站代码运行得到，规模用来学方法，不能直接当论文。" }), e.createElement("div", { className: "card pad labhow" }, e.createElement("b", null, "怎么用："), "先遮住结果猜一猜，再看图；读懂局限；最后做“下一步”。想先补方法，看", e.createElement(D, { to: "/a/experiment-method" }, "实验怎么设计"), "、", e.createElement(D, { to: "/a/matplotlib-guide" }, "科研画图"), "、", e.createElement(D, { to: "/a/paper-writing" }, "论文写作"), "、", e.createElement(D, { to: "/a/cs-frontier" }, "前沿方向"), "。", e.createElement("label", { className: "inl" }, "领域", e.createElement("select", { value: s, onChange: (r) =&gt; i(r.target.value) }, e.createElement("option", { value: "" }, "全部"), t.map((r) =&gt; e.createElement("option", { key: r }, r))))), e.createElement("div", { className: "tiles" }, o.map((r) =&gt; e.createElement(D, { key: r.id, to: "/lab/" + r.id, className: "tile card" }, e.createElement("img", { src: n("lab_" + r.id), alt: "", loading: "lazy" }), e.createElement("span", { className: "kind" }, r.f), e.createElement("b", null, r.t), e.createElement("p", null, r.q, "？")))));
+    }
+    function n4({ l: n }) {
+      let { shot: t, labCode: s } = ae(), [i, o] = (0, At.useState)(true), [r, l] = (0, At.useState)(false), [a, h] = (0, At.useState)(""), d = j.labs.indexOf(n), u = j.labs[(d + 1) % j.labs.length];
+</pre><nav><a href="s-base.js-p57.html">上一段</a><a href="s-base.js-p59.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

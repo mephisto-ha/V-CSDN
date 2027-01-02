@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>用户输入 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>用户输入</h1><p>课号　app.6　<a href="../ai/l/fl-e3e297.md">原始 Markdown</a>　<a href="../#l-app.6">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 2 / 2 段</small><nav><a href="c-app.6.html">上一段</a></nav><pre class="text">                for (final letter in guess) Tile(letter.char, letter.type),
+              ],
+            ),
+          GuessInput(
+            onSubmitGuess: (guess) {
+              // TODO, handle guess
+              print(guess); // Temporary
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+```
+
+目前，这只会打印猜测以证明连接正确。
+提交猜测需要使用 `StatefulWidget` 的功能，
+你将在下一课中完成。
+
+### 按钮
+
+为改善移动端 UX 并体现常见的 UI 实践，
+还应有可提交猜测的按钮。
+
+Flutter 内置了许多按钮 widget，例如 [`TextButton`][]、
+[`ElevatedButton`][]，以及你现在将使用的 [`IconButton`][]。
+所有这些按钮（以及许多其他交互 widget）都需要两个
+参数（除可选参数外）：
+
+- A callback function passed to `onPressed`.
+
+传给 `onPressed` 的回调函数。
+
+- A widget that makes up the content of the button (often `Text` or an `Icon`).
+
+构成按钮内容的 widget（通常是 `Text` 或 `Icon`）。
+
+在 `GuessInput` widget 中将图标按钮添加到 row widget 的 children 列表，
+并为其提供要显示的 [`Icon`][] widget。
+`Icon` widget 需要配置；在本例中，
+`padding` 属性将按钮边缘与其包裹的图标之间的内边距设置为零。
+这会移除默认内边距并使按钮更小。
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  final TextEditingController _textEditingController = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Container()),
+        IconButton(
+          padding: EdgeInsets.zero,
+          icon: const Icon(Icons.arrow_circle_up),
+          onPressed: null,
+        ),
+      ],
+    );
+  }
+}
+```
+
+`IconButton.onPressed` 回调应该看起来很熟悉：
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  final TextEditingController _textEditingController = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Container()),
+        IconButton(
+          padding: EdgeInsets.zero,
+          icon: const Icon(Icons.arrow_circle_up),
+          onPressed: () {
+            onSubmitGuess(_textEditingController.text.trim());
+            _textEditingController.clear();
+            _focusNode.requestFocus();
+          },
+        ),
+      ],
+    );
+  }
+}
+```
+
+此方法与 `TextField` 上的 `onSubmitted` 回调作用相同。
+
+你可能在想：「我们是否应该将这些方法抽象为一个函数并传给两个输入？」
+可以，随着应用复杂度增加，你很可能应该这样做。
+也就是说，`IconButton.onPressed` 和 `TextField.onSubmitted` 的回调签名不同，
+因此逻辑重复并不是很清晰。
+
+重构代码，使此方法内的逻辑不重复。
+
+**解答：**
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  final TextEditingController _textEditingController = TextEditingController();
+
+  final FocusNode _focusNode = FocusNode();
+
+  void _onSubmit() {
+    onSubmitGuess(_textEditingController.text);
+    _textEditingController.clear();
+    _focusNode.requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              maxLength: 5,
+              focusNode: _focusNode,
+              autofocus: true,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(35)),
+                ),
+              ),
+              controller: _textEditingController,
+              onSubmitted: (value) {
+                _onSubmit();
+              },
+            ),
+          ),
+        ),
+        IconButton(
+          padding: EdgeInsets.zero,
+          icon: const Icon(Icons.arrow_circle_up),
+          onPressed: _onSubmit,
+        ),
+      ],
+    );
+  }
+}
+```
+
+### 回顾
+
+### 自测
+</pre><nav><a href="c-app.6.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

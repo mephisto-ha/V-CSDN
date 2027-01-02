@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>构建和发布为 Web 应用 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>构建和发布为 Web 应用</h1><p>课号　app.17　<a href="../ai/l/fl-ec1a34.md">原始 Markdown</a>　<a href="../#l-app.17">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 1 / 2 段</small><nav><a href="c-app.17-p2.html">下一段</a></nav><pre class="text"># 构建和发布为 Web 应用
+
+- 课号：app.17
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-app.17
+- 来源：Flutter 官方文档（中文） https://github.com/cfug/flutter.cn/blob/main/sites/docs/src/content/deployment/web.md
+- 许可：CC BY 4.0
+
+---
+
+**站内导读**　Web 产物部署在哪个路径下？
+
+（例如）在典型的开发过程中，
+你可以在命令行使用 `flutter run -d chrome` 命令测试应用程序。
+这会构建出 **debug** 版本的应用。
+
+本页面会帮助你构建 **发布 (release)** 版本的应用，其囊括了如下主题：
+
+- Build the app for release
+
+构建正式版本的应用
+
+- Web content hashing and HTTP caching
+
+Web 内容 hash 与 HTTP 缓存
+
+- Deploy WebAssembly in production
+
+将 WebAssembly 部署到生产环境
+
+- Deploy to the web
+
+部署应用到 Web
+
+- Deploy to Firebase Hosting
+
+部署到 Firebase 主机
+
+- Handle images on the web
+
+处理 Web 中的图片
+
+- Minification
+
+压缩
+
+- Mobile browser viewport and SafeArea
+
+移动端浏览器的视口和安全区域
+
+- Embed a Flutter app into an HTML page
+
+将 Flutter 应用嵌入到 HTML 页面中
+
+## 构建用于发布 (release) 的应用
+
+使用 `flutter build web` 命令构建应用程序，以便进行部署。
+
+```
+flutter build web
+```
+
+请传入 `--wasm` 参数标志来使用 WebAssembly (Wasm) 构建你的应用：
+
+```
+flutter build web --wasm
+```
+
+这将生成包括资源的应用程序，这些文件将放入项目的 `/build/web` 目录中。
+
+如果要验证构建的应用发布版本 (release)，
+你可以启动 Web 服务器（例如，`python -m http.server 8000`，
+或使用 [dhttpd](https://pub-web.flutter-io.cn/packages/dhttpd) package），然后打开 /build/web 目录。
+在浏览器中访问 `localhost:8000`（以 Python 启动的服务器为例）
+来查看应用程序的发布版本 (release)。
+
+## Additional build flags
+
+Pass `--release` (default), `--profile`, or `--debug` to `flutter build web`
+depending on whether you are deploying to production, profiling in Chrome
+DevTools, or testing with assertions:
+
+| Build mode | WebAssembly (`--wasm`) | JavaScript (default) | Purpose |
+| --- | --- | --- | --- |
+| `--release` (default) | `-O2` (minified, stripped symbols) | `-O4` (minified) | Production deployment |
+| `--profile` | `-O2 --no-strip-wasm` (readable function and type names) | `-O4` (unminified symbols) | Performance and memory profiling |
+| `--debug` | `-O0` (assertions enabled) | `-O1` (assertions enabled) | Development testing |
+
+{:.table .table-striped}
+
+To override the default compiler optimization level, pass
+`--optimization-level=LEVEL` (`-O0` through `-O4` for `dart2wasm`; `-O1`
+through `-O4` for `dart2js`).
+For `dart2wasm` optimization details,
+refer to [Dart WebAssembly compilation](https://dart.cn/web/wasm).
+
+### Source maps
+
+To generate source maps for symbolication in crash reporting services,
+pass the `--source-maps` flag:
+
+```
+flutter build web --source-maps
+```
+
+Generating source maps creates separate `.js.map` or `.wasm.map` files
+(or both, depending on your build target) in the `build/web` directory
+without adding binary overhead to the compiled output.
+
+By default, standard web deployment tools upload all files in `build/web/`.
+If source maps are deployed publicly, browser DevTools will
+automatically download them, exposing un-minified symbol names,
+class hierarchies, and local file paths.
+
+Upload `.map` files to your private error-monitoring service
+(such as Sentry or Datadog) during CI/CD, and exclude `*.map` files
+from public web hosting (for example, using `"ignore": ["**/*.map"]`
+in `firebase.json` or stripping them prior to deployment).
+
+### Web content hashing (--web-content-hash)
+
+Web content hashing (`--web-content-hash`) requires Flutter 3.50 or later.
+
+To enable automatic content-based cache busting across deployments, pass
+`--web-content-hash` to `flutter build web`:
+
+```
+flutter build web --wasm --web-content-hash
+```
+
+When you pass `--web-content-hash`, Flutter inserts an eight-character
+truncated SHA-256 content hash (`HASH`) before the file extension of compiled
+entrypoints and every file under `build/web/assets/**`.
+For example, `main.dart.js` becomes `main.dart.HASH.js`, `logo.png` becomes
+`logo.HASH.png`, and the extensionless `NOTICES` file becomes `NOTICES.HASH`.
+The flag works with release, profile, and debug builds,
+and with both JavaScript-only and `--wasm` builds.
+
+Flutter records the hashed entrypoint and asset manifest filenames in the
+`_flutter.buildConfig` object.
+Flutter writes this object to `flutter_bootstrap.js`, and also to `index.html`
+when `index.html` inlines
+`or`.
+The hashed asset manifests then map each asset key to its hashed filename,
+so `rootBundle`, `Image.asset`, and fonts resolve hashed assets automatically.
+
+| Artifact group | Files in `build/web` | Recommended `Cache-Control` |
+| --- | --- | --- |
+| Hashed immutable files | `main.dart.HASH.js`, `main.dart.HASH.wasm`, `main.dart.HASH.mjs`, their `.js.map` and `.mjs.map` source maps (if you host them), and all files under `assets/**` (including `AssetManifest.HASH.bin`, `AssetManifest.bin.HASH.json`, `FontManifest.HASH.json`, `NOTICES.HASH`, fonts, images, `shaders/**`, and `packages/**`) | `public, max-age=31536000, immutable` |
+| Unhashed bootstrap and root files | `index.html`, `flutter_bootstrap.js`, `flutter.js`, `flutter.js.map`, `manifest.json`, `version.json`, `favicon.png`, `icons/**`, other files copied from `web/` (such as `404.html`), `flutter_service_worker.js`, `precache_manifest.json`, `canvaskit/**`, and `main.dart.wasm.map` (with `--source-maps`) | `no-cache` (or `max-age=0, must-revalidate`) |
+
+{:.table .table-striped}
+
+By default, the app loads CanvasKit and Skwasm (`canvaskit.wasm`, `skwasm.wasm`,
+and related files) from the `www.gstatic.com` CDN under a URL that is versioned
+by the Flutter engine revision.
+Flutter still copies an unhashed `canvaskit/` directory into `build/web`,
+which the app uses only when you build with `--no-web-resources-cdn`.
+Because those files keep the same names across Flutter upgrades,
+don't serve your own copy of `canvaskit/**` with `immutable` caching.
+
+When you build with `--web-content-hash`, Flutter renames files under
+`build/web/assets/` on disk.
+Code that references them by a fixed URL, such as `assets/...` paths in
+`index.html`, CSS, or a JavaScript `fetch()` call, receives a `404 Not Found`
+status code.
+Load assets through `rootBundle` or the asset APIs instead.
+
+Running `flutter build web --web-content-hash` fails with an error in any of
+the following cases:
+
+- The `web/index.html` file or a custom `web/flutter_bootstrap.js` file
+  references `main.dart.js` or calls the deprecated `loadEntrypoint()` method.
+
+- The `web/index.html` file neither loads nor inlines `flutter_bootstrap.js`.
+
+- A custom `web/flutter_bootstrap.js` file omits the
+  `` token.
+
+To migrate an older project, run `flutter create . --platforms web`
+or follow [Flutter web app initialization](https://docs.flutter.cn/platform-integration/web/initialization#bootstrapping).
+
+For a complete `firebase.json` example, refer to the [Web FAQ](https://docs.flutter.cn/platform-integration/web/faq#how-do-i-configure-my-cache-headers).
+
+`--web-content-hash` does not yet support deferred imports (`deferred as`) in
+either JavaScript (`dart2js`) or WebAssembly (`dart2wasm` /
+`--enable-wasm-deferred-loading`) builds.
+
+#### Overlay deployments for active browser tabs
+
+When you deploy a new release (`N`), users with an already-open browser tab
+running the previous release (`N-1`) might lazily fetch an asset, font, or
+image whose filename carries release `N-1`'s content hash.
+
+To avoid mid-session `404` errors during rollouts, use an **overlay
+deployment** strategy:
+
+- Retain at least the previous release's (`N-1`) hashed `main.dart.*` and
+  `assets/**` files in your CDN or storage bucket alongside release `N`'s
+  hashed files (or prune old hashes after a 24–72 hour grace window).
+
+- Update `index.html` and `flutter_bootstrap.js` atomically last.
+
+- Exclude `/assets/**`, `/canvaskit/**`, `/icons/**`, and `/main.dart.*` from
+  single-page application (SPA) `/index.html` catch-all rewrites so missing
+  assets return a genuine `404` instead of `200 text/html`.
+
+#### Custom service workers (`precache_manifest.json`)
+
+When `--web-content-hash` is enabled, `flutter build web` writes a bill of
+materials to `build/web/precache_manifest.json`:
+
+```json
+{
+  "version": 1,
+  "entries": [
+    {
+      "url": "flutter_bootstrap.js",
+      "hash": "a1b2c3d4",
+      "size": 10432,
+      "urlHashed": false
+    },
+    {
+      "url": "main.dart.f215ce97.wasm",
+      "hash": "f215ce97",
+      "size": 1842104,
+      "urlHashed": true
+    }
+  ]
+}
+```
+
+Custom PWA service workers or [Workbox](https://github.com/GoogleChrome/workbox) pipelines can consume
+`precache_manifest.json` directly (passing `revision: entry.urlHashed ? null : entry.hash`
+so URL-hashed files aren't double-cached with query parameters).
+
+Each `url` value is a path relative to `build/web`, without a leading `/` or
+`--base-href` prefix, and the manifest sorts entries by `url`.
+The manifest omits dotfiles, `flutter_service_worker.js`, source maps
+(`*.map`), `*.symbols` files, and `*.info.json` files.
+When you build with `--no-web-resources-cdn`, the manifest includes
+`canvaskit/**` files with `"urlHashed": false`; otherwise, it omits them.
+
+## Deploy WebAssembly in production
+
+Running `flutter build web --wasm` produces a dual-target release bundle
+in `build/web`:
+
+- **WebAssembly target (`dart2wasm`)**:
+  Emits `main.dart.wasm` and its JS runtime module `main.dart.mjs`,
+  paired with Flutter's WebAssembly rendering engine.
+
+- **JavaScript fallback (`dart2js`)**:
+  Emits `main.dart.js` for browsers without the required Wasm features.
+
+At startup, `flutter_bootstrap.js` probes the browser's WebAssembly capabilities
+and automatically falls back to `main.dart.js` when a browser doesn't support
+the required Wasm features or isn't enabled in `wasmAllowList`.
+For browser compatibility details,
+refer to [Support for WebAssembly (Wasm)](https://docs.flutter.cn/platform-integration/web/wasm).
+For `dart2wasm` compiler flags and generic Wasm server configuration,
+refer to [Dart WebAssembly compilation](https://dart.cn/web/wasm) and
+[Serve WebAssembly in production](https://dart.cn/web/deployment#serving-wasm-in-production).
+
+### Configure server headers and compression
+
+Configure the production web server or CDN with the following headers and
+compression settings:
+
+- **Cross-origin isolation for multi-threaded rendering**:
+  Return `Cross-Origin-Opener-Policy: same-origin` and
+  `Cross-Origin-Embedder-Policy: credentialless` (Chromium and Firefox) or
+  `require-corp` (all browsers, including Safari) on the document response to
+  enable `SharedArrayBuffer` and multi-threaded WebAssembly rendering.
+  Safari doesn't support `credentialless`, so use `require-corp` instead.
+  For details, refer to the [COOP and COEP guide on web.dev](https://web.dev/articles/coop-coep).
+
+- **Wasm MIME type and static pre-compression**:
+  Serve all `.wasm` files (both `main.dart.wasm` and self-hosted engine
+  binaries) with `Content-Type: application/wasm`, and pre-compress `.wasm`,
+  `.mjs`, `.js`, fonts, and `assets/**` manifests with Brotli (`br`) and Gzip
+  (`gzip`).
+  For streaming compilation and compression details, refer to
+  [Serve WebAssembly in production](https://dart.cn/web/deployment#serving-wasm-in-production).
+
+### Reduce cold-start latency
+
+To shorten time-to-first-frame on cold cache loads:
+
+- **Inline the bootstrap script**:
+  Replace the external `&lt;script src="flutter_bootstrap.js" async&gt;&lt;/script&gt;` tag
+  in `web/index.html` with an inline `&lt;script&gt;` containing
+  `` `.   Inlining eliminates an extra network round-trip before the browser begins   downloading ``main.dart.wasm` and the rendering engine.
+  For template syntax details,
+  refer to [Bootstrap the app](https://docs.flutter.cn/platform-integration/web/initialization#bootstrapping).
+
+- **Trim initial bundle weight**:
+</pre><nav><a href="c-app.17-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

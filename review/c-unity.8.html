@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Conditional Statements · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Conditional Statements</h1><p>课号　unity.8　<a href="../ai/l/xr-a6d23a.md">原始 Markdown</a>　<a href="../#l-unity.8">交互版课程</a></p><p>来源与许可　MIT</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># Conditional Statements
+
+- 课号：unity.8
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-unity.8
+- 来源：XR Development for Beginners（微软，英文） https://github.com/microsoft/xr-development-for-beginners/tree/main/5-c-sharp-foundations/4-conditional-statements/README.md
+- 许可：MIT
+- 说明：英文原文
+
+---
+
+**站内导读**　哪些条件会改变脚本执行路径？
+
+## Objectives
+
+- Differentiate between the types of conditional statements.
+
+- Recall the syntax for creating a conditional statement.
+
+- Apply conditional statements to decision making in app logic.
+
+## Introduction
+
+There are times where we might want our programs to behave differently depending on the input received. In this case, C# provides the option of preparing in-advance decision making so that after a pre-established condition is met, the program will execute a specific section of code. These statements are referred to as conditional statements.
+
+There are four conditional statements:
+
+- `if` statement
+
+- `if/else` statement
+
+- `else/if` statement
+
+- `switch` statement
+
+Conditional statements can be used in conjunction with the following logical conditions:
+
+- Less than: `a &lt; b`
+
+- Less than or equal to: `a &lt;= b`
+
+- Greater than: `a &gt; b`
+
+- Greater than or equal to: `a &gt;= b`
+
+- Equal to: `a == b`
+
+- Not equal to: `a != 5`
+
+### if statement
+
+The **if** statement is used when we require a specific condition to be met in order for a command to be executed. The code is executed if the condition is `true`.
+
+The following is the syntax to create an `if` statement:
+
+```csharp
+if (condition)
+{
+    //code that runs if condition is true
+}
+```
+
+Provided below is an example of an if-statement that executes a string if the value `10` is greater than `3`).
+
+```csharp
+if (10 &gt; 3)
+{
+    Console.WriteLine("10 is greater than 3.");
+}
+```
+
+### if/else statement
+
+An **if/else** statement is used when after a specific condition fails, we want to make sure a specific command is executed.
+
+The following is the syntax to create an `if/else` statement:
+
+```csharp
+if(condition)
+{
+    //code that runs if condition is met
+}
+else
+{
+    //code that runs if condition is not met
+}
+```
+
+Provided below is an example of an if/else statement that evaluates whether `4 x 5` is equal to `30`. Given that `4 x 5` is equal to `20`, the code executes the string within the `else` statement.
+
+```csharp
+if(4 x 5 == 30)
+{
+    Console.WriteLine("The product of 4 x 5 is 30.")
+}
+else
+{
+    Console.WriteLine("The product of 4 x 5 is 20.")
+}
+```
+
+### else/if statement
+
+An **if/else** statement is used when there is a need to test multiple conditions after the first condition fails. An if/else statement executes in the order of `else/if` statements until the final `else` statement executes.
+
+The following is the syntax to create an `else/if` statement:
+
+```csharp
+if (first condition)
+{
+    //code that runs if first condition is met
+}
+else if (second condition)
+{
+    //code that runs if second condition is met
+}
+else if (n condition)
+{
+    //code that runs if n condition is met
+}
+else
+{
+    //code that runs if none of the above conditions are met
+}
+```
+
+Provided below is an example of an `else/if` statement that evaluates whether a person's `testScore` equates to either an `A`, `B`, `C`, `D`, or `F` letter grade.
+
+```csharp
+int testScore = 74;
+
+if (testScore &gt;= 90)
+{
+    Console.WriteLine("A");
+}
+else if (testScore &gt;= 80)
+{
+    Console.WriteLine("B");
+}
+else if (testScore &gt;= 70)
+{
+    Console.WriteLine("C");
+}
+else if (testScore &gt;= 60)
+{
+    Console.WriteLine("D");
+}
+else
+{
+    Console.WriteLine("F");
+}
+```
+
+### switch Statement
+
+**switch** acts similar to the previous statement chain, by checking a value rather than a condition against a list of cases. If no matching case is found, then it moves on to execute the default case.
+
+The following is the syntax for a `switch` statement:
+
+```csharp
+switch (value)
+{
+    case case1:
+        //code to execute
+    [break;]
+    case case2:
+        //code to execute
+    [break;]
+    default:
+        //code to execute
+    [break;]
+}
+```
+
+Provided below is an example of `switch` statement that outputs the corresponding season for the provided value of `season`.
+
+```csharp
+int season = 3;
+switch (season)
+{
+case 1:
+    Console.WriteLine("Spring");
+    break;
+case 2:
+    Console.WriteLine("Summer");
+    break;
+case 3:
+    Console.WriteLine("Autumn");
+    break;
+case 4:
+    Console.WriteLine("Winter");
+    break;
+}
+```
+
+## Post-Lecture Quiz
+
+[Quiz](https://ashy-plant-023e6671e.1.azurestaticapps.net/quiz/14)
+
+## Review and Self Study
+
+We've identified the following resources to provide additional context and learning for the content reviewed in this lesson. We encourage you to review the material below and explore additional related topics.
+
+- [C# Conditions](https://www.w3schools.com/cs/cs_conditions.php)
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

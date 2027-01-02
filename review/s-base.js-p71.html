@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 71 / 75 段　起始行 L12708</small><nav><a href="s-base.js-p70.html">上一段</a><a href="s-base.js-p72.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">        }, min: Math.min, max: Math.max, abs: Math.abs, sq: (c) =&gt; c * c, constrain: (c, m, p) =&gt; Math.min(p, Math.max(m, c)), attachInterrupt: (c, m, p) =&gt; {
+          let f = s(c);
+          t.irq.set(f, { f: m, m: p }), t.lastLv.set(f, t.read(f));
+        } };
+      }
+    }, el = Object.fromEntries('  0,0,0,0,0;! 0,0,95,0,0;" 0,7,0,7,0;# 20,127,20,127,20;% 35,19,8,100,98;( 0,28,34,65,0;) 0,65,34,28,0;* 20,8,62,8,20;+ 8,8,62,8,8;- 8,8,8,8,8;. 0,96,96,0,0;/ 32,16,8,4,2;0 62,81,73,69,62;1 0,66,127,64,0;2 66,97,81,73,70;3 33,65,69,75,49;4 24,20,18,127,16;5 39,69,69,69,57;6 60,74,73,73,48;7 1,113,9,5,3;8 54,73,73,73,54;9 6,73,73,41,30;: 0,54,54,0,0;&lt; 8,20,34,65,0;= 20,20,20,20,20;&gt; 0,65,34,20,8;? 2,1,81,9,6;A 126,17,17,17,126;B 127,73,73,73,54;C 62,65,65,65,34;D 127,65,65,34,28;E 127,73,73,73,65;F 127,9,9,9,1;G 62,65,73,73,122;H 127,8,8,8,127;I 0,65,127,65,0;J 32,64,65,63,1;K 127,8,20,34,65;L 127,64,64,64,64;M 127,2,12,2,127;N 127,4,8,16,127;O 62,65,65,65,62;P 127,9,9,9,6;Q 62,65,81,33,94;R 127,9,25,41,70;S 70,73,73,73,49;T 1,1,127,1,1;U 63,64,64,64,63;V 31,32,64,32,31;W 63,64,56,64,63;X 99,20,8,20,99;Y 7,8,112,8,7;Z 97,81,73,69,67;a 32,84,84,84,120;b 127,72,68,68,56;c 56,68,68,68,32;d 56,68,68,72,127;e 56,84,84,84,24;f 8,126,9,1,2;g 12,82,82,82,62;h 127,8,4,4,120;i 0,68,125,64,0;j 32,64,68,61,0;k 127,16,40,68,0;l 0,65,127,64,0;m 124,4,24,4,120;n 124,8,4,4,120;o 56,68,68,68,56;p 124,20,20,20,8;q 8,20,20,24,124;r 124,8,4,4,8;s 72,84,84,84,32;t 4,63,68,64,32;u 60,64,64,32,124;v 28,32,64,32,28;w 60,64,48,64,60;x 68,40,16,40,68;y 12,80,80,80,60;z 68,100,84,76,68'.split(";").map((n) =&gt; [n[0], n.slice(2).split(",").map(Number)]));
+    var $r = 660, Nr = 470, Ja = ["VBAT", "PC13", "PC14", "PC15", "PA0", "PA1", "PA2", "PA3", "PA4", "PA5", "PA6", "PA7", "PB0", "PB1", "PB10", "PB11", "RST", "3V3.2", "GND.2", "GND.3"], Za = ["3V3.1", "GND.1", "5V", "PB9", "PB8", "PB7", "PB6", "PB5", "PB4", "PB3", "PA15", "PA12", "PA11", "PA10", "PA9", "PA8", "PB15", "PB14", "PB13", "PB12"], Y3 = (n) =&gt; {
+      let t = window;
+      t.__ino = null;
+      let s = document.createElement("script");
+      return s.textContent = `window.__ino=(function(){${n}})()`, document.head.appendChild(s), s.remove(), t.__ino;
+    };
+    function J3() {
+      let n = document.createElement("div"), t = (i) =&gt; 16 + i * 11.2;
+      n.style.cssText = "width:106px;height:250px";
+      let s = (i, o, r, l) =&gt; i.map((a, h) =&gt; `&lt;rect x="${o - 3.4}" y="${t(h) - 3.4}" width="6.800" height="6.800" fill="#d8b64a"/&gt;&lt;circle cx="${o}" cy="${t(h)}" r="1.900" fill="#333"/&gt;&lt;text x="${r}" y="${t(h) + 2.4}" text-anchor="${l}"&gt;${a.replace(/^P/, "").replace(/\.\d$/, "")}&lt;/text&gt;`).join("");
+      return n.innerHTML = `&lt;svg width="106" height="250" viewBox="0 0 106 250" style="display:block;font:6.400px sans-serif;fill:#fff"&gt;&lt;rect width="106" height="250" rx="5" fill="#1f5fae"/&gt;${s(Ja, 7, 13, "start")}${s(Za, 99, 93, "end")}&lt;rect x="33" y="96" width="40" height="40" rx="2" fill="#23262b" transform="rotate(45 53 116)"/&gt;&lt;text x="53" y="114" text-anchor="middle"&gt;STM32&lt;/text&gt;&lt;text x="53" y="122" text-anchor="middle"&gt;F103C8&lt;/text&gt;&lt;rect x="42" y="231" width="22" height="19" rx="2" fill="#c9cdd3"/&gt;&lt;rect x="38" y="28" width="30" height="9" fill="#efe9c8"/&gt;&lt;circle cx="53" cy="205" r="6" fill="#ddd"/&gt;&lt;circle cx="53" cy="205" r="3.500" fill="#555"/&gt;&lt;rect x="36" y="60" width="7" height="4" fill="#7a1f1f"/&gt;&lt;text x="36" y="58"&gt;PWR&lt;/text&gt;&lt;rect class="l13" x="62" y="60" width="7" height="4" fill="#3b4a3b"/&gt;&lt;text x="60" y="58"&gt;PC13&lt;/text&gt;&lt;/svg&gt;`, n.pinInfo = [...Ja.map((i, o) =&gt; ({ name: i, x: 7, y: t(o) })), ...Za.map((i, o) =&gt; ({ name: i, x: 99, y: t(o) }))], n;
+    }
+    var Z3 = { uno: "wokwi-arduino-uno", esp32: "wokwi-esp32-devkit-v1", bluepill: "" }, Qa = ["#1f8f3a", "#1b66d2", "#e08a00", "#8a3fc0", "#0a9aa6", "#b5651d"], Q3 = (n) =&gt; n.replace(/&amp;/g, "&amp;amp;").replace(/&lt;/g, "&amp;lt;").replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(#\w+)|\b(void|int|long|float|double|bool|boolean|byte|char|const|static|unsigned|volatile|enum|if|else|for|while|do|switch|case|default|break|continue|return|true|false|String|HIGH|LOW|INPUT|OUTPUT|INPUT_PULLUP|INPUT_ANALOG|Servo|DHT|LiquidCrystal_I2C|Adafruit_\w+)\b|\b(\d[\w.]*)\b|\b(\w+)(?=\()/g, (t, s, i, o, r, l, a) =&gt; `&lt;i class="${s ? "c" : i ? "q" : o ? "p" : r ? "k" : l ? "n" : "f"}"&gt;${t}&lt;/i&gt;`);
+    function Cr({ id: n }) {
+      let t = H0.find((s) =&gt; s.id === n) ?? H0[0];
+      return e.createElement(R3, { key: t.id, b: t });
+    }
+    function R3({ b: n }) {
+      let { go: t } = Se(), [s, i] = Z("ino", {}), o = s[n.id] ?? n.src, r = (0, Me.useRef)(null), l = (0, Me.useRef)(null), a = (0, Me.useRef)(/* @__PURE__ */ new Map()), h = (0, Me.useRef)(null), d = (0, Me.useRef)(null), [u, c] = (0, Me.useState)(false), [m, p] = (0, Me.useState)(null), [f, y] = (0, Me.useState)({ t: 0, sp: 100, serial: "", line: 0 }), [b, x] = (0, Me.useState)(""), [v, E] = (0, Me.useState)(false), [$, S] = (0, Me.useState)(1), [A, w] = (0, Me.useState)([]), [_, G] = (0, Me.useState)(""), [z, X] = (0, Me.useState)("code"), [P, H] = (0, Me.useState)({}), [K, Pe] = (0, Me.useState)(false), me = (0, Me.useRef)(null), k = (0, Me.useMemo)(() =&gt; {
+        let M = 0;
+        return n.parts.flatMap((L) =&gt; Object.entries(L.pins).map(([U, se]) =&gt; ({ k: L.id + U, p: L, a: U, to: se, c: /^GND/.test(se) ? "#222" : /^(5V|3V3|3\.3|VIN)/.test(se) ? "#d02b20" : Qa[M++ % Qa.length] })));
+      }, [n]);
+      (0, Me.useEffect)(() =&gt; {
+        let M = true, L = r.current, U = a.current;
+        Promise.resolve().then(() =&gt; (Ya(), Ka)).then(async () =&gt; {
+          if (!M) return;
+          L.replaceChildren(), U.clear();
+          let J = (ne, ye, Ae, _e) =&gt; {
+            ye.style.position = "absolute", ye.style.left = Ae + "px", ye.style.top = _e + "px", L.appendChild(ye), U.set(ne, ye);
+          };
+          J("$", n.kind === "bluepill" ? J3() : document.createElement(Z3[n.kind]), n.bx, n.by);
+          for (let ne of n.parts) {
+            let ye = document.createElement("wokwi-" + ne.type);
+            for (let [Ae, _e] of Object.entries(ne.a ?? {})) ["value", "temp", "hum", "cm", "pull"].includes(Ae) || (ye[Ae] = _e);
+            ne.type === "potentiometer" &amp;&amp; (ye.min = 0, ye.max = 1023, ye.value = Math.round(+(ne.a?.value ?? 0) * 1023), ye.addEventListener("input", (Ae) =&gt; C(ne.id, +Ae.detail / 1023))), ne.type === "pushbutton" &amp;&amp; (ye.addEventListener("button-press", () =&gt; C(ne.id, 1)), ye.addEventListener("button-release", () =&gt; C(ne.id, 0))), J(ne.id, ye, ne.x, ne.y);
+          }
+          if (await Promise.all([...U.values()].map((ne) =&gt; ne.updateComplete)), !M) return;
+          let te = {}, de = (ne, ye) =&gt; {
+            let Ae = U.get(ne), _e = Ae.pinInfo.find((pe) =&gt; pe.name === ye);
+            if (!_e) throw new Error(`${ne} 没有引脚 ${ye}`);
+            return [parseFloat(Ae.style.left) + _e.x, parseFloat(Ae.style.top) + _e.y];
+          };
+          w(k.map((ne, ye) =&gt; {
+            let [Ae, _e] = de("$", ne.to), [pe, be] = de(ne.p.id, ne.a), hn = n.kind === "uno" || n.kind === "esp32" ? 201 : 250, dn = _e &lt; n.by + hn / 2, lt = n.kind === "uno" ? dn ? "t" : "b" : Ae &gt; n.bx + 50 ? "r" : "l", mt = te[lt] = (te[lt] ?? 0) + 1, r2 = 7, Dr = ne.p.type === "lcd1602" ? -1 : 0, Ds = Math.max(n.bx + (n.kind === "uno" ? 274 : 106) + 8 + ye * r2, 0), d1 = !Dr &amp;&amp; be &gt; (U.get(ne.p.id).offsetHeight || 60) * 0.55 + ne.p.y, pn;
+            if (Dr) {
+              let mn = _e - 10 - mt * 5;
+              pn = `M${Ae} ${_e}V${mn}H${pe - 8 - ye * 6}V${be}H${pe}`;
+            } else {
+              let mn = d1 ? be + 10 + ye % 5 * 6 : be;
+              if (n.kind === "uno") {
+                let Ps = dn ? _e - 8 - mt * 6 : _e + 8 + mt * 6;
+                pn = `M${Ae} ${_e}V${Ps}H${Ds}V${mn}H${pe}` + (d1 ? `V${be}` : "");
+              } else if (lt === "r") pn = `M${Ae} ${_e}H${Ds}V${mn}H${pe}` + (d1 ? `V${be}` : "");
+              else {
+                let Ps = n.by - 10 - mt * 6;
+                pn = `M${Ae} ${_e}H${Ae - 8 - mt * 6}V${Ps}H${Ds}V${mn}H${pe}` + (d1 ? `V${be}` : "");
+              }
+            }
+            return { d: pn, c: ne.c, k: ne.k };
+          })), Pe(true);
+        });
+        let se = {};
+        n.parts.forEach((J) =&gt; {
+          J.type === "dht22" &amp;&amp; (se[J.id + ".t"] = +(J.a?.temp ?? 24), se[J.id + ".h"] = +(J.a?.hum ?? 50)), J.type === "hc-sr04" &amp;&amp; (se[J.id] = +(J.a?.cm ?? 60)), (J.type === "photoresistor-sensor" || J.type === "potentiometer") &amp;&amp; (se[J.id] = +(J.a?.value ?? 0));
+        }), H(se);
+        let ue = new ResizeObserver(() =&gt; {
+          l.current &amp;&amp; S(Math.min(1.35, l.current.clientWidth / $r));
+        });
+        return ue.observe(l.current), () =&gt; {
+          M = false, ue.disconnect(), h.current = null, d.current?.c.close(), d.current = null;
+        };
+      }, [n]);
+      let C = (M, L) =&gt; {
+        h.current &amp;&amp; (h.current.input[M] = L), H((U) =&gt; ({ ...U, [M]: L }));
+      }, B = () =&gt; {
+        try {
+          let M = new H1(n.kind, o, n.parts, Y3);
+          Object.assign(M.input, P), h.current = M, p(null), c(true), y({ t: 0, sp: 100, serial: "", line: 0 });
+        } catch (M) {
+          h.current = null, c(false), p({ l: M instanceof fe ? M.line : 0, m: M.message });
+        }
+      }, V = () =&gt; {
+        c(false), h.current = null, Q(null, 0), W();
+      }, W = () =&gt; {
+        d.current &amp;&amp; (d.current.g.gain.value = 0);
+      }, Q = (M, L) =&gt; {
+        let U = a.current.get("$");
+        if (!U) return;
+        let se = q0[n.kind].led, ue = M ? M.level(se, L) : 0;
+        n.kind === "uno" ? (U.ledPower = !!M, U.led13 = ue &gt; 0.3) : n.kind === "esp32" ? (U.ledPower = !!M, U.led1 = ue &gt; 0.3) : U.querySelector(".l13")?.setAttribute("fill", M &amp;&amp; !ue &amp;&amp; M.pin("PC13").mode === 1 ? "#66ff7a" : "#3b4a3b");
+        for (let J of n.parts) {
+          let te = a.current.get(J.id);
+          if (J.type === "led") {
+            let de = M ? J.pins.A === se ? ue : M.level(J.pins.A, L) : 0;
+            te.value = de &gt; 0.01, te.brightness = Math.min(1, 0.15 + de * 0.85);
+          }
+          if (J.type === "servo" &amp;&amp; (te.angle = M?.servo.get(J.pins.PWM) ?? 0), J.type === "buzzer" &amp;&amp; (te.hasSignal = !!M?.tone.has(J.pins[1])), J.type === "lcd1602" &amp;&amp; (te.text = M?.lcd ? M.lcd.rows.join(`
+`) : "", te.backlight = !!M?.lcd?.light), J.type === "led-ring" &amp;&amp; (M?.pix.length ? M.pix : Array(16).fill(0)).forEach((de, ne) =&gt; te.setPixel?.(ne, { r: (de &gt;&gt; 16) / 255, g: (de &gt;&gt; 8 &amp; 255) / 255, b: (de &amp; 255) / 255 })), J.type === "ssd1306") {
+            let de = new ImageData(128, 64);
+            M?.oled &amp;&amp; M.oled.forEach((ne, ye) =&gt; {
+              de.data.set(ne ? [170, 225, 255, 255] : [0, 0, 0, 255], ye * 4);
+            }), te.imageData = de, te.redraw?.();
+          }
+          J.type === "photoresistor-sensor" &amp;&amp; (te.ledPower = !!M);
+        }
+      };
+      (0, Me.useEffect)(() =&gt; {
+        if (!u) return;
+        let M = 0, L = performance.now(), U = 0, se = 0, ue = 0, J = (te) =&gt; {
+          let de = h.current;
+          if (!de) return;
+          let ne = Math.min(60, te - L);
+          L = te;
+          let ye = de.run(ne * 1e3);
+          Q(de, ye), se += ye, ue += ne;
+          let Ae = [...de.tone.values()][0];
+</pre><nav><a href="s-base.js-p70.html">上一段</a><a href="s-base.js-p72.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

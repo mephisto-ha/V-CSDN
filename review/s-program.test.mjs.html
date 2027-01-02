@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>tests/program.test.mjs · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>tests/program.test.mjs</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/tests/program.test.mjs">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/tests/program.test.mjs">原始文件</a></p><small>SHA-256　91df151877d143d069a4bb69b4d56898d23db48bed252a38079c655e38536e55</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">import test from 'node:test'
+import assert from 'node:assert/strict'
+import {start} from '../local/server.mjs'
+import {createRequire} from 'node:module'
+import {mkdirSync} from 'node:fs'
+const require=createRequire(import.meta.url)
+const {chromium}=require(process.env.PLAYWRIGHT||'playwright')
+const paths=require('../source/pathways.json'),study=require('../source/design-research.json')
+test('各方向课序、研究原文、项目原件和移动布局',async t=&gt;{
+ const site=await start()
+ t.after(()=&gt;site.stop())
+ const browser=await chromium.launch({executablePath:process.env.VC_BROWSER||undefined})
+ t.after(()=&gt;browser.close())
+ const p=await browser.newPage({viewport:{width:1360,height:950}})
+ const err=[];p.on('pageerror',e=&gt;err.push(e.message.slice(0,110)));p.setDefaultTimeout(4000)
+ const go=async hash=&gt;{await p.goto(site.base+'/#'+hash)}
+ const snap=async name=&gt;{if(process.env.SNAPSHOT){mkdirSync(process.env.SNAPSHOT,{recursive:true});await p.screenshot({path:process.env.SNAPSHOT+'/'+name+'.png'})}}
+ try{
+  await go('learn')
+  await p.getByLabel('选择课程方向').selectOption('art')
+  assert.equal(await p.locator('.map92 option').count(),30)
+  assert.equal(await p.locator('.map92 h2').textContent(),paths.art.work)
+  await go('now')
+  await p.locator('.primary93 table').waitFor()
+  assert.equal(await p.locator('.work93 nav a').count(),8)
+  assert.match(await p.locator('.primary93').innerText(),/58635.56/)
+  assert.equal(await p.locator('main textarea,main input').count(),0)
+  const [pr]=await Promise.all([p.waitForEvent('download'),p.getByText('下载含原件位置的 Markdown',{exact:true}).click()])
+  assert.match(require('node:fs').readFileSync(await pr.path(),'utf8'),/python.11/)
+  for(let i=1;i&lt;8;i++){
+   await go('now-'+i)
+   await p.locator('.work93 nav a[aria-current="page"][href="#now-'+i+'"]').waitFor()
+   assert.ok((await p.locator('.primary93').textContent()).length&gt;40)
+   assert.equal(await p.locator('main textarea,main input').count(),0)
+  }
+  for(const k of ['now','feed','topic-painting','topic-writing','topic-design','lib','art-archive']){
+   await go(k);await p.waitForTimeout(170)
+   assert.doesNotMatch(await p.locator('body').innerText(),/孔乙己|鲁迅|朱自清|北斋|维米尔/)
+  }
+  let n=0
+  for(const [k,x] of Object.entries(paths)){
+   await go('learn-'+k)
+   await p.locator('.plan92 h2').filter({hasText:x.work}).waitFor()
+   assert.equal(await p.locator('.plan92 a[href^="#l-"]').count(),x.steps.length,k)
+   assert.equal(await p.locator('.stage92').count(),x.steps.length,k)
+   n+=x.steps.length
+   if(k==='hw')await snap('pathway')
+  }
+  assert.equal(n,153)
+  for(const [k,v] of Object.entries(study)){
+   await go('l-'+k)
+   await p.locator('.paper92 h1').filter({hasText:v.title}).waitFor()
+   assert.equal(await p.locator('.cite92 a').getAttribute('href'),v.url)
+   assert.equal(await p.locator('.mat92 table tr').count(),v.table.length)
+   assert.doesNotMatch(await p.locator('body').innerText(),/孔乙己|鲁迅|朱自清|北斋/)
+   if(k==='art.4'){await p.locator('.ratio92').waitFor();await snap('palette');assert.equal(await p.locator('.ratio92 strong').count(),4)}
+   if(k==='art.6'){await p.getByText('展示五秒',{exact:true}).click();await p.getByText('对照原图',{exact:true}).waitFor({timeout:6800});await p.getByText('对照原图',{exact:true}).click()}
+   if(k==='art.9'){await p.locator('.shot10 img').first().waitFor();await snap('research')}
+   if(k==='art.10')await p.locator('.ls-m .e8').first().waitFor()
+   if(k==='art.11')await p.locator('.progrid img').first().waitFor()
+  }
+  await p.setViewportSize({width:390,height:844})
+  for(const k of ['learn','learn-art','l-art.1','l-art.4','l-art.9','l-art.10','l-art.11']){
+   await go(k);await p.waitForTimeout(220)
+   assert.ok(await p.evaluate(()=&gt;document.documentElement.scrollWidth&lt;=innerWidth+2),k)
+  }
+  await go('kb-curated')
+  const search=p.getByLabel('查课程与章节')
+  for(const v of ['孔乙己','鲁迅','北斋']){await search.fill(v);await p.getByText('清空筛选',{exact:true}).waitFor();assert.equal(await p.locator('.row11').count(),0,v)}
+  await search.fill('')
+  await p.locator('.filters11').getByText('设计研究',{exact:true}).click()
+  await p.locator('.filters11 span').filter({hasText:'11 项'}).waitFor()
+  await search.fill('1908.00192')
+  await p.locator('.row11').filter({hasText:'Walny'}).waitFor()
+  await p.setViewportSize({width:1360,height:950})
+  await go('lib-wen')
+  await p.locator('.plan92').waitFor()
+  await go('l-hw.2')
+  await p.locator('.compare93 summary').click()
+  assert.equal(await p.locator('.deliver10').count(),0)
+  assert.ok((await p.locator('.compare93').innerText()).includes('核对方法'))
+  await go('l-biz.4')
+  await p.getByText(/147,000/).first().waitFor()
+  await go('plan')
+  await p.locator('.work93').waitFor()
+  assert.equal(await p.locator('main textarea,main input').count(),0)
+  assert.deepEqual(err,[])
+ }catch(e){console.log(p.url(),err);throw e}
+})
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/hub93.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/hub93.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/hub93.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/hub93.jsx">原始文件</a></p><small>SHA-256　6f82e646c0dec4995227ae570b182dcdcda30038a54c7b4019695b2263efdb70</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">import {part} from './data.js'
+import {useNotes,saveNote,saveFile} from './store.js'
+import {info,ReviewPoint} from './study.jsx'
+import details from './practice93.json'
+import studies from './design-research.json'
+import paths from './workflows92.json'
+const React=window.React,{useState:S,useEffect:E,useMemo:M}=React
+const fold=s=&gt;String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim()
+function useLibrary(name,active=true){
+ const [data,set]=S(null),[msg,warn]=S(''),[n,retry]=S(0)
+ E(()=&gt;{if(!active)return;let on=true;warn('');part(name).then(x=&gt;{if(on)set(x)},e=&gt;{if(on)warn(e.message)});return()=&gt;{on=false}},[name,n,active])
+ return [data,msg?&lt;p role="alert"&gt;{msg} &lt;button onClick={()=&gt;retry(n+1)}&gt;重试&lt;/button&gt;&lt;/p&gt;:&lt;p role="status"&gt;正在读取资料…&lt;/p&gt;]
+}
+function linkBody(r){
+ const file=r.heads.filter(x=&gt;/\.[a-z]{1,6}\b/i.test(x)).slice(0,6)
+ return ['# '+r.title,r.stack+' · '+r.topic,r.question,r.abstract, ...(r.lines||[]).map(x=&gt;x.path+' L'+x.n+'\n\n    '+x.s),...file,...r.links.map(([n,u])=&gt;n+' '+u),'课程　'+r.at].join('\n\n')
+}
+function Pin({r,D}){
+ const [id,set]=S(''),{list}=useNotes()
+ const found=list?.find(n=&gt;n.source?.at===r.at&amp;&amp;n.source?.mode==='reference')
+ const run=async()=&gt;{set('*');try{const n=await saveNote({title:r.title,body:linkBody(r),source:{name:r.title,at:r.at,mode:'reference',url:r.links[0]?.[1]}});set(n.id)}catch{set('!')}}
+ return found||id.startsWith('n')?&lt;D to={'/kb/private-'+(found?.id||id)}&gt;已收藏 · 查看本机资料&lt;/D&gt;:&lt;button className="link" disabled={id==='*'||!list} onClick={run}&gt;{id==='!'?'重试收藏':'收藏到本机'}&lt;/button&gt;
+}
+function Neighbours({lib,r,D}){
+ const dict=M(()=&gt;Object.fromEntries(lib.nodes.map(x=&gt;[x.at,x])),[lib])
+ const near=lib.edges.filter(([a,b])=&gt;a===r.at||b===r.at).sort((a,b)=&gt;Number(a[2]==='sequence')-Number(b[2]==='sequence'))
+ const used=new Set()
+ return &lt;div className="links93"&gt;{near.filter(([a,b])=&gt;{const k=a===r.at?b:a;if(used.has(k))return false;used.add(k);return true}).slice(0,6).map(([a,b,k,l],i)=&gt;{const x=dict[a===r.at?b:a];return &lt;D key={i} to={'/l/'+x.at}&gt;&lt;small&gt;{k==='sequence'?(a===r.at?'下一课':'上一课'):l}&lt;/small&gt; {x.title}&lt;/D&gt;})}&lt;/div&gt;
+}
+function Point({lib,r,D,excerpt}){
+ const g=info(r.at),p=studies[r.at],extra=details[r.at]
+ const labels=M(()=&gt;Object.fromEntries(lib.nodes.map(x=&gt;[x.at,x.title])),[lib])
+ return &lt;article key={r.at} className="view93 row11"&gt;
+ &lt;div className="meta93"&gt;{r.stack}　/　{r.topic===r.title?r.stage:r.topic} &lt;small&gt;{r.at}&lt;/small&gt;&lt;/div&gt;
+ &lt;h2&gt;{g||p?r.question:r.title}&lt;/h2&gt;&lt;div className="source93"&gt;{g||p?&lt;D to={'/l/'+r.at}&gt;{r.title} ↗&lt;/D&gt;:r.question}　{r.origin}&lt;/div&gt;
+ {excerpt&amp;&amp;&lt;blockquote&gt;{excerpt}&lt;/blockquote&gt;}
+ {r.abstract&amp;&amp;&lt;p&gt;{r.abstract}&lt;/p&gt;}
+ {r.lines?.length&gt;0&amp;&amp;&lt;div className="code93"&gt;{r.lines.map((x,i)=&gt;&lt;div key={i}&gt;&lt;small&gt;{x.path.split('/').pop()}　L{x.n}　{x.label}&lt;/small&gt;&lt;pre&gt;{x.s}&lt;/pre&gt;&lt;/div&gt;)}&lt;/div&gt;}
+ {p&amp;&amp;&lt;&gt;&lt;p&gt;{p.bound}&lt;/p&gt;&lt;p&gt;{p.job}&lt;/p&gt;&lt;/&gt;}
+ {extra&amp;&amp;&lt;details&gt;&lt;summary&gt;{extra.intro}&lt;/summary&gt;{extra.parts.map(([h,d])=&gt;&lt;p key={h}&gt;&lt;b&gt;{h}&lt;/b&gt;　{d}&lt;/p&gt;)}{extra.links.map(([n,u])=&gt;&lt;a key={u} href={u} target="_blank" rel="noreferrer"&gt;{n} ↗　&lt;/a&gt;)}&lt;/details&gt;}
+ {g?&lt;ReviewPoint at={r.at} D={D} labels={labels} compact/&gt;:&lt;div className="contents93"&gt;{r.heads.filter(x=&gt;!/(课前测验|课前小测|课后测验|你将学到什么|云端开发|接下来的5分钟)/.test(x)).slice(0,7).map((s,i)=&gt;&lt;span key={i}&gt;{s}&lt;/span&gt;)}&lt;/div&gt;}
+ &lt;div className="bar9"&gt;&lt;D className="btn main" to={'/l/'+r.at}&gt;打开{g?'案例':'课程'}&lt;/D&gt;&lt;D to={'/graph/'+r.at}&gt;知识网络&lt;/D&gt;&lt;Pin D={D} r={r}/&gt;&lt;/div&gt;
+ {r.links.map(([n,u],i)=&gt;&lt;a className="origin93" key={i} href={u} target="_blank" rel="noreferrer"&gt;{n} ↗&lt;/a&gt;)}
+ &lt;h3&gt;关联阅读&lt;/h3&gt;&lt;Neighbours lib={lib} r={r} D={D}/&gt;&lt;/article&gt;
+}
+function find(lib,text,t,filter,q){
+ const words=fold(q).split(/\s+/).filter(Boolean),a=[]
+ for(const r of lib.nodes){
+  if(t&amp;&amp;r.tid!==t||filter==='case'&amp;&amp;!info(r.at)||filter==='paper'&amp;&amp;!studies[r.at]||filter==='code'&amp;&amp;r.kind!=='code'||filter==='base'&amp;&amp;r.kind!=='text')continue
+  if(!t&amp;&amp;!q&amp;&amp;r.at!==r.canonical)continue
+  const h=fold([r.at,r.stack,r.title,r.topic,r.stage,r.question].join(' ')),s=fold([r.track,...r.heads,...r.links.flat(),r.abstract,studies[r.at]?.by].join(' '))
+  let score=0,excerpt='',ignore=false
+  for(const w of words){
+   if(r.at===w){score+=100;continue}
+   if(h.includes(w)){score+=10;continue}
+   if(s.includes(w)){score+=6;continue}
+   const body=text?.[r.canonical]||'',idx=body.toLowerCase().indexOf(w)
+   if(idx&lt;0){ignore=true;break}
+   excerpt=body.slice(Math.max(0,idx-44),idx+w.length+92);score+=1
+  }
+  if(!ignore)a.push({r,score,excerpt})
+ }
+ return a.sort((a,b)=&gt;b.score-a.score||(!t&amp;&amp;(!filter||filter==="case")?weight(a.r)-weight(b.r):0))
+}
+export function Library93({D,data,initial}){
+ const [lib,loading]=useLibrary('catalogue'),[q,set]=S(''),[track,pick]=S(''),[mode,view]=S(initial||''),[focus,select]=S(''),[limit,more]=S(30),[needle,lookup]=S('')
+ E(()=&gt;{const f=setTimeout(()=&gt;lookup(q.trim()),140);return()=&gt;clearTimeout(f)},[q])
+ const [texts,pending]=useLibrary('passages',!!needle)
+ const matches=M(()=&gt;lib?find(lib,texts,track,mode,needle):[],[lib,texts,track,mode,needle])
+ const active=matches.find(x=&gt;x.r.at===focus)||matches[0]
+ if(!lib)return loading
+ const change=(f,x)=&gt;{select('');f(x);more(30)}
+ return &lt;div className="ed-box kb9-pad browse93"&gt;
+ &lt;div className="search93"&gt;&lt;input type="search" placeholder="搜索问题、课号、正文或文件名" aria-label="查课程与章节" value={q} onChange={e=&gt;change(set,e.target.value)}/&gt;
+ &lt;select aria-label="方向" value={track} onChange={e=&gt;change(pick,e.target.value)}&gt;&lt;option value=""&gt;全部方向&lt;/option&gt;{data.course.tracks.map(t=&gt;&lt;option key={t.id} value={t.id}&gt;{t.n}&lt;/option&gt;)}&lt;/select&gt;&lt;/div&gt;
+ &lt;div className="filters11"&gt;{[['','全部'],['case','项目案例'],['base','基础与专题'],['paper','设计研究'],['code','示例源码']].map(([k,v])=&gt;&lt;button key={k} aria-pressed={mode===k} onClick={()=&gt;change(view,k)}&gt;{v}&lt;/button&gt;)}&lt;span&gt;{matches.length} 项&lt;/span&gt;&lt;/div&gt;
+ {needle&amp;&amp;!texts&amp;&amp;pending}
+ {!active?&lt;p&gt;没有匹配的资料。&lt;button className="link" onClick={()=&gt;{set('');lookup('');pick('');change(view,'')}}&gt;清空筛选&lt;/button&gt;&lt;/p&gt;:&lt;div className="split93"&gt;
+ &lt;nav aria-label="检索结果" key={track+':'+mode+':'+needle}&gt;{matches.slice(0,limit).map(({r})=&gt;&lt;button className="ask11" aria-current={active.r.at===r.at?'true':undefined} key={r.at} onClick={()=&gt;select(r.at)}&gt;&lt;small&gt;{r.stack}　·　{r.at}&lt;/small&gt;&lt;b&gt;{r.title}&lt;/b&gt;&lt;span&gt;{r.question}&lt;/span&gt;&lt;/button&gt;)}{matches.length&gt;limit&amp;&amp;&lt;button className="link" onClick={()=&gt;more(limit+35)}&gt;更多结果&lt;/button&gt;}&lt;/nav&gt;
+ &lt;Point key={active.r.at} lib={lib} r={active.r} D={D} excerpt={active.excerpt}/&gt;&lt;/div&gt;}
+ &lt;/div&gt;
+}
+const priority=['eng.18','hw.30','art.9','research.9','aiapp.16','biz.7','llm.37','mlsys.32','game.21','sec.48']
+const weight=r=&gt;priority.includes(r.at)?priority.indexOf(r.at):info(r.at)?50:100
+export function Field93({at}){
+ const x=details[at]
+ if(!x||at==='biz.4')return null
+ return &lt;section className="field93"&gt;&lt;h3&gt;{x.intro}&lt;/h3&gt;{x.parts.map(([k,t])=&gt;&lt;p key={k}&gt;&lt;b&gt;{k}&lt;/b&gt;　{t}&lt;/p&gt;)}&lt;div&gt;{x.links.map(([n,u])=&gt;&lt;a key={u} href={u} target="_blank" rel="noreferrer"&gt;{n} ↗&lt;/a&gt;)}&lt;/div&gt;&lt;/section&gt;
+}
+function PrimaryExample({lib,i,D,map}){
+ const target=['biz.7','eng.18','art.4','hw.30','aiapp.14','research.9','game.21','sec.46'][i]
+ const r=map[target],sample=lib.retail
+ if(!r)return null
+ return &lt;div className="primary93"&gt;&lt;div className="meta93"&gt;&lt;b&gt;课内原件&lt;/b&gt;　&lt;D to={'/l/'+target}&gt;{r.title} ↗&lt;/D&gt;&lt;/div&gt;
+ {i===0?&lt;&gt;&lt;div style={{overflowX:'auto'}}&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;{['源行','发票号','货号','数量','行金额 / GBP'].map(x=&gt;&lt;th key={x}&gt;{x}&lt;/th&gt;)}&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{sample.rows.map(a=&gt;&lt;tr key={a[0]}&gt;{[a[0],a[1],a[2],a[4],(a[8]/10000).toFixed(2)].map((x,j)=&gt;&lt;td key={j}&gt;{x}&lt;/td&gt;)}&lt;/tr&gt;)}&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+ &lt;p&gt;同样是 C 开头的负数单，143 行是折扣，156 行是货品。把它们都记成实物退货会高估退货量。2010 年 12 月 1 日共 {sample.lines.toLocaleString('en-US')} 行，按原表带符号行金额合计 £{(sample.amount/10000).toFixed(2)}。表中仅列出三行样本。&lt;/p&gt;&lt;/&gt;:i===2?&lt;div className="picture93"&gt;&lt;img src={window.__MODERN?.['shopping_bags_flat.svg']||'assets/modern/shopping_bags_flat.svg'} alt="微软购物袋平面版"/&gt;&lt;img src={window.__MODERN?.['shopping_bags_high_contrast.svg']||'assets/modern/shopping_bags_high_contrast.svg'} alt="高对比版"/&gt;&lt;p&gt;Microsoft Fluent Emoji · MIT&lt;br/&gt;在平面版里，前袋和后袋靠色块相互遮挡。切换到高对比版后，沿两袋相交处查看分界线。&lt;/p&gt;&lt;/div&gt;:&lt;&gt;
+ {r.lines.slice(0,3).map((x,j)=&gt;&lt;div className="snippet93" key={j}&gt;&lt;small&gt;{x.path.split('/').pop()} · L{x.n}&lt;/small&gt;&lt;code&gt;{x.s}&lt;/code&gt;&lt;/div&gt;)}
+ {r.abstract&amp;&amp;&lt;p&gt;{r.abstract}&lt;/p&gt;}&lt;/&gt;}
+ &lt;/div&gt;
+}
+export function Work93({D,id}){
+ const [lib,loading]=useLibrary('catalogue')
+ const i=paths[Number(id)]?Number(id):0,[name,goal,steps]=paths[i]
+ const map=Object.fromEntries((lib?.nodes||[]).map(r=&gt;[r.at,r]))
+ if(!lib)return &lt;div className="ed-box kb9-pad"&gt;{loading}&lt;/div&gt;
+ return &lt;div className="vsite ed-section"&gt;&lt;section className="ed-box work93"&gt;
+ &lt;nav&gt;&lt;h1&gt;工作流&lt;/h1&gt;{paths.map(([n],j)=&gt;&lt;D key={n} aria-current={i===j?'page':undefined} to={'/now/'+j}&gt;{n}&lt;/D&gt;)}&lt;/nav&gt;
+ &lt;article&gt;&lt;h2&gt;{name}&lt;/h2&gt;&lt;p&gt;{goal}&lt;/p&gt;&lt;PrimaryExample D={D} i={i} map={map} lib={lib}/&gt;
+ &lt;button className="link" onClick={()=&gt;saveFile(name+'.md',['# '+name,goal,...steps.map(([at,t,desc])=&gt;['## '+t,desc,linkBody(map[at])].join('\n\n'))].join('\n\n'),'text/markdown')}&gt;下载含原件位置的 Markdown&lt;/button&gt;
+ {steps.map(([at,t,desc],j)=&gt;{const r=map[at];return &lt;section key={at}&gt;&lt;small&gt;{String(j+1).padStart(2,'0')}　{r.stack}　/　{r.topic}&lt;/small&gt;&lt;h3&gt;{t}&lt;/h3&gt;&lt;p&gt;{desc}&lt;/p&gt;
+ &lt;D to={'/l/'+at}&gt;{r.title} ↗&lt;/D&gt;　&lt;D to={'/graph/'+at}&gt;关联资料&lt;/D&gt;&lt;/section&gt;})}&lt;/article&gt;
+ &lt;/section&gt;&lt;/div&gt;
+}
+export function Lesson93({t,i,D,at}){
+ const guide=t.reading?.[at],example=guide?.sample,ln=example?.line
+ const s=t.stages[i],related=paths.map(([n,,steps],j)=&gt;[n,j,steps.findIndex(row=&gt;row[0]===at),steps]).filter(x=&gt;x[2]&gt;=0)
+ return &lt;div className="crumb93"&gt;&lt;D to={'/learn/'+t.id}&gt;{t.n}&lt;/D&gt;&lt;span&gt; / {s.subject}&lt;/span&gt;&lt;D to={'/graph/'+at}&gt;知识网络 ↗&lt;/D&gt;
+ {guide&amp;&amp;(example?&lt;details open={at==='ue.8'}&gt;&lt;summary&gt;{guide.q}&lt;/summary&gt;&lt;p&gt;{example.guide}&lt;/p&gt;{ln&amp;&amp;&lt;p style={{overflowWrap:'anywhere'}}&gt;&lt;b&gt;{ln.path}　L{ln.n}&lt;/b&gt;　&lt;code&gt;{ln.s}&lt;/code&gt;&lt;/p&gt;}&lt;a href={example.ref[1]} rel="noreferrer" target="_blank"&gt;{example.ref[0]} ↗&lt;/a&gt;&lt;/details&gt;:&lt;span style={{display:'block',fontSize:'14px',marginTop:'7px',color:'#263e56'}}&gt;{guide.q}&lt;/span&gt;)}
+ {related.map(([name,j,k,steps])=&gt;&lt;details key={name}&gt;&lt;summary&gt;{name} · {steps[k][1]}&lt;/summary&gt;&lt;p&gt;{steps[k][2]}&lt;/p&gt;&lt;D to={'/now/'+j}&gt;完整流程&lt;/D&gt;　{k&gt;0&amp;&amp;&lt;D to={'/l/'+steps[k-1][0]}&gt;上一步　{steps[k-1][1]} &lt;/D&gt;}　{steps[k+1]&amp;&amp;&lt;D to={'/l/'+steps[k+1][0]}&gt;下一步　{steps[k+1][1]}&lt;/D&gt;}&lt;/details&gt;)}
+ &lt;/div&gt;
+}
+export function Next93({D,at,track,stage}){
+ const s=track.stages[stage]
+ return &lt;&gt;&lt;Field93 at={at}/&gt;&lt;details className="compare93"&gt;&lt;summary&gt;{'阶段项目 · '+s.n.replace(/^\d+ /,'')}&lt;/summary&gt;&lt;p&gt;{s.question}&lt;/p&gt;&lt;p&gt;{s.d}。&lt;/p&gt;&lt;p&gt;核对方法　{s.accept}。&lt;/p&gt;&lt;D to={'/graph/'+at}&gt;查阅原理与关联项目&lt;/D&gt;&lt;/details&gt;&lt;/&gt;
+}
+
+export {useLibrary, Pin,find}
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

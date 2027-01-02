@@ -1,0 +1,222 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>深入理解 Java 枚举 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>深入理解 Java 枚举</h1><p>课号　java.13　<a href="../ai/l/jc-0ad779.md">原始 Markdown</a>　<a href="../#l-java.13">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 2 / 2 段</small><nav><a href="c-java.13.html">上一段</a></nav><pre class="text">    double pay(double hoursWorked, double payRate) {
+        return payType.pay(hoursWorked, payRate);
+    }
+
+    // 策略枚举
+    private enum PayType {
+        WEEKDAY {
+            double overtimePay(double hours, double payRate) {
+                return hours &lt;= HOURS_PER_SHIFT ? 0 : (hours - HOURS_PER_SHIFT)
+                        * payRate / 2;
+            }
+        },
+        WEEKEND {
+            double overtimePay(double hours, double payRate) {
+                return hours * payRate / 2;
+            }
+        };
+        private static final int HOURS_PER_SHIFT = 8;
+
+        abstract double overtimePay(double hrs, double payRate);
+
+        double pay(double hoursWorked, double payRate) {
+            double basePay = hoursWorked * payRate;
+            return basePay + overtimePay(hoursWorked, payRate);
+        }
+    }
+}
+```
+
+**测试**
+
+```java
+System.out.println("时薪100的人在周五工作8小时的收入：" + PayrollDay.FRIDAY.pay(8.0, 100));
+System.out.println("时薪100的人在周六工作8小时的收入：" + PayrollDay.SATURDAY.pay(8.0, 100));
+```
+
+### 枚举实现单例模式
+
+单例模式是最常用的设计模式。
+
+单例模式在并发环境下存在线程安全问题。
+
+为了线程安全问题，传统做法有以下几种：
+
+- 饿汉式加载
+
+- 懒汉式 synchronize 和双重检查
+
+- 利用 java 的静态加载机制
+
+相比上述的方法，使用枚举也可以实现单例，而且还更加简单：
+
+```java
+public class SingleEnumDemo {
+    public enum SingleEn {
+
+        INSTANCE;
+
+        private String name;
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+    }
+
+    public static void main(String[] args) {
+        SingleEn.INSTANCE.setName("zp");
+        System.out.println(SingleEn.INSTANCE.getName());
+    }
+}
+```
+
+扩展阅读：[深入理解 Java 枚举类型(enum)](https://blog.csdn.net/javazejian/article/details/71333103#enumset%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90)
+
+这篇文章对于 Java 枚举的特性讲解很仔细，其中对于枚举实现单例和传统单例实现方式说的尤为细致。
+
+## 枚举工具类
+
+Java 中提供了两个方便操作 enum 的工具类——`EnumSet` 和 `EnumMap`。
+
+### EnumSet
+
+`EnumSet` 是枚举类型的高性能 `Set` 实现。它要求放入它的枚举常量必须属于同一枚举类型。
+
+主要接口：
+
+- `noneOf` - 创建一个具有指定元素类型的空 EnumSet
+
+- `allOf` - 创建一个指定元素类型并包含所有枚举值的 EnumSet
+
+- `range` - 创建一个包括枚举值中指定范围元素的 EnumSet
+
+- `complementOf` - 初始集合包括指定集合的补集
+
+- `of` - 创建一个包括参数中所有元素的 EnumSet
+
+- `copyOf` - 创建一个包含参数容器中的所有元素的 EnumSet
+
+示例：
+
+```java
+public class EnumSetDemo {
+    public static void main(String[] args) {
+        System.out.println("EnumSet展示");
+        EnumSet&lt;ErrorCodeEn&gt; errSet = EnumSet.allOf(ErrorCodeEn.class);
+        for (ErrorCodeEn e : errSet) {
+            System.out.println(e.name() + " : " + e.ordinal());
+        }
+    }
+}
+```
+
+### EnumMap
+
+`EnumMap` 是专门为枚举类型量身定做的 `Map` 实现。虽然使用其它的 Map 实现（如 HashMap）也能完成枚举类型实例到值得映射，但是使用 EnumMap 会更加高效：它只能接收同一枚举类型的实例作为键值，并且由于枚举类型实例的数量相对固定并且有限，所以 EnumMap 使用数组来存放与枚举类型对应的值。这使得 EnumMap 的效率非常高。
+
+主要接口：
+
+- `size` - 返回键值对数
+
+- `containsValue` - 是否存在指定的 value
+
+- `containsKey` - 是否存在指定的 key
+
+- `get` - 根据指定 key 获取 value
+
+- `put` - 取出指定的键值对
+
+- `remove` - 删除指定 key
+
+- `putAll` - 批量取出键值对
+
+- `clear` - 清除数据
+
+- `keySet` - 获取 key 集合
+
+- `values` - 返回所有
+
+示例：
+
+```java
+public class EnumMapDemo {
+    public enum Signal {
+        GREEN, YELLOW, RED
+    }
+
+    public static void main(String[] args) {
+        System.out.println("EnumMap展示");
+        EnumMap&lt;Signal, String&gt; errMap = new EnumMap(Signal.class);
+        errMap.put(Signal.RED, "红灯");
+        errMap.put(Signal.YELLOW, "黄灯");
+        errMap.put(Signal.GREEN, "绿灯");
+        for (Iterator&lt;Map.Entry&lt;Signal, String&gt;&gt; iter = errMap.entrySet().iterator(); iter.hasNext();) {
+            Map.Entry&lt;Signal, String&gt; entry = iter.next();
+            System.out.println(entry.getKey().name() + " : " + entry.getValue());
+        }
+    }
+}
+```
+
+扩展阅读：[深入理解 Java 枚举类型(enum)](https://blog.csdn.net/javazejian/article/details/71333103#enumset%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90)
+
+这篇文章中对 EnumSet 和 EnumMap 原理做了较为详细的介绍。
+
+## 最佳实践
+
+1. **用枚举替代 int 常量**：枚举提供类型安全和可读性，避免整型常量的“魔法数字”问题。
+
+2. **枚举实现接口**：通过实现接口约束枚举行为，比在枚举中定义抽象方法更清晰。
+
+3. **单例用枚举**：《Effective Java》推荐使用枚举实现单例模式，线程安全且防止反射攻击。
+
+4. **状态机用枚举**：在 switch 语句中使用枚举可以让编译器检查是否覆盖所有情况。
+
+5. **避免枚举值过多**：如果枚举值超过 10 个，考虑是否应该拆分为多个枚举或使用其他设计。
+
+6. **枚举字段用 final**：枚举实例的属性应该是不可变的，使用 `final` 修饰字段。
+
+## 常见问题
+
+### Q1：枚举为什么不能继承？
+
+因为所有枚举都隐式继承 `java.lang.Enum`，而 Java 不支持多重继承。但枚举可以实现多个接口来达到类似效果。
+
+### Q2：枚举的构造方法为什么只能是 private？
+
+因为枚举实例在类加载时由 JVM 自动创建，数量固定，不允许在代码中通过 `new` 创建新的枚举实例。将构造方法设为 `private` 是语义上的强制约束。
+
+### Q3：枚举和常量类（public static final）有什么区别？
+
+| 特性 | 枚举 | 常量类 |
+| --- | --- | --- |
+| 类型安全 | 有 | 无（只是 int/String） |
+| 可携带属性和方法 | 支持 | 不支持 |
+| 编译器检查 | switch 中可检查完整性 | 无 |
+| 内存占用 | 较高（对象） | 低（常量） |
+| 序列化 | 自动支持 | 不支持 |
+
+## 小结
+
+## 参考资料
+
+- [Java 编程思想](https://book.douban.com/subject/2130190/)
+
+- [Java 核心技术（卷 1）](https://book.douban.com/subject/3146174/)
+
+- [Effective java](https://book.douban.com/subject/3360807/)
+
+- [深入理解 Java 枚举类型(enum)](https://blog.csdn.net/javazejian/article/details/71333103#enumset%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90)
+
+- https://droidyue.com/blog/2016/11/29/dive-into-enum/
+</pre><nav><a href="c-java.13.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

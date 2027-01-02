@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 59 / 75 段　起始行 L11046</small><nav><a href="s-base.js-p58.html">上一段</a><a href="s-base.js-p60.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      return (0, At.useEffect)(() =&gt; {
+        s().then((c) =&gt; h(c[n.id]));
+      }, [n.id, s]), e.createElement("div", { className: "narrow" }, e.createElement("article", { className: "card post lab" }, e.createElement("p", { className: "crumb" }, e.createElement(D, { to: "/lab" }, "科研项目"), " / ", n.f), e.createElement("h1", null, n.t), e.createElement("h2", null, "一、问题和假设"), e.createElement("p", null, e.createElement("b", null, "研究问题　"), n.q, "？"), e.createElement("p", null, e.createElement("b", null, "待检验的假设　"), n.h, "。"), e.createElement("h2", null, "二、怎么做"), e.createElement("p", null, n.d, "。"), e.createElement("h2", null, "三、结果"), i ? e.createElement(e.Fragment, null, e.createElement("figure", { className: "fg" }, e.createElement("img", { src: t("lab_" + n.id), alt: n.t + "的实验结果图", onClick: () =&gt; l(true) }), e.createElement("figcaption", null, "原站实验文件 ", n.file, " · 点击放大")), e.createElement("p", { className: "say" }, n.r, "。")) : null, i &amp;&amp; e.createElement(e.Fragment, null, e.createElement("h2", null, "四、这个实验说明不了什么"), e.createElement("p", null, n.lim, "。"), e.createElement("h2", null, "五、结果表述"), e.createElement("blockquote", null, e.createElement("p", null, n.paper, "。")), e.createElement("p", { className: "hint" }, "只写数据支持的部分，不要把小实验的结论推广到大系统。"), e.createElement("h2", null, "六、AI 辅助分析"), e.createElement("p", null, n.ai, "。"), e.createElement("h2", null, "七、延伸问题"), e.createElement("p", null, n.next, "。"), e.createElement(oe, { className: "btn main", text: e4(n) }, "复制扩展实验的提示词")), e.createElement("h2", null, "源码"), e.createElement("p", { className: "hint" }, n.file, " 里的一个函数，共 ", n.lines, " 行。下方仅收录核心函数。"), e.createElement("div", { className: "code" }, e.createElement("div", { className: "code-bar" }, e.createElement("span", null, "python"), e.createElement(oe, { className: "cp", text: () =&gt; Mt(a) })), e.createElement("pre", { tabIndex: 0, dangerouslySetInnerHTML: { __html: a || " " } })), e.createElement("nav", { className: "pn" }, e.createElement(D, { to: "/lab" }, e.createElement("span", null, "返回"), "全部项目"), e.createElement(D, { to: "/lab/" + u.id }, e.createElement("span", null, "下一个"), u.t))), r &amp;&amp; e.createElement(d0, { src: t("lab_" + n.id), alt: n.t, close: () =&gt; l(false) }));
+    }
+    g();
+    var We = ie(le());
+    g();
+    var fi = [{ id: "coupon", t: "领取优惠券的接口", ctx: "每人限领一张，总量 1000 张。活动开始时会有很多人同时点。", code: `app.post('/coupon', async (req, res) =&gt; {
+  const userId = req.body.userId;
+  const used = await db.get('SELECT count(*) AS n FROM claims');
+  if (used.n &gt;= 1000) return res.status(409).json({ msg: '领完了' });
+  const mine = await db.get('SELECT 1 FROM claims WHERE user_id = ?', [userId]);
+  if (mine) return res.status(409).json({ msg: '已领过' });
+  await db.run('INSERT INTO claims(user_id, at) VALUES(?, ?)', [userId, Date.now()]);
+  res.json({ ok: true });
+});`, bad: [[2, "用户编号由客户端传来，谁都能替别人领。应该从登录状态里取"], [3, "先查再插入，中间有空隙。同时来 100 个请求会一起通过检查，超发。要放进事务，或用唯一约束加条件更新"], [5, "同样的空隙：同一个人连点两下会领两张。应该给 user_id 加唯一约束"]], ok: [[7, "用了参数占位，没有注入问题"]] }, { id: "upload", t: "头像上传", ctx: "保存用户上传的图片，再返回地址。", code: `import os, shutil
+from flask import request
+
+SAVE = "/var/www/avatars"
+
+def upload():
+    f = request.files["file"]
+    path = os.path.join(SAVE, f.filename)
+    f.save(path)
+    os.system("convert " + path + " -resize 200x200 " + path)
+    print("uploaded", f.filename, request.headers.get("Authorization"))
+    return {"url": "/avatars/" + f.filename}`, bad: [[8, "直接用客户端给的文件名，写成 ../../ 就能覆盖别处的文件，重名也会互相覆盖。应该自己生成名字"], [9, "没有检查大小和类型。有人能传一个几 GB 的文件，或者传一个网页脚本"], [10, "把文件名拼进命令行，名字里带分号就能执行任意命令。改用图片库，或把参数放进列表"], [11, "把登录令牌写进了日志，能看日志的人就能冒充用户"]] }, { id: "cache", t: "给用户主页加缓存", ctx: "主页接口很慢，这个改动给它加了 10 分钟缓存。主页上有余额和昵称。", code: `const cache = new Map();
+
+async function home(req) {
+  const key = req.path;
+  if (cache.has(key)) return cache.get(key).data;
+  const data = await buildHome(req.user.id);
+  cache.set(key, { data, at: Date.now() });
+  return data;
+}
+
+async function rename(req) {
+  await db.updateName(req.user.id, req.body.name);
+  return { ok: true };
+}`, bad: [[4, "缓存键里没有用户编号。第二个人打开主页，会看到第一个人的余额"], [5, "取出来时没有检查 at，说好的 10 分钟过期根本没有实现"], [7, "只进不出，内存会一直涨。要有上限和淘汰"], [12, "改了昵称却没有清掉缓存，用户会以为没改成功"]] }, { id: "test", t: "修复支付重复扣款，并附测试", ctx: "说明写着：修复网络重试导致的重复扣款，测试全部通过。", code: `def pay(order_id, amount, key):
+    if key in done:
+        return done[key]
+    result = gateway.charge(order_id, amount)
+    done[key] = result
+    return result
+
+def test_retry():
+    try:
+        pay("o1", 100, "k1")
+        pay("o1", 100, "k1")
+        assert gateway.count == 1
+    except Exception:
+        pass
+
+@skip("偶尔失败，先跳过")
+def test_two_users_same_time():
+    ...`, bad: [[4, "扣款成功、但还没记下结果时程序崩溃，重试就会再扣一次。要先登记“处理中”，并把编号一起传给支付平台"], [13, "把所有异常都吞掉了，断言失败也算通过。这个测试永远不会红"], [16, "最关键的并发测试被跳过，说明里却写全部通过"], [2, "done 只在内存里，重启或多台机器时就失效了"]] }, { id: "loop", t: "订单列表加上商品名", ctx: "后台订单页要显示商品名，每页 50 单。", code: `async function orders(page: number) {
+  const list = await db.all('SELECT * FROM orders ORDER BY id DESC LIMIT 50 OFFSET ?', [page * 50]);
+  for (const o of list) {
+    o.product = await db.get('SELECT name FROM products WHERE id = ?', [o.product_id]);
+  }
+  const total = (await db.all('SELECT * FROM orders')).length;
+  return { list, pages: Math.ceil(total / 50) };
+}`, bad: [[4, "每一单都单独查一次数据库，50 单就是 50 次。改成一次关联查询，或收集编号后一次取回"], [6, "为了数个数，把整张表都读进了内存。用 SELECT count(*)"]], ok: [[2, "分页和排序写法没问题。数据量很大时翻到后面会慢，但后台页面可以接受"], [7, "向上取整是对的"]] }], gi = [{ id: "pool", t: "周五 18:20，下单接口大量超时", log: `18:02 发布 v2.31（新增：下单后发送短信）
+18:15 [warn] db pool: 48/50 in use
+18:19 [error] POST /orders 504 upstream timeout (30.0s)
+18:19 [warn] db pool: 50/50 in use, 212 waiting
+18:20 [info] sms provider: avg latency 28.4s (normal 0.3s)
+18:20 [info] db cpu 9%, slow queries 0
+18:21 [info] GET /products 504 upstream timeout`, qs: [["第一步做什么？", ["开始看 v2.31 的全部代码", "关掉短信功能或回滚到上一版，同时告诉大家正在处理", "把数据库连接池调到 500", "重启数据库"], 1, "先止血，再查原因。18:02 刚发布，回滚代价最小"], ["最可能的根本原因是？", ["数据库太慢", "在事务里等短信接口返回，连接一直被占着", "用户太多", "商品接口有缺陷"], 1, "数据库处理器只有 9%，也没有慢查询，却没有空闲连接，说明连接被别的事占着。短信变慢的时间正好吻合"], ["为什么商品接口也超时了？", ["商品接口也发短信", "它和下单共用同一个连接池，拿不到连接", "网络断了", "缓存过期"], 1, "一个地方占满共用资源，会拖垮无关的功能"], ["长期怎样避免？", ["换更快的短信商", "事务里不做外部调用，提交后放进队列再发，并设置超时", "增加服务器", "禁止周五发布"], 1, "外部服务一定会有变慢的一天。隔离和超时才能保证它慢时你不倒"]] }, { id: "disk", t: "凌晨 3:10，网站全部返回 500", log: `03:09 [error] write failed: No space left on device
+03:10 [error] session store: read-only file system
+$ df -h
+/dev/sda1   100G  100G     0  100% /
+$ df -i
+/dev/sda1   6.5M  0.4M  6.1M    7% /
+$ du -xh / | sort -rh | head -4
+71G  /var/log/app/debug.log
+12G  /var/lib/postgresql
+ 6G  /usr
+ 2G  /home`, qs: [["最先做什么最安全？", ["删掉 /var/lib/postgresql 腾出地方", "把 debug.log 清空（truncate），释放空间", "重装系统", "重启服务器"], 1, "数据库目录绝对不能动。日志可以清"], ["有人直接用 rm 删了 debug.log，空间却没有释放，为什么？", ["硬盘坏了", "程序还打开着这个文件，要重启程序或改用清空", "要等一天", "没有权限"], 1, "文件名没了，内容要等最后一个打开它的程序关闭才释放"], ["哪条信息说明不是“小文件太多”的问题？", ["df -h 显示 100%", "df -i 只用了 7%", "数据库占 12G", "时间是凌晨"], 1, "inode 还剩很多，说明文件个数没到上限，是体积满了"], ["事后最应该加的是？", ["人工每天登录看一次", "日志自动切割和保留期限，硬盘到 80% 就报警", "换更大的硬盘", "把日志全部关掉"], 1, "换大硬盘只是晚一点再出同样的事"]] }, { id: "data", t: "客服反馈：几个用户的余额变成了负数", log: `14:02 [info] withdraw user=881 amount=500 balance=500 -&gt; 0
+14:02 [info] withdraw user=881 amount=500 balance=500 -&gt; 0
+14:03 [warn] reconcile user=881 expected=0 actual=-500
+$ grep -c "reconcile" today.log
+17
+代码片段：
+  bal = SELECT balance FROM accounts WHERE id = :id
+  if bal &gt;= amount:
+      UPDATE accounts SET balance = balance - :amount WHERE id = :id`, qs: [["日志里哪个细节说明是并发问题？", ["金额都是 500", "两次提现都读到余额 500，时间相同", "有 17 条对账警告", "用户编号是 881"], 1, "第二次读到的应该是 0。两个请求同时读到旧值"], ["最小而正确的修复是？", ["前端把按钮变灰", "更新时加条件 AND balance &gt;= :amount，并检查影响的行数", "每次提现前等 1 秒", "把余额改成不能为负的数字类型就完事"], 1, "判断和扣减在同一条语句里就没有空隙。数据库约束可以再加一道保险，但要处理报错"], ["17 个受影响的用户怎么处理？", ["直接在生产库里改成 0", "先备份，写一个能重复执行的脚本，核对清单后由两个人确认再执行，并通知用户", "不告诉用户", "等他们来投诉"], 1, "涉及钱的数据修复，要留记录、可复核、可撤回"], ["复盘报告里，根本原因应该写？", ["某某写代码不认真", "提现的检查和扣减不是原子操作，而且缺少并发测试", "用户手速太快", "数据库不够好"], 1, "写系统缺了什么，才能防止下一次"]] }], s4 = [(n) =&gt; {
+      let t = [n.int(2, 5), n.int(3, 8), n.int(2, 6), n.int(4, 9), n.int(1, 4)], s = [["A", []], ["B", ["A"]], ["C", ["A"]], ["D", ["B"]], ["E", ["C", "D"]]].map(([r, l], a) =&gt; ({ id: r, n: r, dep: l, a: t[a], m: t[a], b: t[a] })), i = _1(s), o = Nn("ok" in i ? i.ok : [], (r) =&gt; r.m);
+      return { q: `任务 A 要 ${t[0]} 天；B（${t[1]} 天）和 C（${t[2]} 天）都要等 A；D（${t[3]} 天）要等 B；E（${t[4]} 天）要等 C 和 D。人手足够，最快几天完成？`, ans: o.end, tol: 0, unit: "天", how: `最长的一条是 A→B→D→E：${t[0]}+${t[1]}+${t[3]}+${t[4]}=${o.end}。C 有余量，早点晚点不影响` };
+    }, (n) =&gt; {
+      let t = n.pick([0.7, 0.8, 0.9]), s = n.int(3, 6), i = Math.round(t ** s * 100);
+      return { q: `${s} 个任务同时进行，每个都有 ${t * 100}% 的把握按时。全部按时的把握是百分之几？（四舍五入）`, ans: i, tol: 1, unit: "%", how: `${t} 的 ${s} 次方约等于 ${i}%。所以并行越多，越要给汇合点留余量` };
+    }, (n) =&gt; {
+      let t = n.pick([20, 50, 80, 200]), s = n.pick([10, 20, 30]), i = n.pick([5, 8, 10]), o = Math.round(t * 1e4 * s / 86400 * i);
+      return { q: `每天 ${t} 万活跃用户，每人平均 ${s} 次请求，高峰是平均的 ${i} 倍。高峰每秒大约多少次请求？`, ans: o, tol: Math.max(2, o * 0.1), unit: "次/秒", how: `${t} 万 × ${s} ÷ 86400 × ${i} ≈ ${o}。误差一成以内都算对，规划要的是数量级` };
+    }, (n) =&gt; {
+      let t = n.int(2, 5), s = t + n.int(1, 4), i = s + n.int(5, 12), o = Math.round((t + 4 * s + i) / 6 * 10) / 10;
+      return { q: `一个任务顺利 ${t} 天，一般 ${s} 天，倒霉 ${i} 天。用（顺利 + 4×一般 + 倒霉）÷ 6 估算，是几天？（保留一位小数）`, ans: o, tol: 0.1, unit: "天", how: `(${t}+${4 * s}+${i})÷6=${o}。注意它比“一般”要大，因为坏情况拖得更久` };
+    }, (n) =&gt; {
+      let t = [[n.int(2, 9) * 10, n.int(1, 5)], [n.int(2, 9) * 10, n.int(1, 5)], [n.int(2, 9) * 10, n.int(1, 5)]], s = t.map(([o, r]) =&gt; o / r), i = s.indexOf(Math.max(...s));
+      return s.filter((o) =&gt; o === s[i]).length &gt; 1 &amp;&amp; (t[i][0] += 5), { q: `三个功能，每晚一周上线分别损失 ${t[0][0]}、${t[1][0]}、${t[2][0]} 万元，分别要做 ${t[0][1]}、${t[1][1]}、${t[2][1]} 周。只有一个小组，先做第几个？（填 1、2 或 3）`, ans: i + 1, tol: 0, unit: "号", how: `用每周损失除以工期：${t.map(([o, r]) =&gt; Math.round(o / r * 10) / 10).join("、")}。先做比值最大的，总损失最小` };
+    }, (n) =&gt; {
+      let t = n.int(4, 8), s = n.pick([10, 15, 20]), i = n.pick([0.6, 0.7, 0.75]), o = Math.round(t * s * i);
+      return { q: `${t} 个人，${s} 个工作日。开会、请假、救火平均占掉 ${Math.round((1 - i) * 100)}% 的时间。能排进去多少人天的任务？`, ans: o, tol: 1, unit: "人天", how: `${t}×${s}×${i}=${o}。按满负荷 ${t * s} 人天去排，一定延期` };
+    }, (n) =&gt; {
+      let t = n.int(3, 5) * 100, s = t + n.int(2, 6) * 100, i = n.pick([10, 20, 25]), o = 0, r = t;
+      for (; r &lt; s; ) r *= 1 + i / 100, o++;
+      return { q: `现在的服务器能撑每秒 ${s} 次请求，目前高峰是 ${t} 次，每月增长 ${i}%。第几个月会撑不住？`, ans: o, tol: 0, unit: "个月", how: `每月乘以 ${1 + i / 100}，第 ${o} 个月达到或超过 ${s}。扩容要提前动手，别等到那天` };
+</pre><nav><a href="s-base.js-p58.html">上一段</a><a href="s-base.js-p60.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

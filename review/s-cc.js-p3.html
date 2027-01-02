@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/cc.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/cc.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/cc.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/cc.js">原始文件</a></p><small>SHA-256　9d62cbc7899d0da35f5ae1412f905e86eee019676340b3ae108959105f985000</small><small>第 3 / 4 段　起始行 L436</small><nav><a href="s-cc.js-p2.html">上一段</a><a href="s-cc.js-p4.html">下一段</a><a href="s-cc.js.html">回到开头</a></nav><pre class="">      add(); store(q, t, a);
+      if (n === 4) { E("movw", 22, 18); E("movw", 24, 20); } else if (n === 2) E("movw", 24, b); else E("mov", 24, b);
+    } else { add(); store(q, t, a); }
+    if (need) need_(t, n === 1 ? 1 : n, w);
+  }
+  /* 参数从 r25 往下排，和 avr-gcc 一致 */
+  const slots = (ts, l) =&gt; {
+    let r = 26;
+    return ts.map((t) =&gt; { r -= Math.max(2, t.size); if (r &lt; 18) throw new CError("参数太多，寄存器放不下", l, "最多 4 个 16 位参数。可以改用全局变量或数组。"); return r; });
+  };
+  function callF(e) {
+    const f = ast.funcs.get(e.name), ts = f.params.map((x) =&gt; x.t), at = slots(ts, e.ln);
+    e.args.forEach((a, i) =&gt; { if (a.t.k === "void") throw new CError("没有返回值的函数不能当参数", a.ln); });
+    const last = e.args.length - 1;
+    if (e.args.slice(1).every(simple)) {
+      if (e.args.length) { const n = Math.max(2, ts[0].size); gen(e.args[0], ts[0].size === 1 ? 1 : n); }
+      e.args.slice(1).forEach((a, i) =&gt; into(a, at[i + 1], ts[i + 1].size));
+    } else {
+      e.args.forEach((a, i) =&gt; { const n = Math.max(2, ts[i].size), r = regA(n); gen(a, n); if (i &lt; last) for (let j = 0; j &lt; n; j++) E("push", r + j); });
+      const n = Math.max(2, ts[last].size), r = regA(n);
+      if (n === 4) { if (at[last] !== 22) { E("movw", at[last], 22); E("movw", at[last] + 2, 24); } } else if (at[last] !== 24) E("movw", at[last], 24);
+      for (let i = last - 1; i &gt;= 0; i--) for (let j = Math.max(2, ts[i].size) - 1; j &gt;= 0; j--) E("pop", at[i] + j);
+      void r;
+    }
+    ln = e.ln;
+    fn.calls_ = true;
+    E("rcall", e.name);
+  }
+  function delay(us) {
+    let c = Math.round(us * 16);
+    while (c &gt; 0) {
+      if (c &lt; 3 * 4) { E("nop"); c--; continue; }
+      const l = lab();
+      if (c &lt;= 768) { const n = Math.floor(c / 3); E("ldi", 18, n &amp; 255); L(l); E("dec", 18); E("brne", l); c -= 3 * n; }
+      else if (c &lt;= 262144) { const n = Math.floor((c - 1) / 4); E("ldi", 30, n &amp; 255); E("ldi", 31, n &gt;&gt; 8); L(l); E("sbiw", 30, 1); E("brne", l); c -= 4 * n + 1; }
+      else { const n = Math.min(0xffffff, Math.floor((c - 2) / 5)); imm(n, 18, 3); L(l); E("subi", 18, 1); E("sbci", 19, 0); E("sbci", 20, 0); E("brne", l); c -= 5 * n + 2; }
+    }
+  }
+  const stmtE = (e) =&gt; {
+    if (e.ln) ln = e.ln;
+    if (e.k === "asg") assign(e, e.t.size, false);
+    else if (e.k === "inc") incdec(e, e.t.size, false);
+    else if (e.k === "delay") delay(e.us);
+    else if (e.k === "asm") E(e.op);
+    else if (e.k === "call") callF(e);
+    else if (e.k === "comma") { stmtE(e.a); stmtE(e.b); }
+    else if (e.k === "cond" &amp;&amp; e.t.k === "void") { const a = lab(), b = lab(); br(e.c, a, false); stmtE(e.a); E("rjmp", b); L(a); stmtE(e.b); L(b); }
+    else if (e.k === "cast" &amp;&amp; e.t.k === "void") stmtE(e.e);
+    else if (e.k !== "num") gen(e);
+  };
+  function stmt(s) {
+    if (!s) return;
+    if (s.ln) ln = s.ln;
+    switch (s.k) {
+      case "blk": return s.b.forEach(stmt);
+      case "expr": return stmtE(s.e);
+      case "copy": {
+        const l = lab();
+        gen({ k: "addr", s: s.to, t: U16 }, 2);
+        E("movw", 26, 24); imm(s.from.a, 30, 2); E("ldi", 18, s.n &amp; 255);
+        L(l); E("ldz", 0, 0); E("adiw", 30, 1); E("stx+", 0); E("dec", 18); E("brne", l);
+        return;
+      }
+      case "if": {
+        const a = lab(), b = lab();
+        br(s.c, a, false); stmt(s.a);
+        if (s.b) { E("rjmp", b); L(a); stmt(s.b); L(b); } else L(a);
+        return;
+      }
+      case "while": {
+        const t = lab(), x = lab();
+        L(t); br(s.c, x, false); brk.push(x); cont.push(t); stmt(s.b); ln = s.ln; E("rjmp", t); L(x); brk.pop(); cont.pop();
+        return;
+      }
+      case "do": {
+        const t = lab(), c = lab(), x = lab();
+        L(t); brk.push(x); cont.push(c); stmt(s.b); L(c); br(s.c, t, true); L(x); brk.pop(); cont.pop();
+        return;
+      }
+      case "for": {
+        const t = lab(), c = lab(), x = lab();
+        stmt(s.i); L(t); if (s.c) br(s.c, x, false);
+        brk.push(x); cont.push(c); stmt(s.b); L(c); if (s.s) { ln = s.ln; stmtE(s.s); } E("rjmp", t); L(x); brk.pop(); cont.pop();
+        return;
+      }
+      case "switch": {
+        const x = lab();
+        gen(s.e, 2);
+        for (const c of s.cases) {
+          c.l = lab();
+          if (c.v !== null) { E("cpi", 24, lo(c.v)); if (hi(c.v)) { E("ldi", 18, hi(c.v)); E("cpc", 25, 18); } else E("cpc", 25, 1); E("breq", c.l); }
+        }
+        E("rjmp", s.cases.find((c) =&gt; c.v === null)?.l ?? x);
+        brk.push(x); stmt(s.b); L(x); brk.pop();
+        return;
+      }
+      case "case": return L(s.l);
+      case "break": if (!brk.length) throw new CError("break 只能写在循环或 switch 里", s.ln); return E("rjmp", brk.at(-1));
+      case "continue": if (!cont.length) throw new CError("continue 只能写在循环里", s.ln); return E("rjmp", cont.at(-1));
+      case "ret": if (s.e) gen(s.e, fn.t.size === 1 ? 1 : Math.max(2, fn.t.size)); ln = s.ln; return E("rjmp", fn.x);
+    }
+  }
+  const HI = [0, 1];
+  function func(f) {
+    fn = f; brk = []; cont = [];
+    f.x = lab();
+    fr = 0;
+    for (const v of f.locals) { v.y = fr + 1; fr += v.t.size; }
+    const at = out.length;
+    ln = f.ln;
+    const s0 = out.length;
+    if (fr) f.args?.forEach((a, i) =&gt; { const r = slots(f.params.map((x) =&gt; x.t), f.ln)[i]; for (let j = 0; j &lt; a.t.size; j++) { if (a.y + j &gt; 63) throw new CError("局部变量太大，参数放不下", f.ln, "大数组改成全局变量。"); E("sty", a.y + j, r + j); } });
+    stmt(f.body);
+    if (f.name === "main" &amp;&amp; !out.slice(s0).some((x) =&gt; x.i?.[0] === "rjmp" &amp;&amp; x.i[1] === f.x)) void 0;
+    ln = f.end;
+    L(f.x);
+    const bodyCode = out.splice(at);
+    /* 序言 */
+    ln = f.ln;
+    L(f.name);
+    const main = f.name === "main", isr = f.isr !== undefined;
+    const used = new Set(bodyCode.flatMap((x) =&gt; (x.i ? regsOf(x.i) : [])));
+    if (f.calls_ || bodyCode.some((x) =&gt; x.i?.[0] === "rcall")) [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30, 31].forEach((r) =&gt; used.add(r));
+    if (f.hi || (isr &amp;&amp; f.calls_)) [16, 17].forEach((r) =&gt; used.add(r));
+    const save = [...used].filter((r) =&gt; r &gt;= 16 &amp;&amp; r !== 28 &amp;&amp; r !== 29).sort((a, b) =&gt; a - b);
+    if (isr) { E("push", HI[1]); E("push", HI[0]); E("in", 0, 0x3f); E("push", 0); E("clr", 1); save.forEach((r) =&gt; E("push", r)); }
+    if (fr) {
+      if (!main) { E("push", 28); E("push", 29); }
+      E("in", 28, 0x3d); E("in", 29, 0x3e);
+      if (fr &lt; 64) E("sbiw", 28, fr); else { E("subi", 28, lo(fr)); E("sbci", 29, hi(fr)); }
+      spw();
+    }
+    out.push(...bodyCode);
+    ln = f.end;
+    if (fr &amp;&amp; !main) {
+      if (fr &lt; 64) E("adiw", 28, fr); else { E("subi", 28, lo(-fr)); E("sbci", 29, hi(-fr)); }
+      spw();
+      E("pop", 29); E("pop", 28);
+    }
+    if (isr) { save.reverse().forEach((r) =&gt; E("pop", r)); E("pop", 0); E("out", 0x3f, 0); E("pop", 0); E("pop", 1); E("reti"); }
+    else E("ret");
+  }
+  const spw = () =&gt; { E("in", 0, 0x3f); E("cli"); E("out", 0x3e, 29); E("out", 0x3f, 0); E("out", 0x3d, 28); };
+  const regsOf = ([o, a, b]) =&gt; {
+    if (["out", "sts", "sty", "stz"].includes(o)) return [b];
+    if (o === "movw") return [a, a + 1];
+    if (o === "adiw" || o === "sbiw") return [a, a + 1];
+    if (o === "stx+") return [a, 26, 27];
+    if (o in RR || o in RI || o in R1 || o in ALIAS || ["in", "lds", "ldy", "ldz", "lpm+"].includes(o)) return [a];
+    return [];
+  };
+  return { func, out, rt, L, E, setLn: (n) =&gt; (ln = n) };
+}
+
+/* ---------- 清理：去掉多余的跳转和到不了的指令，让汇编更好读 ---------- */
+const SKIP = ["sbic", "sbis", "sbrc", "sbrs"];
+function tidy(items) {
+  for (;;) {
+    const ref = new Set(items.filter((x) =&gt; x.i).flatMap((x) =&gt; (typeof x.i[1] === "string" ? [x.i[1]] : [])));
+    const keep = [];
+    let dead = false, changed = false;
+    items.forEach((x, k) =&gt; {
+      if (x.l !== undefined) {
+        if (x.l.startsWith(".L") &amp;&amp; !ref.has(x.l)) { changed = true; return; }
+        dead = false;
+      } else if (x.raw) dead = false;
+      if (dead) { changed = true; return; }
+      const o = x.i?.[0], cond = SKIP.includes(keep.at(-1)?.i?.[0]);
+      if (o === "rjmp" &amp;&amp; !cond) {
+        let j = k + 1;
+        while (items[j]?.l !== undefined &amp;&amp; items[j].l !== x.i[1]) j++;
+        if (items[j]?.l === x.i[1]) { changed = true; return; }
+      }
+      keep.push(x);
+      if (["rjmp", "ret", "reti"].includes(o) &amp;&amp; !cond) dead = true;
+    });
+    items = keep;
+    if (!changed) return items;
+  }
+}
+
+/* ---------- 汇编：短跳转放不下时自动换成长跳转 ---------- */
+function assemble(items) {
+  const wide = new Set();
+  for (;;) {
+    const at = new Map();
+    let pc = 0;
+    for (const [k, x] of items.entries()) {
+      if (x.l !== undefined) { at.set(x.l, pc); continue; }
+      x.pc = pc;
+      const o = x.i?.[0];
+      pc += x.raw ? x.raw.length : o === "jmp" || o === "call" || o === "lds" || o === "sts" ? 2 : wide.has(k) ? (o in BR ? 2 : 2) : 1;
+    }
+    let again = false;
+    for (const [k, x] of items.entries()) {
+      if (!x.i || wide.has(k)) continue;
+      const o = x.i[0];
+      if (!(o in BR) &amp;&amp; o !== "rjmp" &amp;&amp; o !== "rcall") continue;
+      const to = at.get(x.i[1]);
+      if (to === undefined) throw Error("找不到标签 " + x.i[1]);
+      const d = to - x.pc - 1, lim = o in BR ? 63 : 2047;
+      if (d &gt; lim || d &lt; -lim - 1) { wide.add(k); again = true; }
+    }
+    if (again) continue;
+    const words = [], rows = [], get = (l) =&gt; at.get(l);
+    for (const [k, x] of items.entries()) {
+      if (x.l !== undefined) { rows.push({ l: x.l }); continue; }
+      if (x.raw) { rows.push({ pc: x.pc, w: x.raw, t: x.t, ln: 0 }); words.push(...x.raw); continue; }
+      let list = [x.i];
+      if (wide.has(k)) {
+        if (x.i[0] in BR) list = [[INV[x.i[0]], { skip: 1 }], ["rjmp", x.i[1]]];
+        else list = [[x.i[0] === "rjmp" ? "jmp" : "call", x.i[1]]];
+      }
+      let pc2 = x.pc;
+      for (const i of list) {
+        const w = i[1]?.skip ? [BR[i[0]] | (1 &lt;&lt; 3)] : encode(i, pc2, get);
+        rows.push({ pc: pc2, w, t: i[1]?.skip ? `${i[0]} .+2` : text(i), ln: x.ln });
+        words.push(...w);
+        pc2 += w.length;
+      }
+    }
+    return { words, rows, at };
+  }
+}
+
+/* ---------- 总入口 ---------- */
+export function compile(src) {
+  let ast = parse(src);
+  /* 库函数 */
+  const missing = [...new Set(ast.calls.map((c) =&gt; c.name))].filter((n) =&gt; !ast.funcs.has(n));
+  const lib = [];
+  for (const n of missing) {
+    const at = ast.calls.find((c) =&gt; c.name === n);
+    if (!(n in LIB)) throw new CError(`没有定义函数 ${n}`, at.ln, near(n, [...ast.funcs.keys()]) || "函数要在调用之前写好，或者先写一行声明。");
+    if (!ast.inc.has(LIB[n][0])) throw new CError(`用 ${n} 之前要包含头文件`, at.ln, `在文件开头加 #include &lt;${LIB[n][0]}&gt;`);
+    if (n === "itoa") lib.push("utoa");
+    lib.push(n);
+  }
+  if (lib.length) {
+    const names = [...new Set(lib)], extra = names.map((n) =&gt; LIB[n][1]).join(" ");
+    const head = "#include &lt;stdint.h&gt;\n";
+    const l2 = parse(head + extra);
+    for (const [n, f] of l2.funcs) if (f.body) { f.lib = true; ast.funcs.set(n, f); }
+    /* 库里没有字符串和静态变量，直接并入 */
+  }
+  const main = ast.funcs.get("main");
+  if (!main?.body) throw new CError(ast.funcs.has("setup") || ast.funcs.has("loop") ? "这里要写 main 函数，不是 setup 和 loop" : "缺少 main 函数", ast.lastLn, "程序从 main 开始：int main(void) { ... while (1) { } }");
+  /* 检查调用 */
+  for (const c of ast.calls) {
+    const f = ast.funcs.get(c.name);
+    if (!f.body) throw new CError(`函数 ${c.name} 只有声明，没有内容`, c.ln);
+    if (f.params.length !== c.args.length) throw new CError(`${c.name} 要 ${f.params.length} 个参数，这里给了 ${c.args.length} 个`, c.ln);
+    if (f.ln &gt; c.ln &amp;&amp; !f.lib &amp;&amp; ![...src.split("\n").slice(0, c.ln - 1)].some((x) =&gt; new RegExp(`\\b${c.name}\\s*\\([^;]*\\)\\s*;?\\s*(\\{.*)?$`).test(x)))
+</pre><nav><a href="s-cc.js-p2.html">上一段</a><a href="s-cc.js-p4.html">下一段</a><a href="s-cc.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

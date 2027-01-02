@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/originals7.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/originals7.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/originals7.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/originals7.jsx">原始文件</a></p><small>SHA-256　d4232fd4774f9548a765e868d84b441cc2fdadc2dc2c52c947260a4573f707c7</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">import {Course8,Start8,Menu8} from './inside8'
+import catalog from './sources7.json';
+const React=window.React,{useState,useEffect}=React;
+const {chapters,units,bridge,rels,cards}=catalog;
+const series=Object.values(chapters), order=Object.values(units), refs=Object.values(cards);
+const destinations={};
+order.forEach(unit=&gt;unit.refs.forEach(k=&gt;(destinations[k]??=[]).push(unit.at)));
+const cardTags=x=&gt;[...(x.anchors||[]).map(a=&gt;a[1]),...(x.episodes||[]).map(a=&gt;a[1]),x.by,x.type,x.basis,x.host,x.name,x.price,x.url].filter(Boolean).join(' ');
+const coverNames={research:'lab_double_descent',hw:'pcb3d',game:'gd_editor',art:'uiTasks'};
+const idList=Object.keys(cards);
+const memoKey='vckb:sources7';
+function readSaved(){
+  try{let v=JSON.parse(localStorage.getItem(memoKey));if(Array.isArray(v))return v.filter(i=&gt;idList.includes(i))}catch{}
+  return [];
+}
+function useShelf(){
+ const [saved,set]=useState(readSaved),[warn,note]=useState('');
+ useEffect(()=&gt;{const on=e=&gt;{if(e.key===memoKey)set(readSaved())};window.addEventListener('storage',on);return ()=&gt;window.removeEventListener('storage',on)},[]);
+ function toggle(k){
+  const next=saved.includes(k)?saved.filter(x=&gt;x!==k):[...saved,k];set(next);
+  try{localStorage.setItem(memoKey,JSON.stringify(next));note('')}catch{note('浏览器无法持久保存。可导出书签。')}
+ }
+ return {saved,toggle,warn}
+}
+function saveList(keys){
+ const rows=keys.map(k=&gt;{const x=cards[k];return [x.name,x.by||x.host,x.basis,x.price,x.notice,x.url].filter(Boolean).join('　')});
+ const blob=new Blob(['\ufeff'+rows.join('\r\n\r\n')],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='V-CSDN-原版资料.txt';a.click();setTimeout(()=&gt;URL.revokeObjectURL(a.href),2000)
+}
+export function sourceRows7(){
+ return refs.map(x=&gt;[x.name,cardTags(x)+' '+units[destinations[x.id][0]].title,x.by?'视频索引':'补充来源','/l/'+destinations[x.id][0]])
+}
+export function Preview7({D}){return &lt;Start8 D={D}/&gt;}
+export function Track7({D,id}){
+ const c=chapters[id];if(!c)return null;
+ if(id==='art')return &lt;div className="rv7 rv7-track"&gt;&lt;D to="/art"&gt;&lt;b&gt;商业视觉与产品设计&lt;/b&gt;　界面原图、前端实现和多端素材交付&lt;/D&gt;&lt;D to="/design"&gt;设计委托与品牌系统 ›&lt;/D&gt;&lt;/div&gt;
+ if(['llm','mlsys','aiapp'].includes(id))return &lt;div className="rv7 rv7-track"&gt;&lt;D to="/l/llm.37"&gt;&lt;b&gt;LLM / AI&lt;/b&gt;　模型结构&lt;/D&gt;&lt;D to="/l/aiapp.14"&gt;智能体&lt;/D&gt;&lt;D to="/l/aiapp.16"&gt;知识库&lt;/D&gt;&lt;D to="/l/mlsys.32"&gt;推理部署&lt;/D&gt;&lt;D to="/l/mlsys.34"&gt;成本估算&lt;/D&gt;&lt;/div&gt;
+ return &lt;div className="rv7 rv7-track"&gt;&lt;D to={'/l/'+c.units[0]}&gt;&lt;b&gt;项目与研究案例&lt;/b&gt;　{c.title}&lt;/D&gt;&lt;D to={'/sources/'+id}&gt;查看 {c.units.length} 课 ›&lt;/D&gt;&lt;/div&gt;
+}
+export function Related7({D,at}){
+ let related=bridge[at];if(!related)return null;
+ return &lt;div className="rv7 rv7-next" onClickCapture={e=&gt;{const a=e.target.closest('a'),v=a?.querySelector('[data-link81]')?.dataset.link81,link=catalog.focus81?.[at]?.[v];if(link)try{sessionStorage.setItem("vc8jump",JSON.stringify({at:v,n:link[0],loc:link[1]}))}catch{}}}&gt;&lt;b&gt;相关项目与研究案例&lt;/b&gt;{related.map(i=&gt;&lt;D key={i} to={'/l/'+i}&gt;&lt;span data-link81={i}&gt;{catalog.focus81?.[at]?.[i]?.[2]||units[i].title} ›&lt;/span&gt;&lt;/D&gt;)}&lt;/div&gt;
+}
+function Item({D,x,shelf,idx,back=false}){
+ const saved=shelf.saved.includes(x.id);
+ return &lt;div className="rv7-item" data-source={x.id}&gt;
+  &lt;span className="rv7-num"&gt;{String(idx+1).padStart(2,'0')}&lt;/span&gt;
+  &lt;div className="rv7-info"&gt;
+  &lt;a className="rv7-title" target="_blank" rel="noreferrer noopener" href={x.url}&gt;{x.name} &lt;span aria-hidden="true"&gt;↗&lt;/span&gt;&lt;/a&gt;
+  &lt;div className="rv7-meta"&gt;&lt;span&gt;{x.by||x.host}&lt;/span&gt;&lt;span&gt;{x.by?'B 站 · '+x.type:x.type}&lt;/span&gt;{x.pdf&amp;&amp;&lt;span&gt;PDF&lt;/span&gt;}{x.notice&amp;&amp;&lt;span className={x.by?'':'rv7-notice'}&gt;{x.notice}&lt;/span&gt;}&lt;/div&gt;
+  {(x.anchors||x.episodes)&amp;&amp;&lt;div className="rv7-jumps"&gt;
+   {x.anchors?.map(([hash,label])=&gt;&lt;a key={hash} href={x.url+'#'+encodeURIComponent(hash)} target="_blank" rel="noreferrer noopener"&gt;{label}&lt;/a&gt;)}
+   {x.episodes?.map(([n,label])=&gt;&lt;a key={n} href={x.url+'?p='+n} target="_blank" rel="noreferrer noopener"&gt;P{n}　{label}&lt;/a&gt;)}
+  &lt;/div&gt;}
+  {x.price&amp;&amp;&lt;div className="rv7-cost"&gt;&lt;strong&gt;{x.price}&lt;/strong&gt;&lt;span&gt;{x.basis}&lt;/span&gt;&lt;/div&gt;}
+  {back&amp;&amp;&lt;div className="rv7-back"&gt;{destinations[x.id].map(i=&gt;&lt;D key={i} to={'/l/'+i}&gt;{units[i].title} ›&lt;/D&gt;)}&lt;/div&gt;}
+  &lt;/div&gt;&lt;button type="button" className="rv7-pin" onClick={()=&gt;shelf.toggle(x.id)} aria-label={(saved?'取消收藏':'收藏')+x.name} aria-pressed={saved}&gt;{saved?'已收藏':'收藏'}&lt;/button&gt;
+ &lt;/div&gt;
+}
+function ShelfBar({D,shelf,ids}){
+ return &lt;div className="rv7-actions"&gt;&lt;D to="/sources/saved"&gt;我的收藏（{shelf.saved.length}）&lt;/D&gt;&lt;button type="button" onClick={()=&gt;saveList(ids)} disabled={!ids.length}&gt;导出外部链接&lt;/button&gt;{shelf.warn&amp;&amp;&lt;span role="alert"&gt;{shelf.warn}&lt;/span&gt;}&lt;/div&gt;
+}
+function PriceNote(){return &lt;p className="rv7-foot"&gt;2026 年 12 月 30 日检索。标价、订单金额与采购预算的口径不同。公告中的项目总额不代表个人收入，实际范围与价格以原件为准。&lt;/p&gt;}
+const nativeWorks={
+ 'research.7':['/lib','站内书库'],
+ 'research.8':['/l/biz.7','零售发票与取消单'],
+ 'research.9':['/lab/peeking','重复查看数据与误报率'],
+ 'research.10':['/paper','学生论文'],
+ 'hw.28':['/x/stm32-bare','STM32 裸机串口'],
+ 'hw.29':['/l/hw.28','Micropad 电路与引脚'],
+ 'hw.30':['/sim','硬件仿真台'],
+ 'hw.32':['/x/esp32-station','ESP32 温度站'],
+ 'eng.17':['/x/react-todo','React 待办清单'],
+ 'eng.18':['/x/fastapi-shop','FastAPI 商店后端'],
+ 'eng.19':['/x/net-http','Socket HTTP 服务器'],
+ 'biz.7':['/lab/bandit','推荐策略的探索成本'],
+ 'biz.8':['/design','商业设计案例'],
+ 'biz.10':['/oss','开源项目'],
+ 'sec.45':['/x/agent-cli','命令行智能体'],
+ 'llm.37':['/lab/ngram','语言模型的条件概率'],
+ 'llm.38':['/lab/label_noise','随机标签与网络记忆'],
+ 'aiapp.14':['/x/agent-cli','命令行智能体'],
+ 'aiapp.16':['/lab/retrieval','检索方法对照'],
+ 'mlsys.32':['/lab/matmul','矩阵乘法与访问顺序'],
+ 'game.21':['/x/canvas-game','Canvas 平台跳跃'],
+ 'game.22':['/oss/godot','Godot'],
+ 'game.23':['/oss/audacity','Audacity'],
+ 'art.8':['/l/art.1','设计需求与提案'],
+ 'art.9':['/l/art.6','构图与视线顺序'],
+ 'art.10':['/l/hw.31','外壳与 PCB 板框'],
+ 'art.11':['/design/the-public-theater','The Public Theater · Pentagram']
+};
+export function Reading7({D,at}){
+ const u=units[at],c=chapters[u.key],shelf=useShelf();
+ return &lt;article className="rv7 rv7-reading"&gt;
+ &lt;div className="rv7-crumb"&gt;&lt;D to="/learn"&gt;课程&lt;/D&gt; / &lt;D to={'/learn/'+u.key}&gt;{c.track}&lt;/D&gt; / &lt;D to={'/sources/'+c.key}&gt;项目与研究案例&lt;/D&gt;&lt;/div&gt;
+ &lt;h1&gt;{u.title}&lt;/h1&gt;
+ &lt;div className="rv7-sub"&gt;&lt;span&gt;{c.title}　·　{c.units.indexOf(at)+1} / {c.units.length}&lt;/span&gt;&lt;/div&gt;
+ &lt;Course8 at={at} D={D}/&gt;&lt;details className="e8-fold e81-credit"&gt;&lt;summary&gt;课内出处与延伸阅读&lt;/summary&gt;
+ &lt;h3&gt;原始材料&lt;/h3&gt;&lt;div className="e8-more"&gt;{u.origins.map(([k,l,url])=&gt;&lt;a href={url} target="_blank" rel="noreferrer noopener" key={k}&gt;{l} ↗&lt;/a&gt;)}&lt;/div&gt;
+ {!!u.same.length&amp;&amp;&lt;div className="rv7-list"&gt;{u.same.map((id,i)=&gt;&lt;Item key={id} x={cards[id]} idx={i} D={D} shelf={shelf}/&gt;)}&lt;/div&gt;}
+ {u.refs.some(k=&gt;!u.same.includes(k))&amp;&amp;&lt;h3&gt;延伸阅读　·　{u.contrast}&lt;/h3&gt;}&lt;ShelfBar D={D} shelf={shelf} ids={u.refs}/&gt;
+ &lt;div className="rv7-list"&gt;{u.refs.filter(k=&gt;!u.same.includes(k)).map((id,i)=&gt;&lt;Item key={id} x={cards[id]} idx={i} D={D} shelf={shelf}/&gt;)}&lt;/div&gt;
+ {u.refs.some(k=&gt;cards[k].price)&amp;&amp;&lt;PriceNote/&gt;}
+ &lt;/details&gt;{nativeWorks[at]&amp;&amp;&lt;div className="rv7-work"&gt;&lt;span&gt;站内对照&lt;/span&gt;&lt;D to={nativeWorks[at][0]}&gt;{nativeWorks[at][1]} ›&lt;/D&gt;&lt;/div&gt;}
+ &lt;div className="rv7-prev"&gt;&lt;h3&gt;对应课程&lt;/h3&gt;{u.old.map(t=&gt;&lt;D key={t} to={'/l/'+t}&gt;&lt;span&gt;{rels[t][0]} · 第 {t.split('.')[1]} 课&lt;/span&gt;{rels[t][1]} ›&lt;/D&gt;)}&lt;/div&gt;
+ 
+ &lt;/article&gt;
+}
+export function Directory7({D,id}){
+ const [outside,extend]=useState(false),[q,find]=useState(''),[type,pick]=useState('全部'),shelf=useShelf();
+ const group=chapters[id],prices=id==='cost',mine=id==='saved';
+ const allowed=group?group.units.map(k=&gt;units[k]):order;
+ const all=[...new Set(allowed.flatMap(u=&gt;u.refs))].filter(k=&gt;(!prices||cards[k].price)&amp;&amp;(!mine||shelf.saved.includes(k)));
+ const arr=all.filter(k=&gt;(type==='全部'||cards[k].type===type)&amp;&amp;[cardTags(cards[k]),...destinations[k].map(i=&gt;units[i].title)].join(' ').toLowerCase().includes(q.toLowerCase().trim()));
+ const positions=Object.fromEntries(arr.map((k,i)=&gt;[k,i]));
+ const heading=prices?'报价与经营数据':mine?'我的收藏':group?group.track:'补充来源与视频';
+ const simple=prices||mine||q.trim()||type!=='全部';
+ return &lt;div className="rv7 rv7-dir"&gt;
+  &lt;div className="rv7-crumb"&gt;&lt;D to="/learn"&gt;全部课程&lt;/D&gt; / &lt;D to="/sources"&gt;项目与研究案例&lt;/D&gt;{group&amp;&amp;&lt;&gt; / &lt;D to={'/learn/'+id}&gt;{group.track}&lt;/D&gt;&lt;/&gt;}&lt;/div&gt;
+  &lt;div className="rv7-layout"&gt;&lt;aside&gt;&lt;D to="/sources" className={!id?'rv7-active':''}&gt;课程目录&lt;/D&gt;
+  {series.map(c=&gt;&lt;D key={c.key} to={'/sources/'+c.key} className={id===c.key?'rv7-active':''}&gt;{c.track}&lt;/D&gt;)}
+  &lt;D to="/sources/cost" className={prices?'rv7-active':''}&gt;报价与经营数据&lt;/D&gt;&lt;D to="/sources/saved" className={mine?'rv7-active':''}&gt;我的收藏&lt;/D&gt;&lt;/aside&gt;
+  &lt;div className="rv7-content"&gt;
+   {!prices&amp;&amp;!mine&amp;&amp;&lt;&gt;&lt;div className="e8-switch"&gt;&lt;button onClick={()=&gt;extend(false)} aria-pressed={!outside}&gt;课内研读&lt;/button&gt;&lt;button onClick={()=&gt;extend(true)} aria-pressed={outside}&gt;补充来源与视频&lt;/button&gt;&lt;/div&gt;{!outside&amp;&amp;&lt;Menu8 D={D} id={id}/&gt;}&lt;/&gt;}
+   {(prices||mine||outside)&amp;&amp;&lt;&gt;
+   &lt;div className="rv7-head"&gt;&lt;h1&gt;{heading} &lt;small&gt;{arr.length} 项&lt;/small&gt;&lt;/h1&gt;&lt;ShelfBar D={D} shelf={shelf} ids={arr}/&gt;&lt;/div&gt;
+   &lt;div className="rv7-search"&gt;&lt;input type="search" aria-label="搜索资料" placeholder="搜作者、课程、项目或站点" value={q} onChange={e=&gt;find(e.target.value)}/&gt;&lt;select value={type} onChange={e=&gt;pick(e.target.value)} aria-label="按类型筛选"&gt;&lt;option value="全部"&gt;全部类型&lt;/option&gt;{[...new Set(all.map(k=&gt;cards[k].type))].map(t=&gt;&lt;option key={t}&gt;{t}&lt;/option&gt;)}&lt;/select&gt;&lt;/div&gt;
+   {prices&amp;&amp;&lt;PriceNote/&gt;}
+   {!arr.length?&lt;p className="rv7-empty"&gt;{!all.length&amp;&amp;mine?'收藏的原件会保存在当前浏览器。':'没有匹配的资料。'}&lt;/p&gt;:
+    simple?&lt;div className="rv7-list"&gt;{arr.map((k,i)=&gt;&lt;Item key={k} D={D} shelf={shelf} x={cards[k]} idx={i} back/&gt;)}&lt;/div&gt;:
+    allowed.map(u=&gt;&lt;section key={u.at} className="rv7-group"&gt;
+    &lt;div className="rv7-head"&gt;&lt;h2&gt;&lt;D to={'/l/'+u.at}&gt;{u.title} ›&lt;/D&gt;&lt;/h2&gt;&lt;small&gt;{chapters[u.key].track} · 第 {u.at.split('.')[1]} 课&lt;/small&gt;&lt;/div&gt;
+    &lt;div className="e8-more"&gt;{u.origins.map(([k,l,url])=&gt;&lt;a key={k} href={url} target="_blank" rel="noreferrer noopener"&gt;{l} ↗&lt;/a&gt;)}&lt;/div&gt;
+    &lt;small&gt;延伸资料　·　{u.contrast}&lt;/small&gt;{u.refs.filter(k=&gt;group||destinations[k][0]===u.at).map(k=&gt;&lt;Item key={k} D={D} x={cards[k]} idx={positions[k]} shelf={shelf}/&gt;)}
+    &lt;/section&gt;)}
+  &lt;/&gt;}
+  &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+}</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

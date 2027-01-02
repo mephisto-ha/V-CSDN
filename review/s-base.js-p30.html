@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 30 / 75 段　起始行 L5832</small><nav><a href="s-base.js-p29.html">上一段</a><a href="s-base.js-p31.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          stroke-width="${ps}"
+          stroke="${i}"
+        /&gt;
+        ${o}
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      t1([N()], i0.prototype, "pixels", void 0);
+      t1([N({ type: Number })], i0.prototype, "pixelSpacing", void 0);
+      t1([N()], i0.prototype, "background", void 0);
+      t1([N()], i0.prototype, "animation", void 0);
+      i0 = t1([I("wokwi-led-ring")], i0);
+    });
+    function G3(n) {
+      return !isNaN(parseFloat(n));
+    }
+    var ms, F3, V3, C0, fa = F(() =&gt; {
+      g();
+      R();
+      ee();
+      Yn();
+      bt();
+      ms = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, F3 = [10.7, 25, 39.3, 53.6], V3 = [7, 22, 37, 52];
+      C0 = class extends T {
+        constructor() {
+          super(...arguments), this.columns = "4", this.connector = false, this.keys = ["1", "2", "3", "A", "4", "5", "6", "B", "7", "8", "9", "C", "*", "0", "#", "D"], this.pressedKeys = /* @__PURE__ */ new Set();
+        }
+        get pinInfo() {
+          return this.columns === "3" ? [{ name: "R1", x: 76.5, y: 338, signals: [] }, { name: "R2", x: 86, y: 338, signals: [] }, { name: "R3", x: 95.75, y: 338, signals: [] }, { name: "R4", x: 105.25, y: 338, signals: [] }, { name: "C1", x: 115, y: 338, signals: [] }, { name: "C2", x: 124.5, y: 338, signals: [] }, { name: "C3", x: 134, y: 338, signals: [] }] : [{ name: "R1", x: 100, y: 338, signals: [] }, { name: "R2", x: 110, y: 338, signals: [] }, { name: "R3", x: 119.5, y: 338, signals: [] }, { name: "R4", x: 129, y: 338, signals: [] }, { name: "C1", x: 138.5, y: 338, signals: [] }, { name: "C2", x: 148, y: 338, signals: [] }, { name: "C3", x: 157.75, y: 338, signals: [] }, { name: "C4", x: 167.5, y: 338, signals: [] }];
+        }
+        static get styles() {
+          return re`
+      text {
+        fill: #dfe2e5;
+        user-select: none;
+      }
+
+      g[tabindex] {
+        cursor: pointer;
+      }
+
+      g[tabindex]:focus,
+      g[tabindex]:active {
+        stroke: white;
+        outline: none;
+      }
+
+      .blue-key:focus,
+      .red-key:focus {
+        filter: url(#shadow);
+      }
+
+      .blue-key:active,
+      .blue-key.pressed {
+        fill: #4e50d7;
+      }
+
+      .red-key:active,
+      .red-key.pressed {
+        fill: #ab040b;
+      }
+
+      g[tabindex]:focus text {
+        stroke: none;
+      }
+
+      g[tabindex]:active text,
+      .blue-key.pressed text,
+      .red-key.pressed text {
+        fill: white;
+        stroke: none;
+      }
+    `;
+        }
+        update(t) {
+          t.has("columns") &amp;&amp; this.dispatchEvent(new CustomEvent("pininfo-change")), super.update(t);
+        }
+        renderKey(t, s) {
+          let i = this.keys[t * 4 + s] ?? "", o = G3(i) ? "blue-key" : "red-key", r = i.toUpperCase();
+          return q`&lt;g
+      transform="translate(${V3[s]} ${F3[t]})"
+      tabindex="0"
+      class=${o}
+      data-key-name=${r}
+      @blur=${(l) =&gt; {
+            this.up(i, l.currentTarget);
+          }}
+      @mousedown=${() =&gt; this.down(i)}
+      @mouseup=${() =&gt; this.up(i)}
+      @touchstart=${() =&gt; this.down(i)}
+      @touchend=${() =&gt; this.up(i)}
+      @keydown=${(l) =&gt; Ee.includes(l.key) &amp;&amp; this.down(i, l.currentTarget)}
+      @keyup=${(l) =&gt; Ee.includes(l.key) &amp;&amp; this.up(i, l.currentTarget)}
+    &gt;
+      &lt;rect width="11.2" height="11" rx="1.4" ry="1.4" stroke="#b1b5b9" stroke-width=".75" /&gt;
+      &lt;text x="5.6" y="8.1"&gt;${i}&lt;/text&gt;
+    &lt;/g&gt;`;
+        }
+        render() {
+          let { connector: t } = this, s = this.columns === "4", i = 15, o = 2.54, r = s ? 70.336 : 70.336 - i, l = s ? o * 8 : o * 7, a = 76 + (t ? 15 : 0);
+          return O`
+      &lt;svg
+        width="${r}mm"
+        height="${a}mm"
+        version="1.1"
+        viewBox="0 0 ${r} ${a}"
+        font-family="sans-serif"
+        font-size="8.2px"
+        text-anchor="middle"
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+        @keydown=${(h) =&gt; this.keyStrokeDown(h.key)}
+        @keyup=${(h) =&gt; this.keyStrokeUp(h.key)}
+      &gt;
+        &lt;defs&gt;
+          &lt;pattern id="wires" width="2.54" height="8" patternUnits="userSpaceOnUse"&gt;
+            &lt;rect width="2.54" height="8" fill="#eee" /&gt;
+            &lt;rect x="0.77" width="1" height="6" fill="#d9d5bc" /&gt;
+            &lt;circle cx="1.27" cy="6" r="0.75" fill="#d9d5bc" /&gt;
+            &lt;rect x="0.52" y="6" width="1.5" height="2" fill="#d9d5bc" /&gt;
+          &lt;/pattern&gt;
+          &lt;pattern id="wires-marks" width="2.54" height="8" patternUnits="userSpaceOnUse"&gt;
+            &lt;rect x="0.52" y="6" width="1.5" height="2" fill="#746d41" /&gt;
+          &lt;/pattern&gt;
+          ${n0}
+          &lt;filter id="shadow"&gt;
+            &lt;feDropShadow dx="0" dy="0" stdDeviation="0.5" flood-color="#ffff99" /&gt;
+          &lt;/filter&gt;
+        &lt;/defs&gt;
+
+        &lt;!-- Keypad outline --&gt;
+        &lt;rect x="0" y="0" width="${r}" height="76" rx="5" ry="5" fill="#454449" /&gt;
+        &lt;rect
+          x="2.78"
+          y="3.25"
+          width="${s ? 65 : 65 - i}"
+          height="68.6"
+          rx="3.5"
+          ry="3.5"
+          fill="none"
+          stroke="#b1b5b9"
+          stroke-width="1"
+        /&gt;
+
+        &lt;!-- Connector --&gt;
+        ${t ? q`
+            &lt;g transform="translate(${(r - l) / 2}, 76)"&gt;
+              &lt;rect width="${l}" height="8" fill="url(#wires)" /&gt;
+              &lt;rect width="10.16" height="8" fill="url(#wires-marks)" /&gt;
+              &lt;rect y="8" width="${l}" height="7" fill="#333" /&gt;
+              &lt;rect transform="translate(0, 12)" width="${l}" height="2.54" fill="url(#pins-female)" /&gt;
+            &lt;/g&gt;
+          ` : null}
+
+        &lt;!-- Blue keys --&gt;
+        &lt;g fill="#4e90d7"&gt;
+          &lt;g&gt;${this.renderKey(0, 0)}&lt;/g&gt;
+          &lt;g&gt;${this.renderKey(0, 1)}&lt;/g&gt;
+          &lt;g&gt;${this.renderKey(0, 2)}&lt;/g&gt;
+          &lt;g&gt;${this.renderKey(1, 0)}&lt;/g&gt;
+          &lt;g&gt;${this.renderKey(1, 1)}&lt;/g&gt;
+          &lt;g&gt;${this.renderKey(1, 2)}&lt;/g&gt;
+          &lt;g&gt;${this.renderKey(2, 0)}&lt;/g&gt;
+          &lt;g&gt;${this.renderKey(2, 1)}&lt;/g&gt;
+          &lt;g&gt;${this.renderKey(2, 2)}&lt;/g&gt;
+          &lt;g&gt;${this.renderKey(3, 1)}&lt;/g&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Red keys --&gt;
+        &lt;g fill="#e94541"&gt;
+          &lt;g&gt;${this.renderKey(3, 0)}&lt;/g&gt;
+          &lt;g&gt;${this.renderKey(3, 2)}&lt;/g&gt;
+          ${s &amp;&amp; q`
+              &lt;g&gt;${this.renderKey(0, 3)}&lt;/g&gt;
+              &lt;g&gt;${this.renderKey(1, 3)}&lt;/g&gt;
+              &lt;g&gt;${this.renderKey(2, 3)}&lt;/g&gt;
+              &lt;g&gt;${this.renderKey(3, 3)}&lt;/g&gt;
+          `}
+        &lt;/g&gt;
+      &lt;/svg&gt;
+    `;
+        }
+        keyIndex(t) {
+          let s = this.keys.indexOf(t);
+          return { row: Math.floor(s / 4), column: s % 4 };
+        }
+        down(t, s) {
+          this.pressedKeys.has(t) || (s &amp;&amp; s.classList.add("pressed"), this.pressedKeys.add(t), this.dispatchEvent(new CustomEvent("button-press", { detail: { key: t, ...this.keyIndex(t) } })));
+        }
+        up(t, s) {
+          this.pressedKeys.has(t) &amp;&amp; (s &amp;&amp; s.classList.remove("pressed"), this.pressedKeys.delete(t), this.dispatchEvent(new CustomEvent("button-release", { detail: { key: t, ...this.keyIndex(t) } })));
+        }
+        keyStrokeDown(t) {
+          let s = t.toUpperCase(), i = this.shadowRoot?.querySelector(`[data-key-name="${s}"]`);
+          i &amp;&amp; this.down(s, i);
+        }
+        keyStrokeUp(t) {
+          let s = t.toUpperCase(), i = this.shadowRoot?.querySelector(`[data-key-name="${s}"]`), o = this.shadowRoot?.querySelectorAll(".pressed");
+          t === "Shift" &amp;&amp; o?.forEach((r) =&gt; {
+            let l = r.dataset.keyName;
+            l &amp;&amp; this.up(l, r);
+          }), i &amp;&amp; this.up(s, i);
+        }
+      };
+      ms([N()], C0.prototype, "columns", void 0);
+      ms([N()], C0.prototype, "connector", void 0);
+      ms([N({ type: Array })], C0.prototype, "keys", void 0);
+      C0 = ms([I("wokwi-membrane-keypad")], C0);
+    });
+    var H3, us, ga = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      H3 = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, us = class extends T {
+        constructor() {
+          super(...arguments), this.pinInfo = [{ name: "CD", x: 76.734, y: 9.3744, signals: [] }, { name: "DO", x: 76.734, y: 18.8622, signals: [ce("MISO")] }, { name: "GND", x: 76.734, y: 28.4634, signals: [{ type: "power", signal: "GND" }] }, { name: "SCK", x: 76.734, y: 38.178, signals: [ce("SCK")] }, { name: "VCC", x: 76.734, y: 47.628, signals: [{ type: "power", signal: "VCC" }] }, { name: "DI", x: 76.734, y: 57.456, signals: [ce("MOSI")] }, { name: "CS", x: 76.734, y: 66.906, signals: [ce("SS")] }];
+        }
+        render() {
+          return O`
+      &lt;svg
+        width="21.6mm"
+        height="20.4mm"
+        version="1.1"
+        viewBox="0 0 21.6 20.4"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;!-- Board --&gt;
+        &lt;rect width="21.6" height="20.4" fill="#a1111b" /&gt;
+
+        &lt;!-- Card and socket --&gt;
+        &lt;rect
+          x="1.32"
+          y="4.59"
+          width="3.13"
+          height="8.06"
+          fill="#262626"
+          stroke="#d5b7b5"
+          stroke-width=".232"
+        /&gt;
+        &lt;rect x="4.08" y=".0367" width="10.7" height="17.8" rx=".772" ry=".772" fill="#262626" /&gt;
+        &lt;path
+          d="m3.79 2.49-1.62 0.0292v1.38c0.474 0.0438 0.486 0.0027 0.489 0.197 0.0026 0.194-0.0698 0.237-1.2 0.257v0.939c0.388 0.0184 0.665-0.0702 0.679 0.211l0.176 3.66-0.413 0.434 0.0207 0.733 0.103 0.114 1.15 0.031 0.114-0.114-0.031-0.764-0.361-0.403 0.0413-3.62c0.0103-0.258 0.176-0.283 0.176-0.283h0.34c0.109 0 0.197 0.0689 0.197 0.154v5.29c0 0.0856-0.088 0.154-0.197 0.154h-1.99v6.96h5.2c-0.0402-1.41-0.191-5.31-0.0968-6 0.0155-0.114 0.263-0.0662 0.272-0.0303 0.0551 0.222 0.0216 2.55 0.234 5.65 0.431 0.234 0.17-0.655 0.423-0.635 0.242 0.0186-0.0802 0.81 0.394 0.635 0.384-4 0.0656-5.8 0.365-5.71 0.299 0.0904-0.204 5.36 0.0438 6.09h4.18s-0.17-4.16-0.285-5.96c-0.0099-0.155 0.473-0.156 0.467 0-0.0653 1.63 0.0803 5.67 0.0803 5.67 0.533 0.0657 0.168-0.755 0.46-0.745 0.279 0.0104-0.0511 0.854 0.387 0.745 0 0 0.218-4.08 0.226-5.69 7.07e-4 -0.146 0.375-0.139 0.372 0.0073-0.0227 1.42-0.131 5.97-0.131 5.97h1.01l-0.0656-14.3s-0.24-0.0383-0.352 0.0012c-3.96 1.4-7.81 1.06-10.7-0.0304-0.175-0.212-0.146-0.993-0.146-0.993z"
+          fill="#dbded9"
+        /&gt;
+        &lt;rect
+          x="5.84"
+          y="6.42"
+          width="3.97"
+          height="1.97"
+          rx=".3"
+          ry=".3"
+          fill="#262626"
+          stroke="#ebebeb"
+          stroke-width=".08"
+        /&gt;
+        &lt;rect
+          x="10.4"
+          y="6.42"
+          width="3.97"
+</pre><nav><a href="s-base.js-p29.html">上一段</a><a href="s-base.js-p31.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

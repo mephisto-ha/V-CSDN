@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/cc-front.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/cc-front.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/cc-front.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/cc-front.js">原始文件</a></p><small>SHA-256　b1347a29e2eb7d6e053c143d87878f66b2a45d1247b0a1bbbf15166c6682f7ea</small><small>第 2 / 4 段　起始行 L215</small><nav><a href="s-cc-front.js.html">上一段</a><a href="s-cc-front.js-p3.html">下一段</a><a href="s-cc-front.js.html">回到开头</a></nav><pre class="">  const is = (v) =&gt; T().v === v &amp;&amp; (T().k === "p" || T().k === "id");
+  const eat = (v) =&gt; is(v) &amp;&amp; (p++, true);
+  const err = (msg, ln = T().ln, hint) =&gt; { throw new CError(msg, ln, hint); };
+  const show = (t) =&gt; t.k === "str" ? "字符串" : t.k === "num" ? String(t.v) : t.v;
+  function need(v, why) {
+    if (is(v)) return toks[p++];
+    if (v === ";") {
+      const prev = toks[p - 1]?.ln ?? T().ln;
+      err("行末少了分号", prev, "C 语言的每条语句都用 ; 结尾。");
+    }
+    if (v === "}") err("大括号没有配对，少了 }", T().ln, "从最近的 { 往下数，每个 { 都要有自己的 }。");
+    err(`这里应该是 ${v}，却遇到了 ${show(T())}`, T().ln, why);
+  }
+  const has = (h) =&gt; inc.has(h);
+  const typeAt = (o = 0) =&gt; {
+    const t = T(o);
+    return t.k === "id" &amp;&amp; (["void", "char", "int", "short", "long", "signed", "unsigned", "const", "volatile", "static", "extern", "inline", "enum", "typedef", "struct", "union", "float", "double", "register"].includes(t.v) || t.v in TYPES || tdefs.has(t.v));
+  };
+  function spec() {
+    const s = { vol: false, cst: false, sta: false, td: false, ln: T().ln };
+    let base = null, u = null, lng = 0, shrt = false, any = false;
+    for (;;) {
+      const t = T();
+      if (t.k !== "id") break;
+      if (t.v === "volatile") s.vol = true;
+      else if (t.v === "const") s.cst = true;
+      else if (t.v === "static") s.sta = true;
+      else if (t.v === "typedef") s.td = true;
+      else if (["extern", "inline", "register"].includes(t.v)) void 0;
+      else if (t.v === "unsigned") (u = true), (any = true);
+      else if (t.v === "signed") (u = false), (any = true);
+      else if (t.v === "long") lng++, (any = true);
+      else if (t.v === "short") (shrt = true), (any = true);
+      else if (t.v === "int") any = true;
+      else if (t.v === "char") base = I8;
+      else if (t.v === "void") base = VOID;
+      else if (t.v === "float" || t.v === "double") err("不支持浮点数", t.ln, "这块 8 位芯片没有浮点单元。把单位放大成整数，例如用毫伏代替伏。");
+      else if (t.v === "struct" || t.v === "union") err(`这个小编译器还不支持 ${t.v}`, t.ln, "先用几个分开的变量代替。");
+      else if (t.v === "enum") {
+        p++;
+        if (T().k === "id") { tdefs.set(T().v, U8); p++; }
+        if (eat("{")) {
+          let v = 0;
+          while (!is("}")) {
+            const nm = toks[p++];
+            if (nm?.k !== "id") err("枚举里应该写名字", nm?.ln);
+            if (eat("=")) v = constant("枚举的值");
+            globals.set(nm.v, { name: nm.v, kind: "const", v: v++, t: I16, ln: nm.ln });
+            if (!eat(",")) break;
+          }
+          need("}");
+        }
+        base = U8;
+        p--;
+      } else if (!base &amp;&amp; !any &amp;&amp; t.v in TYPES) {
+        if (t.v === "bool" ? !has("stdbool.h") : t.v !== "_Bool" &amp;&amp; !has("stdint.h") &amp;&amp; !has("avr/io.h") &amp;&amp; !has("avr/interrupt.h"))
+          err(`用 ${t.v} 之前要包含头文件`, t.ln, t.v === "bool" ? "在文件开头加 #include &lt;stdbool.h&gt;" : "在文件开头加 #include &lt;stdint.h&gt;");
+        base = TYPES[t.v];
+      } else if (!base &amp;&amp; !any &amp;&amp; tdefs.has(t.v)) base = tdefs.get(t.v);
+      else break;
+      p++;
+    }
+    if (!base &amp;&amp; !any) err(`这里应该写类型，却遇到了 ${show(T())}`, T().ln, "例如 int、uint8_t、void。");
+    s.t = base === I8 ? (u ? U8 : I8) : base || (lng ? (u ? U32 : I32) : u ? U16 : I16);
+    return s;
+  }
+  function declr(s) {
+    let t = s.t;
+    while (eat("*")) { t = ptr(t); while (is("const") || is("volatile")) p++; }
+    const nm = T();
+    if (nm.k !== "id") err(`这里应该是名字，却遇到了 ${show(nm)}`);
+    if (typeAt()) err(`${nm.v} 是保留的类型名，不能当变量名`, nm.ln);
+    p++;
+    const dims = [];
+    while (eat("[")) { dims.push(is("]") ? 0 : constant("数组长度")); need("]"); }
+    for (const n of dims.reverse()) t = { k: "arr", of: t, n, size: t.size * n, u: true };
+    return { name: nm.v, t, ln: nm.ln };
+  }
+  const constant = (what) =&gt; {
+    const e = cond(), v = cv(e);
+    if (v === null) err(`${what}必须在编译时就能算出来`, e.ln);
+    return v;
+  };
+  const find = (n) =&gt; {
+    for (let s = scope; s; s = s.up) if (s.m.has(n)) return s.m.get(n);
+    return globals.get(n);
+  };
+  /* 初始化列表 → 字节 */
+  function initBytes(t, ln) {
+    const put = (v, ty) =&gt; Array.from({ length: ty.size }, (_, i) =&gt; (v &gt;&gt;&gt; (8 * i)) &amp; 255);
+    if (t.k === "arr") {
+      if (T().k === "str" &amp;&amp; t.of.size === 1) {
+        const b = [...toks[p++].v, 0];
+        if (!t.n) { t.n = b.length; t.size = b.length; }
+        if (b.length &gt; t.n + 1) err(`字符串有 ${b.length} 个字节（含结尾的 0），数组只有 ${t.n} 个`, ln);
+        while (b.length &lt; t.n) b.push(0);
+        return b.slice(0, t.n);
+      }
+      need("{", "数组的初始值要写在大括号里。");
+      const b = [];
+      let c = 0;
+      while (!is("}")) { b.push(...initBytes(t.of, ln)); c++; if (!eat(",")) break; }
+      need("}");
+      if (!t.n) { t.n = c; t.size = c * t.of.size; }
+      if (c &gt; t.n) err(`初始值有 ${c} 个，数组只能放 ${t.n} 个`, ln);
+      while (b.length &lt; t.size) b.push(0);
+      return b;
+    }
+    if (T().k === "str" &amp;&amp; t.k === "ptr") return [{ str: strId(toks[p++].v) }, null];
+    const e = cond(), v = cv(e);
+    if (v === null) err("全局变量的初始值必须是常数", e.ln, "需要计算的话，放进函数里赋值。");
+    return put(v, t);
+  }
+  const strId = (b) =&gt; {
+    const k = b.join();
+    let i = strs.findIndex((x) =&gt; x.k === k);
+    if (i &lt; 0) i = strs.push({ k, b: [...b, 0] }) - 1;
+    return i;
+  };
+
+  /* ---- 表达式 ---- */
+  const N = (o) =&gt; o;
+  const num = (v, t, ln) =&gt; N({ k: "num", v: wrap(v, t), t, ln });
+  function primary() {
+    const t = T();
+    if (t.k === "num") {
+      p++;
+      const U = t.suf?.includes("U"), L = t.suf?.includes("L"), v = t.v;
+      if (v &gt; 0xffffffff) err(`${v} 超出了 32 位能表示的范围`, t.ln);
+      const ty = L ? (U || v &gt; 0x7fffffff ? U32 : I32) : U ? (v &gt; 0xffff ? U32 : U16) : v &lt;= 0x7fff ? I16 : t.hex &amp;&amp; v &lt;= 0xffff ? U16 : v &lt;= 0x7fffffff ? I32 : U32;
+      return num(v, ty, t.ln);
+    }
+    if (t.k === "str") { p++; return N({ k: "str", id: strId(t.v), t: ptr(I8), ln: t.ln }); }
+    if (eat("(")) { const e = expr(); need(")"); return { ...e, par: true }; }
+    if (t.k !== "id") err(`这里应该是一个值，却遇到了 ${show(t)}`, t.ln);
+    p++;
+    const nm = t.v;
+    if (is("(")) return call(t);
+    const s = find(nm);
+    if (s) {
+      if (s.kind === "const") return num(s.v, I16, t.ln);
+      s.used = true;
+      if (fn) (s.by ??= new Set()).add(fn.isr ? "isr" : "main");
+      return N({ k: "var", s, t: s.t, ln: t.ln });
+    }
+    if ((nm in R8 || nm in R16) &amp;&amp; has("avr/io.h")) return N({ k: "reg", name: nm, a: R8[nm] ?? R16[nm], t: nm in R8 ? U8 : U16, ln: t.ln });
+    if (nm in BITS &amp;&amp; has("avr/io.h")) return num(BITS[nm], I16, t.ln);
+    if ((nm === "true" || nm === "false") &amp;&amp; has("stdbool.h")) return num(nm === "true" ? 1 : 0, I16, t.ln);
+    if (nm === "NULL") return num(0, U16, t.ln);
+    if (nm in R8 || nm in R16 || nm in BITS) err(`不认识 ${nm}`, t.ln, "它来自 &lt;avr/io.h&gt;，在文件开头加 #include &lt;avr/io.h&gt;。");
+    if (nm === "HIGH" || nm === "LOW" || nm === "OUTPUT" || nm === "INPUT") err(`${nm} 是 Arduino 的写法`, t.ln, "纯 C 里直接改寄存器：DDRB 定方向，PORTB 定电平。");
+    const near = [...globals.keys(), ...(scope ? [...allNames()] : []), ...Object.keys(R8), ...Object.keys(BITS)].find((x) =&gt; x !== nm &amp;&amp; (x.toLowerCase() === nm.toLowerCase() || dist(x, nm) === 1));
+    err(`没有声明过 ${nm}`, t.ln, near ? `是不是想写 ${near}？C 语言区分大小写。` : "变量要先声明再使用，例如 int " + nm + " = 0;");
+  }
+  function* allNames() { for (let s = scope; s; s = s.up) yield* s.m.keys(); }
+  const dist = (a, b) =&gt; {
+    if (Math.abs(a.length - b.length) &gt; 1 || a.length &lt; 4) return 9;
+    let i = 0, j = 0, d = 0;
+    while (i &lt; a.length &amp;&amp; j &lt; b.length) {
+      if (a[i] === b[j]) i++, j++;
+      else { d++; if (a.length &gt; b.length) i++; else if (a.length &lt; b.length) j++; else i++, j++; }
+    }
+    return d + (a.length - i) + (b.length - j);
+  };
+  function call(t) {
+    need("(");
+    const args = [];
+    if (!is(")")) do args.push(asg()); while (eat(","));
+    need(")", "函数的参数之间用逗号隔开。");
+    const nm = t.v;
+    if (nm === "_delay_ms" || nm === "_delay_us") {
+      if (!has("util/delay.h")) err(`用 ${nm} 之前要包含头文件`, t.ln, "在文件开头加 #include &lt;util/delay.h&gt;");
+      const v = args.length === 1 ? cv(args[0]) : null;
+      if (v === null) err(`${nm} 的参数必须是常数`, t.ln, "真实的 avr-gcc 也这样要求。需要变化的延时，写成循环：while (n--) _delay_ms(1);");
+      if (fn?.isr &amp;&amp; nm === "_delay_ms") warn(t.ln, "中断函数里在等待", "中断里停留期间，其他中断都进不来。中断里只改标志，等待放到主循环。");
+      return N({ k: "delay", us: nm === "_delay_ms" ? v * 1000 : v, t: VOID, ln: t.ln });
+    }
+    if (nm === "sei" || nm === "cli") {
+      if (!has("avr/interrupt.h")) err(`用 ${nm}() 之前要包含头文件`, t.ln, "在文件开头加 #include &lt;avr/interrupt.h&gt;");
+      if (nm === "cli" &amp;&amp; !fn?.isr) macros.guard = true;
+      return N({ k: "asm", op: nm, t: VOID, ln: t.ln });
+    }
+    if (nm === "printf" || nm === "puts") err(`这里没有 ${nm}`, t.ln, "单片机要自己把字节送进串口，看引导第 7 步。");
+    if (ARDUINO.includes(nm)) err(`${nm} 是 Arduino 的函数`, t.ln, "这里写的是纯 C，直接操作寄存器。Arduino 写法在“Arduino 草图”页面。");
+    if (!fn) err("全局变量的初始值必须是常数", t.ln, "把调用放进 main 里。");
+    (fn.calls ??= []).push(nm);
+    const f = N({ k: "call", name: nm, args, t: I16, ln: t.ln });
+    calls.push(f);
+    return f;
+  }
+  const calls = [];
+  function postfix() {
+    let e = primary();
+    for (;;) {
+      const ln = T().ln;
+      if (eat("[")) {
+        const i = expr();
+        need("]");
+        if (!isPtr(e.t)) err("只有数组和指针才能用方括号取元素", ln);
+        const c = cv(i);
+        if (e.t.k === "arr" &amp;&amp; c !== null &amp;&amp; (c &lt; 0 || c &gt;= e.t.n)) err(`下标 ${c} 越界：数组只有 ${e.t.n} 个元素，下标从 0 到 ${e.t.n - 1}`, ln, "真实的编译器常常不拦你，程序会悄悄改掉别的变量。");
+        e = deref(bin("+", e, i, ln), ln);
+      } else if (is("++") || is("--")) { const o = toks[p++].v; e = inc_(o, false, e, ln); }
+      else if (is(".") || is("-&gt;")) err("这个小编译器不支持结构体", ln);
+      else return e;
+    }
+  }
+  const deref = (e, ln) =&gt; {
+    if (!isPtr(e.t)) err("* 后面要跟指针", ln);
+    return N({ k: "deref", e, t: e.t.to ?? e.t.of, ln });
+  };
+  const lv = (e, ln, what) =&gt; {
+    if (!["var", "reg", "deref"].includes(e.k) || e.t.k === "arr") err(`${what}的左边必须是变量`, ln, e.t.k === "arr" ? "数组不能整体赋值，要逐个元素来。" : undefined);
+    if (e.k === "var" &amp;&amp; e.s.cst) err(`${e.s.name} 声明成了 const，不能再改`, ln);
+    return e;
+  };
+  const inc_ = (o, pre, l, ln) =&gt; { if (l.k === "var" &amp;&amp; fn) (l.s.setBy ??= new Set()).add(fn.isr ? "isr" : "main"); return N({ k: "inc", op: o[0], pre, l: lv(l, ln, o), t: l.t, ln }); };
+  function unary() {
+    const t = T(), ln = t.ln;
+    if (t.k === "p") {
+      if (t.v === "++" || t.v === "--") { p++; return inc_(t.v, true, unary(), ln); }
+      if (t.v === "&amp;") {
+        p++;
+        const e = unary();
+        if (e.k === "reg") err(`不要取寄存器 ${e.name} 的地址`, ln, "把端口写进函数，或者用宏区分。");
+        if (e.k === "deref") return e.e;
+        if (e.k !== "var") err("&amp; 后面要跟变量", ln);
+        e.s.addr = true;
+        return N({ k: "addr", s: e.s, t: ptr(e.t.k === "arr" ? e.t.of : e.t), ln });
+      }
+      if (t.v === "*") { p++; return deref(unary(), ln); }
+      if (t.v === "(" &amp;&amp; typeAt(1)) {
+        p++;
+        const s = spec();
+        let ty = s.t;
+        while (eat("*")) ty = ptr(ty);
+        need(")");
+        const e = unary(), v = cv(e);
+        return v !== null &amp;&amp; ty.k === "int" ? num(v, ty, ln) : N({ k: "cast", e, t: ty, ln });
+      }
+      if ("+-~!".includes(t.v)) {
+        p++;
+        const e = unary();
+        if (t.v === "+") return e;
+        const v = cv(e), ty = t.v === "!" ? I16 : prom(e.t);
+        if (v !== null) return num(t.v === "-" ? -v : t.v === "~" ? ~v : v ? 0 : 1, ty, ln);
+        return N({ k: "un", op: t.v, e, t: ty, ln });
+      }
+    }
+    if (t.k === "id" &amp;&amp; t.v === "sizeof") {
+      p++;
+      need("(");
+      let sz;
+</pre><nav><a href="s-cc-front.js.html">上一段</a><a href="s-cc-front.js-p3.html">下一段</a><a href="s-cc-front.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

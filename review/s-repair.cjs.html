@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/repair.cjs · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/repair.cjs</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/repair.cjs">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/repair.cjs">原始文件</a></p><small>SHA-256　244e99db43ebe13514f1886a1b020c93f3020213b099ae96391eed1ba393568b</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">// 修正上游 Markdown 转换时的系统性错误：缩进的提示段落被当成了代码块。
+// 只处理标为“文本”、以中文句子为主、且不像命令或代码的块，文字内容不改。
+const PICS = {"compiler5.png": "bbfc199d9a.avif", "vscode-7.png": "56ba756d90.avif", "02Develop03.png": "904aaf8a83.avif", "zh-cn_image_0000001511421264.png": "5dbb8e8eac.avif", "zh-cn_image_0000001511421268.png": "1e099b2658.avif", "zh-cn_image_0000001563060689.gif": "2a010ac5dd.avif", "zh-cn_image_0000001563060690.gif": "05b2b630a4.avif", "zh-cn_image_0000001563060709.png": "86f58e8b87.avif", "zh-cn_image_0000001563060710.png": "d11d383081.avif"};
+const plain = (s) =&gt; s.replace(/&lt;[^&gt;]+&gt;/g, "").replace(/&amp;lt;/g, "&lt;").replace(/&amp;gt;/g, "&gt;").replace(/&amp;amp;/g, "&amp;").replace(/&amp;quot;/g, '"');
+function isProse(raw) {
+  if (/!\[[^\]]*\]\((?!https?:)[^)]+\)/.test(raw)) return true; // 含相对路径图片的一定是漏转的 Markdown
+  const t = raw.replace(/\]\([^)\s]*\)/g, "]"); // 链接地址不计入字数
+  const cjk = (t.match(/[\u4e00-\u9fff]/g) || []).length;
+  return cjk &gt; 25 &amp;&amp; cjk / t.length &gt; 0.35 &amp;&amp; /[。，．；：！？]/.test(t) &amp;&amp; !/^\s*(\$|#|\/\*|\/\/|&gt;&gt;&gt;)/.test(t);
+}
+const inline = (s) =&gt; s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, a, u) =&gt; { const n = PICS[u.split("/").pop()]; return n ? `&lt;/p&gt;&lt;figure class="fg"&gt;&lt;img data-l="${n}" alt="${/image_/.test(a) ? "" : a}" loading="lazy"&gt;&lt;/figure&gt;&lt;p&gt;` : a &amp;&amp; !/image_/.test(a) ? `&lt;strong&gt;${a}&lt;/strong&gt;` : ""; })
+  .replace(/\[\^[\w-]+\]/g, "").replace(/(`+)(.+?)\1/g, "&lt;code&gt;$2&lt;/code&gt;").replace(/\*\*([^*\n]+?)\*\*/g, "&lt;strong&gt;$1&lt;/strong&gt;").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '&lt;a href="$2" target="_blank" rel="noreferrer"&gt;$1&lt;/a&gt;').replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1").replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1").replace(/\\_/g, "_");
+function toHtml(src) {
+  const out = []; let list = null; const close = () =&gt; { if (list) { out.push(`&lt;/${list}&gt;`); list = null; } }, L = src.split("\n");
+  for (let i = 0; i &lt; L.length; i++) {
+    const s = L[i].replace(/^\s*&amp;gt;\s?/, ""); let m;
+    if (!s.trim()) continue;
+    if (/^\s*\|/.test(s) &amp;&amp; /^\s*\|[\s:|-]+\|?\s*$/.test(L[i + 1] || "")) { close(); const c = (r) =&gt; r.trim().replace(/^\||\|$/g, "").split("|").map((x) =&gt; inline(x.trim())); let t = `&lt;div class="tb"&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;${c(s).map((x) =&gt; `&lt;th&gt;${x}&lt;/th&gt;`).join("")}&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;`; for (i += 2; i &lt; L.length &amp;&amp; /^\s*\|/.test(L[i]); i++) t += `&lt;tr&gt;${c(L[i]).map((x) =&gt; `&lt;td&gt;${x}&lt;/td&gt;`).join("")}&lt;/tr&gt;`; i--; out.push(t + "&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;"); continue; }
+    if ((m = /^\s*(\d+\.|[-*+])\s+(.*)$/.exec(s))) { const k = /\d/.test(m[1]) ? "ol" : "ul"; if (list !== k) { close(); out.push(`&lt;${k}&gt;`); list = k; } out.push(`&lt;li&gt;${inline(m[2])}&lt;/li&gt;`); continue; }
+    close(); out.push(`&lt;p&gt;${inline(s.trim())}&lt;/p&gt;`);
+  }
+  close(); return out.join("").replace(/&lt;p&gt;\s*&lt;\/p&gt;/g, "");
+}
+// 按 link-map.json 改写链接。空字符串表示目标已不存在，"-" 表示原文里的占位符
+function relink(courses, map) {
+  let n = 0; const esc = (s) =&gt; s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&amp;");
+  for (const [id, m] of Object.entries(map)) for (const [from, to] of Object.entries(m)) {
+    const box = courses.lessons[id], re = new RegExp(`&lt;a [^&gt;]*href="${esc(from)}"[^&gt;]*&gt;([\\s\\S]*?)&lt;/a&gt;`, "g");
+    box.html = box.html.replace(re, (_, t) =&gt; { n++; return to === "-" ? t : !to ? t + "（原链接已失效）" : to[0] === "/" ? `&lt;a href="${to}"&gt;${t}&lt;/a&gt;` : `&lt;a href="${to.replace(/&amp;/g, "&amp;amp;")}" target="_blank" rel="noreferrer"&gt;${t}&lt;/a&gt;`; });
+  }
+  return n;
+}
+module.exports = function repair(courses) {
+  const hit = [];
+  for (const [id, box] of [...Object.entries(courses.lessons), ...Object.entries(courses.articles).map(([k, v]) =&gt; ["@" + k, v])]) {
+    if (!box.html) continue;
+    box.html = box.html.replace(/&lt;div class="code"&gt;&lt;div class="code-bar"&gt;&lt;span&gt;文本&lt;\/span&gt;[\s\S]*?&lt;\/div&gt;&lt;pre[^&gt;]*&gt;([\s\S]*?)&lt;\/pre&gt;&lt;\/div&gt;/g, (all, c) =&gt; {
+      const src = c.replace(/&lt;span class="ln"&gt;/g, "\n").replace(/&lt;\/?span[^&gt;]*&gt;/g, "").replace(/^\n/, ""); if (!isProse(plain(src))) return all;
+      hit.push(id); return `&lt;blockquote class="adm9"&gt;${toHtml(src)}&lt;/blockquote&gt;`;
+    });
+  }
+  return hit;
+};
+module.exports.relink = relink;
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

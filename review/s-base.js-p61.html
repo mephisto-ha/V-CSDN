@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 61 / 75 段　起始行 L11201</small><nav><a href="s-base.js-p60.html">上一段</a><a href="s-base.js-p62.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      return e.createElement("div", { className: "tb" }, e.createElement("svg", { className: "gantt", viewBox: `0 0 800 ${t}`, style: { minWidth: 560 }, role: "img", "aria-label": "甘特图" }, n.rows.map((i, o) =&gt; e.createElement("g", { key: i.t.id }, e.createElement("text", { x: "4", y: o * 30 + 21 }, i.t.id, ". ", i.t.n.slice(0, 13), i.t.n.length &gt; 13 ? "…" : ""), i.slack &gt; 0 &amp;&amp; e.createElement("path", { d: `M${s(i.e)} ${o * 30 + 16}H${s(i.e + i.slack)}` }), e.createElement("rect", { className: i.slack ? "" : "cr", x: s(i.s), y: o * 30 + 6, width: Math.max(3, s(i.e) - s(i.s)), height: "20", rx: "2" }))), [0, 0.25, 0.5, 0.75, 1].map((i) =&gt; e.createElement("text", { key: i, className: "u", x: s(n.end * i), y: t - 4 }, Math.round(n.end * i * 10) / 10, " 天"))));
+    }
+    g();
+    var p4 = j.maps2;
+    function _o() {
+      return e.createElement("div", { className: "narrow" }, e.createElement("header", { className: "lrn-h" }, e.createElement("h1", null, "名校公开课对照表"), e.createElement("p", null, "按这些课的主题，找到本站对应的内容。这里只列主题，不含原课的讲义和录像，看原课请去原作者的账号。")), p4.map((n) =&gt; e.createElement("section", { key: n.n, className: "card pad mp" }, e.createElement("h2", null, n.n), e.createElement("p", { className: "hint" }, n.note, "。"), e.createElement("ul", null, n.rows.map(([t, ...s]) =&gt; e.createElement("li", { key: t }, e.createElement("b", null, t), e.createElement("span", null, s.map((i) =&gt; {
+        let o = i.startsWith("/learn/") ? j.course.tracks.find((a) =&gt; a.id === i.slice(7)) : void 0, r = j.articles.find((a) =&gt; a.id === i), l = i.startsWith("/lab/") ? j.labs.find((a) =&gt; a.id === i.slice(5)) : void 0;
+        return e.createElement(D, { key: i, to: o || l ? i : (r?.kind === "example" ? "/x/" : "/a/") + i, className: "lk" }, o ? o.n + " 课程" : l ? l.t : r.title.split("：")[0]);
+      }))))))));
+    }
+    g();
+    var et = ie(le());
+    g();
+    var dt = (n) =&gt; n.stages.flatMap((t) =&gt; t.l);
+    function Xt(n) {
+      let [t, s] = n.split("."), i = j.course.tracks.find((l) =&gt; l.id === t), o = +s;
+      if (!i || !o) return null;
+      let r = 0;
+      for (let l = 0; l &lt; i.stages.length; l++) for (let a = 0; a &lt; i.stages[l].l.length; a++) if (++r === o) return { t: i, s: l, i: a, n: o, id: i.stages[l].l[a] };
+      return null;
+    }
+    function Re(n) {
+      if (n[0] === "@") {
+        let s = ze.get(n.slice(1));
+        return { title: s.title, kind: s.kind === "example" ? "工程" : "本站", words: s.words, pics: s.cover ? 1 : 0, code: 0, lines: s.lines };
+      }
+      let t = j.course.meta[n];
+      return { title: t.t, kind: "教程", words: t.w, pics: t.n, code: t.c };
+    }
+    var zn = (n) =&gt; Math.max(1, Math.round(dt(n).reduce((t, s) =&gt; t + (Re(s).lines ? Re(s).lines / 6 : Re(s).words / 320 + Re(s).code * 1.5 + 5), 0) / 60));
+    var Mn = { c: "hw_uno", cpp: "w_motor", python: "jupyter", js: "todo", ts: "lamp", rust: "lab_probing", java: "docs1", linux: "ws_list", sec: "ws_all", webdev: "board", db: "docs2", hw: "hw_s3", ml: "lab_reduce_dim", aiapp: "dsh_after", anim: "bl_curve", game: "gd_editor", art: "uiTasks", eng: "pcb3d", csbase: "lab_quicksort", research: "lab_double_descent", career: "p_fullstack", biz: "lab_peeking", mathai: "lab_label_noise", dl: "lab_diffusion", llm: "lab_ngram", mlsys: "lab_matmul", pyweb: "ws_all", app: "p_excalidraw", unity: "unity_scene", ue: "bl_const" };
+    g();
+    var Kt = 80, wi = 0.8, ki = 30, $i = 40;
+    function Oo(n, t) {
+      return n.must.map((s) =&gt; {
+        let [i, o] = String(s).split(":"), r = t.find((a) =&gt; a.id === i), l = o?.split(",").map(Number);
+        return { t: r, ids: r.stages.filter((a, h) =&gt; !l || l.includes(h + 1)).flatMap((a) =&gt; a.l) };
+      });
+    }
+    function F1(n, t, s) {
+      let i = yt(s), o = (c, m, p, f, y) =&gt; {
+        let b = i.shuffle(m);
+        return { q: c, o: b, a: b.indexOf(m[p]), w: f, s: y };
+      }, r = n.qs.map(([c, m, p, f]) =&gt; o(c, m.map(String), p, f, "role")), l = /* @__PURE__ */ new Set(), a = [], h = n.pool, d = 0, u = 0;
+      for (; r.length + a.length &lt; ki &amp;&amp; u &lt; 200; ) {
+        let c = h[d++ % h.length], m = t[c].choice, p = F0[c] ?? [], f = p.length &amp;&amp; i.int(0, 2) === 0 ? i.pick(p)(i) : i.pick(m);
+        if (l.has(f.q)) {
+          u++;
+          continue;
+        }
+        l.add(f.q), a.push(o(f.q, f.o, f.a, f.w, c));
+      }
+      return i.shuffle([...r, ...a]);
+    }
+    var Ni = (n, t) =&gt; Math.round(n.filter((s, i) =&gt; t[i] === s.a).length / n.length * 100);
+    var y4 = { role: "", best: {}, work: {}, name: "", date: {} }, { roles: Ci, course: x4 } = j;
+    function An() {
+      return Z("grad", y4);
+    }
+    function V1(n, t, s, i = {}) {
+      let o = I1(i), r = Oo(n, x4.tracks), l = [...new Set(r.flatMap((m) =&gt; m.ids))], a = l.filter((m) =&gt; t[m] || t[m.slice(1)]).length, h = n.work.filter((m, p) =&gt; (s.work[`${n.id}${p}`] ?? "").trim().length &gt; 3).length, d = a &gt;= l.length * wi, u = (s.best[n.id] ?? 0) &gt;= Kt, c = h === n.work.length;
+      return { req: r, ids: l, ok: a, works: h, a: d, b: u, c, all: d &amp;&amp; u &amp;&amp; c &amp;&amp; o, wk: o };
+    }
+    g();
+    var Yt = ie(le());
+    g();
+    var Ei = ["入门", "进阶", "深入"], zi = [["先查授权", "只能改编许可证允许的资料，并写明名称、链接、许可证、用了哪部分。没有写许可的，默认不能搬。"], ["先说生活里像什么", "抽象概念先给一个日常类比，再说它其实是什么、在哪里能亲眼看到。"], ["从搭环境开始", "技术类文章第一次出现的工具，要写清怎么装、怎样算装好。"], ["例子真的跑过", "每段代码都要自己运行过，把真实输出或报错贴进来。没跑过就写“未运行”。"], ["有图", "至少一张实际截图、实物照或真实结果图，并说明这张图怎么读。不要用 AI 生成的示意图冒充实物。"], ["写出什么时候不适用", "每个办法都有代价。只讲优点的稿子会被退回。"], ["能检验", "结尾给出 3 到 6 条能自己勾选的检查项。"], ["说人话", "短句，先结论后理由。不用排比，不喊口号，不写“赋能”“抓手”“在当今时代”。"]];
+    function Mi(n) {
+      return `请为中文知识库写一篇教程。主题：${n.topic || "______"}。读者：${n.who || "会用电脑但没学过这个的人"}。
+
+先做这三件事，等我确认后再写正文：
+1. 列出你打算参考的资料，每份写名称、链接、许可证。许可证不允许改编的只能放链接，不能改写它的内容。你没有亲自打开确认过的，标“未确认”。
+2. 列出小节标题，每节用一句话说明读者学完能做什么。
+3. 说出这个主题最常见的三个误解。
+
+写正文时遵守：
+${zi.map(([s, i], o) =&gt; `${o + 1}. ${s}。${i}`).join(`
+`)}
+
+格式要求（程序会检查，不符合会被退回）：
+- 整篇是一个 Markdown 文件，开头是这样的信息块：
+---
+title: 不超过 40 个字，说清读者能得到什么
+column: ${n.column}
+level: ${n.level}
+tags: [两到四个词]
+summary: 30 到 160 字，写具体内容，不写“本文将介绍”
+sources:
+- {n: 资料名称, u: "https://...", l: 许可证, w: 用了哪部分}
+---
+- 小节用“## 一、”“## 二、”编号，至少 4 节；不要用一级标题
+- 正文 800 字以上，或 400 字加 30 行代码；技术类至少一段标明语言的代码或一张表格
+- 图片写成 ![这张图说明什么](shot:图片名)，图片另存为 webp，放到 content/shots/
+- 结尾有“## 检查”一节，用“- [ ] ”列出检查项
+- 不写“首先/其次/最后/综上所述”，不用感叹号，不夸自己
+
+${n.src ? `可以使用的资料：
+${n.src}
+
+` : ""}全部写完后做两件事：
+1. 把每段代码实际运行一遍，贴出输出。你没有运行环境就明说，由我来跑。
+2. 自己逐条对照上面的要求，列出不符合的地方并改掉。不确定的事实单独列出来，不要写进正文。
+文件名：（用英文小写和连字符起一个文件名，例如 redis-basics）`;
+    }
+    function To(n) {
+      let t = n.replace(/\r\n/g, `
+`).trim().match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/), s = t?.[1] ?? "", i = t?.[2] ?? n, o = (f) =&gt; s.match(new RegExp(`^${f}:\\s*(.+)$`, "m"))?.[1].trim() ?? "", r = i.replace(/```[\s\S]*?```/g, ""), l = r.replace(/[\s#&gt;*`|\-[\]()]/g, "").length, a = (r.match(/^## /gm) ?? []).length, h = s.match(/^\s*-\s*\{.*\}/gm) ?? [], d = (i.match(/^```/gm) ?? []).length, u = [...i.matchAll(/^```(\S*)/gm)].filter((f, y) =&gt; y % 2 === 0), c = o("summary").length, m = (i.match(/```[\s\S]*?```/g) ?? []).reduce((f, y) =&gt; f + y.split(`
+`).length - 2, 0), p = [...new Set(r.match(/赋能|抓手|在当今时代|综上所述|随着.{2,12}的发展|本文将介绍|众所周知|不言而喻/g) ?? [])];
+      return [{ n: "有开头信息块", ok: !!t, must: true, fix: "文件最前面要有用 --- 包起来的 title、column 等信息" }, { n: "标题 4 到 40 字", ok: o("title").length &gt;= 4 &amp;&amp; o("title").length &lt;= 40, must: true, fix: `现在是 ${o("title").length} 个字` }, { n: "难度是入门、进阶或深入", ok: Ei.includes(o("level")), must: true, fix: "改 level 那一行" }, { n: "摘要 30 到 160 字", ok: c &gt;= 30 &amp;&amp; c &lt;= 160, must: true, fix: `现在是 ${c} 个字` }, { n: "标签 2 到 4 个", ok: (() =&gt; {
+        let f = o("tags").replace(/[[\]]/g, "").split(/[,，]/).filter((y) =&gt; y.trim()).length;
+        return f &gt;= 2 &amp;&amp; f &lt;= 4;
+      })(), must: true, fix: "写成 tags: [甲, 乙]" }, { n: "每个来源都有链接和许可证", ok: h.length &gt; 0 &amp;&amp; h.every((f) =&gt; /u:\s*"?https?:/.test(f) &amp;&amp; /\bl:\s*[^,}]+/.test(f)), must: true, fix: '写成 - {n: 名称, u: "https://...", l: 许可证, w: 用了哪部分}' }, { n: "至少 4 个小节", ok: a &gt;= 4, must: true, fix: `现在有 ${a} 个` }, { n: "正文 800 字以上，或 400 字加 30 行代码", ok: l &gt;= 800 || l &gt;= 400 &amp;&amp; m &gt;= 30, must: true, fix: `现在约 ${l} 字，${m} 行代码` }, { n: "有代码或表格", ok: d &gt;= 2 || /^\|.+\|\s*\n\|[\s:|-]+\|/m.test(i), must: false, fix: "技术类文章加一段能运行的代码，或一张对比表" }, { n: "代码块成对并标明语言", ok: d % 2 === 0 &amp;&amp; u.every((f) =&gt; f[1]), must: true, fix: "写成 ```python，结尾单独一行 ```" }, { n: "没有一级标题", ok: !/^# /m.test(r), must: true, fix: "标题写在信息块里，正文从 ## 开始" }, { n: "有检查清单", ok: (i.match(/^- \[ \] /gm) ?? []).length &gt;= 3, must: false, fix: "结尾加 3 到 6 条 - [ ] 检查项" }, { n: "有配图", ok: /!\[[^\]]+\]\((shot:\w+|https?:)/.test(i), must: false, fix: "加一张实际截图或结果图" }, { n: "写了代价或不适用的情况", ok: /(代价|缺点|不适合|不适用|局限|什么时候不|注意|陷阱|误解|风险)/.test(r), must: false, fix: "加一段说明什么时候不该用" }, { n: "没有套话", ok: p.length === 0, must: false, fix: "删掉：" + p.join("、") }];
+    }
+    function Lo(n) {
+      let t = { id: "", n: "", d: "", stages: [] };
+      for (let s of n.split(`
+`).map((i) =&gt; i.trim())) if (/^# /.test(s)) {
+        let [i, o = ""] = s.slice(2).split(/[|｜]/).map((r) =&gt; r.trim());
+        t.n = i, t.d = o;
+      } else /^## /.test(s) ? t.stages.push({ n: s.slice(3).trim(), l: [] }) : /^[-*]\s+/.test(s) &amp;&amp; t.stages.length &amp;&amp; t.stages[t.stages.length - 1].l.push(s.replace(/^[-*]\s+/, ""));
+      return t.id = "my-" + [...t.n].reduce((s, i) =&gt; s * 31 + i.charCodeAt(0) &gt;&gt;&gt; 0, 7).toString(36).slice(0, 5), t.n &amp;&amp; t.stages.some((s) =&gt; s.l.length) ? t : null;
+    }
+    var Ai = (n, t) =&gt; `${n.id}-${String(t + 1).padStart(2, "0")}`;
+    function Di(n) {
+      let t = 0;
+      return `# ${n.id} | ${n.n} | 共建 | ${n.d || n.n} | gear
+` + n.stages.map((s, i) =&gt; `## ${i + 1} ${s.n.replace(/^\d+\s*/, "")}
+` + s.l.map(() =&gt; "@" + Ai(n, t++)).join(`
+`)).join(`
+`);
+    }
+    function Io(n) {
+      let t = (l) =&gt; l.replace(/&amp;/g, "&amp;amp;").replace(/&lt;/g, "&amp;lt;").replace(/&gt;/g, "&amp;gt;").replace(/"/g, "&amp;quot;"), s = (l) =&gt; t(l).replace(/`([^`]+)`/g, "&lt;code&gt;$1&lt;/code&gt;").replace(/\*\*([^*]+)\*\*/g, "&lt;strong&gt;$1&lt;/strong&gt;").replace(/!\[([^\]]*)\]\(shot:\w+\)/g, "&lt;em&gt;［配图：$1］&lt;/em&gt;").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '&lt;a href="$2" target="_blank" rel="noreferrer"&gt;$1&lt;/a&gt;').replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, "$1"), i = [], o = n.replace(/\r\n/g, `
+`).replace(/^---\n[\s\S]*?\n---\n/, "").split(`
+`), r = 0;
+      for (; r &lt; o.length; ) {
+        let l = o[r];
+        if (/^```/.test(l)) {
+          let a = [];
+          for (r++; r &lt; o.length &amp;&amp; !/^```/.test(o[r]); ) a.push(o[r++]);
+          r++, i.push(`&lt;pre class="mdout"&gt;${t(a.join(`
+`))}&lt;/pre&gt;`);
+          continue;
+        }
+        if (/^#{2,4} /.test(l)) {
+          let a = l.match(/^#+/)[0].length;
+          i.push(`&lt;h${a}&gt;${s(l.slice(a + 1))}&lt;/h${a}&gt;`), r++;
+          continue;
+        }
+        if (/^\|/.test(l) &amp;&amp; /^\|[\s:|-]+\|?$/.test(o[r + 1] ?? "")) {
+          let a = (u) =&gt; u.replace(/^\||\|$/g, "").split("|").map((c) =&gt; s(c.trim())), h = a(l);
+          r += 2;
+          let d = [];
+          for (; /^\|/.test(o[r] ?? ""); ) d.push("&lt;tr&gt;" + a(o[r++]).map((u) =&gt; `&lt;td&gt;${u}&lt;/td&gt;`).join("") + "&lt;/tr&gt;");
+          i.push(`&lt;div class="tb"&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;${h.map((u) =&gt; `&lt;th&gt;${u}&lt;/th&gt;`).join("")}&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;${d.join("")}&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;`);
+          continue;
+        }
+        if (/^([-*]|\d+\.) /.test(l)) {
+          let a = /^\d/.test(l), h = [];
+          for (; /^([-*]|\d+\.) /.test(o[r] ?? ""); ) h.push(`&lt;li&gt;${s(o[r++].replace(/^([-*]|\d+\.) (\[ \] )?/, ""))}&lt;/li&gt;`);
+</pre><nav><a href="s-base.js-p60.html">上一段</a><a href="s-base.js-p62.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>tsconfig.json · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>tsconfig.json</h1><p>课号　ts.4　<a href="../ai/l/ts-f48516.md">原始 Markdown</a>　<a href="../#l-ts.4">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 2 / 2 段</small><nav><a href="c-ts.4.html">上一段</a></nav><pre class="text">### strictBindCallApply
+
+`strictBindCallApply`设置是否对函数的`call()`、`bind()`、`apply()`这三个方法进行类型检查。
+
+如果不打开`strictBindCallApply`编译选项，编译器不会对以上三个方法进行类型检查，参数类型都是`any`，传入任何参数都不会产生编译错误。
+
+```typescript
+function fn(x: string) {
+  return parseInt(x);
+}
+
+// strictBindCallApply:false
+const n = fn.call(undefined, false);
+// 以上不报错
+```
+
+### strictFunctionTypes
+
+`strictFunctionTypes`允许对函数更严格的参数检查。具体来说，如果函数 B 的参数是函数 A 参数的子类型，那么函数 B 不能替代函数 A。
+
+```typescript
+function fn(x:string) {
+  console.log('Hello, ' + x.toLowerCase());
+}
+
+type StringOrNumberFunc = (ns:string|number) =&gt; void;
+
+// 打开 strictFunctionTypes，下面代码会报错
+let func:StringOrNumberFunc = fn;
+```
+
+上面示例中，函数`fn()`的参数是`StringOrNumberFunc`参数的子集，因此`fn`不能替代`StringOrNumberFunc`。
+
+### strictNullChecks
+
+不打开`strictNullChecks`的情况下，一个变量不管类型是什么，都可以赋值为`undefined`或`null`。
+
+```typescript
+// 不打开 strictNullChecks 的情况
+let x:number;
+
+x = undefined; // 不报错
+x = null; // 不报错
+```
+
+上面示例中，不打开`strictNullChecks`时，变量`x`的类型是`number`，但是赋值为`undefined`或`null`都不会报错。这是为了继承 JavaScript 的设定：当变量没有赋值时，它的值就为`undefined`。
+
+一旦打开`strictNullChecks`，就使用严格类型，禁止变量赋值为`undefined`和`null`，除非变量原本就是这两种类型。它相当于从变量的值里面，排除了`undefined`和`null`。
+
+```typescript
+// 打开 strictNullChecks 的情况
+let x:number;
+
+x = undefined; // 报错
+x = null; // 报错
+```
+
+上面示例中，打开`strictNullChecks`时，变量`x`作为`number`类型，就不能赋值为`undefined`和`null`。
+
+下面是一个例子。
+
+```typescript
+// 打开 strickNullChecks 时，类型 A 为 number
+// 不打开时，类型 A 为 string
+type A = unknown extends {} ? string : number;
+```
+
+上面示例中，`{}`代表了 Object 类型，不打开`strictNullChecks`时，它包括了`undefined`和`null`，就相当于包括了所有类型的值，所以这时`unknown`类型可以赋值给`{}`类型，类型`A`就为`string`。打开`strictNullChecks`时，`{}`就排除掉了`undefined`和`null`，这时`unknown`类型就不能赋值给`{}`类型后，类型`A`就为`number`。
+
+最后，`strict`属性包含了`strictNullChecks`，如果打开`strict`属性，就相当于打开了`strictNullChecks`。
+
+### strictPropertyInitialization
+
+`strictPropertyInitialization`设置类的实例属性都必须初始化，包括以下几种情况。
+
+- 设为`undefined`类型
+
+- 显式初始化
+
+- 构造函数中赋值
+
+注意，使用该属性的同时，必须打开`strictNullChecks`。
+
+```typescript
+// strictPropertyInitialization：true
+class User {
+  // 报错，属性 username 没有初始化
+  username: string;
+}
+
+// 解决方法一
+class User {
+  username = '张三';
+}
+
+// 解决方法二
+class User {
+  username:string|undefined;
+}
+
+// 解决方法三
+class User {
+  username:string;
+
+  constructor(username:string) {
+    this.username = username;
+  }
+}
+// 或者
+class User {
+  constructor(public username:string) {}
+}
+
+// 解决方法四：赋值断言
+class User {
+  username!:string;
+
+  constructor(username:string) {
+    this.initialize(username);
+  }
+
+  private initialize(username:string) {
+    this.username = username;
+  }
+}
+```
+
+### suppressExcessPropertyErrors
+
+`suppressExcessPropertyErrors`关闭对象字面量的多余参数的报错。
+
+### target
+
+`target`指定编译出来的 JavaScript 代码的 ECMAScript 版本，比如`es2021`，默认是`es3`。
+
+它可以取以下值。
+
+- es3
+
+- es5
+
+- es6/es2015
+
+- es2016
+
+- es2017
+
+- es2018
+
+- es2019
+
+- es2020
+
+- es2021
+
+- es2022
+
+- esnext
+
+注意，如果编译的目标版本过老，比如`"target": "es3"`，有些语法可能无法编译，`tsc`命令会报错。
+
+### traceResolution
+
+`traceResolution`设置编译时，在终端输出模块解析的具体步骤。
+
+```typescript
+{
+  "compilerOptions": {
+    "traceResolution": true
+  }
+}
+```
+
+### typeRoots
+
+`typeRoots`设置类型模块所在的目录，默认是`node_modules/@types`，该目录里面的模块会自动加入编译。一旦指定了该属性，就不会再用默认值`node_modules/@types`里面的类型模块。
+
+该属性的值是一个数组，数组的每个成员就是一个目录，它们的路径是相对于`tsconfig.json`位置。
+
+```typescript
+{
+  "compilerOptions": {
+    "typeRoots": ["./typings", "./vendor/types"]
+  }
+}
+```
+
+### types
+
+默认情况下，`typeRoots`目录下所有模块都会自动加入编译，如果指定了`types`属性，那么只有其中列出的模块才会自动加入编译。
+
+```typescript
+{
+  "compilerOptions": {
+    "types": ["node", "jest", "express"]
+  }
+}
+```
+
+上面的设置表示，默认情况下，只有`./node_modules/@types/node`、`./node_modules/@types/jest`和`./node_modules/@types/express`会自动加入编译，其他`node_modules/@types/`目录下的模块不会加入编译。
+
+如果`"types": []`，就表示不会自动将所有`@types`模块加入编译。
+
+### useDefineForClassFields
+
+`useDefineForClassFields`这个设置针对的是，在类（class）的顶部声明的属性。TypeScript 早先对这一类属性的处理方法，与写入 ES2022 标准的处理方法不一致。这个设置设为`true`，就用来开启 ES2022 的处理方法，设为`false`就是 TypeScript 原有的处理方法。
+
+它的默认值跟`target`属性有关，如果编译目标是`ES2022`或更高，那么`useDefineForClassFields`默认值为`true`，否则为`false`。
+
+### useUnknownInCatchVariables
+
+`useUnknownInCatchVariables`设置`catch`语句捕获的`try`抛出的返回值类型，从`any`变成`unknown`。
+
+```typescript
+try {
+  someExternalFunction();
+} catch (err) {
+  err; // 类型 any
+}
+```
+
+上面示例中，默认情况下，`catch`语句的参数`err`类型是`any`，即可以是任何值。
+
+打开`useUnknownInCatchVariables`以后，`err`的类型抛出的错误将是`unknown`类型。这带来的变化就是使用`err`之前，必须缩小它的类型，否则会报错。
+
+```typescript
+try {
+  someExternalFunction();
+} catch (err) {
+  if (err instanceof Error) {
+    console.log(err.message);
+  }
+}
+```
+
+someExternalFunction is not defined
+
+## 参考链接
+
+- [Strict Property Initialization in TypeScript](https://mariusschulz.com/blog/strict-property-initialization-in-typescript), Marius Schulz
+</pre><nav><a href="c-ts.4.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

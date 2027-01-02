@@ -1,0 +1,511 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Terrarium 项目第三部分：DOM 操作与 JavaScript 闭包 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Terrarium 项目第三部分：DOM 操作与 JavaScript 闭包</h1><p>课号　webdev.10　<a href="../ai/l/web-914f6d.md">原始 Markdown</a>　<a href="../#l-webdev.10">交互版课程</a></p><p>来源与许可　MIT</p><small>第 1 / 2 段</small><nav><a href="c-webdev.10-p2.html">下一段</a></nav><pre class="text"># Terrarium 项目第三部分：DOM 操作与 JavaScript 闭包
+
+- 课号：webdev.10
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-webdev.10
+- 来源：Web-Dev-For-Beginners（微软） https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/3-terrarium/3-intro-to-DOM-and-closures/README.md
+- 许可：MIT
+- 说明：中文由上游机器翻译
+
+---
+
+**站内导读**　拖拽时事件处理函数怎样记住当前植物？
+
+```
+journey
+    title 你的 JavaScript DOM 之旅
+    section 基础
+      理解 DOM: 3: Student
+      学习闭包: 4: Student
+      连接元素: 4: Student
+    section 交互
+      设置拖拽事件: 4: Student
+      跟踪坐标: 5: Student
+      处理移动: 5: Student
+    section 打磨
+      添加清理: 4: Student
+      测试功能: 5: Student
+      完成生态箱: 5: Student
+```
+
+（图：DOM 和闭包）
+
+草图笔记作者：[Tomomi Imura](https://twitter.com/girlie_mac)
+
+欢迎来到网页开发中最具趣味性的部分之一——让页面变得互动！文档对象模型（DOM）就像是你的 HTML 和 JavaScript 之间的一座桥梁，今天我们将用它让你的生态瓶变得栩栩如生。当 Tim Berners-Lee 创建第一款网页浏览器时，他设想了一个可以动态交互的网页世界——而DOM让这个设想成为可能。
+
+我们还将探讨 JavaScript 闭包，起初听起来可能令人生畏。把闭包想象成创建“记忆口袋”，你的函数可以记住重要信息。就像生态瓶中的每株植物都有自己的数据记录来跟踪位置。到本节课结束时，你会明白闭包其实是多么自然且有用。
+
+我们要构建的是一个生态瓶，用户可以将植物拖放到任意位置。你将学习 DOM 操作技术，这些技术支持从拖放文件上传到互动游戏的所有功能。让我们一起赋予你的生态瓶生命吧。
+
+```
+mindmap
+  root((DOM &amp; JavaScript))
+    DOM Tree
+      元素选择
+      属性访问
+      事件处理
+      动态更新
+    Events
+      指针事件
+      鼠标事件
+      触摸事件
+      事件监听器
+    Closures
+      私有变量
+      函数作用域
+      内存持久性
+      状态管理
+    Drag &amp; Drop
+      位置跟踪
+      坐标计算
+      事件生命周期
+      用户交互
+    Modern Patterns
+      事件委托
+      性能
+      跨设备
+      可访问性
+```
+
+## 课前测验
+
+[课前测验](https://ff-quizzes.netlify.app/web/quiz/19)
+
+## 认识 DOM：通往交互式网页的大门
+
+文档对象模型（DOM）是 JavaScript 与你的 HTML 元素沟通的方式。当浏览器加载 HTML 页面时，会在内存中创建该页面的结构化表示——这就是 DOM。把它想象成一棵家谱树，每个 HTML 元素都是一个成员，JavaScript 可以访问、修改或重新排列它们。
+
+DOM 操作将静态页面转换成交互式网站。每当你看到按钮悬停时变色、内容无需刷新自动更新或元素可拖动时，背后都是 DOM 操作的功劳。
+
+```
+flowchart TD
+    A["文档"] --&gt; B["HTML"]
+    B --&gt; C["头部"]
+    B --&gt; D["主体"]
+    C --&gt; E["标题"]
+    C --&gt; F["元标签"]
+    D --&gt; G["H1: 我的生态瓶"]
+    D --&gt; H["Div: 页面容器"]
+    H --&gt; I["Div: 左侧容器"]
+    H --&gt; J["Div: 右侧容器"]
+    H --&gt; K["Div: 生态瓶"]
+    I --&gt; L["植物元素 1-7"]
+    J --&gt; M["植物元素 8-14"]
+    
+    L --&gt; N["img#plant1"]
+    L --&gt; O["img#plant2"]
+    M --&gt; P["img#plant8"]
+    M --&gt; Q["img#plant9"]
+    
+    style A fill:#e1f5fe
+    style B fill:#f3e5f5
+    style D fill:#e8f5e8
+    style H fill:#fff3e0
+    style N fill:#ffebee
+    style O fill:#ffebee
+    style P fill:#ffebee
+    style Q fill:#ffebee
+```
+
+（图：DOM 树结构表示）
+
+DOM 及其关联 HTML 标记的表示。来自 [Olfa Nasraoui](https://www.researchgate.net/publication/221417012_Profile-Based_Focused_Crawler_for_Social_Media-Sharing_Websites)
+
+**DOM 的强大之处在于：**
+- **提供** 结构化的方法访问页面中的任意元素
+- **支持** 无需刷新页面即可动态更新内容
+- **允许** 实时响应用户点击和拖动等操作
+- **奠定** 现代交互式网页应用的基础
+
+## JavaScript 闭包：创建有组织且强大的代码
+
+[JavaScript 闭包](https://developer.mozilla.org/docs/Web/JavaScript/Closures)就像给函数分配了自己的专属工作空间，拥有持久的记忆。想象加拉帕戈斯群岛上的达尔文雀根据不同环境发展出专门嘴型——闭包也是如此，创建了“记住”特定上下文的专用函数，即便它们的父函数已经执行完毕。
+
+在我们的生态瓶中，闭包帮助每株植物独立记住自己的位置。这个模式在专业 JavaScript 开发中随处可见，是一个值得理解的重要概念。
+
+```
+flowchart LR
+    A["dragElement(plant1)"] --&gt; B["创建闭包"]
+    A2["dragElement(plant2)"] --&gt; B2["创建闭包"]
+    
+    B --&gt; C["私有变量"]
+    B2 --&gt; C2["私有变量"]
+    
+    C --&gt; D["pos1, pos2, pos3, pos4"]
+    C --&gt; E["pointerDrag 函数"]
+    C --&gt; F["elementDrag 函数"]
+    C --&gt; G["stopElementDrag 函数"]
+    
+    C2 --&gt; D2["pos1, pos2, pos3, pos4"]
+    C2 --&gt; E2["pointerDrag 函数"]
+    C2 --&gt; F2["elementDrag 函数"]
+    C2 --&gt; G2["stopElementDrag 函数"]
+    
+    H["植物1记住它的位置"] --&gt; B
+    H2["植物2记住它的位置"] --&gt; B2
+    
+    style B fill:#e8f5e8
+    style B2 fill:#e8f5e8
+    style C fill:#fff3e0
+    style C2 fill:#fff3e0
+```
+
+💡 **理解闭包**：闭包是 JavaScript 中的重要话题，许多开发者多年使用后才完全掌握所有理论细节。今天我们专注于实用应用——你将看到闭包在实现交互功能时自然而然出现。理解将随着你观察它们解决实际问题而逐步加深。
+
+（图：DOM 树结构表示）
+
+DOM 及其关联 HTML 标记的表示。来自 [Olfa Nasraoui](https://www.researchgate.net/publication/221417012_Profile-Based_Focused_Crawler_for_Social_Media-Sharing_Websites)
+
+本节课，我们将完善交互生态瓶项目，创建 JavaScript 代码让用户能够操作页面上的植物。
+
+## 开始之前：成功准备
+
+你需要之前生态瓶课程中的 HTML 和 CSS 文件——我们将让那个静态设计变得可交互。如果你是首次加入，建议先完成那些课程以获得重要背景。
+
+我们将实现的功能：
+- **流畅的拖放操作**，适用于所有生态瓶中的植物
+- **坐标跟踪**，让植物记住它们的位置
+- **完整的交互界面**，使用纯 JavaScript 实现
+- **清晰有序的代码结构**，运用闭包设计模式
+
+## 设置你的 JavaScript 文件
+
+让我们创建使生态瓶具备交互性的 JavaScript 文件。
+
+**步骤 1：创建脚本文件**
+
+在你的生态瓶文件夹中，新建一个名为 `script.js` 的文件。
+
+**步骤 2：将 JavaScript 关联到 HTML**
+
+在你的 `index.html` 文件的 `&lt;head&gt;` 部分添加以下脚本标签：
+
+```html
+&lt;script src="./script.js" defer&gt;&lt;/script&gt;
+```
+
+**为什么 `defer` 属性很重要：**
+- **确保** JavaScript 脚本等到 HTML 完全加载后再执行
+- **防止** JavaScript 访问尚未准备好的元素时出错
+- **保证** 所有植物元素可交互
+- **相比将脚本放在页面底部，提供更好的性能**
+
+⚠️ **重要提示**：`defer` 属性避免了常见的时序问题。没有它，JavaScript 可能在 HTML 元素加载前就开始访问，引发错误。
+
+---
+
+## 关联 JavaScript 与 HTML 元素
+
+在让元素可拖动之前，JavaScript 需要定位它们在 DOM 中的位置。想象这像图书馆的目录系统——拿到适合的目录号，才能准确找到你需要的那本书并浏览其内容。
+
+我们将使用 `document.getElementById()` 方法建立这些连接。它就像精准的文件系统——你提供 ID，它就能准确找到 HTML 中对应元素。
+
+### 为所有植物启用拖动功能
+
+将以下代码添加到你的 `script.js` 文件中：
+
+```javascript
+// 为所有14种植物启用拖动功能
+dragElement(document.getElementById('plant1'));
+dragElement(document.getElementById('plant2'));
+dragElement(document.getElementById('plant3'));
+dragElement(document.getElementById('plant4'));
+dragElement(document.getElementById('plant5'));
+dragElement(document.getElementById('plant6'));
+dragElement(document.getElementById('plant7'));
+dragElement(document.getElementById('plant8'));
+dragElement(document.getElementById('plant9'));
+dragElement(document.getElementById('plant10'));
+dragElement(document.getElementById('plant11'));
+dragElement(document.getElementById('plant12'));
+dragElement(document.getElementById('plant13'));
+dragElement(document.getElementById('plant14'));
+```
+
+**这段代码完成了以下任务：**
+- **定位** DOM 中每个植物元素，基于它们独特的 ID
+- **获取** 每个 HTML 元素的 JavaScript 引用
+- **将** 每个元素传入 `dragElement` 函数（我们接着会创建）
+- **为** 所有植物准备拖放交互功能
+- **将** HTML 结构与 JavaScript 功能连接起来
+
+🎯 **为什么用 ID 而不用类？** ID 为特定元素提供唯一标识，而 CSS 类用于样式分组。当 JavaScript 需要操作单个元素时，ID 提供精准且高效的定位。
+
+💡 **实用小贴士**：注意我们为每株植物单独调用了 `dragElement()`。这种方式确保每个植物拥有独立的拖动行为，是流畅交互的关键。
+
+### 🔄 教学小结
+
+**DOM 连接理解检查**：在继续拖动功能前，确认你能：
+- ✅ 解释 `document.getElementById()` 如何定位 HTML 元素
+- ✅ 理解为何每个植物需要唯一 ID
+- ✅ 描述 `defer` 属性在 script 标签中的作用
+- ✅ 识别 JavaScript 与 HTML 如何通过 DOM 关联
+
+**快速自测**：如果两个元素拥有相同 ID，会发生什么？为何 `getElementById()` 只返回一个元素？
+回答：ID 应该唯一；如果重复，只返回第一个匹配元素
+
+---
+
+## 构建拖拽元素的闭包
+
+现在我们创建拖动功能的核心：一个闭包，负责管理每株植物的拖动行为。这个闭包内部包含多个函数，协同工作以追踪鼠标移动并更新元素位置。
+
+闭包非常适合该任务，因为它们允许创建“私有”变量，在函数调用之间保持状态，使每个植物拥独立的坐标跟踪系统。
+
+### 用简单例子理解闭包
+
+用一个简单示例演示闭包：
+
+```javascript
+function createCounter() {
+    let count = 0; // 这就像是一个私有变量
+    
+    function increment() {
+        count++; // 内部函数记住了外部变量
+        return count;
+    }
+    
+    return increment; // 我们返回内部函数
+}
+
+const myCounter = createCounter();
+console.log(myCounter()); // 1
+console.log(myCounter()); // 2
+```
+
+**该闭包模式的工作机制：**
+- **创建** 私有的 `count` 变量，仅存于该闭包内
+- **内部函数** 可访问并修改外部变量（闭包机制）
+- **返回** 内部函数时，它依然保持对私有数据的连接
+- **即便** `createCounter()` 调用结束，`count` 依然存在并记忆当前值
+
+### 为什么闭包适合拖动功能
+
+对于我们的生态瓶，每株植物需要记住它当前位置坐标。闭包是完美方案：
+
+**本项目的关键优势：**
+- **保持** 每株植物独立的私有位置变量
+- **在拖动事件间** 保持坐标数据
+- **避免** 不同可拖动元素间变量冲突
+- **创建** 干净有序的代码结构
+
+🎯 **学习目标**：你不必现在完全掌握闭包的所有细节。专注于理解它们如何帮助组织代码、维护拖动功能状态。
+
+```
+stateDiagram-v2
+    [*] --&gt; Ready: 页面加载
+    Ready --&gt; DragStart: 用户按下（pointerdown）
+    DragStart --&gt; Dragging: 鼠标/手指移动（pointermove）
+    Dragging --&gt; Dragging: 继续移动
+    Dragging --&gt; DragEnd: 用户释放（pointerup）
+    DragEnd --&gt; Ready: 重置以进行下一次拖拽
+    
+    state DragStart {
+        [*] --&gt; CapturePosition
+        CapturePosition --&gt; SetupListeners
+        SetupListeners --&gt; [*]
+    }
+    
+    state Dragging {
+        [*] --&gt; CalculateMovement
+        CalculateMovement --&gt; UpdatePosition
+        UpdatePosition --&gt; [*]
+    }
+    
+    state DragEnd {
+        [*] --&gt; RemoveListeners
+        RemoveListeners --&gt; CleanupState
+        CleanupState --&gt; [*]
+    }
+```
+
+### 创建 dragElement 函数
+
+接下来编写处理拖动逻辑的主函数。将此函数添加到植物元素声明代码之后：
+
+```javascript
+function dragElement(terrariumElement) {
+    // 初始化位置跟踪变量
+    let pos1 = 0,  // 之前的鼠标X位置
+        pos2 = 0,  // 之前的鼠标Y位置
+        pos3 = 0,  // 当前的鼠标X位置
+        pos4 = 0;  // 当前的鼠标Y位置
+    
+    // 设置初始拖动事件监听器
+    terrariumElement.onpointerdown = pointerDrag;
+}
+```
+
+**理解位置追踪系统：**
+- **`pos1` 和 `pos2`**：存储旧鼠标位置和新鼠标位置的差值
+- **`pos3` 和 `pos4`**：追踪当前鼠标坐标
+- **`terrariumElement`**：特定的植物元素，我们要让它可拖动
+- **`onpointerdown`**：触发用户开始拖动的事件
+
+**闭包模式运作方式：**
+- **为每株植物** 创建私有位置变量
+- **在拖动生命周期中** 保持这些变量
+- **确保** 每株植物独立追踪自身坐标
+- **通过 `dragElement` 函数** 提供清晰接口
+
+### 为什么使用指针事件？
+
+你可能好奇为何用 `onpointerdown`而不是更熟悉的 `onclick`。原因如下：
+
+| 事件类型 | 适用场景 | 缺点 |
+| --- | --- | --- |
+| `onclick` | 简单按钮点击 | 只能处理点击和释放，无法拖动 |
+| `onpointerdown` | 鼠标和触摸均适用 | 新技术，但现已广泛支持 |
+| `onmousedown` | 仅限桌面鼠标 | 移动端用户体验不足 |
+
+**指针事件为何对我们构建的功能完美契合：**
+- **适用于** 鼠标、手指甚至触控笔
+- **在** 笔记本、平板和手机上体验一致
+- **负责** 拖动实际过程（不仅是点击）
+- **打造** 用户期望的流畅现代体验
+
+💡 **面向未来**：指针事件是处理用户交互的现代方法。无需为鼠标和触控分别写代码，二者兼得。很棒，对吧？
+
+### 🔄 教学小结
+
+**事件处理理解测试**：停顿确认你已理解事件：
+- ✅ 为什么用指针事件而非鼠标事件？
+- ✅ 闭包变量如何在函数调用间持续？
+- ✅ `preventDefault()` 在流畅拖动中起什么作用？
+- ✅ 为什么监听器绑定到 document，而非直接绑定元素？
+
+**现实连接**：思考你每天用到的拖放界面：
+- **文件上传**：将文件拖入浏览器窗口
+- **看板工具**：任务列间拖动卡片
+- **图片库**：调整图片排序
+- **移动端界面**：触屏滑动和拖动操作
+
+---
+
+## pointerDrag 函数：捕获拖动开始
+
+当用户按下植物（无论鼠标点击还是手指触摸），`pointerDrag` 函数启动。它捕获初始坐标并搭建拖动系统。
+
+将该函数添加到 `dragElement` 闭包内，紧接 `terrariumElement.onpointerdown = pointerDrag;` 行之后：
+
+```javascript
+function pointerDrag(e) {
+    // 防止默认的浏览器行为（如文本选择）
+    e.preventDefault();
+    
+    // 捕捉初始的鼠标/触摸位置
+    pos3 = e.clientX;  // 拖动开始时的 X 坐标
+    pos4 = e.clientY;  // 拖动开始时的 Y 坐标
+    
+    // 设置拖动过程的事件监听器
+    document.onpointermove = elementDrag;
+    document.onpointerup = stopElementDrag;
+}
+```
+
+**步骤说明：**
+- **阻止** 浏览器默认行为，避免干扰拖动
+- **记录** 用户开始拖动的准确坐标
+- **建立** 后续拖动移动事件监听器
+- **准备** 跟踪鼠标/手指在整个文档上的移动
+
+### 理解事件阻止
+
+`e.preventDefault()` 是保证拖动流畅的关键所在：
+
+**不阻止的话，浏览器可能会：**
+- **选中文本**，导致拖动时页面出现不适视觉
+- **触发** 右键上下文菜单
+- **干扰** 我们自定义的拖动行为
+- **造成** 拖动过程中的视觉异常
+
+🔍 **实验**：完成本节后，试试去掉 `e.preventDefault()`，观察拖动体验如何变化。你将直观感受到该代码的重要性！
+
+### 坐标追踪系统
+
+`e.clientX` 和 `e.clientY` 属性提供精准鼠标/触摸坐标：
+
+| 属性 | 测量内容 | 用途 |
+| --- | --- | --- |
+| `clientX` | 相对于视口的水平位置 | 跟踪左右移动 |
+| `clientY` | 相对于视口的垂直位置 | 跟踪上下移动 |
+| 理解这些坐标： |  |  |
+| - 提供像素级精准定位信息 |  |  |
+| - 随着用户移动指针实时更新 |  |  |
+| - 在不同屏幕尺寸和缩放级别下保持一致 |  |  |
+| - 实现流畅且响应迅速的拖拽交互 |  |  |
+
+### 设置文档级事件监听器
+
+注意我们把移动和停止事件绑定到整个 `document`，而不仅仅是植物元素：
+
+```javascript
+document.onpointermove = elementDrag;
+document.onpointerup = stopElementDrag;
+```
+
+**为什么绑定到 document：**
+- **即使鼠标离开植物元素也能继续跟踪**
+- **防止用户快速移动时拖拽中断**
+- **提供整个屏幕范围内的流畅拖拽**
+- **处理光标移出浏览器窗口的边缘情况**
+
+⚡ **性能提示**：拖拽停止时，我们会清理这些文档级监听器以避免内存泄漏和性能问题。
+
+## 完成拖拽系统：移动与清理
+
+现在我们将添加剩余两个函数，分别处理实际拖动移动和拖拽停止时的清理。这些函数协同工作，实现花园中植物的平滑、响应式移动。
+
+### elementDrag 函数：跟踪移动
+
+在 `pointerDrag` 函数的闭括号之后添加 `elementDrag` 函数：
+
+```javascript
+function elementDrag(e) {
+    // 计算自上次事件以来移动的距离
+    pos1 = pos3 - e.clientX;  // 水平移动距离
+    pos2 = pos4 - e.clientY;  // 垂直移动距离
+    
+    // 更新当前位置跟踪
+    pos3 = e.clientX;  // 新的当前 X 位置
+    pos4 = e.clientY;  // 新的当前 Y 位置
+    
+    // 将移动应用到元素的位置
+    terrariumElement.style.top = (terrariumElement.offsetTop - pos2) + 'px';
+    terrariumElement.style.left = (terrariumElement.offsetLeft - pos1) + 'px';
+}
+```
+
+**理解坐标数学：**
+- **`pos1` 和 `pos2`**：计算鼠标自上次更新以来移动的距离
+- **`pos3` 和 `pos4`**：存储当前鼠标位置用于下次计算
+- **`offsetTop` 和 `offsetLeft`**：获取元素当前在页面上的位置
+- **减法逻辑**：根据鼠标移动距离同步移动元素
+
+```
+sequenceDiagram
+    participant User
+    participant Mouse
+    participant JavaScript
+    participant Plant
+    
+    User-&gt;&gt;Mouse: 在 (100, 50) 开始拖拽
+    Mouse-&gt;&gt;JavaScript: pointerdown 事件
+    JavaScript-&gt;&gt;JavaScript: 存储初始位置 (pos3=100, pos4=50)
+    JavaScript-&gt;&gt;JavaScript: 设置移动/释放监听器
+    
+    User-&gt;&gt;Mouse: 移动到 (110, 60)
+    Mouse-&gt;&gt;JavaScript: pointermove 事件
+    JavaScript-&gt;&gt;JavaScript: 计算: pos1=10, pos2=10
+    JavaScript-&gt;&gt;Plant: 更新: left += 10px, top += 10px
+    Plant-&gt;&gt;Plant: 在新位置渲染
+    
+    User-&gt;&gt;Mouse: 在 (120, 65) 释放
+    Mouse-&gt;&gt;JavaScript: pointerup 事件
+</pre><nav><a href="c-webdev.10-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

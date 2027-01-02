@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>User Interface · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>User Interface</h1><p>课号　unity.13　<a href="../ai/l/xr-8e1292.md">原始 Markdown</a>　<a href="../#l-unity.13">交互版课程</a></p><p>来源与许可　MIT</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># User Interface
+
+- 课号：unity.13
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-unity.13
+- 来源：XR Development for Beginners（微软，英文） https://github.com/microsoft/xr-development-for-beginners/tree/main/7-create-app-logic/4-user-interface/README.md
+- 许可：MIT
+- 说明：英文原文
+
+---
+
+**站内导读**　按钮事件怎样连接脚本方法？
+
+## Objectives
+
+- Describe the relation between a Canvas and UI elements.
+
+- Identify interactions provided by Unity.
+
+- Explain the benefit of using TextMeshPro.
+
+## Introduction
+
+Unity provides provides the UI Toolkit and Unity UI for creating user interface objects. The UI Toolkit is the newest and recommended UI system for UI development projects. Alternatively, Unity also provides TextMesh Pro, another text solution package.
+
+### Canvas
+
+All UI elements are created within a Canvas. A **Canvas** represents the abstract space in which the UI is laid out and rendered. A Canvas component can be applied to any GameObject. All UI elements must be children of the Canvas. The UI elements within the Canvas are drawn (or rendered) in the order they appear in the hierarchy.
+
+（图：Screenshot of a Canvas game object.）
+
+The Rect Tool is used to modify both the Canvas and it's children. When the Rect Tool is selected, a rectangle displays around the UI GameObject.
+
+（图：Screenshot of the Rect tool.）
+
+You can move, resize, and rotate UI elements via the Rect Tool. Alternatively, you could also perform the same tasks via the **Rect Transform** component in the **Inspector** window.
+
+（图：Screenshot of the Rect transform properties in the Inspector window.）
+
+### TextMesh Pro
+
+For a professional touch to creating text UI, we recommend using TextMesh Pro (TMP). TextMesh Pro is a package that provides greater flexibility for text styling and texturing. The package itself requires resources that must be imported into your project that are essential for using TextMesh Pro. If it's your first time accessing TextMesh Pro, Unity offers to import the aforementioned essentials which are then placed at the root of your project in a **TextMesh Pro** folder.
+
+TextMesh Pro objects can be accessed in code. Doing so requires the `TMPro` namespace. Accessing in code enables you to dynamically add text UI to your scene - whether it's a string of data received from an API call or updating a player's score.
+
+### Interaction Components
+
+Rather than create interaction components from scratch, Unity provides several that can be added to your project. Most of the interaction components have some things in common. They are selectables, which means they have shared built-in functionality for visualizing transitions between states (normal, highlighted, pressed, disabled), and for navigation to other selectables using a keyboard or controller. The interaction components have at least one UnityEvent that is invoked when a user interacts with the component in specific way.
+
+（图：Screenshot of Unity u i which includes a slider, button, toggle, and drop down.）
+
+Unity provides the following interaction components:
+
+- Button
+
+- Toggle
+
+- Toggle Group
+
+- Slider
+
+- Scrollbar
+
+- Drop Down
+
+- Input Field
+
+- Scroll Rect (scroll view)
+
+There is also a TextMeshPro version of the following interaction components:
+
+- Button
+
+- Drop Down
+
+- Input Field
+
+There are XR dedicated toolkits available that provide similar interaction components for your XR projects. Such toolkits provide prefabs configured with a script which provides the interaction functionality. More often, you're able to add these components into your project without the need to modify code. However, you can access these components in code with the appropriate namespace. One such toolkit that provides UX features is the Mixed Reality Toolkit.
+
+## Post-Lecture Quiz
+
+[Quiz](https://ashy-plant-023e6671e.1.azurestaticapps.net/quiz/23)
+
+## Review and Self Study
+
+We've identified the following resources to provide additional context and learning for the content reviewed in this lesson. We encourage you to review the material below and explore additional related topics.
+
+- [Creating User Interfaces](https://docs.unity3d.com/Manual/UIToolkits.html)
+
+- [Interaction Components](https://docs.unity3d.com/Packages/com.unity.ugui@1.0/manual/UIInteractionComponents.html)
+
+- [Welcome to MRTK](https://docs.microsoft.com/windows/mixed-reality/mrtk-unity/?view=mrtkunity-2021-05)
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

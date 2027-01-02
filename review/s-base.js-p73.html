@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 73 / 75 段　起始行 L12904</small><nav><a href="s-base.js-p72.html">上一段</a><a href="s-base.js-p74.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      let u = new Float32Array(s * 6), c = 1.62 / Math.max(r, o * 0.62), m = 7, p = () =&gt; (m = m * 16807 % 2147483647) / 2147483647;
+      for (let f = 0; f &lt; s; f++) {
+        let y = d[Math.floor((f + p()) / s * d.length)] ?? 0, b = y % o, x = y / o | 0, v = h[y * 4] / 255, E = h[y * 4 + 1] / 255, $ = h[y * 4 + 2] / 255, S = v * 0.3 + E * 0.59 + $ * 0.11, A = 1 + Math.max(0, 0.42 - S) * 1.5;
+        u.set([(b + p() - o / 2) * c, -(x + p() - r / 2) * c, (S - 0.5) * 0.34, Math.min(1, v * A + 0.03), Math.min(1, E * A + 0.03), Math.min(1, $ * A + 0.04)], f * 6);
+      }
+      return u;
+    }
+    function ac({ scene: n, onReady: t }) {
+      let s = (0, Ze.useRef)(null), i = (0, Ze.useRef)(n), { shot: o } = ae();
+      return i.current = n, (0, Ze.useEffect)(() =&gt; {
+        let r = s.current, l = r.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false });
+        if (!l) {
+          t(false);
+          return;
+        }
+        let a = true, h = 0, d = innerWidth &lt; 760, u = d ? 16e3 : 38e3, c = matchMedia("(prefers-reduced-motion: reduce)").matches, m = new AbortController();
+        return Promise.all(a1.map((p) =&gt; lc(o(p.img), p.key, u))).then((p) =&gt; {
+          if (!a) return;
+          let f = (C, B) =&gt; {
+            let V = l.createShader(C);
+            return l.shaderSource(V, B), l.compileShader(V), V;
+          }, y = l.createProgram();
+          if (l.attachShader(y, f(l.VERTEX_SHADER, rc)), l.attachShader(y, f(l.FRAGMENT_SHADER, oc)), l.linkProgram(y), !l.getProgramParameter(y, l.LINK_STATUS)) {
+            t(false);
+            return;
+          }
+          l.useProgram(y);
+          let b = p.map((C) =&gt; {
+            let B = l.createBuffer();
+            return l.bindBuffer(l.ARRAY_BUFFER, B), l.bufferData(l.ARRAY_BUFFER, C, l.STATIC_DRAW), B;
+          }), x = l.createBuffer(), v = (C) =&gt; l.getAttribLocation(y, C), E = (C) =&gt; l.getUniformLocation(y, C);
+          l.bindBuffer(l.ARRAY_BUFFER, x), l.bufferData(l.ARRAY_BUFFER, Float32Array.from({ length: u }, () =&gt; Math.random()), l.STATIC_DRAW), l.enableVertexAttribArray(v("r")), l.vertexAttribPointer(v("r"), 1, l.FLOAT, false, 0, 0);
+          let $ = (C, B, V) =&gt; {
+            l.bindBuffer(l.ARRAY_BUFFER, b[C]);
+            for (let [W, Q] of [[B, 0], [V, 12]]) l.enableVertexAttribArray(v(W)), l.vertexAttribPointer(v(W), 3, l.FLOAT, false, 24, Q);
+          };
+          l.enable(l.BLEND), l.blendFunc(l.SRC_ALPHA, l.ONE_MINUS_SRC_ALPHA);
+          let S = 0, A = 0, w = c ? 1 : 0, _ = 0, G = 0, z = 0, X = 0, P = 0, H = 0, K = performance.now(), Pe = 0;
+          $(1, "a", "ca"), S = 1, $(0, "b", "cb");
+          let me = () =&gt; {
+            let C = Math.min(devicePixelRatio || 1, 2);
+            r.width = r.clientWidth * C, r.height = r.clientHeight * C, l.viewport(0, 0, r.width, r.height);
+          };
+          let ro2 = new ResizeObserver(me);
+          ro2.observe(r), m.signal.addEventListener("abort", () =&gt; ro2.disconnect(), { once: true }), me(), addEventListener("pointermove", (C) =&gt; {
+            let B = r.getBoundingClientRect();
+            _ = (C.clientX - B.left) / B.width * 2 - 1, G = -((C.clientY - B.top) / B.height * 2 - 1), H = C.pointerType === "mouse" &amp;&amp; Math.abs(G) &lt; 1 ? 1 : 0;
+          }, { signal: m.signal }), t(true);
+          let k = (C) =&gt; {
+            if (h = requestAnimationFrame(k), r.getBoundingClientRect().bottom &lt; 0 || document.hidden) {
+              K = C;
+              return;
+            }
+            let B = Math.min(0.05, (C - K) / 1e3);
+            K = C, Pe += c ? 0 : B, w &gt;= 1 &amp;&amp; i.current !== A &amp;&amp; (S = A, A = i.current, $(S, "a", "ca"), $(A, "b", "cb"), w = 0), w = c ? 1 : Math.min(1, w + B / 1.9), z += (_ - z) * 0.06, X += (G - X) * 0.06, P += (H - P) * 0.08;
+            let V = r.width / r.height;
+            l.clearColor(0, 0, 0, 0), l.clear(l.COLOR_BUFFER_BIT), l.uniform1f(E("m"), w), l.uniform1f(E("t"), Pe), l.uniform1f(E("asp"), V), l.uniform1f(E("ox"), V &gt; 1.25 ? V * 0.4 : 0), l.uniform1f(E("px"), r.height / 178 * (d ? 1.15 : 1)), l.uniform2f(E("p"), z, X), l.uniform1f(E("hold"), c ? 0 : P), l.drawArrays(l.POINTS, 0, u);
+          };
+          h = requestAnimationFrame(k);
+        }).catch(() =&gt; a &amp;&amp; t(false)), () =&gt; {
+          a = false, cancelAnimationFrame(h), m.abort(), l.getExtension("WEBGL_lose_context")?.loseContext();
+        };
+      }, []), e.createElement("canvas", { ref: s, className: "dust", "aria-hidden": "true" });
+    }
+    function cc({ c: n, i: t }) {
+      let { shot: s } = ae(), i = (0, Ze.useRef)(null), o = (0, Ze.useRef)(null);
+      return (0, Ze.useEffect)(() =&gt; {
+        let r = i.current, l = matchMedia("(prefers-reduced-motion: reduce)").matches, a = new IntersectionObserver(([c]) =&gt; {
+          o.current &amp;&amp; (c.isIntersecting &amp;&amp; !l ? o.current.play().catch(() =&gt; {
+          }) : o.current.pause());
+        }, { threshold: 0.25 });
+        if (a.observe(r), l) return () =&gt; a.disconnect();
+        let h = 0, d = () =&gt; {
+          h = 0;
+          let c = r.getBoundingClientRect(), m = Math.max(0, Math.min(1, 1 - (c.top - innerHeight * 0.12) / (innerHeight * 0.85)));
+          r.style.setProperty("--k", String(m));
+        }, u = () =&gt; {
+          h || (h = requestAnimationFrame(d));
+        };
+        return d(), addEventListener("scroll", u, { passive: true }), () =&gt; {
+          a.disconnect(), removeEventListener("scroll", u), cancelAnimationFrame(h);
+        };
+      }, []), e.createElement("section", { className: "clip" + (t % 2 ? " flip" : ""), ref: i }, e.createElement("div", { className: "clip-v" }, e.createElement("video", { ref: o, src: s(n.v), muted: true, loop: true, playsInline: true, preload: "auto", "aria-label": n.h + "的实际录屏" })), e.createElement("div", { className: "clip-t" }, e.createElement("h2", null, n.h), e.createElement("p", null, n.p), e.createElement(D, { to: n.to }, n.go)));
+    }
+    function Er() {
+      let { shot: n } = ae(), [t, s] = (0, Ze.useState)(0), [i, o] = (0, Ze.useState)(null), [r, l] = (0, Ze.useState)(""), a = (0, Ze.useRef)(null);
+      return (0, Ze.useEffect)(() =&gt; {
+        if (i === null || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        let h = setTimeout(() =&gt; s((d) =&gt; (d + 1) % a1.length), 5600);
+        return () =&gt; clearTimeout(h);
+      }, [t, i]), e.createElement("div", { className: "land" }, e.createElement("section", { className: "l-hero" }, i !== false &amp;&amp; e.createElement(ac, { scene: t, onReady: o }), i === false &amp;&amp; e.createElement(Editorial.SoftLanding, { scene: t, items: a1, shot: n, sample: lc }), e.createElement("div", { className: "l-t" }, e.createElement("h1", null, "V-CSDN"), e.createElement("p", null, Sr.length, " 个方向 · ", sc, " 课 · ", j.articles.filter((h) =&gt; h.kind === "example").length, " 个范例工程"), e.createElement("div", null, e.createElement(D, { to: "/learn", className: "l-b" }, "看全部课程"), e.createElement(D, { to: "/sim", className: "l-b line2" }, "打开仿真台"), e.createElement(D, { to: "/columns", className: "l-b line2" }, "专栏索引"))), e.createElement("div", { className: "l-cap" }, e.createElement(D, { to: a1[t].to }, a1[t].cap), e.createElement("div", { role: "group", "aria-label": "切换画面" }, a1.map((h, d) =&gt; e.createElement("button", { key: d, "aria-label": h.cap, "aria-pressed": d === t, onClick: () =&gt; s(d) }))))), ic.map((h, d) =&gt; e.createElement(cc, { key: h.v, c: h, i: d })), e.createElement(Editorial.LandingShelf, { D }), e.createElement("section", { className: "l-list", onPointerMove: (h) =&gt; {
+        a.current &amp;&amp; (a.current.style.transform = `translate(${h.clientX}px,${h.clientY}px)`);
+      }, onPointerLeave: () =&gt; l("") }, e.createElement("h2", null, "课程目录"), e.createElement("ul", null, Sr.map((h) =&gt; e.createElement("li", { key: h.id, onPointerEnter: () =&gt; l(h.id) }, e.createElement(D, { to: "/learn/" + h.id }, e.createElement("b", null, h.n), e.createElement("span", null, h.stages[0].n.replace(/^\d+ /, "")), e.createElement("em", null, dt(h).length, " 课 / ", zn(h), " 小时"))))), e.createElement("div", { className: "l-pre" + (r ? " on" : ""), ref: a, "aria-hidden": "true" }, r &amp;&amp; e.createElement("img", { src: n(Mn[r]), alt: "" }))), e.createElement("section", { className: "l-end" }, e.createElement(D, { to: "/feed", className: "l-b" }, "浏览文章"), e.createElement(D, { to: "/columns", className: "l-b line2" }, "专栏索引")));
+    }
+    g();
+    var l0 = ie(le());
+    var { tracks: cn, src: jt } = j.course, hc = [...new Set(cn.map((n) =&gt; n.g))], dc = cn.reduce((n, t) =&gt; n + dt(t).length, 0);
+    function zr({ id: n }) {
+      let t = cn.find((s) =&gt; s.id === n);
+      return t ? e.createElement(mc, { key: t.id, id: t.id }) : e.createElement(pc, null);
+    }
+    function Ra(n) {
+      let { need: t } = ae(), [s, i] = (0, l0.useState)(false);
+      return (0, l0.useEffect)(() =&gt; {
+        let o = true;
+        return i(false), t(n).then(() =&gt; o &amp;&amp; i(true)), () =&gt; {
+          o = false;
+        };
+      }, [n, t]), s;
+    }
+    var Ms = (n, t) =&gt; t.filter((s) =&gt; n[s] || n[s.slice(1)]).length;
+    function pc() {
+      let { shot: n } = ae(), [t] = Ke();
+      return e.createElement("div", { className: "lrn" }, e.createElement("header", { className: "lrn-h" }, e.createElement("h1", null, "全部课程"), e.createElement("p", null, cn.length, " 个方向 · ", dc-38, " 节常规课程 · 38 节项目与研究案例")), e.createElement(Editorial.FocusMap,{D,tracks:cn}),e.createElement(Editorial.Preview7,{D,shot:n}), hc.map((s) =&gt; e.createElement("section", { key: s }, e.createElement("h2", null, s), e.createElement("div", { className: "trk" }, cn.filter((i) =&gt; i.g === s).map((i) =&gt; {
+        let o = dt(i), r = Ms(t, o);
+        return e.createElement(D, { key: i.id, to: "/learn/" + i.id, className: "tk" }, e.createElement("img", { src: n(Mn[i.id]), alt: "", loading: "lazy" }), e.createElement("div", null, e.createElement("b", null, i.n), e.createElement("p", null, i.d), e.createElement("ol", null, i.stages.slice(0, 7).map((l) =&gt; e.createElement("li", { key: l.n }, l.n.replace(/^\d+ /, "")))), e.createElement("span", null, o.length, " 课，约 ", zn(i), " 小时", r &gt; 0 &amp;&amp; `，学完 ${r}`), r &gt; 0 &amp;&amp; e.createElement("i", { style: { width: r / o.length * 100 + "%" } })));
+      })))));
+    }
+    function mc({ id: n }) {
+      let t = cn.find((c) =&gt; c.id === n), { shot: s, pic: i } = ae(), o = Ra(n), [r] = Ke(), l = dt(t), a = Ms(r, l), h = l.findIndex((c) =&gt; !r[c] &amp;&amp; !r[c.slice(1)]), d = [...new Set(l.filter((c) =&gt; c[0] !== "@").map((c) =&gt; j.course.meta[c].s))], u = 0;
+</pre><nav><a href="s-base.js-p72.html">上一段</a><a href="s-base.js-p74.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

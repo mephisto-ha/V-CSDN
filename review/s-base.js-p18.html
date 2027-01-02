@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 18 / 75 段　起始行 L3446</small><nav><a href="s-base.js-p17.html">上一段</a><a href="s-base.js-p19.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">        &lt;path
+          d="M11.4 14.6h.682v.877H11.4zM2.45 16.3h1.41v2.08H2.45zM2.45 11.1h1.41v2.08H2.45z"
+          fill="#999"
+        /&gt;
+
+        &lt;!-- Pin Headers --&gt;
+        &lt;g transform="translate(59.1 4.7) rotate(90 0 0)"&gt;
+          &lt;rect width="${0.38 + 2.54 * 8}" height="2.54" fill="url(#pins-female)" /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Pin Labels --&gt;
+        &lt;text fill="#fff"&gt;
+          &lt;tspan x="59.5" dy="6.54"&gt;GND&lt;/tspan&gt;
+          &lt;tspan x="59.5" dy="2.54"&gt;VCC&lt;/tspan&gt;
+          &lt;tspan x="60.5" dy="2.54"&gt;5&lt;/tspan&gt;
+          &lt;tspan x="60.5" dy="2.54"&gt;4&lt;/tspan&gt;
+          &lt;tspan x="60.5" dy="2.54"&gt;3&lt;/tspan&gt;
+          &lt;tspan x="60.5" dy="2.54"&gt;2&lt;/tspan&gt;
+          &lt;tspan x="60.5" dy="2.54"&gt;1&lt;/tspan&gt;
+          &lt;tspan x="60.5" dy="2.54"&gt;0&lt;/tspan&gt;
+        &lt;/text&gt;
+
+        &lt;!-- Pin Bar --&gt;
+        &lt;path d="M41.8 1.37l-.588-.588h-1.53l-.587.588v1.53l.587.587h1.53l.588-.587V2.22z" /&gt;
+        &lt;path d="M39.2 1.37l-.588-.587h-1.53l-.588.587v1.53l.588.587h1.53l.588-.587V2.22z" /&gt;
+        &lt;path d="M34.4 3.48h1.53l.588-.587v-1.53l-.588-.587H34.4l-.587.587v1.53l.587.587z" /&gt;
+
+        &lt;g fill="#8c8663"&gt;
+          &lt;path d="M40.1 1.7h.863v.864H40.1z" /&gt;
+          &lt;path d="M37.4 1.7h.863v.864H37.4z" /&gt;
+          &lt;path d="M34.7 1.7h.863v.864H34.7z" /&gt;
+        &lt;/g&gt;
+
+        &lt;text transform="translate(33.1 6) rotate(270 0 0)" fill="#fff" style="font-size: 1.4"&gt;
+          &lt;tspan x="0" dy="2.5"&gt;VIN&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.5"&gt;GND&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.5"&gt;VCC&lt;/tspan&gt;
+        &lt;/text&gt;
+
+        &lt;!-- MCU --&gt;
+        &lt;path
+          d="M52.6 17.7h1.22v.873H52.6zM50.2 17.7h1.22v.873H50.2zM47.8 17.7h1.22v.873H47.8zM45.3 17.7h1.22v.873H45.3zM45.3 10.6h1.22v.858H45.3zM47.8 10.6h1.22v.858H47.8zM50.2 10.6h1.22v.858H50.2zM52.6 10.6h1.22v.858H52.6z"
+          fill="#b2b2b2"
+        /&gt;
+        &lt;path d="M44.7 11.5h9.77v6.28H44.7z" fill="#313131" /&gt;
+
+        &lt;g fill="#212121"&gt;
+          &lt;path d="M54.4 15.7a1.13 1.13 0 010-2.26v2.27z" /&gt;
+          &lt;circle cx="53.3" cy="12.6" r=".52" /&gt;
+        &lt;/g&gt;
+
+        &lt;text x="45.14" y="13.4" fill="olive" style="font-family: sans-serif; font-size: 1.6"&gt;
+          &lt;tspan x="45.14" y="13.4"&gt;ATTINY85&lt;/tspan&gt;
+        &lt;/text&gt;
+
+        &lt;!-- LED Silk --&gt;
+        &lt;path
+          d="M34.6 27.65a2.003 2.003 0 001.01-1.74m.001 0a2 2 0 00-.711-1.53m-3.31 1.53c0 .741.41 1.42 1.06 1.77m-.341-3.32a2.01 2.01 0 00-.723 1.54m7.79 1.74a2.003 2.003 0 001.01-1.74m-.001 0a2 2 0 00-.711-1.53m-3.31 1.53c0 .741.41 1.42 1.06 1.77m-.342-3.32a2.008 2.008 0 00-.723 1.54"
+          fill="none"
+          stroke="#fff"
+          stroke-width=".25"
+        /&gt;
+
+        &lt;!-- Power LED --&gt;
+        &lt;g fill="#00d300"&gt;
+          &lt;circle cx="33.6" cy="25.9" r="1.6" fill-opacity=".64" /&gt;
+          &lt;circle cx="33.6" cy="25.9" r="1.2" fill-opacity=".92" /&gt;
+        &lt;/g&gt;
+        ${t &amp;&amp; q`&lt;circle cx="33.6" cy="25.9" r="1.8" fill="#03f704" filter="url(#ledFilter)" /&gt;`}
+
+        &lt;!-- LED1 --&gt;
+        &lt;g fill="#d8e208"&gt;
+          &lt;circle cx="38.35" cy="25.9" r="1.6" fill-opacity=".64" /&gt;
+          &lt;circle cx="38.35" cy="25.9" r="1.2" fill-opacity=".92" /&gt;
+        &lt;/g&gt;
+        ${s &amp;&amp; q`&lt;circle cx="38.35" cy="25.9" r="1.8" fill="#fcfd00" filter="url(#ledFilter)" /&gt;`}
+
+        &lt;g fill="#fff"&gt;
+          &lt;text x="32.5" dy="23.4"&gt;ON&lt;/text&gt;
+          &lt;text x="36.3" dy="23.4"&gt;LED1&lt;/text&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Capacitors --&gt;
+        &lt;circle cx="41" cy="9.6" r="2.7" /&gt;
+        &lt;circle cx="41" cy="9.6" r="1.74" fill="#b2b2b2" /&gt;
+        &lt;path
+          d="M41.1 11.3c-.429.003-.664-.089-1.1-.35l-.288 1.01c.396.226.842.349 1.3.356a2.84 2.84 0 001.4-.375l-.256-1.02c-.425.26-.555.371-1.06.375z"
+          fill="#fff"
+        /&gt;
+
+        &lt;ellipse cx="34.7" cy="7.91" rx="2.68" ry="1.13" fill="#f60" /&gt;
+        &lt;ellipse cx="34.7" cy="7.5" rx="1.25" ry=".413" /&gt;
+
+        &lt;!-- Diodes --&gt;
+        &lt;g fill="#b2b2b2"&gt;
+          &lt;path
+            d="M29.55 7.69a.357.357 0 00-.356-.357h-7.5a.356.356 0 000 .713h7.5c.196 0 .356-.16.356-.356z"
+          /&gt;
+          &lt;path
+            d="M29.55 10.5a.357.357 0 00-.356-.357h-7.5a.356.356 0 000 .713h7.5c.196 0 .356-.16.356-.356z"
+          /&gt;
+          &lt;path
+            d="M29.65 19.8a.357.357 0 00-.356-.356h-7.5a.357.357 0 100 .713h7.5c.196 0 .356-.16.356-.357z"
+          /&gt;
+        &lt;/g&gt;
+
+        &lt;g fill="#ff2a2a"&gt;
+          &lt;path d="M23.2 8.88h4.47c.135 0 .111-2.38 0-2.38H23.2c-.145 0-.157 2.38 0 2.38z" /&gt;
+          &lt;path d="M27.7 11.7h-4.47c-.135 0-.112-2.38 0-2.38h4.47c.145 0 .157 2.38 0 2.38z" /&gt;
+          &lt;path d="M27.7 21h-4.47c-.134 0-.111-2.38 0-2.38h4.47c.145 0 .158 2.38 0 2.38z" /&gt;
+        &lt;/g&gt;
+
+        &lt;g fill="#fff" fill-opacity=".74"&gt;
+          &lt;path d="M24.1 9.32h.563v2.38H24.1z" /&gt;
+          &lt;path d="M24 18.6h.563v2.38H24z" /&gt;
+          &lt;path d="M26.4 6.5h.563v2.38H26.4z" /&gt;
+        &lt;/g&gt;
+
+        &lt;g fill-opacity=".4"&gt;
+          &lt;path
+            d="M23.2 6.5c.205-.005.406 0 .609 0h3.86c.026 0 .057.24.052.24h-4.59c-.006 0 .025-.239.066-.24z"
+          /&gt;
+          &lt;path
+            d="M27.7 9.32c-.206-.005-.407 0-.609 0h-3.86c-.026 0-.057.239-.052.239h4.59c.006 0-.024-.238-.065-.239z"
+          /&gt;
+          &lt;path
+            d="M27.7 18.6c-.205-.005-.406 0-.609 0h-3.86c-.026 0-.057.239-.052.239h4.59c.006 0-.025-.238-.066-.239z"
+          /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Resistors --&gt;
+        &lt;g fill="#b2b2b2"&gt;
+          &lt;path
+            d="M31 13.9a.356.356 0 00-.356-.356h-10.1a.356.356 0 100 .712h10.1A.356.356 0 0031 13.9z"
+          /&gt;
+          &lt;path
+            d="M31 16.9a.356.356 0 00-.356-.356h-10.1a.356.356 0 100 .713h10.1c.197 0 .356-.16.356-.357z"
+          /&gt;
+          &lt;path
+            d="M31 22.7a.356.356 0 00-.356-.356h-10.1a.356.356 0 100 .713h10.1c.197 0 .356-.16.356-.357z"
+          /&gt;
+          &lt;path
+            d="M33.6 10.2a.356.356 0 00-.356.356v9.98a.356.356 0 00.713 0v-9.98a.356.356 0 00-.357-.356z"
+          /&gt;
+          &lt;path
+            d="M36.7 10.2a.356.356 0 00-.357.356v9.98a.356.356 0 00.713 0v-9.98a.356.356 0 00-.356-.356z"
+          /&gt;
+        &lt;/g&gt;
+
+        &lt;g fill="#d9b477"&gt;
+          &lt;path
+            d="M23.8 15.8a1.369 1.369 0 00-.477-.103h-.69a.253.253 0 00-.25.25v1.86c0 .138.113.25.25.25h.69c.138 0 .352-.047.477-.102l.025-.013c.152-.062.314-.097.478-.102h2.49c.138 0 .352.047.477.102l.026.013c.124.057.339.102.477.102h.689c.138 0 .25-.112.251-.25v-1.86a.252.252 0 00-.251-.25h-.689a1.42 1.42 0 00-.477.103l-.026.012a1.369 1.369 0 01-.477.103h-2.49c-.138 0-.353-.048-.478-.103L23.8 15.8z"
+          /&gt;
+          &lt;path
+            d="M23.7 12.8a1.351 1.351 0 00-.477-.103h-.69a.252.252 0 00-.25.25v1.86c0 .138.112.25.25.25h.69c.137 0 .352-.047.477-.102l.025-.012c.125-.058.34-.103.477-.103h2.49c.138 0 .353.048.478.103l.025.012c.125.057.34.102.477.102h.69c.137 0 .25-.113.25-.25v-1.86a.252.252 0 00-.25-.25h-.69a1.42 1.42 0 00-.477.103l-.025.012a1.357 1.357 0 01-.478.103h-2.49a1.42 1.42 0 01-.477-.103L23.7 12.8z"
+          /&gt;
+          &lt;path
+            d="M23.8 21.6a1.373 1.373 0 00-.477-.102h-.69a.25.25 0 00-.25.25v1.86c0 .138.112.25.25.25h.69c.137 0 .352-.048.477-.103l.025-.012c.125-.057.34-.102.477-.102h2.49c.138 0 .353.047.477.102l.026.012c.125.058.339.103.477.103h.69c.137 0 .25-.113.25-.25v-1.86a.251.251 0 00-.25-.25h-.69c-.138 0-.352.047-.477.102l-.026.013a1.368 1.368 0 01-.477.102h-2.49a1.42 1.42 0 01-.477-.102L23.8 21.6z"
+          /&gt;
+          &lt;path
+            d="M34.7 13.8c.058-.125.103-.34.103-.477v-.69a.252.252 0 00-.25-.25h-1.86a.25.25 0 00-.25.25v.69c0 .137.047.352.102.477l.013.025c.057.125.102.34.102.477v2.49c0 .138-.047.353-.102.477l-.013.026a1.373 1.373 0 00-.102.477v.69c0 .138.112.25.25.25h1.86a.252.252 0 00.25-.25v-.69c0-.138-.048-.352-.103-.477l-.012-.026a1.369 1.369 0 01-.103-.477v-2.49c0-.137.048-.352.103-.477l.012-.025z"
+          /&gt;
+          &lt;path
+            d="M37.7 13.7c.058-.124.103-.339.103-.477v-.69a.253.253 0 00-.25-.25h-1.86a.252.252 0 00-.25.25v.69c0 .138.047.353.102.477l.012.026c.058.124.103.339.103.477v2.49c0 .138-.047.352-.103.477l-.012.026a1.346 1.346 0 00-.102.477v.69c0 .138.112.25.25.25h1.86a.253.253 0 00.25-.25v-.69a1.41 1.41 0 00-.103-.477l-.012-.026a1.369 1.369 0 01-.103-.477v-2.49c0-.138.048-.353.103-.477l.012-.026z"
+          /&gt;
+        &lt;/g&gt;
+
+        &lt;path d="M24.6 21.71h.642v1.92H24.6z" fill="#008000" /&gt;
+
+        &lt;g fill="#00f"&gt;
+          &lt;path
+            d="M23.9 12.85a.809.809 0 01-.107-.04l-.025-.013a1.378 1.378 0 00-.478-.102h-.03v2.36h.03c.138 0 .353-.047.478-.103l.025-.012a.688.688 0 01.107-.04V12.9z"
+          /&gt;
+          &lt;path
+            d="M23.9 15.85a.822.822 0 01-.108-.04l-.025-.013a1.373 1.373 0 00-.477-.102h-.03v2.36h.03c.137 0 .352-.047.477-.102l.025-.013a.7.7 0 01.108-.04V15.9z"
+          /&gt;
+        &lt;/g&gt;
+
+        &lt;g fill="#8a3d06"&gt;
+          &lt;path
+            d="M24 21.66a.696.696 0 01-.108-.039l-.025-.013a1.397 1.397 0 00-.477-.103h-.03v2.36h.03c.137 0 .352-.048.477-.103l.025-.012a.583.583 0 01.108-.04V21.7z"
+          /&gt;
+          &lt;path
+            d="M34.64 13.9c.013-.04.025-.077.04-.107l.013-.026c.057-.124.102-.339.102-.477v-.03h-2.36v.03c0 .138.047.353.103.477l.012.026c.015.03.028.067.04.107h2.05z"
+          /&gt;
+          &lt;path
+            d="M37.65 13.9a.822.822 0 01.04-.108l.013-.025c.057-.125.102-.34.102-.477v-.03h-2.36v.03c0 .137.047.352.102.477l.012.025c.016.03.028.068.04.108h2.05z"
+          /&gt;
+        &lt;/g&gt;
+
+        &lt;g fill="#ad9f4e"&gt;
+          &lt;path d="M27.8 12.7h.244v2.36H27.8z" /&gt;
+          &lt;path d="M27.9 15.7h.244v2.36H27.9z" /&gt;
+          &lt;path d="M35.5 17.8h2.36v.244H35.5z" /&gt;
+          &lt;path d="M27.8 21.5h.244v2.36H27.8z" /&gt;
+          &lt;path d="M32.4 17.8h2.36v.244H32.4z" /&gt;
+        &lt;/g&gt;
+
+        &lt;g fill="#b3b3b3"&gt;
+          &lt;path d="M24.5 12.9h.642v1.92H24.5z" /&gt;
+          &lt;path d="M24.5 15.9h.642v1.92H24.5z" /&gt;
+        &lt;/g&gt;
+
+        &lt;g fill="#c40808"&gt;
+          &lt;path d="M25.9 21.72h.642v1.92H25.9z" /&gt;
+          &lt;path d="M32.65 15.8h1.92v.642H32.6z" /&gt;
+          &lt;path d="M35.65 15.8h1.92v.642H35.7z" /&gt;
+        &lt;/g&gt;
+
+        &lt;g fill="#1a1a1a"&gt;
+          &lt;path d="M25.8 12.9h.642v1.92H25.8z" /&gt;
+          &lt;path d="M25.8 15.9h.642v1.92H25.8z" /&gt;
+          &lt;path d="M32.65 14.5h1.92v.642H32.6z" /&gt;
+          &lt;path d="M35.65 14.5h1.92v.642H35.7z" /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Regulator --&gt;
+        &lt;ellipse cx="27.7" cy="2.93" rx="2.31" ry="2.3" fill="#1a1a1a" /&gt;
+        &lt;path d="M25.4 2.93h4.61v2.3H25.4z" /&gt;
+
+        &lt;!-- Reset Button  --&gt;
+        &lt;path
+          d="M46.1 6.1h1.17v.69H46.1zM52.2 6.1h1.17v.69H52.2zM52.2 1.74h1.17v.69H52.2zM46.1 1.74h1.17v.69H46.1z"
+          fill="#b2b2b2"
+        /&gt;
+        &lt;path
+          d="M52.5 2.16a.535.535 0 00-.534-.535h-4.49a.535.535 0 00-.534.535v4.28c0 .295.239.535.534.535h4.49c.295 0 .534-.24.534-.535V2.16z"
+          fill="#999"
+        /&gt;
+
+        &lt;circle cx="47.8" cy="6.18" r=".4" /&gt;
+        &lt;circle cx="51.7" cy="6.18" r=".4" /&gt;
+        &lt;circle cx="51.7" cy="2.42" r=".4" /&gt;
+        &lt;circle cx="47.8" cy="2.42" r=".4" /&gt;
+
+        &lt;g stroke-width=".1" paint-order="fill stroke"&gt;
+          &lt;circle
+            id="reset-button"
+            cx="49.7"
+            cy="4.3"
+            r="1.4"
+            fill="#000"
+            stroke="#3f3f3f"
+            tabindex="0"
+            @mousedown=${() =&gt; this.down()}
+            @touchstart=${() =&gt; this.down()}
+</pre><nav><a href="s-base.js-p17.html">上一段</a><a href="s-base.js-p19.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

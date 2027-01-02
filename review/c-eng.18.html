@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>litemall 订单状态与退款实现 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>litemall 订单状态与退款实现</h1><p>课号　eng.18　<a href="../ai/projects/eng.18.md">原始 Markdown</a>　<a href="../#l-eng.18">交互版课程</a></p><p>来源与许可　原件许可见各文件</p><p><a href="refund-code.html">查看退款处理文件 AdminOrderService.java</a></p><small>第 1 / 1 段</small><nav></nav><pre class="text"># litemall 订单状态与退款实现
+
+Java · MySQL · 事务与幂等
+
+退款接口返回成功后，订单状态和库存仍可能各自写入失败。核对退款请求号在重试时有没有改变，再检查库存恢复语句能否重复执行。验收时把同一订单的三处记录放在一起。
+
+[相关原理](https://mephisto-ha.github.io/V-CSDN/#l-db.8) · [关联课](https://mephisto-ha.github.io/V-CSDN/#l-eng.16)
+
+退款成功后，库存恢复失败该怎么处理？
+
+[打开课程](https://mephisto-ha.github.io/V-CSDN/#l-eng.18)
+
+## 查阅顺序
+
+- **请求退款**　退款处理 · L128 — &lt;code&gt;wxPayRefundResult = wxPayService.refund(wxPayRefundRequest);&lt;/code&gt;
+- **改状态**　退款处理 · L151 — &lt;code&gt;if (orderService.updateWithOptimisticLocker(order) == 0) {&lt;/code&gt;
+- **恢复库存**　退款处理 · L160 — &lt;code&gt;if (productService.addStock(productId, number) == 0) {&lt;/code&gt;
+- **现有测试**　库存测试 · L27 — &lt;code&gt;public void testAddStock() {&lt;/code&gt;
+
+## 课内文件和对照材料
+
+同一课可能引用不同项目。每项来源独立，不能据此推断它们属于同一套实现。
+
+- 文档与实现 · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+- 订单状态 · [doc/database.md](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/doc/database.md) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/610635e521.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+- 小程序申请 · [litemall-wx/pages/ucenter/orderDetail/orderDetail.js](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/litemall-wx/pages/ucenter/orderDetail/orderDetail.js#L116) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/57fed62ba7.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+- 申请处理 · [litemall-wx-api/src/main/java/org/linlinjava/litemall/wx/service/WxOrderService.java](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/litemall-wx-api/src/main/java/org/linlinjava/litemall/wx/service/WxOrderService.java#L835) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/e3d10955b1.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+- 后台表单 · [litemall-admin/src/views/mall/order.vue](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/litemall-admin/src/views/mall/order.vue#L524) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/d0fdc304e2.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+- 退款处理 · [litemall-admin-api/src/main/java/org/linlinjava/litemall/admin/service/AdminOrderService.java](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/litemall-admin-api/src/main/java/org/linlinjava/litemall/admin/service/AdminOrderService.java#L93) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/7047a99cf3.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+- 状态定义 · [litemall-db/src/main/java/org/linlinjava/litemall/db/util/OrderUtil.java](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/litemall-db/src/main/java/org/linlinjava/litemall/db/util/OrderUtil.java#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/55cf83ad42.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+- 微信支付 · 参数 · [docs/refunddomestic/CreateRequest.md](https://github.com/wechatpay-apiv3/wechatpay-go/blob/6dbd7ce2ec5967ac2de5fa053479b411967b9c29/docs/refunddomestic/CreateRequest.md) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/6e21674560.json) · [wechatpay-apiv3/wechatpay-go](https://github.com/wechatpay-apiv3/wechatpay-go/tree/6dbd7ce2ec5967ac2de5fa053479b411967b9c29) 6dbd7ce2ec · Apache-2.0
+- 微信支付 · SDK · [services/refunddomestic/api_refunds.go](https://github.com/wechatpay-apiv3/wechatpay-go/blob/6dbd7ce2ec5967ac2de5fa053479b411967b9c29/services/refunddomestic/api_refunds.go#L55) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/8588d67c3d.json) · [wechatpay-apiv3/wechatpay-go](https://github.com/wechatpay-apiv3/wechatpay-go/tree/6dbd7ce2ec5967ac2de5fa053479b411967b9c29) 6dbd7ce2ec · Apache-2.0
+- SDK 示例 · [services/refunddomestic/api_refunds_example_test.go](https://github.com/wechatpay-apiv3/wechatpay-go/blob/6dbd7ce2ec5967ac2de5fa053479b411967b9c29/services/refunddomestic/api_refunds_example_test.go#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/1b4e1e0302.json) · [wechatpay-apiv3/wechatpay-go](https://github.com/wechatpay-apiv3/wechatpay-go/tree/6dbd7ce2ec5967ac2de5fa053479b411967b9c29) 6dbd7ce2ec · Apache-2.0
+- 库存 SQL · [litemall-db/src/main/resources/org/linlinjava/litemall/db/dao/GoodsProductMapper.xml](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/litemall-db/src/main/resources/org/linlinjava/litemall/db/dao/GoodsProductMapper.xml#L4) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/d32f37a0b5.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+- 库存测试 · [litemall-db/src/test/java/org/linlinjava/litemall/db/StockTest.java](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/litemall-db/src/test/java/org/linlinjava/litemall/db/StockTest.java#L27) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/a6b611373c.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 4 / 75 段　起始行 L727</small><nav><a href="s-base.js-p3.html">上一段</a><a href="s-base.js-p5.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          let i = (o) =&gt; this.values[s + o] ? this.color : this.offColor;
+          return q`
+      &lt;g transform="skewX(-8) translate(${t}, ${this.yOffset + 2.4}) scale(0.81)"&gt;
+        &lt;polygon points="2 0 8 0 9 1 8 2 2 2 1 1" fill="${i(0)}" /&gt;
+        &lt;polygon points="10 2 10 8 9 9 8 8 8 2 9 1" fill="${i(1)}" /&gt;
+        &lt;polygon points="10 10 10 16 9 17 8 16 8 10 9 9" fill="${i(2)}" /&gt;
+        &lt;polygon points="8 18 2 18 1 17 2 16 8 16 9 17" fill="${i(3)}" /&gt;
+        &lt;polygon points="0 16 0 10 1 9 2 10 2 16 1 17" fill="${i(4)}" /&gt;
+        &lt;polygon points="0 8 0 2 1 1 2 2 2 8 1 9" fill=${i(5)} /&gt;
+        &lt;polygon points="2 8 8 8 9 9 8 10 2 10 1 9" fill=${i(6)} /&gt;
+      &lt;/g&gt;
+      &lt;circle cx="${t + 7.4}" cy="${this.yOffset + 16}" r="0.89" fill="${i(7)}" /&gt;
+    `;
+        }
+        renderColon() {
+          let { yOffset: t } = this, s = 1.5 + 12.7 * Math.round(this.digits / 2), i = this.colonValue ? this.color : this.offColor;
+          return q`
+      &lt;g transform="skewX(-8)"  fill="${i}"&gt;
+        &lt;circle cx="${s}" cy="${t + 5.75}" r="0.89" /&gt;
+        &lt;circle cx="${s}" cy="${t + 13.25}" r="0.89" /&gt;
+      &lt;/g&gt;
+    `;
+        }
+        renderPins() {
+          let { cols: t, bottomY: s, startX: i } = this.pinPositions;
+          return q`
+      &lt;g fill="url(#pin-pattern)" transform="translate(${i}, 0)"&gt;
+        &lt;rect height="2" width=${t * 2.54} /&gt;
+        &lt;rect height="2" width=${t * 2.54} transform="translate(0, ${s})" /&gt;
+      &lt;/g&gt;
+    `;
+        }
+        render() {
+          let { digits: t, colon: s, pins: i, yOffset: o } = this, r = 12.55 * t, l = i === "extend" ? 23 : 22, a = [];
+          for (let h = 0; h &lt; t; h++) a.push(this.renderDigit(3.5 + h * 12.7, h * 8));
+          return O`
+      &lt;svg
+        width="${r}mm"
+        height="${l}mm"
+        version="1.1"
+        viewBox="0 0 ${r} ${l}"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;defs&gt;
+          &lt;pattern id="pin-pattern" height="2" width="2.54" patternUnits="userSpaceOnUse"&gt;
+            ${i === "extend" ? q`&lt;rect x="1.02" y="0" height="2" width="0.5" fill="#aaa" /&gt;` : q`&lt;circle cx="1.27" cy="1" r="0.5" fill="#aaa" /&gt;`}
+          &lt;/pattern&gt;
+        &lt;/defs&gt;
+        &lt;rect x="0" y="${o}" width="${r}" height="20.5" /&gt;
+        ${a}&lt;!-- --&gt;
+        ${s ? this.renderColon() : null}&lt;!-- --&gt;
+        ${i !== "none" ? this.renderPins() : null}
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      Ot([N()], it.prototype, "color", void 0);
+      Ot([N()], it.prototype, "offColor", void 0);
+      Ot([N()], it.prototype, "background", void 0);
+      Ot([N({ type: Number })], it.prototype, "digits", void 0);
+      Ot([N({ type: Boolean })], it.prototype, "colon", void 0);
+      Ot([N({ type: Boolean })], it.prototype, "colonValue", void 0);
+      Ot([N()], it.prototype, "pins", void 0);
+      Ot([N({ type: Array })], it.prototype, "values", void 0);
+      it = Ot([I("wokwi-7segment")], it);
+    });
+    var Y, ve, ce, Te, ge, xe, we = F(() =&gt; {
+      g();
+      Y = (n) =&gt; ({ type: "analog", channel: n }), ve = (n, t = 0) =&gt; ({ type: "i2c", signal: n, bus: t }), ce = (n, t = 0) =&gt; ({ type: "spi", signal: n, bus: t }), Te = (n, t = 0) =&gt; ({ type: "usart", signal: n, bus: t }), ge = () =&gt; ({ type: "power", signal: "GND" }), xe = (n) =&gt; ({ type: "power", signal: "VCC", voltage: n });
+    });
+    function k3() {
+      return typeof navigator == "object" ? navigator.userAgent : "";
+    }
+    function $3() {
+      return k3().indexOf("Macintosh") &gt;= 0;
+    }
+    function K1(n) {
+      return $3() ? n.metaKey : n.ctrlKey;
+    }
+    var Ee, bt = F(() =&gt; {
+      g();
+      Ee = [" ", "Spacebar"];
+    });
+    var Kn, t0, Al = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      bt();
+      Kn = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, t0 = class extends T {
+        constructor() {
+          super(...arguments), this.xValue = 0, this.yValue = 0, this.pressed = false, this.pinInfo = [{ name: "VCC", x: 33, y: 115.8, signals: [xe()] }, { name: "VERT", x: 42.6012, y: 115.8, signals: [Y(0)] }, { name: "HORZ", x: 52.2024, y: 115.8, signals: [Y(1)] }, { name: "SEL", x: 61.8036, y: 115.8, signals: [] }, { name: "GND", x: 71.4048, y: 115.8, signals: [ge()] }];
+        }
+        static get styles() {
+          return re`
+      #knob {
+        transition: transform 0.3s;
+      }
+
+      #knob:hover {
+        fill: #222;
+      }
+
+      #knob:focus {
+        outline: none;
+        stroke: #4d90fe;
+        stroke-width: 0.5;
+      }
+
+      .controls {
+        opacity: 0;
+        transition: opacity 0.3s;
+        cursor: pointer;
+      }
+
+      #knob:focus ~ .controls,
+      #knob:hover ~ .controls {
+        opacity: 1;
+      }
+
+      .controls:hover {
+        opacity: 1;
+      }
+
+      .controls path {
+        pointer-events: none;
+      }
+
+      .controls .region {
+        pointer-events: fill;
+        fill: none;
+      }
+
+      .controls .region:hover + path {
+        fill: #fff;
+      }
+
+      .controls circle:hover {
+        stroke: #fff;
+      }
+
+      .controls circle.pressed {
+        fill: #fff;
+      }
+    `;
+        }
+        render() {
+          let { xValue: t, yValue: s } = this;
+          return O`
+      &lt;svg
+        width="27.2mm"
+        height="31.8mm"
+        viewBox="0 0 27.2 31.8"
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+      &gt;
+        &lt;defs&gt;
+          &lt;filter id="noise" primitiveUnits="objectBoundingBox"&gt;
+            &lt;feTurbulence baseFrequency="2 2" type="fractalNoise" /&gt;
+            &lt;feColorMatrix
+              values=".1 0 0 0 .1
+                      .1 0 0 0 .1
+                      .1 0 0 0 .1
+                      0 0 0 0 1"
+            /&gt;
+            &lt;feComposite in2="SourceGraphic" operator="lighter" /&gt;
+            &lt;feComposite result="body" in2="SourceAlpha" operator="in" /&gt;
+          &lt;/filter&gt;
+          &lt;radialGradient id="g-knob" cx="13.6" cy="13.6" r="10.6" gradientUnits="userSpaceOnUse"&gt;
+            &lt;stop offset="0" /&gt;
+            &lt;stop offset="0.9" /&gt;
+            &lt;stop stop-color="#777" offset="1" /&gt;
+          &lt;/radialGradient&gt;
+          &lt;radialGradient
+            id="g-knob-base"
+            cx="13.6"
+            cy="13.6"
+            r="13.6"
+            gradientUnits="userSpaceOnUse"
+          &gt;
+            &lt;stop offset="0" /&gt;
+            &lt;stop stop-color="#444" offset=".8" /&gt;
+            &lt;stop stop-color="#555" offset=".9" /&gt;
+            &lt;stop offset="1" /&gt;
+          &lt;/radialGradient&gt;
+          &lt;path
+            id="pin"
+            fill="silver"
+            stroke="#a2a2a2"
+            stroke-width=".024"
+            d="M8.726 29.801a.828.828 0 00-.828.829.828.828 0 00.828.828.828.828 0 00.829-.828.828.828 0 00-.829-.829zm-.004.34a.49.49 0 01.004 0 .49.49 0 01.49.489.49.49 0 01-.49.49.49.49 0 01-.489-.49.49.49 0 01.485-.49z"
+          /&gt;
+        &lt;/defs&gt;
+        &lt;path
+          d="M1.3 0v31.7h25.5V0zm2.33.683a1.87 1.87 0 01.009 0 1.87 1.87 0 011.87 1.87 1.87 1.87 0 01-1.87 1.87 1.87 1.87 0 01-1.87-1.87 1.87 1.87 0 011.87-1.87zm20.5 0a1.87 1.87 0 01.009 0 1.87 1.87 0 011.87 1.87 1.87 1.87 0 01-1.87 1.87 1.87 1.87 0 01-1.87-1.87 1.87 1.87 0 011.87-1.87zm-20.5 26.8a1.87 1.87 0 01.009 0 1.87 1.87 0 011.87 1.87 1.87 1.87 0 01-1.87 1.87 1.87 1.87 0 01-1.87-1.87 1.87 1.87 0 011.87-1.87zm20.4 0a1.87 1.87 0 01.009 0 1.87 1.87 0 011.87 1.87 1.87 1.87 0 01-1.87 1.87 1.87 1.87 0 01-1.87-1.87 1.87 1.87 0 011.87-1.87zm-12.7 2.66a.489.489 0 01.004 0 .489.489 0 01.489.489.489.489 0 01-.489.489.489.489 0 01-.489-.489.489.489 0 01.485-.489zm2.57 0a.489.489 0 01.004 0 .489.489 0 01.489.489.489.489 0 01-.489.489.489.489 0 01-.489-.489.489.489 0 01.485-.489zm2.49.013a.489.489 0 01.004 0 .489.489 0 01.489.489.489.489 0 01-.489.489.489.489 0 01-.489-.489.489.489 0 01.485-.489zm-7.62.007a.489.489 0 01.004 0 .489.489 0 01.489.489.489.489 0 01-.489.489.489.489 0 01-.489-.49.489.489 0 01.485-.488zm10.2.013a.489.489 0 01.004 0 .489.489 0 01.489.489.489.489 0 01-.489.489.489.489 0 01-.489-.49.489.489 0 01.485-.488z"
+          fill="#bd1e34"
+        /&gt;
+        &lt;g fill="#fff" font-family="sans-serif" stroke-width=".03"&gt;
+          &lt;text text-anchor="middle" font-size="1.2" letter-spacing=".053"&gt;
+            &lt;tspan x="4.034" y="25.643"&gt;Analog&lt;/tspan&gt;
+            &lt;tspan x="4.061" y="27.159"&gt;Joystick&lt;/tspan&gt;
+          &lt;/text&gt;
+          &lt;text transform="rotate(-90)" text-anchor="start" font-size="1.2"&gt;
+            &lt;tspan x="-29.2" y="9.2"&gt;VCC&lt;/tspan&gt;
+            &lt;tspan x="-29.2" y="11.74"&gt;VERT&lt;/tspan&gt;
+            &lt;tspan x="-29.2" y="14.28"&gt;HORZ&lt;/tspan&gt;
+            &lt;tspan x="-29.2" y="16.82"&gt;SEL&lt;/tspan&gt;
+            &lt;tspan x="-29.2" y="19.36"&gt;GND&lt;/tspan&gt;
+          &lt;/text&gt;
+        &lt;/g&gt;
+        &lt;ellipse cx="13.6" cy="13.7" rx="13.6" ry="13.7" fill="url(#g-knob-base)" /&gt;
+        &lt;path
+          d="M48.2 65.5s.042.179-.093.204c-.094.017-.246-.077-.322-.17-.094-.115-.082-.205-.009-.285.11-.122.299-.075.299-.075s-.345-.303-.705-.054c-.32.22-.228.52.06.783.262.237.053.497-.21.463-.18-.023-.252-.167-.21-.256.038-.076.167-.122.167-.122s-.149-.06-.324.005c-.157.06-.286.19-.276.513v1.51s.162-.2.352-.403c.214-.229.311-.384.53-.366.415.026.714-.159.918-.454.391-.569.085-1.2-.178-1.29"
+          fill="#fff"
+        /&gt;
+        &lt;circle
+          id="knob"
+          cx="13.6"
+          cy="13.6"
+          transform="translate(${2.5 * -t}, ${2.5 * -s})"
+          r="10.6"
+          fill="url(#g-knob)"
+          filter="url(#noise)"
+          tabindex="0"
+          @keyup=${(i) =&gt; this.keyup(i)}
+          @keydown=${(i) =&gt; this.keydown(i)}
+        /&gt;
+        &lt;g fill="none" stroke="#fff" stroke-width=".142"&gt;
+          &lt;path
+            d="M7.8 31.7l-.383-.351v-1.31l.617-.656h1.19l.721.656.675-.656h1.18l.708.656.662-.656h1.25l.643.656.63-.656h1.21l.695.656.636-.656h1.17l.753.656v1.3l-.416.39"
+          /&gt;
+          &lt;path
+            d="M9.5 31.7l.381-.344.381.331M12.1 31.7l.381-.344.381.331M14.7 31.7l.381-.344.381.331M17.2 31.7l.381-.344.381.331"
+            stroke-linecap="square"
+            stroke-linejoin="bevel"
+          /&gt;
+        &lt;/g&gt;
+        &lt;g class="controls" stroke-width="0.6" stroke-linejoin="bevel" fill="#aaa"&gt;
+          &lt;rect
+            class="region"
+            y="8.5"
+            x="1"
+            height="10"
+            width="7"
+            @mousedown=${(i) =&gt; this.mousedown(i, 1, 0)}
+            @mouseup=${() =&gt; this.mouseup(true, false)}
+          /&gt;
+          &lt;path d="m 7.022,11.459 -3.202,2.497 3.202,2.497" /&gt;
+
+          &lt;rect
+            class="region"
+            y="1.38"
+            x="7.9"
+            height="7"
+            width="10"
+            @mousedown=${(i) =&gt; this.mousedown(i, 0, 1)}
+            @mouseup=${() =&gt; this.mouseup(false, true)}
+          /&gt;
+          &lt;path d="m 16.615,7.095 -2.497,-3.202 -2.497,3.202" /&gt;
+
+          &lt;rect
+            class="region"
+            y="8.5"
+            x="18"
+</pre><nav><a href="s-base.js-p3.html">上一段</a><a href="s-base.js-p5.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

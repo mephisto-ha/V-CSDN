@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>订单重复提交的定位记录与发布依据 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>订单重复提交的定位记录与发布依据</h1><p>课号　eng.16　<a href="../ai/a/no-ai.md">原始 Markdown</a>　<a href="../#l-eng.16">交互版课程</a></p><p>来源与许可　站内整理，来源见文末</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 订单重复提交的定位记录与发布依据
+
+- 课号：eng.16
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-eng.16
+- 来源：V-CSDN 整理
+- 许可：站内整理，来源见文末
+
+---
+
+**站内导读**　怎样区分客户端重试和服务端重复落单？
+
+## 先确定一笔业务意味着什么
+
+以下为示例故障。用户在 10:02:03 提交订单，三秒后客户端超时。应用日志里出现两次创建请求，数据库里有两行商品相同的记录。仅凭相同商品还无法判断是否重复购买。
+
+同一次结算意图要有跨重试保持不变的标识。网关请求号可以每次不同。按用户、结算标识、请求号和订单号列一张对应表后，才能区分两次点击与网络层重试。
+
+## 确定失败发生在哪个边界
+
+如果第一次请求在提交事务之前失败，重试需要补上写入。若已经提交而回包丢失，重试应该返回先前结果。客户端禁用按钮只能影响新的点击。它无法覆盖代理、队列或超时策略发起的请求。
+
+服务端可以在用户范围内为结算标识建立唯一约束。写入和结果登记要有一致的事务边界。同一标识携带不同商品内容时应报告冲突，避免把另一笔购买解释为重试。
+
+## 把发布条件写到变更说明里
+
+需要保留四条记录。首次成功后丢弃响应的重放、两次并发提交、同商品主动购买两次、同一标识提交不同参数。前三条期望的订单总数分别是 1、1、2。最后一条应能查到明确冲突。
+
+灰度期同时查看重复订单数、正常下单成功率和冲突数。冲突骤增可能说明客户端复用了旧标识。回退应用前检查旧版本是否能读取新写入的数据。已经产生的重复订单需要单独核对。
+
+## 代码审查的证据
+
+要求 AI 在差异文件中标出事务开始、唯一约束、重复请求读取与响应构造的位置。再列出每条测试真正断言的字段。
+
+若测试只检查 HTTP 状态，没有读取最终订单数，成功结果还不足以支持发布。复盘中把已经观察到的行为与仍待验证的推测分开。
+
+## 来源
+
+- Google SRE · 事故复盘　https://sre.google/sre-book/postmortem-culture/　原文链接　用于：参考资料
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

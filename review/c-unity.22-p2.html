@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>创建新的学习环境 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>创建新的学习环境</h1><p>课号　unity.22　<a href="../ai/l/mla-d55d75.md">原始 Markdown</a>　<a href="../#l-unity.22">交互版课程</a></p><p>来源与许可　Apache-2.0</p><small>第 2 / 2 段</small><nav><a href="c-unity.22.html">上一段</a></nav><pre class="text">- `Vector Action Space Type` = **Continuous**
+
+- `Vector Action Space Size` = 2
+
+- `Brain Type` = **Player**
+
+现在您已准备好在训练之前测试环境。
+
+## 测试环境
+
+在开始长时间进行训练之前，手动测试您的环境始终是一种明智的做法。我们将 Brain 设置为 **Player** 类型的原因是，我们可以使用直接的键盘控制方式来控制 agent。但首先，您需要将键盘定义为动作映射。尽管 RollerAgent 的 `Action Size` 仅为 2，但对于每个动作，我们将用一个键指定正值，再用一个键指定负值，因此总共为四个键。
+
+1. 选择 Brain 游戏对象以便在 Inspector 中查看该对象的属性。
+
+2. 将 **Brain Type** 设置为 **Player**。
+
+3. 展开 **Continuous Player Actions**（仅在使用 *Player Brain 时可见）。
+
+4. 将 **Size** 设置为 4。
+
+5. 设置以下映射：
+
+| 元素 | 键 | 索引 | 值 |
+| --- | --- | --- | --- |
+| 元素 0 | D | 0 | 1 |
+| 元素 1 | A | 0 | -1 |
+| 元素 2 | W | 1 | 1 |
+| 元素 3 | S | 1 | -1 |
+
+**Index** 值对应于传递给 `AgentAction()` 函数的动作数组的索引。**Value** 在 **Key** 被按下时分配给 action[Index]。
+
+按 **Play** 运行场景，并用 WASD 键在平台上移动 agent。确保在 Unity Editor Console 窗口中没有显示任何错误，并且 agent 在到达目标或掉下平台时会重置。请注意，对于较复杂的调试，ML-Agents SDK 提供了一个方便的 Monitor 类，您可以使用该类轻松地在 Game 窗口中显示 agent 状态信息。
+
+您可以执行一个额外的测试是，首先使用 `python/Basics`
+[Jupyter Notebook](https://github.com/Unity-Technologies/ml-agents/blob/0.5.0/docs/Background-Jupyter.md)
+确保您的环境和 Python API 能正常工作。在 `Basics` 中，务必将
+`env_name` 设置为您生成的此环境对应的可执行文件的
+名称。
+
+现在可以开始训练 Agent 了。为了准备进行训练，必须首先将 **Brain Type** 从 **Player** 更改为 **External**。此后的过程与[训练 ML-Agents](https://github.com/Unity-Technologies/ml-agents/blob/0.5.0/docs/Training-ML-Agents.md) 中所述的过程相同。
+
+## 回顾：场景布局
+
+本节简要回顾了在 Unity 环境中使用 Agent 时
+如何组织场景。
+
+您需要在场景中包含三种游戏对象才能使用 Unity ML-Agents 工具包：
+ * Academy
+ * Brain
+ * Agent
+
+切记：
+ * 场景中只能有一个 Academy 游戏对象。
+ * 您可以拥有多个 Brain 游戏对象，但它们必须是 Academy 游戏对象的子级。
+
+您的场景层级视图应该如以下示例所示：
+
+（图：场景层级视图）
+</pre><nav><a href="c-unity.22.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

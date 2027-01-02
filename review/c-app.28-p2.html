@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>栅格布局 (GridRow/GridCol) · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>栅格布局 (GridRow/GridCol)</h1><p>课号　app.28　<a href="../ai/l/oh-d10cdc.md">原始 Markdown</a>　<a href="../#l-app.28">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 2 / 2 段</small><nav><a href="c-app.28.html">上一段</a></nav><pre class="text">```typescript
+GridCol({ offset: 2, span: 1 }){}
+GridCol({ offset: { xs: 2, sm: 2, md: 2, lg: 2 }, span: 1 }){}
+GridCol({ span: 1 }){}.offset(gOffset)
+```
+
+-
+设置order。
+
+```typescript
+let gOrder:Record&lt;string,number&gt; = { 'xs': 1, 'sm': 2, 'md': 3, 'lg': 4 }
+```
+
+```typescript
+GridCol({ order: 2, span: 1 }){}
+GridCol({ order: { xs: 1, sm: 2, md: 3, lg: 4 }, span: 1 }){}
+GridCol({ span: 1 }){}.order(2)
+GridCol({ span: 1 }){}.order(gOrder)
+```
+
+### span
+
+子组件占栅格布局的列数，决定了子组件的宽度。默认值为1。
+
+span支持number和[GridColColumnOption](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-gridcol.md#gridcolcolumnoption)两种类型, 可按两种方式设置栅格子组件占栅格容器的列数。
+- 当span类型为number时，子组件在所有尺寸设备下占用的列数相同。
+
+```
+typescript
+// xxx.ets
+@Entry
+@Component
+struct SpanNumberExample {
+  @State bgColors: ResourceColor[] =
+    ['rgb(213,213,213)', 'rgb(150,150,150)', 'rgb(0,74,175)', 'rgb(39,135,217)', 'rgb(61,157,180)', 'rgb(23,169,141)',
+      'rgb(255,192,0)', 'rgb(170,10,33)'];
+
+  build() {
+    GridRow({ columns: 8 }) {
+      ForEach(this.bgColors, (color: ResourceColor, index?: number | undefined) =&gt; {
+        GridCol({ span: 2 }) {
+          Row() {
+            Text(`${index}`)
+          }.width('100%').height('50vp')
+        }
+        .backgroundColor(color)
+      })
+    }
+    .border({ color: 'rgb(39,135,217)', width: 2 })
+    .height('150vp')
+  }
+}
+```
+
+   ![zh-cn_image_0000001511421264](figures/zh-cn_image_0000001511421264.png)
+
+-
+当span类型为GridColColumnOption时，支持6种不同尺寸（xs，sm，md，lg，xl，xxl）设备中子组件所占列数设置，不同尺寸的设备下子组件支持配置不同列数。若仅部分设置sm、md的列数，未配置的xs、lg、xl、xxl设备根据列数补全（见[GridColColumnOption](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-gridcol.md#gridcolcolumnoption)）取默认值。
+
+```typescript
+@Entry
+@Component
+struct SpanColumnOptionExample {
+  @State currentBp: string = "unknown"
+  @State bgColors: ResourceColor[] =
+    ['rgb(213,213,213)', 'rgb(150,150,150)', 'rgb(0,74,175)', 'rgb(39,135,217)', 'rgb(61,157,180)', 'rgb(23,169,141)',
+      'rgb(255,192,0)', 'rgb(170,10,33)'];
+
+  build() {
+    Column({ space: 6 }) {
+      GridRow({ columns: 8 }) {
+        ForEach(this.bgColors, (color: ResourceColor, index?: number | undefined) =&gt; {
+          GridCol({
+            span: {
+              xs: 1,
+              sm: 2,
+              md: 3,
+              lg: 4
+            }
+          }) {
+            Row() {
+              Text(`${index}`)
+            }.width('100%').height('50vp')
+          }
+          .backgroundColor(color)
+        })
+      }
+      .border({ color: 'rgb(39,135,217)', width: 2 })
+      .height('150vp')
+      .onBreakpointChange((breakPoint) =&gt; {
+        this.currentBp = breakPoint
+      })
+
+      Text(this.currentBp)
+    }
+  }
+}
+```
+
+（图：zh-cn_image_0000001511740492）
+
+### offset
+
+栅格子组件相对于前一个子组件的偏移列数，默认为0。
+
+-
+当offset类型为number时，子组件偏移相同列数。
+
+```typescript
+@Entry
+@Component
+struct OffsetNumberExample {
+  @State bgColors: ResourceColor[] =
+    ['rgb(213,213,213)', 'rgb(150,150,150)', 'rgb(0,74,175)', 'rgb(39,135,217)', 'rgb(61,157,180)', 'rgb(23,169,141)',
+      'rgb(255,192,0)', 'rgb(170,10,33)'];
+
+  build() {
+    Column() {
+      GridRow({ columns: 12 }) {
+        ForEach(this.bgColors, (color: ResourceColor, index?: number | undefined) =&gt; {
+          GridCol({ offset: 2, span: 1 }) {
+            Row() {
+              Text('' + index)
+            }.width('100%').height('50vp')
+          }
+          .backgroundColor(color)
+        })
+      }
+
+      Blank().width('100%').height(150)
+    }.border({ color: 'rgb(39,135,217)', width: 2 })
+  }
+}
+```
+
+（图：zh-cn_image_0000001563060705）
+
+在lg及以上尺寸的设备上，栅格分成12列，每一个子组件占1列，偏移2列，每个子组件及间距共占3列，1行放4个子组件。
+
+-
+当offset类型为GridColColumnOption时，支持6种不同尺寸（xs，sm，md，lg，xl，xxl）设备中子组件所占列数设置，各个尺寸下数值可不同。
+
+```typescript
+@Entry
+@Component
+struct OffsetColumnOptionExample {
+  @State currentBp: string = "unknown"
+  @State bgColors: ResourceColor[] =
+    ['rgb(213,213,213)', 'rgb(150,150,150)', 'rgb(0,74,175)', 'rgb(39,135,217)', 'rgb(61,157,180)', 'rgb(23,169,141)',
+      'rgb(255,192,0)', 'rgb(170,10,33)'];
+
+  build() {
+    Column({ space: 6 }) {
+      GridRow({ columns: 12 }) {
+        ForEach(this.bgColors, (color: ResourceColor, index?: number | undefined) =&gt; {
+          GridCol({
+            offset: {
+              xs: 1,
+              sm: 2,
+              md: 3,
+              lg: 4
+            },
+            span: 1
+          }) {
+            Row() {
+              Text('' + index)
+            }.width('100%').height('50vp')
+          }
+          .backgroundColor(color)
+        })
+      }
+      .height(200)
+      .border({ color: 'rgb(39,135,217)', width: 2 })
+      .onBreakpointChange((breakPoint) =&gt; {
+        this.currentBp = breakPoint
+      })
+
+      Text(this.currentBp)
+    }
+  }
+}
+```
+
+（图：zh-cn_image_0000001562700433）
+
+### order
+
+栅格子组件的序号，决定子组件排列次序。当子组件不设置order或者设置相同的order, 子组件按照代码顺序展示。当子组件设置不同的order时，order较小的组件在前，较大的在后。
+
+当子组件部分设置order，部分不设置order时，未设置order的子组件依次排序靠前，设置了order的子组件按照数值从小到大排列。
+
+-
+当order类型为number时，子组件在任何尺寸下排序次序一致。
+
+```typescript
+GridRow({ columns: 12 }) {
+  GridCol({ order: 4, span: 1 }) {
+    Row() {
+      Text('1')
+    }.width('100%').height('50vp')
+  }.backgroundColor('rgb(213,213,213)')
+
+  GridCol({ order: 3, span: 1 }) {
+    Row() {
+      Text('2')
+    }.width('100%').height('50vp')
+  }.backgroundColor('rgb(150,150,150)')
+
+  GridCol({ order: 2, span: 1 }) {
+    Row() {
+      Text('3')
+    }.width('100%').height('50vp')
+  }.backgroundColor('rgb(0,74,175)')
+
+  GridCol({ order: 1, span: 1 }) {
+    Row() {
+      Text('4')
+    }.width('100%').height('50vp')
+  }.backgroundColor('rgb(39,135,217)')
+}.border({ width: 1, color: 'rgb(39,135,217)' }).height('200vp')
+```
+
+（图：zh-cn_image_0000001511580892）
+
+-
+当order类型为GridColColumnOption时，支持6种不同尺寸（xs，sm，md，lg，xl，xxl）设备中子组件排序次序设置。在xs设备中，子组件排列顺序为1234；sm为2341，md为3412，lg为2431。
+
+```typescript
+@Entry
+@Component
+struct OrderColumnOptionExample {
+  @State currentBp: string = 'unknown'
+
+  build() {
+    Column({ space: 5 }) {
+      GridRow({ columns: 12 }) {
+        GridCol({
+          order: { xs: 1, sm: 5, md: 3, lg: 7 }, span: 1 }) {
+          Row() {
+            Text('1')
+          }.width('100%').height('50vp')
+        }.backgroundColor('rgb(213,213,213)')
+
+        GridCol({
+          order: { xs: 2, sm: 2, md: 6, lg: 1 }, span: 1 }) {
+          Row() {
+            Text('2')
+          }.width('100%').height('50vp')
+        }.backgroundColor('rgb(150,150,150)')
+
+        GridCol({ order: { xs: 3, sm: 3, md: 1, lg: 6 }, span: 1 }) {
+          Row() {
+            Text('3')
+          }.width('100%').height('50vp')
+        }.backgroundColor('rgb(0,74,175)')
+
+        GridCol({ order: { xs: 4, sm: 4, md: 2, lg: 5 }, span: 1 }) {
+          Row() {
+            Text('4')
+          }.width('100%').height('50vp')
+        }.backgroundColor('rgb(39,135,217)')
+      }.border({ width: 1, color: 'rgb(39,135,217)' }).height('200vp').onBreakpointChange((breakpoint) =&gt; {
+        this.currentBp = breakpoint
+      })
+
+      Text(this.currentBp)
+    }
+  }
+}
+```
+
+（图：zh-cn_image_0000001511900444）
+
+## 栅格组件的嵌套使用
+
+栅格组件也可以嵌套使用，完成一些复杂的布局。
+
+以下示例中，栅格把整个空间分为12份。第一层GridRow嵌套GridCol，分为中间大区域以及“footer”区域。第二层GridRow嵌套GridCol，分为“left”和“right”区域。子组件空间按照上一层父组件的空间划分，粉色的区域是屏幕空间的12列，绿色和蓝色的区域是父组件GridCol的12列，依次进行空间的划分。
+
+```typescript
+@Entry
+@Component
+struct GridRowExample {
+  build() {
+    GridRow({ columns: 12 }) {
+      GridCol({ span: 12 }) {
+        GridRow({ columns: 12 }) {
+          GridCol({ span: 2 }) {
+            Row() {
+              Text('left').fontSize(24)
+            }
+            .justifyContent(FlexAlign.Center)
+            .height('90%')
+          }.backgroundColor('#ff41dbaa')
+
+          GridCol({ span: 10 }) {
+            Row() {
+              Text('right').fontSize(24)
+            }
+            .justifyContent(FlexAlign.Center)
+            .height('90%')
+          }.backgroundColor('#ff4168db')
+        }
+        .backgroundColor('#19000000')
+      }
+
+      GridCol({ span: 12 }) {
+        Row() {
+          Text('footer').width('100%').textAlign(TextAlign.Center)
+        }.width('100%').height('10%').backgroundColor(Color.Pink)
+      }
+    }.width('100%').height(300)
+  }
+}
+```
+
+（图：zh-cn_image_0000001563060697）
+
+综上所述，栅格组件提供了丰富的自定义能力，功能非常灵活和强大。只需要明确栅格在不同断点下的[columns](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-gridrow.md#gridrowoptions对象说明)、[margin](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-universal-attributes-size.md#margin)、[gutter](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-gridrow.md#gridrowoptions对象说明)及[span](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-gridcol.md#gridcoloptions对象说明)等参数，即可确定最终布局，无需关心具体的设备类型及设备状态（如横竖屏）等。
+</pre><nav><a href="c-app.28.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

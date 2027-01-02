@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 27 / 75 段　起始行 L5367</small><nav><a href="s-base.js-p26.html">上一段</a><a href="s-base.js-p28.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          return this.pins === "i2c" ? [{ name: "GND", x: 4, y: 32, number: 1, signals: [{ type: "power", signal: "GND" }] }, { name: "VCC", x: 4, y: 41.5, number: 2, signals: [{ type: "power", signal: "VCC" }] }, { name: "SDA", x: 4, y: 51, number: 3, signals: [ve("SDA")] }, { name: "SCL", x: 4, y: 60.5, number: 4, signals: [ve("SCL")] }] : [{ name: "VSS", x: 32, y: s, number: 1, signals: [{ type: "power", signal: "GND" }] }, { name: "VDD", x: 41.5, y: s, number: 2, signals: [{ type: "power", signal: "VCC" }] }, { name: "V0", x: 51.5, y: s, number: 3, signals: [] }, { name: "RS", x: 60.5, y: s, number: 4, signals: [] }, { name: "RW", x: 70.5, y: s, number: 5, signals: [] }, { name: "E", x: 80, y: s, number: 6, signals: [] }, { name: "D0", x: 89.5, y: s, number: 7, signals: [] }, { name: "D1", x: 99.5, y: s, number: 8, signals: [] }, { name: "D2", x: 109, y: s, number: 9, signals: [] }, { name: "D3", x: 118.5, y: s, number: 10, signals: [] }, { name: "D4", x: 128, y: s, number: 11, signals: [] }, { name: "D5", x: 137.5, y: s, number: 12, signals: [] }, { name: "D6", x: 147, y: s, number: 13, signals: [] }, { name: "D7", x: 156.5, y: s, number: 14, signals: [] }, { name: "A", x: 166.5, y: s, number: 15, signals: [] }, { name: "K", x: 176, y: s, number: 16, signals: [] }];
+        }
+        get cols() {
+          return this.numCols;
+        }
+        get rows() {
+          return this.numRows;
+        }
+        update(t) {
+          t.has("pins") &amp;&amp; this.dispatchEvent(new CustomEvent("pininfo-change")), super.update(t);
+        }
+        path(t) {
+          let o = [], { cols: r } = this;
+          for (let l = 0; l &lt; t.length; l++) {
+            let a = l % r * la, h = Math.floor(l / r) * aa;
+            for (let d = 0; d &lt; 8; d++) {
+              let u = this.font[t[l] * 8 + d];
+              for (let c = 0; c &lt; 5; c++) if (u &amp; 1 &lt;&lt; c) {
+                let m = (a + c * 0.6).toFixed(2), p = (h + d * 0.7).toFixed(2);
+                o.push(`M ${m} ${p}h0.55v0.65h-0.55Z`);
+              }
+            }
+          }
+          return o.join(" ");
+        }
+        renderCursor() {
+          let { cols: t, rows: s, cursor: i, cursorX: o, cursorY: r, blink: l, color: a } = this, h = 12.45 + o * la, d = 12.55 + r * aa;
+          if (o &lt; 0 || o &gt;= t || r &lt; 0 || r &gt;= s) return null;
+          let u = [];
+          if (l &amp;&amp; u.push(q`
+        &lt;rect x="${h}" y="${d}" width="2.95" height="5.55" fill="${a}"&gt;
+          &lt;animate
+            attributeName="opacity"
+            values="0;0;0;0;1;1;0;0;0;0"
+            dur="1s"
+            fill="freeze"
+            repeatCount="indefinite"
+          /&gt;
+        &lt;/rect&gt;
+      `), i) {
+            let c = d + 4.8999999999999995;
+            u.push(q`&lt;rect x="${h}" y="${c}" width="2.95" height="0.65" fill="${a}" /&gt;`);
+          }
+          return u;
+        }
+        renderI2CPins() {
+          return q`
+      &lt;rect x="7.55" y="-2.5" height="2.5" width="10.16" fill="url(#pins)" transform="rotate(90)" /&gt;
+      &lt;text fill="white" font-size="1.5px" font-family= "monospace"&gt;
+      &lt;tspan y="6.8" x="0.7" fill="white"&gt;1&lt;/tspan&gt;
+      &lt;tspan y="8.9" x="2.3" fill="white"&gt;GND&lt;/tspan&gt;
+      &lt;tspan y="11.4" x="2.3" fill="white"&gt;VCC&lt;/tspan&gt;
+      &lt;tspan y="14" x="2.3" fill="white"&gt;SDA&lt;/tspan&gt;
+      &lt;tspan y="16.6" x="2.3" fill="white"&gt;SCL&lt;/tspan&gt;
+      &lt;/text&gt;
+    `;
+        }
+        renderPins(t) {
+          let s = t + 21.1;
+          return q`
+      &lt;g transform="translate(0, ${s})"&gt;
+        &lt;rect x="7.55" y="1" height="2.5" width="40.64" fill="url(#pins)" /&gt;
+        &lt;text fill="white" font-size="1.5px" font-family= "monospace"&gt;
+          &lt;tspan x="6" y="2.7"&gt;1&lt;/tspan&gt;
+          &lt;tspan x="7.2" y="0.7"&gt;VSS&lt;/tspan&gt;
+          &lt;tspan x="9.9" y="0.7"&gt;VDD&lt;/tspan&gt;
+          &lt;tspan x="12.7" y="0.7"&gt;V0&lt;/tspan&gt;
+          &lt;tspan x="15.2" y="0.7"&gt;RS&lt;/tspan&gt;
+          &lt;tspan x="17.8" y="0.7"&gt;RW&lt;/tspan&gt;
+          &lt;tspan x="20.8" y="0.7"&gt;E&lt;/tspan&gt;
+          &lt;tspan x="22.7" y="0.7"&gt;D0&lt;/tspan&gt;
+          &lt;tspan x="25.3" y="0.7"&gt;D1&lt;/tspan&gt;
+          &lt;tspan x="27.9" y="0.7"&gt;D2&lt;/tspan&gt;
+          &lt;tspan x="30.4" y="0.7"&gt;D3&lt;/tspan&gt;
+          &lt;tspan x="33" y="0.7"&gt;D4&lt;/tspan&gt;
+          &lt;tspan x="35.6" y="0.7"&gt;D5&lt;/tspan&gt;
+          &lt;tspan x="38.2" y="0.7"&gt;D6&lt;/tspan&gt;
+          &lt;tspan x="40.8" y="0.7"&gt;D7&lt;/tspan&gt;
+          &lt;tspan x="43.6" y="0.7"&gt;A&lt;/tspan&gt;
+          &lt;tspan x="46.2" y="0.7"&gt;K&lt;/tspan&gt;
+          &lt;tspan x="48" y="2.7"&gt;16&lt;/tspan&gt;
+        &lt;/text&gt;
+      &lt;/g&gt;
+    `;
+        }
+        render() {
+          let { color: t, characters: s, background: i, pins: o, panelHeight: r, cols: l } = this, a = this.backlight ? 0 : 0.5, h = i in hr ? hr[i] : hr, d = l * 3.5125, u = this.screenOnly ? d : d + 23.8, c = this.screenOnly ? r : r + 24.5, m = 12.45, p = 12.55, f = this.screenOnly ? `${m} ${p} ${d} ${r}` : `0 0 ${u} ${c}`;
+          return O`
+      &lt;svg
+        width="${u}mm"
+        height="${c}mm"
+        version="1.1"
+        viewBox="${f}"
+        style="font-size: 1.5px; font-family: monospace"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;defs&gt;
+          &lt;pattern
+            id="characters"
+            width="3.55"
+            height="5.95"
+            patternUnits="userSpaceOnUse"
+            x="12.45"
+            y="12.55"
+          &gt;
+            &lt;rect width="2.95" height="5.55" fill-opacity="0.05" /&gt;
+          &lt;/pattern&gt;
+          &lt;pattern id="pins" width="2.54" height="3.255" patternUnits="userSpaceOnUse" y="1.1"&gt;
+            &lt;path
+              fill="#92926d"
+              d="M0,0.55c0,0 0.21,-0.52 0.87,-0.52 0.67,0 0.81,0.51 0.81,0.51v1.81h-1.869z"
+            /&gt;
+            &lt;circle r="0.45" cx="0.827" cy="0.9" color="black" /&gt;
+          &lt;/pattern&gt;
+        &lt;/defs&gt;
+        &lt;rect width="${u}" height="${c}" fill="#087f45" /&gt;
+        &lt;rect x="4.95" y="5.7" width="${d + 15}" height="${r + 13.7}" /&gt;
+        &lt;rect
+          x="7.55"
+          y="10.3"
+          width="${d + 9.8}"
+          height="${r + 4.5}"
+          rx="1.5"
+          ry="1.5"
+          fill="${h}"
+        /&gt;
+        &lt;rect
+          x="7.55"
+          y="10.3"
+          width="${d + 9.8}"
+          height="${r + 4.5}"
+          rx="1.5"
+          ry="1.5"
+          opacity="${a}"
+        /&gt;
+        ${o === "i2c" ? this.renderI2CPins() : null}
+        ${o === "full" ? this.renderPins(r) : null}
+        &lt;rect
+          x="${m}"
+          y="${p}"
+          width="${d}"
+          height="${r}"
+          fill="url(#characters)"
+        /&gt;
+        &lt;path
+          d="${this.path(s)}"
+          transform="translate(${m}, ${p})"
+          fill="${t}"
+        /&gt;
+        ${this.renderCursor()}
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      tt([N()], Fe.prototype, "color", void 0);
+      tt([N()], Fe.prototype, "background", void 0);
+      tt([N({ type: Array })], Fe.prototype, "characters", void 0);
+      tt([N()], Fe.prototype, "font", void 0);
+      tt([N()], Fe.prototype, "cursor", void 0);
+      tt([N()], Fe.prototype, "blink", void 0);
+      tt([N()], Fe.prototype, "cursorX", void 0);
+      tt([N()], Fe.prototype, "cursorY", void 0);
+      tt([N()], Fe.prototype, "backlight", void 0);
+      tt([N()], Fe.prototype, "pins", void 0);
+      tt([N()], Fe.prototype, "screenOnly", void 0);
+      tt([N()], Fe.prototype, "text", null);
+      Fe = tt([I("wokwi-lcd1602")], Fe);
+    });
+    var ca, ha = F(() =&gt; {
+      g();
+</pre><nav><a href="s-base.js-p26.html">上一段</a><a href="s-base.js-p28.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

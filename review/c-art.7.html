@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>中文界面的字体选择 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>中文界面的字体选择</h1><p>课号　art.7　<a href="../ai/a/ui-layout.md">原始 Markdown</a>　<a href="../#l-art.7">交互版课程</a></p><p>来源与许可　站内整理，来源见文末</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 中文界面的字体选择
+
+- 课号：art.7
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-art.7
+- 来源：V-CSDN 整理
+- 许可：站内整理，来源见文末
+
+---
+
+**站内导读**　两个字号看起来差不多，哪一个更容易读对订单号？
+
+两个字号看起来差不多，哪一个更容易读对订单号？
+
+[AdaptiFont: Increasing Individuals’ Reading Speed with a Generative Font Model and Bayesian Optimization](https://arxiv.org/pdf/2104.10741)　Kadner 等 · 2021 · PDF 第 8 页、实验结果与讨论
+
+## 研究方法
+
+论文让 11 名德语母语参与者在自己的电脑上阅读。系统根据每个人的阅读速度调整字体参数。研究者观察到不同读者达到较快阅读速度时，所对应的字体并不相同。
+
+## 原论文数据与观察
+
+| 论文测量 | 界面验收另需记录 |
+| --- | --- |
+| 连续文本阅读速度 | 查找指定订单所需时间 |
+| 针对个人优化的字形 | 团队设备上实际回退到的字体 |
+| 德语文本 | 中文、数字与拉丁字母混排错误 |
+
+## 解释范围
+
+德语连续文本与中文管理界面任务不同。不能拿这项研究为某款中文字体或某个统一字号背书。表格右侧是本课建议的验证方式。
+
+## 项目中的用法
+
+同一张任务表里固定列宽与数据，只换字体。让读者找到一个由 O、0、I、1 混排的编号，并核对金额的小数位。另开窄屏检查列名是否被省略，记录错读的字符和实际回退字体。最后再评估是否要给编号列单独使用等宽字体。
+
+## 字体与表格验收单
+
+目标设备、字体栈和列宽　·　查找时长与错读字符　·　截断规则及查看完整值的方法
+
+只修改编号列和金额列的排版。保留同一组输入与列宽，列出窄屏截断和字体缺失两个回归用例。
+
+## 来源
+
+- AdaptiFont: Increasing Individuals’ Reading Speed with a Generative Font Model and Bayesian Optimization　https://arxiv.org/pdf/2104.10741　论文原文　用于：PDF 第 8 页、实验结果与讨论
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

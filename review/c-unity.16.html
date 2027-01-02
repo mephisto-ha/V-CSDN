@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>ProBuilder 用法简介 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>ProBuilder 用法简介</h1><p>课号　unity.16　<a href="../ai/l/un-47ce90.md">原始 Markdown</a>　<a href="../#l-unity.16">交互版课程</a></p><p>来源与许可　MIT</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># ProBuilder 用法简介
+
+- 课号：unity.16
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-unity.16
+- 来源：Unity 中文教程（许述，chutianshu1981） https://github.com/chutianshu1981/AwesomeUnityTutorial/blob/main/3D%E6%B8%B8%E6%88%8F/3DLevelDesign/02-ProBuilder.md
+- 许可：MIT
+
+---
+
+**站内导读**　如何在编辑器里调整网格的面与边？
+
+参考资料：
+
+- [probuilder 介绍](https://unity.com/cn/features/probuilder)
+
+- [博客文章：probuild &amp; polybrush 简介](https://blog.unity.com/technology/probuilder-joins-unity-offering-integrated-in-editor-advanced-level-design?_ga=2.131635149.319662757.1639364593-522971275.1624332126)
+
+- [Probuilder 官方文档](https://docs.unity3d.com/Packages/com.unity.probuilder@5.0/manual/index.html)
+
+## 1. ProBuilder 简介
+
+ProBuilder 是 Unity 从 2018 版本开始内嵌的一个低模建模工具，可以进行基本的 3D 建模和关卡设计。
+
+功能举例： 快速构建原型结构、复杂地形特征、车辆和武器，或制作自定义碰撞几何体、触发区域或导航网格
+
+核心功能：
+
+- 挤出和插入
+
+（图）
+
+- 程序化形状
+
+（图）
+
+- 场景中的 UV 控制
+  （图）
+
+- 无限可编辑的形状
+  （图）
+
+## 2. 安装
+
+一般项目模板中，并不默认包含 ProBuilder，需要在 Package Manager 中手动安装
+
+如果您使用的是通用渲染管线(URP) 或高清晰度渲染管线(HDRP)，则还需要导入正确显示顶点颜色和纹理所需的相应 URP 或 HDRP 着色器。
+
+（图）
+
+## 3. 编辑模式工具栏
+
+ProBuilder 使用编辑模式来定义您正在选择和编辑的内容。
+
+（图）
+
+（图）
+
+快捷键：
+
+- Escape 从任何其他模式切换到对象模式。
+
+- G 在对象和元素模式之间切换。例如，如果您处于顶点模式，按 G 一次返回对象模式，再按一次切换回顶点模式。
+
+- H 在 Element 模式（Vertex、Edge 和 Face）之间切换。
+
+## 4. ProBuilder 工具栏
+
+您可以从 Unity 的顶部菜单打开 ProBuilder 工具栏：Tools &gt; ProBuilder &gt; ProBuilder Window。
+
+（图）
+
+工具栏按颜色分类：
+
+- 橙色: 打开不同的工具窗口
+
+- 蓝色： 设置或更改选择操作
+
+- 绿色： 影响整个对象的网格编辑
+
+- 红色： 元素特殊网格编辑（在 Vertex、Edge 和 Face 几何体上）
+
+（图）
+
+工具栏显示模式：文字或图标
+
+（图）
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

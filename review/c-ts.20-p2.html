@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>TypeScript 类型工具 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>TypeScript 类型工具</h1><p>课号　ts.20　<a href="../ai/l/ts-68b39b.md">原始 Markdown</a>　<a href="../#l-ts.20">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 2 / 2 段</small><nav><a href="c-ts.20.html">上一段</a></nav><pre class="text">type T1 = ReturnType&lt;() =&gt; string&gt;; // string
+
+type T2 = ReturnType&lt;() =&gt; {
+  a: string; b: number
+}&gt;; // { a: string; b: number }
+
+type T3 = ReturnType&lt;(s:string) =&gt; void&gt;; // void
+
+type T4 = ReturnType&lt;() =&gt; () =&gt; any[]&gt;; // () =&gt; any[]
+
+type T5 = ReturnType&lt;typeof Math.random&gt;; // number
+
+type T6 = ReturnType&lt;typeof Array.isArray&gt;; // boolean
+```
+
+如果参数类型是泛型函数，返回值取决于泛型类型。如果泛型不带有限制条件，就会返回`unknown`。
+
+```typescript
+type T1 = ReturnType&lt;&lt;T&gt;() =&gt; T&gt;; // unknown
+
+type T2 = ReturnType&lt;
+  &lt;T extends U, U extends number[]&gt;() =&gt; T
+&gt;; // number[]
+```
+
+如果类型不是函数，会报错。
+
+```typescript
+type T1 = ReturnType&lt;boolean&gt;; // 报错
+
+type T2 = ReturnType&lt;Function&gt;; // 报错
+```
+
+`any`和`never`是两个特殊值，分别返回`any`和`never`。
+
+```typescript
+type T1 = ReturnType&lt;any&gt;; // any
+
+type T2 = ReturnType&lt;never&gt;; // never
+```
+
+`ReturnType&lt;Type&gt;`的实现如下。
+
+```typescript
+type ReturnType&lt;
+  T extends (...args: any) =&gt; any
+&gt; =
+  T extends (...args: any) =&gt; infer R ? R : any;
+```
+
+## ThisParameterType&lt;Type&gt;
+
+`ThisParameterType&lt;Type&gt;`提取函数类型中`this`参数的类型。
+
+```typescript
+function toHex(this:number) {
+  return this.toString(16);
+}
+
+type T = ThisParameterType&lt;typeof toHex&gt;; // number
+```
+
+如果函数没有`this`参数，则返回`unknown`。
+
+`ThisParameterType&lt;Type&gt;`的实现如下。
+
+```typescript
+type ThisParameterType&lt;T&gt; =
+  T extends (
+    this: infer U,
+    ...args: never
+  ) =&gt; any ? U : unknown;
+```
+
+## ThisType&lt;Type&gt;
+
+`ThisType&lt;Type&gt;`不返回类型，只用来跟其他类型组成交叉类型，用来提示 TypeScript 其他类型里面的`this`的类型。
+
+```typescript
+interface HelperThisValue {
+  logError: (error:string) =&gt; void;
+}
+
+let helperFunctions:
+  { [name: string]: Function } &amp;
+  ThisType&lt;HelperThisValue&gt;
+= {
+  hello: function() {
+    this.logError("Error: Something wrong!"); // 正确
+    this.update(); // 报错
+  }
+}
+```
+
+上面示例中，变量`helperFunctions`的类型是一个正常的对象类型与`ThisType&lt;HelperThisValue&gt;`组成的交叉类型。
+
+这里的`ThisType`的作用是提示 TypeScript，变量`helperFunctions`的`this`应该满足`HelperThisValue`的条件。所以，`this.logError()`可以正确调用，而`this.update()`会报错，因为`HelperThisValue`里面没有这个方法。
+
+注意，使用这个类型工具时，必须打开`noImplicitThis`设置。
+
+下面是另一个例子。
+
+```typescript
+let obj: ThisType&lt;{ x: number }&gt; &amp;
+  { getX: () =&gt; number };
+
+obj = {
+  getX() {
+    return this.x + this.y; // 报错
+  },
+};
+```
+
+上面示例中，`getX()`里面的`this.y`会报错，因为根据`ThisType&lt;{ x: number }&gt;`，这个对象的`this`不包含属性`y`。
+
+`ThisType&lt;Type&gt;`的实现就是一个空接口。
+
+```typescript
+interface ThisType&lt;T&gt; { }
+```
+
+## 字符串类型工具
+
+TypeScript 内置了四个字符串类型工具，专门用来操作字符串类型。这四个工具类型都定义在 TypeScript 自带的`.d.ts`文件里面。
+
+它们的实现都是在底层调用 JavaScript 引擎提供 JavaScript 字符操作方法。
+
+### Uppercase&lt;StringType&gt;
+
+`Uppercase&lt;StringType&gt;`将字符串类型的每个字符转为大写。
+
+```typescript
+type A = 'hello';
+
+// "HELLO"
+type B = Uppercase&lt;A&gt;;
+```
+
+上面示例中，`Uppercase&lt;T&gt;`将 hello 转为 HELLO。
+
+### Lowercase&lt;StringType&gt;
+
+`Lowercase&lt;StringType&gt;`将字符串的每个字符转为小写。
+
+```typescript
+type A = 'HELLO';
+
+// "hello"
+type B = Lowercase&lt;A&gt;;
+```
+
+上面示例中，`Lowercase&lt;T&gt;`将 HELLO 转为 hello。
+
+### Capitalize&lt;StringType&gt;
+
+`Capitalize&lt;StringType&gt;`将字符串的第一个字符转为大写。
+
+```typescript
+type A = 'hello';
+
+// "Hello"
+type B = Capitalize&lt;A&gt;;
+```
+
+上面示例中，`Capitalize&lt;T&gt;`将 hello 转为 Hello。
+
+### Uncapitalize&lt;StringType&gt;
+
+`Uncapitalize&lt;StringType&gt;` 将字符串的第一个字符转为小写。
+
+```typescript
+type A = 'HELLO';
+
+// "hELLO"
+type B = Uncapitalize&lt;A&gt;;
+```
+
+上面示例中，`Uncapitalize&lt;T&gt;`将 HELLO 转为 hELLO。
+
+## 参考链接
+
+- [What is TypeScript's ThisType used for?](https://stackoverflow.com/questions/55029032/what-is-typescripts-thistype-used-for)
+</pre><nav><a href="c-ts.20.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

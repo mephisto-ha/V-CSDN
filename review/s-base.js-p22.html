@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 22 / 75 段　起始行 L4350</small><nav><a href="s-base.js-p21.html">上一段</a><a href="s-base.js-p23.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">         &lt;path d="m128.5 265.25h83" stroke="#FF7F7F" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m213.5 96.5v169" stroke="#FF7F7F" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m201.5 71.5v88" stroke="#FF7F7F" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m211.5 44.5v9" stroke="#FF7F7F" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m128.5 159.25h71" stroke="#FF7F7F" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m136.5 164.5v212" stroke="#D3D1D1" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m147.25 58v212" stroke="#EFEFEF" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m162.25 48v317.5" stroke="#8A8198" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m180.25 154.5v104" stroke="#999B7D" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m129 376.23h6" stroke="#D3D1D1" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m136.5 164.15h-8" stroke="#D3D1D1" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m146.5 58.15h-18" stroke="#EFEFEF" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m161.5 48.208h-34" stroke="#8A8198" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m180.5 154.1h-52" stroke="#999B7D" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m180.5 260.2h-51" stroke="#999B7D" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m161.5 366.2h-34" stroke="#8A8198" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;path d="m146.5 270.25h-18" stroke="#EFEFEF" stroke-linecap="square" stroke-width="3" /&gt;
+         &lt;text
+           transform="translate(94.5 265) scale(-1 1) translate(-94.5 -265)"
+           fill="#FBFBFB"
+           font-family="Arial-BoldItalicMT, Arial"
+           font-size="14"
+           font-style="italic"
+           font-weight="bold"
+         &gt;
+           &lt;tspan x="87.1137695" y="270"&gt;A-&lt;/tspan&gt;
+           &lt;tspan x="87.5" y="164"&gt;E-&lt;/tspan&gt;
+           &lt;tspan x="85.7431641" y="57"&gt;E+&lt;/tspan&gt;
+           &lt;tspan x="86.2431641" y="377"&gt;A+&lt;/tspan&gt;
+         &lt;/text&gt;
+       &lt;/g&gt;`;
+          }
+        }
+        render() {
+          let { width: t, height: s } = this.dimension;
+          return O`
+      &lt;svg
+        width="${+t / 10}mm"
+        height="${+s / 10}mm"
+        viewBox="0 0 ${t} ${s}"
+        version="1.1"
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+      &gt;
+        &lt;defs&gt;
+          &lt;path
+            id="f"
+            d="m317 74c-3.866 0-7-3.134-7-7s3.134-7 7-7 7 3.134 7 7-3.134 7-7 7zm0 25c-3.866 0-7-3.134-7-7s3.134-7 7-7 7 3.134 7 7-3.134 7-7 7zm0 24c-3.866 0-7-3.134-7-7s3.134-7 7-7 7 3.134 7 7-3.134 7-7 7zm0 23c-3.866 0-7-3.134-7-7s3.134-7 7-7 7 3.134 7 7-3.134 7-7 7zm0 24c-3.866 0-7-3.134-7-7s3.134-7 7-7 7 3.134 7 7-3.134 7-7 7zm0-120c-3.866 0-7-3.134-7-7s3.134-7 7-7 7 3.134 7 7-3.134 7-7 7zm-298 98c-3.866 0-7-3.134-7-7s3.134-7 7-7 7 3.134 7 7-3.134 7-7 7zm0-24c-3.866 0-7-3.134-7-7s3.134-7 7-7 7 3.134 7 7-3.134 7-7 7zm0-25c-3.866 0-7-3.134-7-7s3.134-7 7-7 7 3.134 7 7-3.134 7-7 7zm0-24c-3.866 0-7-3.134-7-7s3.134-7 7-7 7 3.134 7 7-3.134 7-7 7zm9.5 115c-6.3513 0-11.5-5.1487-11.5-11.5s5.1487-11.5 11.5-11.5 11.5 5.1487 11.5 11.5-5.1487 11.5-11.5 11.5zm0-156c-6.3513 0-11.5-5.1487-11.5-11.5s5.1487-11.5 11.5-11.5 11.5 5.1487 11.5 11.5-5.1487 11.5-11.5 11.5zm-28.5-34h340v200h-340v-200z"
+          /&gt;
+          &lt;path id="d" d="m0 0h340v200h-340v-200z" /&gt;
+          &lt;mask id="g" x="0" y="0" width="340" height="200" fill="white"&gt;
+            &lt;use xlink:href="#d" /&gt;
+          &lt;/mask&gt;
+          &lt;linearGradient id="a" y1="50%" y2="50%"&gt;
+            &lt;stop stop-color="#767676" offset="0" /&gt;
+            &lt;stop stop-color="#FFFEDF" offset="1" /&gt;
+          &lt;/linearGradient&gt;
+          &lt;radialGradient id="b" r="100%"&gt;
+            &lt;stop stop-color="#8A8A8A" offset="0" /&gt;
+            &lt;stop offset="1" /&gt;
+          &lt;/radialGradient&gt;
+          &lt;radialGradient
+            id="e"
+            r="100%"
+            gradientTransform="translate(.5 .5) scale(.58621 1) rotate(90) translate(-.5 -.5)"
+          &gt;
+            &lt;stop stop-color="#fff" offset="0" /&gt;
+            &lt;stop stop-color="#E7E7E7" offset="1" /&gt;
+          &lt;/radialGradient&gt;
+        &lt;/defs&gt;
+        &lt;g fill="none" fill-rule="evenodd"&gt;
+          &lt;mask id="c" fill="white"&gt;
+            &lt;use xlink:href="#f" /&gt;
+          &lt;/mask&gt;
+          &lt;g
+            fill="#1C8944"
+            mask="url(#c)"
+            stroke="#ADA216"
+            stroke-dasharray="1,1"
+            stroke-opacity=".53643"
+            stroke-width="4"
+          &gt;
+            &lt;use mask="url(#g)" xlink:href="#d" /&gt;
+          &lt;/g&gt;
+          &lt;g fill="#D2CDC3" mask="url(#c)"&gt;
+            &lt;g transform="translate(10 34)"&gt;
+              &lt;rect y="25" width="17" height="18" /&gt;
+              &lt;rect x="298" width="17" height="18" /&gt;
+            &lt;/g&gt;
+          &lt;/g&gt;
+          &lt;g mask="url(#c)"&gt;
+            &lt;g transform="translate(6 27)"&gt;
+              &lt;rect x="298" y="1" width="26" height="147" stroke="#fff" stroke-width="2" /&gt;
+              &lt;rect x="1" y="25" width="25" height="102" stroke="#fff" stroke-width="2" /&gt;
+              &lt;text
+                font-family="Arial-BoldItalicMT, Arial"
+                font-size="14"
+                font-style="italic"
+                font-weight="bold"
+              &gt;
+                &lt;tspan x="28.4448242" y="45" fill="#FBFBFB"&gt;GND&lt;/tspan&gt;
+                &lt;tspan x="28.1689453" y="69" fill="#FBFBFB"&gt;DT&lt;/tspan&gt;
+                &lt;tspan x="27.2207031" y="94" fill="#FBFBFB"&gt;SCK&lt;/tspan&gt;
+                &lt;tspan x="28.2207031" y="119" fill="#FBFBFB"&gt;VCC&lt;/tspan&gt;
+                &lt;tspan x="274" y="45" fill="#FBFBFB"&gt;E-&lt;/tspan&gt;
+                &lt;tspan x="274.492188" y="18" fill="#FBFBFB"&gt;E+&lt;/tspan&gt;
+                &lt;tspan x="274.058594" y="117" fill="#FBFBFB"&gt;B-&lt;/tspan&gt;
+                &lt;tspan x="274.050781" y="140" fill="#FBFBFB"&gt;B+&lt;/tspan&gt;
+                &lt;tspan x="274.058594" y="69" fill="#FBFBFB"&gt;A-&lt;/tspan&gt;
+                &lt;tspan x="274.050781" y="94" fill="#FBFBFB"&gt;A+&lt;/tspan&gt;
+                &lt;tspan x="98.2929688" y="160" fill="#FBFBFB"&gt;Load Cell Amp&lt;/tspan&gt;
+                &lt;tspan x="126.132812" y="140" fill="#FBFBFB"&gt;HX711&lt;/tspan&gt;
+              &lt;/text&gt;
+            &lt;/g&gt;
+          &lt;/g&gt;
+          &lt;g mask="url(#c)"&gt;
+            &lt;g transform="translate(122 28)"&gt;
+              &lt;rect
+                x="14.5"
+                y=".5"
+                width="36"
+                height="98"
+                fill="#434341"
+                fill-rule="evenodd"
+                stroke="#3B3939"
+              /&gt;
+              &lt;rect x="51" y="2" width="14" height="6" fill="url(#a)" fill-rule="evenodd" /&gt;
+              &lt;rect x="51" y="15" width="14" height="6" fill="url(#a)" fill-rule="evenodd" /&gt;
+              &lt;rect x="51" y="27" width="14" height="6" fill="url(#a)" fill-rule="evenodd" /&gt;
+              &lt;rect x="51" y="40" width="14" height="6" fill="url(#a)" fill-rule="evenodd" /&gt;
+              &lt;rect x="51" y="52" width="14" height="6" fill="url(#a)" fill-rule="evenodd" /&gt;
+              &lt;rect x="51" y="65" width="14" height="6" fill="url(#a)" fill-rule="evenodd" /&gt;
+              &lt;rect x="51" y="77" width="14" height="6" fill="url(#a)" fill-rule="evenodd" /&gt;
+              &lt;rect x="51" y="90" width="14" height="6" fill="url(#a)" fill-rule="evenodd" /&gt;
+              &lt;rect
+                transform="translate(7 5) scale(-1 1) translate(-7 -5)"
+                y="2"
+                width="14"
+                height="6"
+                fill="url(#a)"
+                fill-rule="evenodd"
+              /&gt;
+              &lt;rect
+                transform="translate(7 18) scale(-1 1) translate(-7 -18)"
+                y="15"
+                width="14"
+                height="6"
+                fill="url(#a)"
+                fill-rule="evenodd"
+              /&gt;
+              &lt;rect
+                transform="translate(7 31) scale(-1 1) translate(-7 -31)"
+                y="28"
+                width="14"
+                height="6"
+                fill="url(#a)"
+                fill-rule="evenodd"
+              /&gt;
+              &lt;rect
+                transform="translate(7 43) scale(-1 1) translate(-7 -43)"
+                y="40"
+                width="14"
+                height="6"
+                fill="url(#a)"
+                fill-rule="evenodd"
+              /&gt;
+              &lt;rect
+                transform="translate(7 56) scale(-1 1) translate(-7 -56)"
+                y="53"
+                width="14"
+                height="6"
+                fill="url(#a)"
+                fill-rule="evenodd"
+              /&gt;
+              &lt;rect
+                transform="translate(7 68) scale(-1 1) translate(-7 -68)"
+                y="65"
+                width="14"
+                height="6"
+                fill="url(#a)"
+                fill-rule="evenodd"
+              /&gt;
+              &lt;rect
+                transform="translate(7 80) scale(-1 1) translate(-7 -80)"
+                y="77"
+                width="14"
+                height="6"
+                fill="url(#a)"
+                fill-rule="evenodd"
+              /&gt;
+              &lt;rect
+                transform="translate(7 93) scale(-1 1) translate(-7 -93)"
+                y="90"
+                width="14"
+                height="6"
+                fill="url(#a)"
+                fill-rule="evenodd"
+              /&gt;
+              &lt;circle
+                cx="20"
+                cy="5"
+                r="3"
+                fill="#211919"
+                fill-opacity=".54978"
+                fill-rule="evenodd"
+                stroke="#000"
+              /&gt;
+              &lt;text
+                transform="translate(27 52) rotate(-90) translate(-27 -52)"
+                fill="none"
+                font-family="Arial-BoldItalicMT, Arial"
+                font-size="12"
+                font-style="italic"
+                font-weight="bold"
+              &gt;
+                &lt;tspan x="9.09960938" y="56" fill="#BBBBBB"&gt;HX711&lt;/tspan&gt;
+              &lt;/text&gt;
+            &lt;/g&gt;
+          &lt;/g&gt;
+          ${this.renderSensor()}
+        &lt;/g&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      Jl([N()], Rn.prototype, "type", void 0);
+      Rn = Jl([I("wokwi-hx711")], Rn);
+    });
+    var ar, R0, Ql = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      ar = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, R0 = class extends T {
+        constructor() {
+</pre><nav><a href="s-base.js-p21.html">上一段</a><a href="s-base.js-p23.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

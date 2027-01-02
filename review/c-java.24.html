@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Java 并发之线程池 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Java 并发之线程池</h1><p>课号　java.24　<a href="../ai/l/jc-a200ce.md">原始 Markdown</a>　<a href="../#l-java.24">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 1 / 3 段</small><nav><a href="c-java.24-p2.html">下一段</a><a href="c-java.24.html">回到开头</a></nav><pre class="text"># Java 并发之线程池
+
+- 课号：java.24
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-java.24
+- 来源：JavaCore 教程（dunwu） https://github.com/dunwu/javacore/tree/master/docs/01.Java/JavaCore/%E5%B9%B6%E5%8F%91/%5BJavaCore%5D%5B%E5%B9%B6%E5%8F%91%5D%E7%BA%BF%E7%A8%8B%E6%B1%A0.md
+- 许可：CC BY-SA 4.0
+
+---
+
+**站内导读**　线程和队列都满了会怎样处理新任务？
+
+---
+title: Java 并发之线程池
+date: 2019-12-24 23:52:25
+categories:
+  - Java
+  - JavaCore
+  - 并发
+tags:
+  - Java
+  - JavaCore
+  - 并发
+  - 线程池
+permalink: /pages/62a6d73f/
+
+---
+
+## 线程池简介
+
+线程池就是管理一系列线程的资源池，其提供了一种限制和管理线程资源的方式。每个线程池还维护一些基本统计信息，例如已完成任务的数量。
+
+如果并发请求数量很多，但每个线程执行的时间很短，就会出现频繁的创建和销毁线程。如此一来，会大大降低系统的效率，可能频繁创建和销毁线程的时间、资源开销要大于实际工作的所需。
+
+使用 **线程池的好处** 有以下几点：
+
+- **降低资源消耗** - 通过重复利用已创建的线程降低线程创建和销毁造成的消耗。
+
+- **提高响应速度** - 当任务到达时，任务可以不需要等到线程创建就能立即执行。
+
+- **提高线程的可管理性** - 线程是稀缺资源，如果无限制的创建，不仅会消耗系统资源，还会降低系统的稳定性，使用线程池可以进行统一的分配，调优和监控。
+
+## Executor 框架
+
+Executor 框架是一个根据一组执行策略调用，调度，执行和控制的异步任务的框架，目的是提供一种将”任务提交”与”任务如何运行”分离开来的机制。
+
+通过 `Executor` 来启动线程比使用 `Thread` 的 `start` 方法更好，除了更易管理，效率更好（用线程池实现，节约开销）外，还有关键的一点：有助于避免 this 逃逸问题。
+
+this 逃逸是指在构造函数返回之前其他线程就持有该对象的引用，调用尚未构造完全的对象的方法可能引发令人疑惑的错误。
+
+### 核心 API 概述
+
+Executor 框架核心 API 如下：
+
+- `Executor` - 运行任务的接口。
+
+- `ExecutorService` - 扩展了 `Executor` 接口。扩展能力：
+
+- 支持有返回值的线程；
+
+- 支持管理线程的生命周期。
+
+- `ScheduledExecutorService` - 扩展了 `ExecutorService` 接口，支持定时调度任务。
+
+- `AbstractExecutorService` - `ExecutorService` 接口的默认实现。
+
+- `ThreadPoolExecutor` - Executor 框架最核心的类，它继承了 `AbstractExecutorService` 类。
+
+- `ScheduledThreadPoolExecutor` - `ScheduledExecutorService` 接口的实现，一个可定时调度任务的线程池。
+
+- `Executors` - 可以通过调用 `Executors` 的静态工厂方法来创建线程池并返回一个 `ExecutorService` 对象。
+
+### Executor
+
+`Executor` 接口中只定义了一个 `execute` 方法，用于接收一个 `Runnable` 对象。
+
+```java
+public interface Executor {
+    void execute(Runnable command);
+}
+```
+
+### ExecutorService
+
+`ExecutorService` 接口继承了 `Executor` 接口，它还提供了 `invokeAll`、`invokeAny`、`shutdown`、`submit` 等方法。
+
+```java
+public interface ExecutorService extends Executor {
+
+    void shutdown();
+
+    List&lt;Runnable&gt; shutdownNow();
+
+    boolean isShutdown();
+
+    boolean isTerminated();
+
+    boolean awaitTermination(long timeout, TimeUnit unit)
+        throws InterruptedException;
+
+    &lt;T&gt; Future&lt;T&gt; submit(Callable&lt;T&gt; task);
+
+    &lt;T&gt; Future&lt;T&gt; submit(Runnable task, T result);
+
+    Future&lt;?&gt; submit(Runnable task);
+
+    &lt;T&gt; List&lt;Future&lt;T&gt;&gt; invokeAll(Collection&lt;? extends Callable&lt;T&gt;&gt; tasks)
+        throws InterruptedException;
+
+    &lt;T&gt; List&lt;Future&lt;T&gt;&gt; invokeAll(Collection&lt;? extends Callable&lt;T&gt;&gt; tasks,
+                                  long timeout, TimeUnit unit)
+        throws InterruptedException;
+
+    &lt;T&gt; T invokeAny(Collection&lt;? extends Callable&lt;T&gt;&gt; tasks)
+        throws InterruptedException, ExecutionException;
+
+    &lt;T&gt; T invokeAny(Collection&lt;? extends Callable&lt;T&gt;&gt; tasks,
+                    long timeout, TimeUnit unit)
+        throws InterruptedException, ExecutionException, TimeoutException;
+}
+```
+
+从其支持的方法定义，不难看出：相比于 `Executor` 接口，`ExecutorService` 接口主要的扩展是：
+
+- 支持有返回值的线程 - `sumbit`、`invokeAll`、`invokeAny` 方法中都支持传入`Callable` 对象。
+
+- 支持管理线程生命周期 - `shutdown`、`shutdownNow`、`isShutdown` 等方法。
+
+### ScheduledExecutorService
+
+`ScheduledExecutorService` 接口扩展了 `ExecutorService` 接口。
+
+它除了支持前面两个接口的所有能力以外，还支持定时调度线程。
+
+```java
+public interface ScheduledExecutorService extends ExecutorService {
+
+    public ScheduledFuture&lt;?&gt; schedule(Runnable command,
+                                       long delay, TimeUnit unit);
+
+    public &lt;V&gt; ScheduledFuture&lt;V&gt; schedule(Callable&lt;V&gt; callable,
+                                           long delay, TimeUnit unit);
+
+    public ScheduledFuture&lt;?&gt; scheduleAtFixedRate(Runnable command,
+                                                  long initialDelay,
+                                                  long period,
+                                                  TimeUnit unit);
+
+    public ScheduledFuture&lt;?&gt; scheduleWithFixedDelay(Runnable command,
+                                                     long initialDelay,
+                                                     long delay,
+                                                     TimeUnit unit);
+
+}
+```
+
+其扩展的接口提供以下能力：
+
+- `schedule` 方法可以在指定的延时后执行一个 `Runnable` 或者 `Callable` 任务。
+
+- `scheduleAtFixedRate` 方法和 `scheduleWithFixedDelay` 方法可以按照指定时间间隔，定期执行任务。
+
+## ThreadPoolExecutor
+
+`java.uitl.concurrent.ThreadPoolExecutor` 类是 `Executor` 框架中最核心的类。
+
+### 构造方法
+
+`ThreadPoolExecutor` 有四个构造方法，前三个都是基于第四个实现。第四个构造方法定义如下：
+
+```java
+public ThreadPoolExecutor(int corePoolSize,// 线程池的核心线程数量
+						  int maximumPoolSize,// 线程池的最大线程数
+						  long keepAliveTime,// 当线程数大于核心线程数时，多余的空闲线程存活的最长时间
+						  TimeUnit unit,// 时间单位
+						  BlockingQueue&lt;Runnable&gt; workQueue,// 任务队列，用来储存等待执行任务的队列
+						  ThreadFactory threadFactory,// 线程工厂，用来创建线程，一般默认即可
+						  RejectedExecutionHandler handler// 拒绝策略，当提交的任务过多而不能及时处理时，我们可以定制策略来处理任务
+) {// 略}
+```
+
+参数说明：
+
+- **`corePoolSize`** - **表示线程池保有的最小线程数**。
+
+- **`maximumPoolSize`** - **表示线程池允许创建的最大线程数**。
+
+- 如果队列满了，并且已创建的线程数小于最大线程数，则线程池会再创建新的线程执行任务。
+
+- 值得注意的是：如果使用了无界的任务队列这个参数就没什么效果。
+
+- **`keepAliveTime &amp; unit`** - **表示线程保持活动的时间**。如果一个线程空闲了`keepAliveTime &amp; unit` 这么久，而且线程池的线程数大于 `corePoolSize` ，那么这个空闲的线程就要被回收了。
+
+- **`workQueue`** - **等待执行的任务队列**。用于保存等待执行的任务的阻塞队列。 可以选择以下几个阻塞队列。
+
+- **`ArrayBlockingQueue`** - **有界阻塞队列**。
+
+- **`LinkedBlockingQueue`** - **无界阻塞队列**。
+
+- **`SynchronousQueue`** - **不会保存提交的任务，而是将直接新建一个线程来执行新来的任务**。
+
+- **`DelayedWorkQueue`** - 延迟阻塞队列。
+
+- **`PriorityBlockingQueue`** - **具有优先级的无界阻塞队列**。
+
+- **`threadFactory`** - **线程工厂**。线程工程用于自定义如何创建线程。
+
+- **`handler`** - **拒绝策略**。它是 `RejectedExecutionHandler` 类型的变量。当队列和线程池都满了，说明线程池处于饱和状态，那么必须采取一种策略处理提交的新任务。线程池支持以下策略：
+
+- **`AbortPolicy`** - **丢弃任务并抛出异常**。这也是默认策略，会抛出 `RejectedExecutionException`。
+
+- **`DiscardPolicy`** - **丢弃任务但不抛出异常**。
+
+- **`DiscardOldestPolicy`** - **丢弃队列最老的任务**，其实就是把最早进入工作队列的任务丢弃，然后把新任务加入到工作队列。
+
+- **`CallerRunsPolicy`** - 提交任务的线程自己去执行该任务。
+
+- 如果以上策略都不能满足需要，也可以通过实现 `RejectedExecutionHandler` 接口来定制处理策略。如记录日志或持久化不能处理的任务。
+
+### 重要字段
+
+`ThreadPoolExecutor` 有以下重要字段：
+
+```java
+private final AtomicInteger ctl = new AtomicInteger(ctlOf(RUNNING, 0));
+private static final int COUNT_BITS = Integer.SIZE - 3;
+private static final int CAPACITY   = (1 &lt;&lt; COUNT_BITS) - 1;
+// runState is stored in the high-order bits
+private static final int RUNNING    = -1 &lt;&lt; COUNT_BITS;
+private static final int SHUTDOWN   =  0 &lt;&lt; COUNT_BITS;
+private static final int STOP       =  1 &lt;&lt; COUNT_BITS;
+private static final int TIDYING    =  2 &lt;&lt; COUNT_BITS;
+private static final int TERMINATED =  3 &lt;&lt; COUNT_BITS;
+```
+
+参数说明：
+
+- `ctl` - **用于控制线程池的运行状态和线程池中的有效线程数量**。它包含两部分的信息：
+
+- 线程池的运行状态 (`runState`)
+
+- 线程池内有效线程的数量 (`workerCount`)
+
+- 可以看到，`ctl` 使用了 `Integer` 类型来保存，高 3 位保存 `runState`，低 29 位保存 `workerCount`。`COUNT_BITS` 就是 29，`CAPACITY` 就是 1 左移 29 位减 1（29 个 1），这个常量表示 `workerCount` 的上限值，大约是 5 亿。
+
+- 运行状态 - 线程池一共有五种运行状态：
+
+- `RUNNING` - **运行状态**。接受新任务，并且也能处理阻塞队列中的任务。
+
+- `SHUTDOWN` - **关闭状态**。不接受新任务，但可以处理阻塞队列中的任务。
+
+- 在线程池处于 `RUNNING` 状态时，调用 `shutdown` 方法会使线程池进入到该状态。
+
+- `finalize` 方法在执行过程中也会调用 `shutdown` 方法进入该状态。
+
+- `STOP` - **停止状态**。不接受新任务，也不处理队列中的任务。会中断正在处理任务的线程。在线程池处于 `RUNNING` 或 `SHUTDOWN` 状态时，调用 `shutdownNow` 方法会使线程池进入到该状态。
+
+- `TIDYING` - **整理状态**。如果所有的任务都已终止了，`workerCount` （有效线程数） 为 0，线程池进入该状态后会调用 `terminated` 方法进入 `TERMINATED` 状态。
+
+- `TERMINATED` - **已终止状态**。在 `terminated` 方法执行完后进入该状态。默认 `terminated` 方法中什么也没有做。进入 `TERMINATED` 的条件如下：
+
+- 线程池不是 `RUNNING` 状态；
+
+- 线程池状态不是 `TIDYING` 状态或 `TERMINATED` 状态；
+
+- 如果线程池状态是 `SHUTDOWN` 并且 `workerQueue` 为空；
+
+- `workerCount` 为 0；
+
+- 设置 `TIDYING` 状态成功。
+
+### 其他重要方法
+
+在 `ThreadPoolExecutor` 类中还有一些重要的方法：
+
+- `submit` - 类似于 `execute`，但是针对的是有返回值的线程。`submit` 方法是在 `ExecutorService` 中声明的方法，在 `AbstractExecutorService` 就已经有了具体的实现。`ThreadPoolExecutor` 直接复用 `AbstractExecutorService` 的 `submit` 方法。
+
+- `shutdown` - 不会立即终止线程池，而是要等所有任务缓存队列中的任务都执行完后才终止，但再也不会接受新的任务。
+
+- 将线程池切换到 `SHUTDOWN` 状态；
+
+- 并调用 `interruptIdleWorkers` 方法请求中断所有空闲的 worker；
+
+- 最后调用 `tryTerminate` 尝试结束线程池。
+
+- `shutdownNow` - 立即终止线程池，并尝试打断正在执行的任务，并且清空任务缓存队列，返回尚未执行的任务。与 `shutdown` 方法类似，不同的地方在于：
+
+- 设置状态为 `STOP`；
+
+- 中断所有工作线程，无论是否是空闲的；
+
+- 取出阻塞队列中没有被执行的任务并返回。
+
+- `isShutdown` - 调用了 `shutdown` 或 `shutdownNow` 方法后，`isShutdown` 方法就会返回 true。
+
+- `isTerminaed` - 当所有的任务都已关闭后，才表示线程池关闭成功，这时调用 `isTerminaed` 方法会返回 true。
+
+- `setCorePoolSize` - 设置核心线程数大小。
+
+- `setMaximumPoolSize` - 设置最大线程数大小。
+
+- `getTaskCount` - 线程池已经执行的和未执行的任务总数；
+
+- `getCompletedTaskCount` - 线程池已完成的任务数量，该值小于等于 `taskCount`；
+
+- `getLargestPoolSize` - 线程池曾经创建过的最大线程数量。通过这个数据可以知道线程池是否满过，也就是达到了 `maximumPoolSize`；
+
+- `getPoolSize` - 线程池当前的线程数量；
+
+- `getActiveCount` - 当前线程池中正在执行任务的线程数量。
+
+### 使用示例
+
+```java
+public class ThreadPoolExecutorDemo {
+
+    public static void main(String[] args) {
+        ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(5, 10, 500, TimeUnit.MILLISECONDS,
+            new LinkedBlockingQueue&lt;Runnable&gt;(),
+            Executors.defaultThreadFactory(),
+            new ThreadPoolExecutor.AbortPolicy());
+
+        for (int i = 0; i &lt; 100; i++) {
+            threadPoolExecutor.execute(new MyThread());
+            String info = String.format("线程池中线程数目：%s，队列中等待执行的任务数目：%s，已执行玩别的任务数目：%s",
+                threadPoolExecutor.getPoolSize(),
+                threadPoolExecutor.getQueue().size(),
+                threadPoolExecutor.getCompletedTaskCount());
+            System.out.println(info);
+        }
+        threadPoolExecutor.shutdown();
+    }
+
+    static class MyThread implements Runnable {
+
+        @Override
+        public void run() {
+            System.out.println(Thread.currentThread().getName() + " 执行");
+        }
+
+    }
+
+}
+```
+
+## 线程池原理
+
+默认情况下，创建线程池之后，线程池中是没有线程的，需要提交任务之后才会创建线程。提交任务可以使用 `execute` 方法，它是 `ThreadPoolExecutor` 的核心方法，通过这个方法可以**向线程池提交一个任务，交由线程池去执行**。
+
+```java
+// 用于控制线程池的运行状态和线程池中的有效线程数量
+private final AtomicInteger ctl = new AtomicInteger(ctlOf(RUNNING, 0));
+
+public void execute(Runnable command) {
+	if (command == null)
+		throw new NullPointerException();
+
+    // 获取 ctl 中存储的线程池状态信息
+	int c = ctl.get();
+
+    // 线程池执行可以分为 3 个步骤
+    // 1. 若工作线程数小于核心线程数，则尝试启动一个新的线程来执行任务
+	if (workerCountOf(c) &lt; corePoolSize) {
+		if (addWorker(command, true))
+			return;
+		c = ctl.get();
+	}
+
+    // 2. 如果任务可以成功地加入队列，还需要再次确认是否需要添加新的线程（因为可能自从上次检查以来已经有线程死亡）或者检查线程池是否已经关闭
+    // 	-&gt; 如果是后者，则可能需要回滚入队操作；
+    // 	-&gt; 如果是前者，则可能需要启动新的线程
+	if (isRunning(c) &amp;&amp; workQueue.offer(command)) {
+		int recheck = ctl.get();
+		if (!isRunning(recheck) &amp;&amp; remove(command))
+			reject(command);
+		else if (workerCountOf(recheck) == 0)
+			addWorker(null, false);
+	}
+    // 如果任务无法加入队列，则尝试添加一个新的线程
+    // 如果添加新线程失败，说明线程池已经关闭或者达到了容量上限，此时将拒绝该任务
+	else if (!addWorker(command, false))
+		reject(command);
+}
+```
+
+`execute` 方法工作流程如下：
+
+1. 如果 `workerCount &lt; corePoolSize`，则创建并启动一个线程来执行新提交的任务；
+
+2. 如果 `workerCount &gt;= corePoolSize`，且线程池内的阻塞队列未满，则将任务添加到该阻塞队列中；
+
+3. 如果 `workerCount &gt;= corePoolSize &amp;&amp; workerCount &lt; maximumPoolSize`，且线程池内的阻塞队列已满，则创建并启动一个线程来执行新提交的任务；
+
+4. 如果`workerCount &gt;= maximumPoolSize`，并且线程池内的阻塞队列已满，则根据拒绝策略来处理该任务，默认的处理方式是直接抛异常。
+
+在 `execute` 方法中，多次调用 `addWorker` 方法。`addWorker` 这个方法主要用来创建新的工作线程，如果返回 true 说明创建和启动工作线程成功，否则的话返回的就是 false。
+
+```java
+// 全局锁，并发操作必备
+private final ReentrantLock mainLock = new ReentrantLock();
+// 跟踪线程池的最大大小，只有在持有全局锁 mainLock 的前提下才能访问此集合
+private int largestPoolSize;
+// 工作线程集合，存放线程池中所有的（活跃的）工作线程，只有在持有全局锁 mainLock 的前提下才能访问此集合
+private final HashSet&lt;Worker&gt; workers = new HashSet&lt;&gt;();
+//获取线程池状态
+private static int runStateOf(int c)     { return c &amp; ~CAPACITY; }
+//判断线程池的状态是否为 Running
+private static boolean isRunning(int c) {
+	return c &lt; SHUTDOWN;
+}
+
+/**
+ * 添加新的工作线程到线程池
+ * @param firstTask 要执行
+ * @param core 参数为 true 的话表示使用线程池的基本大小，为 false 使用线程池最大大小
+ * @return 添加成功就返回 true 否则返回 false
+</pre><nav><a href="c-java.24-p2.html">下一段</a><a href="c-java.24.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

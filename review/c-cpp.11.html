@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>函数 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>函数</h1><p>课号　cpp.11　<a href="../ai/l/oiw-78ed68.md">原始 Markdown</a>　<a href="../#l-cpp.11">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 函数
+
+- 课号：cpp.11
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-cpp.11
+- 来源：OI Wiki https://github.com/OI-wiki/OI-wiki/blob/master/docs/lang/func.md
+- 许可：CC BY-SA 4.0
+
+---
+
+**站内导读**　参数怎样传入函数？
+
+编程中的函数（function）一般是若干语句的集合，也称「**子过程**（subroutine）」．我们可以将重复的过程提取成函数．函数可以接收若干值，这叫做函数的参数．函数也可以返回某个值，这叫做函数的返回值．
+
+声明一个函数，我们需要返回值类型、函数的名称，以及参数列表．
+
+```cpp
+// 返回值类型 int
+// 函数的名称 some_function
+// 参数列表 int, int
+int some_function(int, int);
+```
+
+如上图，我们声明了一个名为 `some_function` 的函数，它需要接收两个 `int` 类型的参数，返回值类型也为 `int`．可以认为，这个函数将处理传入的两个整数，返回同样类型的结果．
+
+## 实现函数：编写函数的定义
+
+只有函数的声明（declaration）还不够，它只能让我们在调用时得知函数的 **接口** 类型（即接收什么数据、返回什么数据），但其缺乏具体的内部实现，也就是函数的 **定义**（definition）．我们可以在 **声明之后的其他地方** 编写代码 **实现**（implement）这个函数（也可以在另外的文件中实现，但是需要将分别编译后的文件在链接时一并给出）．
+
+如果函数有返回值，就需用 `return` 语句将值返回给调用方．函数一旦执行到 `return` 语句，则直接结束当前函数，不再执行后续的语句．
+
+```cpp
+int some_function(int, int);  // 声明
+
+/* some other code here... */
+
+int some_function(int x, int y) {  // 定义
+  int result = 2 * x + y;
+  return result;
+  result = 3;  // 这条语句不会被执行
+}
+```
+
+定义函数时，我们为参数列表中的变量命名，以便在函数定义中使用这些变量．
+
+在同一个文件中，也可以将 **声明和定义合并在一起**，即声明时就完成定义．
+
+```cpp
+int some_function(int x, int y) { return 2 * x + y; }
+```
+
+如果函数不需要返回值，则将返回值类型标为 `void`；如果函数不需要参数，则可以将参数列表置空．同样，无返回值的函数执行到 `return;` 语句也会结束执行．
+
+```cpp
+void say_hello() {
+  cout &lt;&lt; "hello!\n";
+  cout &lt;&lt; "hello!\n";
+  cout &lt;&lt; "hello!\n";
+  return;
+  cout &lt;&lt; "hello!\n";  // 这条语句不会被执行
+}
+```
+
+## 函数的调用
+
+和变量一样，函数需要先声明，才能使用．使用函数的行为，叫做「调用（call）」．我们可以在任何函数内部调用其他函数，包括这个函数自身．函数调用自身的行为，称为 **递归**（recursion）．
+
+在大多数语言中，调用函数的写法是 **函数名称加上一对括号** `()`，如 `foo()`．如果函数需要参数，则按顺序将参数填入括号，以逗号间隔，如 `foo(1, 2)`．函数的调用也是一个表达式，**函数的返回值** 就是 **表达式的值**．
+
+函数声明中的参数，可以理解为函数 **当前次调用的内部** 可用的变量，这些变量的值由调用处传入的值初始化．看下面这个例子：
+
+```cpp
+void foo(int, int);
+
+/* ... */
+
+void foo(int x, int y) {
+  x = x * 2;
+  y = y + 3;
+}
+
+/* ... */
+
+a = 1;
+b = 1;
+// 调用前：a = 1, b = 1
+foo(a, b);  // 调用 foo
+            // 调用后：a = 1, b = 1
+```
+
+在上面的例子中，`foo(a, b)` 是一次对 `foo` 的调用．调用时，`foo` 中的 `x` 和 `y` 变量，分别由调用处 `a` 和 `b` 的值初始化．因此，在 `foo` 中对变量 `x` 和 `y` 的修改，**并不会影响到调用处的变量的值**．
+
+若要在函数（子过程）中修改调用处变量的值，则需要采用「传引用」的方式．
+
+```cpp
+void foo(int&amp; x, int&amp; y) {
+  x = x * 2;
+  y = y + 3;
+}
+
+/* ... */
+
+a = 1;
+b = 1;
+// 调用前：a = 1, b = 1
+foo(a, b);  // 调用 foo
+            // 调用后：a = 2, b = 4
+```
+
+上述代码中，我们看到函数参数列表中的「`int`」后面添加了一个「`&amp;`（and 符号）」，这表示对于 `int` 类型的 **引用**（reference）．在调用 `foo` 时，调用处 `a` 和 `b` 变量分别初始化了 `foo` 中两个对 `int` 类型的引用 `x` 和 `y`．在 `foo` 中的 `x` 和 `y`，可以理解为调用处 `a` 和 `b` 变量的「别名」，即 `foo` 中对 `x` 和 `y` 的操作，就是对调用处 `a` 和 `b` 的操作．
+
+## main 函数
+
+特别地，每个 C/C++ 程序都需要有一个名为 `main` 的函数．任何程序都将从 `main` 函数开始运行．
+
+`main` 函数也可以有参数，通过 `main` 函数的参数，我们可以获得外界传给这个程序的指令（也就是「命令行参数」），以便做出不同的反应．
+
+下面是一段调用了函数（子过程）的代码：
+
+```cpp
+// hello_subroutine.cpp
+
+#include &lt;iostream&gt;
+
+void say_hello() {
+  std::cout &lt;&lt; "hello!\n";
+  std::cout &lt;&lt; "hello!\n";
+  std::cout &lt;&lt; "hello!\n";
+}
+
+int main() {
+  say_hello();
+  say_hello();
+}
+```
+
+hello!
+hello!
+hello!
+hello!
+hello!
+hello!
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

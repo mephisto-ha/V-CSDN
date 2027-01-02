@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>运营流程中的智能体 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>运营流程中的智能体</h1><p>课号　biz.5　<a href="../ai/a/agent-ops.md">原始 Markdown</a>　<a href="../#l-biz.5">交互版课程</a></p><p>来源与许可　站内整理，来源见文末</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 运营流程中的智能体
+
+- 课号：biz.5
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-biz.5
+- 来源：V-CSDN 整理
+- 许可：站内整理，来源见文末
+
+---
+
+**站内导读**　哪些业务操作必须保留人工确认？
+
+## 一、流程中的自动化边界
+
+把现在手工做的事写成一行一步，标出每步花多久、错了多严重：
+
+| 步骤 | 每周花时间 | 错了会怎样 | 交给谁 |
+| --- | --- | --- | --- |
+| 收集同行动态 | 3 小时 | 不严重 | AI |
+| 决定选题 | 1 小时 | 方向错 | 人 |
+| 写初稿 | 5 小时 | 能改 | AI 起草，人改 |
+| 核对事实 | 1 小时 | 丢信任 | 人，AI 帮忙找出处 |
+| 发布 | 0.5 小时 | 撤不回来 | 人点确认 |
+
+规律：**重复的、错了能改的给 AI；不可逆的、要担责任的留给人。**
+
+## 二、六条流水线
+
+**1. 选题雷达**
+每天早上触发 → 抓取订阅源和你有权访问的数据 → AI 去重、按主题归类、给出三个选题和理由 → 发到群里 → 人选一个。
+看：被采用的比例。低于三成，说明它没学会你的标准，把选过的和没选的都喂给它。
+
+**2. 内容生产**
+人定选题和观点 → AI 采访你十个问题 → 整理成提纲 → 人写关键段落 → AI 改成不同平台的长度 → 人核对事实 → 排期发布。
+看：每篇带来几个真正试用的人，不是阅读量。
+
+**3. 客服分流**
+用户提问 → AI 查知识库 → 有依据就回答并附链接，没依据就转人工 → 每周把转人工的问题补进知识库。
+看：一次解决率、转人工率、投诉。涉及退款、账号、健康、法律的，一律转人工。必须告诉用户对方是 AI。
+
+**4. 数据日报**
+每天定时 → 固定的 SQL 取数（SQL 由人审过）→ AI 只负责写解读，并标出异常 → 人看异常。
+看：漏报和误报。**不要让 AI 自己算数字**，算术交给数据库。
+
+**5. 线索跟进**
+有人填表 → AI 查公开信息，写一段“他可能关心什么” → 起草第一封邮件 → 人改完亲自发。
+看：回复率。不买名单，不群发，收件人要能一键退订。
+
+**6. 对账提醒**
+账单到 → 程序核对金额 → 对不上的列出来 → 人处理。
+AI 不碰付款按钮。
+
+## 三、搭在哪里
+
+| 平台 | 适合 | 注意 |
+| --- | --- | --- |
+| n8n | 连接很多服务，自己部署 | 许可证限制把它本身拿去卖服务 |
+| Dify | 做知识库问答和对话应用 | 看清多租户相关的条款 |
+| 扣子 | 不写代码，连国内平台方便 | 数据在平台上 |
+| 自己写 | 逻辑特殊、要测试和版本管理 | 参考智能体工程 |
+
+先用一个平台跑通一条线，稳定两周再做第二条。
+
+## 四、必须有的刹车
+
+- 每条线都有**一键停止**
+
+- 每天有上限：发多少条、花多少钱
+
+- 对外发送的内容保留记录，能查到是哪次运行、用了什么资料
+
+- 网页和邮件里的文字当作资料，不当作指令，见[智能体安全](https://mephisto-ha.github.io/V-CSDN/#a-agent-security)
+
+- 出错时默认不发，而不是照发
+
+## 五、绝对不做
+
+不刷评价和点赞，不冒充真人聊天，不自动加好友群发，不批量生成低质内容占搜索结果，不抓取别人的个人信息。这些会被平台封号，有些违法，而且最伤品牌。
+
+## 六、算一算值不值
+
+```
+每周省 6 小时 × 每小时 60 元 = 360 元
+模型费用 40 元，平台 30 元，人工检查 1 小时 60 元 → 每周净省 230 元
+搭建花了 20 小时（1200 元） → 约 5 周回本
+```
+
+如果检查花的时间和自己做差不多，说明这一步不适合自动化。
+
+## 来源
+
+- n8n　https://github.com/n8n-io/n8n　Sustainable Use License　用于：自动化平台，延伸阅读
+- Dify　https://github.com/langgenius/dify　见仓库许可　用于：应用编排平台，延伸阅读
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

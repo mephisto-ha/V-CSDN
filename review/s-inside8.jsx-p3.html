@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/inside8.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/inside8.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/inside8.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/inside8.jsx">原始文件</a></p><small>SHA-256　0539df38ab397a903744510d7f35b6661703a45225272c81dc43ec9964316b4b</small><small>第 3 / 3 段　起始行 L212</small><nav><a href="s-inside8.jsx-p2.html">上一段</a><a href="s-inside8.jsx.html">回到开头</a></nav><pre class=""> {!!all.length&amp;&amp;&lt;details className="e8-packs"&gt;&lt;summary&gt;本课文件与使用说明　·　{all.length} 个来源&lt;/summary&gt;&lt;p&gt;{at==='art.10'?takeaways.hw:takeaways[key]}&lt;/p&gt;{all.map(k=&gt;&lt;div className="e8-tools" key={k}&gt;&lt;b&gt;{meta[k].repo}&lt;/b&gt;&lt;small&gt;{meta[k].lic}&lt;/small&gt;&lt;button onClick={()=&gt;download(k)}&gt;下载 {meta[k].count} 项&lt;/button&gt;&lt;/div&gt;)}&lt;/details&gt;}
+ &lt;div className="e8-more"&gt;{next.map(t=&gt;&lt;D key={t} to={'/l/'+t}&gt;{units[t].title} ›&lt;/D&gt;)}&lt;/div&gt;
+ &lt;/section&gt;
+}
+function thumb(k){
+ if(k==='hw.28')return &lt;div className="e8-cover pcb8"&gt;&lt;Trace/&gt;&lt;/div&gt;
+ if(k==='art.9')return &lt;div className="e8-cover"&gt;&lt;img alt="" src={window.__MODERN?.['ui-tasks-light.png']||'assets/modern/ui-tasks-light.png'}/&gt;&lt;/div&gt;
+ if(k==='biz.7'){
+ const sums=Object.values(db.retail.tab).map(x=&gt;x[1]+x[2]),m=Math.max(...sums)
+ return &lt;div className="e8-cover cash8"&gt;&lt;span&gt;Online Retail　·　GBP&lt;/span&gt;&lt;svg viewBox="0 0 310 90" preserveAspectRatio="none"&gt;{sums.map((v,j)=&gt;&lt;line key={j} x1={j} y1={80} x2={j} y2={80-v*90/m} stroke={v&lt;0?'#fa8863':'#52e4c8'} strokeWidth="1.1"/&gt;)}&lt;/svg&gt;&lt;/div&gt;
+ }
+ return &lt;div className="e8-cover diagram8"&gt;&lt;img src={db.covers[k==='eng.18'?'eng.18':'llm.37']} alt="" loading="lazy"/&gt;&lt;/div&gt;
+}
+export function Start8({D}){
+ const [filter,set]=state(''),[q,find]=state('')
+ const query=q.toLowerCase().trim(), hits={},deep=query.length&gt;1,text=useReady(()=&gt;!deep||codeReady(),loadCode,[deep])
+ const list=Object.entries(units).filter(([i,u])=&gt;{
+  if(filter&amp;&amp;i.split('.')[0]!==filter)return false
+  if(!query||u.title.toLowerCase().includes(query))return true
+  for(let n=0;n&lt;u.tabs.length;n++){
+   const [label,tab]=u.tabs[n],f=page8(tab)
+   const title=f.headings?.find(h=&gt;h.toLowerCase().includes(query))
+   const pos=query.length&gt;1&amp;&amp;f.mode==='code'&amp;&amp;f.data?f.data.toLowerCase().indexOf(query):-1
+   if(!title&amp;&amp;pos&lt;0&amp;&amp;![label,f.f,meta[f.k]?.repo].join(' ').toLowerCase().includes(query))continue
+   const loc=title||(pos&gt;=0?f.data.slice(0,pos).split('\n').length:0)
+   hits[i]={at:i,n,loc,caption:[label,f.f?.split('/').pop(),title||(loc?'L'+loc:'')].filter(Boolean).join(' · ')}
+   return true
+  }return false
+ })
+ function traceHit(e){const key=e.target.closest('a')?.querySelector('[data-course81]')?.dataset.course81
+ if(key&amp;&amp;hits[key])try{sessionStorage.setItem('vc8jump',JSON.stringify(hits[key]))}catch{}}
+
+ return &lt;section className="rv7 rv7-home e8-start"&gt;
+ &lt;div className="rv7-head"&gt;&lt;h2&gt;项目与研究案例&lt;/h2&gt;&lt;input type="search" placeholder="查课程、文件、函数名或术语" aria-label="查课内文件" value={q} onChange={e=&gt;find(e.target.value)}/&gt;&lt;/div&gt;
+ &lt;div className="e8-filter"&gt;&lt;button aria-pressed={!filter} onClick={()=&gt;set('')}&gt;精选&lt;/button&gt;{Object.values(chapters).map(c=&gt;&lt;button key={c.key} aria-pressed={c.key===filter} onClick={()=&gt;set(c.key)}&gt;{({hw:'硬件',research:'科研',eng:'软件工程',biz:'商业',sec:'安全',llm:'大模型',aiapp:'智能体与 RAG',mlsys:'AI Infra',game:'游戏',art:'设计与写作'})[c.key]}&lt;/button&gt;)}&lt;/div&gt;
+ {filter||q?&lt;div className="e8-results" onClickCapture={traceHit}&gt;{list.length?list.map(([i,u])=&gt;&lt;D key={i} to={'/l/'+i}&gt;&lt;b data-course81={i}&gt;{u.title}&lt;/b&gt;&lt;small&gt;{hits[i]?.caption||u.tabs.map(t=&gt;t[0]).join('　/　')}&lt;/small&gt;&lt;/D&gt;):&lt;p&gt;{text.ok?'没有对应课程。':text.error?'文件内容没有读取到，只查了课程和文件名。':'正在读取文件内容……'}&lt;/p&gt;}&lt;/div&gt;:&lt;div className="e8-grid"&gt;
+ {[['hw.28','Micropad','STM32 键盘电路'],['eng.18','litemall','商城的退款流程'],['biz.7','UCI · 541,909 行','英国网店销售账本'],['llm.37','MiniMind','大模型架构与实现'],['art.9','shadcn/ui · IEEE TVCG','图表与界面交接']].map(([i,src,t])=&gt;&lt;D to={'/l/'+i} key={i}&gt;{thumb(i)}&lt;small&gt;{src}&lt;/small&gt;&lt;b&gt;{t}&lt;/b&gt;&lt;/D&gt;)}
+ &lt;/div&gt;}
+ &lt;div className="e8-foot"&gt;&lt;D to="/l/aiapp.16"&gt;知识库采购与实现&lt;/D&gt;&lt;D to="/l/research.10"&gt;JOSS 软件论文与评审表&lt;/D&gt;&lt;D to="/l/biz.10"&gt;开源之夏申请材料&lt;/D&gt;&lt;D to="/sources"&gt;全部 38 课 ›&lt;/D&gt;&lt;/div&gt;&lt;/section&gt;
+}
+export function Menu8({D,id}){
+ const arr=id&amp;&amp;chapters[id]?[chapters[id]]:Object.values(chapters)
+ return &lt;div className="e8-menu"&gt;{arr.map(g=&gt;&lt;div key={g.key}&gt;&lt;h3&gt;{g.track}&lt;/h3&gt;{g.units.map(at=&gt;&lt;D key={at} to={'/l/'+at}&gt;&lt;b&gt;{units[at].title}&lt;/b&gt;&lt;small&gt;{units[at].tabs.filter(t=&gt;!t[1].lab).map(t=&gt;t[0]).slice(0,5).join('　·　')}&lt;/small&gt;&lt;/D&gt;)}&lt;/div&gt;)}&lt;/div&gt;
+}
+</pre><nav><a href="s-inside8.jsx-p2.html">上一段</a><a href="s-inside8.jsx.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>线性布局 (Row/Column) · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>线性布局 (Row/Column)</h1><p>课号　app.26　<a href="../ai/l/oh-dec726.md">原始 Markdown</a>　<a href="../#l-app.26">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 2 / 2 段</small><nav><a href="c-app.26.html">上一段</a></nav><pre class="text">  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+}.width('100%').height(200).alignItems(VerticalAlign.Center).backgroundColor('rgb(242,242,242)')
+```
+
+- VerticalAlign.Bottom：子元素在垂直方向底部对齐。
+
+```typescript
+Row({}) {
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xD2B48C)
+
+  Column() {
+  }.width('20%').height(30).backgroundColor(0xF5DEB3)
+}.width('100%').height(200).alignItems(VerticalAlign.Bottom).backgroundColor('rgb(242,242,242)')
+```
+
+## 自适应拉伸
+
+在线性布局下，常用空白填充组件[Blank](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-basic-components-blank.md)，在容器主轴方向自动填充空白空间，达到自适应拉伸效果。Row和Column作为容器，只需要添加宽高为百分比，当屏幕宽高发生变化时，会产生自适应效果。
+
+```typescript
+@Entry
+@Component
+struct BlankExample {
+  build() {
+    Column() {
+      Row() {
+        Text('Bluetooth').fontSize(18)
+        Blank()
+        Toggle({ type: ToggleType.Switch, isOn: true })
+      }.backgroundColor(0xFFFFFF).borderRadius(15).padding({ left: 12 }).width('100%')
+    }.backgroundColor(0xEFEFEF).padding(20).width('100%')
+  }
+}
+```
+
+**图9** 竖屏（自适应屏幕窄边）
+
+**图10** 横屏（自适应屏幕宽边） 
+
+## 自适应缩放
+
+自适应缩放是指子元素随容器尺寸的变化而按照预设的比例自动调整尺寸，适应各种不同大小的设备。在线性布局中，可以使用以下两种方法实现自适应缩放。
+
+- 父容器尺寸确定时，使用[layoutWeight](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-universal-attributes-size.md#layoutweight)属性设置子元素和兄弟元素在主轴上的权重，忽略元素本身尺寸设置，使它们在任意尺寸的设备下自适应占满剩余空间。
+
+```typescript
+@Entry
+@Component
+struct LayoutWeightExample {
+  build() {
+    Column() {
+      Text('1:2:3').width('100%')
+      Row() {
+        Column() {
+          Text('layoutWeight(1)')
+            .textAlign(TextAlign.Center)
+        }.layoutWeight(1).backgroundColor(0xF5DEB3).height('100%')
+
+        Column() {
+          Text('layoutWeight(2)')
+            .textAlign(TextAlign.Center)
+        }.layoutWeight(2).backgroundColor(0xD2B48C).height('100%')
+
+        Column() {
+          Text('layoutWeight(3)')
+            .textAlign(TextAlign.Center)
+        }.layoutWeight(3).backgroundColor(0xF5DEB3).height('100%')
+
+      }.backgroundColor(0xffd306).height('30%')
+
+      Text('2:5:3').width('100%')
+      Row() {
+        Column() {
+          Text('layoutWeight(2)')
+            .textAlign(TextAlign.Center)
+        }.layoutWeight(2).backgroundColor(0xF5DEB3).height('100%')
+
+        Column() {
+          Text('layoutWeight(5)')
+            .textAlign(TextAlign.Center)
+        }.layoutWeight(5).backgroundColor(0xD2B48C).height('100%')
+
+        Column() {
+          Text('layoutWeight(3)')
+            .textAlign(TextAlign.Center)
+        }.layoutWeight(3).backgroundColor(0xF5DEB3).height('100%')
+      }.backgroundColor(0xffd306).height('30%')
+    }
+  }
+}
+```
+
+```
+**图11** 横屏
+```
+
+```
+**图12** 竖屏
+```
+
+- 父容器尺寸确定时，使用百分比设置子元素和兄弟元素的宽度，使他们在任意尺寸的设备下保持固定的自适应占比。
+
+```typescript
+@Entry
+@Component
+struct WidthExample {
+  build() {
+    Column() {
+      Row() {
+        Column() {
+          Text('left width 20%')
+            .textAlign(TextAlign.Center)
+        }.width('20%').backgroundColor(0xF5DEB3).height('100%')
+
+        Column() {
+          Text('center width 50%')
+            .textAlign(TextAlign.Center)
+        }.width('50%').backgroundColor(0xD2B48C).height('100%')
+
+        Column() {
+          Text('right width 30%')
+            .textAlign(TextAlign.Center)
+        }.width('30%').backgroundColor(0xF5DEB3).height('100%')
+      }.backgroundColor(0xffd306).height('30%')
+    }
+  }
+}
+```
+
+```
+**图13** 横屏
+```
+
+```
+**图14** 竖屏
+```
+
+## 自适应延伸
+
+自适应延伸是指在不同尺寸设备下，当页面的内容超出屏幕大小而无法完全显示时，可以通过滚动条进行拖动展示。对于线性布局，这种方法适用于容器中内容无法一屏展示的场景。通常有以下两种实现方式。
+
+-
+[在List中添加滚动条](https://mephisto-ha.github.io/V-CSDN/#l-app.29)：当List子项过多一屏放不下时，可以将每一项子元素放置在不同的组件中，通过滚动条进行拖动展示。可以通过[scrollBar](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-scroll.md#scrollbar)属性设置滚动条的常驻状态，[edgeEffect](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-scroll.md#edgeeffect)属性设置拖动到内容最末端的回弹效果。
+
+-
+使用[Scroll](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-scroll.md)组件：在线性布局中，开发者可以进行垂直方向或者水平方向的布局。当一屏无法完全显示时，可以在Column或Row组件的外层包裹一个可滚动的容器组件Scroll来实现可滑动的线性布局。
+
+垂直方向布局中使用Scroll组件：
+
+```typescript
+@Entry
+@Component
+struct ScrollVerticalExample {
+  scroller: Scroller = new Scroller();
+  private arr: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+  build() {
+    Scroll(this.scroller) {
+      Column() {
+        ForEach(this.arr, (item?:number|undefined) =&gt; {
+          if(item != undefined){
+            Text(item.toString())
+              .width('90%')
+              .height(150)
+              .backgroundColor(0xFFFFFF)
+              .borderRadius(15)
+              .fontSize(16)
+              .textAlign(TextAlign.Center)
+              .margin({ top: 10 })
+          }
+        }, (item:number) =&gt; item.toString())
+      }.width('100%')
+    }
+    .backgroundColor(0xDCDCDC)
+    .scrollable(ScrollDirection.Vertical) // 滚动方向为垂直方向
+    .scrollBar(BarState.On) // 滚动条常驻显示
+    .scrollBarColor(Color.Gray) // 滚动条颜色
+    .scrollBarWidth(10) // 滚动条宽度
+    .edgeEffect(EdgeEffect.Spring) // 滚动到边沿后回弹
+  }
+}
+```
+
+水平方向布局中使用Scroll组件：
+
+```typescript
+@Entry
+@Component
+struct ScrollHorizontalExample {
+  scroller: Scroller = new Scroller();
+  private arr: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+  build() {
+    Scroll(this.scroller) {
+      Row() {
+        ForEach(this.arr, (item?:number|undefined) =&gt; {
+          if(item != undefined){
+            Text(item.toString())
+              .height('90%')
+              .width(150)
+              .backgroundColor(0xFFFFFF)
+              .borderRadius(15)
+              .fontSize(16)
+              .textAlign(TextAlign.Center)
+              .margin({ left: 10 })
+          }
+        })
+      }.height('100%')
+    }
+    .backgroundColor(0xDCDCDC)
+    .scrollable(ScrollDirection.Horizontal) // 滚动方向为水平方向
+    .scrollBar(BarState.On) // 滚动条常驻显示
+    .scrollBarColor(Color.Gray) // 滚动条颜色
+    .scrollBarWidth(10) // 滚动条宽度
+    .edgeEffect(EdgeEffect.Spring) // 滚动到边沿后回弹
+  }
+}
+```
+</pre><nav><a href="c-app.26.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

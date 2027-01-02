@@ -1,0 +1,543 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>创建无障碍网页 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>创建无障碍网页</h1><p>课号　webdev.3　<a href="../ai/l/web-f70b5f.md">原始 Markdown</a>　<a href="../#l-webdev.3">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 4 段</small><nav><a href="c-webdev.3.html">上一段</a><a href="c-webdev.3-p3.html">下一段</a><a href="c-webdev.3.html">回到开头</a></nav><pre class="text">    &lt;nav aria-label="Related articles"&gt;
+      &lt;ul&gt;
+        &lt;li&gt;&lt;a href="/related-1"&gt;First related article&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="/related-2"&gt;Second related article&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
+  &lt;/aside&gt;
+&lt;/main&gt;
+
+&lt;footer&gt;
+  &lt;p&gt;&amp;copy; 2024 Your Site Name. All rights reserved.&lt;/p&gt;
+  &lt;nav aria-label="Footer links"&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a href="/privacy"&gt;Privacy Policy&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="/contact"&gt;Contact Us&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/nav&gt;
+&lt;/footer&gt;
+```
+
+**语义 HTML 如何改变无障碍体验：**
+
+| 语义元素 | 作用 | 屏幕阅读器优势 |
+| --- | --- | --- |
+| `&lt;header&gt;` | 页面或区域的页眉 | “横幅地标” - 快速导航至顶部 |
+| `&lt;nav&gt;` | 导航链接 | “导航地标” - 导航部分列表 |
+| `&lt;main&gt;` | 主要页面内容 | “主地标” - 直接跳转到内容 |
+| `&lt;article&gt;` | 独立内容块 | 宣告文章边界 |
+| `&lt;section&gt;` | 主题内容组 | 提供内容结构 |
+| `&lt;aside&gt;` | 相关侧边栏内容 | “补充地标” |
+| `&lt;footer&gt;` | 页面或区域页脚 | “内容信息地标” |
+
+**语义 HTML 带来的屏幕阅读器超能力：**
+- **地标导航**：快速在主要页面区域之间跳转
+- **标题大纲**：根据标题结构生成目录
+- **元素列表**：生成所有链接、按钮或表单控件的列表
+- **上下文感知**：理解内容区块间的关系
+
+🎯 **快速测试**：用屏幕阅读器尝试用地标快捷键导航网站（NVDA/JAWS 中的 D 用于地标，H 用于标题，K 用于链接）。导航是否合理？
+
+### 🏗️ 语义 HTML 掌握检查：打牢坚实基础
+
+**让我们评估下你的语义理解：**
+- 仅凭 HTML 能识别页面上的地标吗？
+- 怎么向朋友解释 `&lt;section&gt;` 和 `&lt;div&gt;` 的区别？
+- 如果屏幕阅读器用户报告导航问题，你首先检查什么？
+
+```
+stateDiagram-v2
+    [*] --&gt; UnsementicHTML: div 杂烩
+    UnsementicHTML --&gt; SemanticHTML: 添加地标
+    SemanticHTML --&gt; AccessibleHTML: 使用辅助技术测试
+    AccessibleHTML --&gt; [*]: 用户成功！
+    
+    note right of UnsementicHTML
+        屏幕阅读器失效
+        键盘导航故障
+    end note
+    
+    note right of AccessibleHTML
+        清晰的导航
+        高效浏览
+    end note
+```
+
+**专业提示**：好的语义 HTML 可自动解决大约 70% 的无障碍问题。掌握这基础，你就走在正确的路上了！
+
+✅ **审查你的语义结构**：使用浏览器开发者工具中的无障碍面板查看无障碍树，确保你的标记创建了逻辑结构。
+
+### 标题层级：创建逻辑的内容大纲
+
+标题对于无障碍内容绝对至关重要——它们就像支撑整体的脊梁。屏幕阅读器用户严重依赖标题来理解和浏览内容。你可以把它看作是为页面提供的目录。
+
+**标题的黄金规则：**
+绝不跳级。始终按逻辑顺序从 `&lt;h1&gt;` 到 `&lt;h2&gt;` 到 `&lt;h3&gt;` 依次递进。还记得学校做大纲吗？原则是一样的——你不会从“Ⅰ. 主要观点”直接跳到“C. 小小点”而跳过“A. 小点”，对吧？
+
+**完美的标题结构示例：**
+
+```html
+ 
+&lt;main&gt;
+  &lt;h1&gt;Complete Guide to Web Accessibility&lt;/h1&gt;
+  
+  &lt;section&gt;
+    &lt;h2&gt;Understanding Screen Readers&lt;/h2&gt;
+    &lt;p&gt;Introduction to screen reader technology...&lt;/p&gt;
+    
+    &lt;h3&gt;Popular Screen Reader Software&lt;/h3&gt;
+    &lt;p&gt;NVDA, JAWS, and VoiceOver comparison...&lt;/p&gt;
+    
+    &lt;h3&gt;Testing with Screen Readers&lt;/h3&gt;
+    &lt;p&gt;Step-by-step testing instructions...&lt;/p&gt;
+  &lt;/section&gt;
+  
+  &lt;section&gt;
+    &lt;h2&gt;Color and Contrast Guidelines&lt;/h2&gt;
+    &lt;p&gt;Designing with sufficient contrast...&lt;/p&gt;
+    
+    &lt;h3&gt;WCAG Contrast Requirements&lt;/h3&gt;
+    &lt;p&gt;Understanding the different contrast levels...&lt;/p&gt;
+    
+    &lt;h3&gt;Testing Tools and Techniques&lt;/h3&gt;
+    &lt;p&gt;Tools for verifying contrast ratios...&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+```
+
+```html
+ 
+&lt;h1&gt;Page Title&lt;/h1&gt;
+&lt;h3&gt;Subsection&lt;/h3&gt; 
+&lt;h2&gt;This should come before h3&lt;/h2&gt;
+&lt;h1&gt;Another main heading?&lt;/h1&gt;
+```
+
+**标题最佳实践：**
+- **每页仅一个 `&lt;h1&gt;`**：通常是主页标题或主要内容标题
+- **逻辑递进**：绝不跳级（h1 → h2 → h3，而非 h1 → h3）
+- **描述性内容**：即使脱离上下文也有意义
+- **用 CSS 控制外观**：HTML 用于结构，CSS 管理视觉样式
+
+**屏幕阅读器导航统计：**
+- 68% 屏幕阅读器用户使用标题导航（[WebAIM 调查](https://webaim.org/projects/screenreadersurvey9/#finding)）
+- 用户期望找到合理的标题大纲
+- 标题是最快理解页面结构的方式
+
+💡 **专业提示**：使用浏览器扩展如“HeadingsMap”可视化标题结构。它应该像一个有条理的目录。
+
+✅ **测试标题结构**：用屏幕阅读器的标题导航功能（NVDA 中的 H 键），通过标题跳转。该层级过程逻辑清晰吗？
+
+### 高级视觉无障碍技术
+
+除了基础的对比度和颜色，还有一些高级技术帮助构建真正包容的视觉体验。这些方法确保内容能适应不同的观看条件和辅助技术。
+
+**必备的视觉沟通策略：**
+
+- **多模态反馈**：结合视觉、文字，有时还有声音提示
+
+- **渐进披露**：将信息分段呈现
+
+- **一致的交互模式**：使用熟悉的 UI 约定
+
+- **响应式排版**：适配不同设备的字体大小
+
+- **加载与错误状态**：为所有用户操作提供明确反馈
+
+**提升无障碍的 CSS 工具：**
+
+```css
+/* Screen reader only text - visually hidden but accessible */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 6px;
+  background: #000000;
+  color: #ffffff;
+  padding: 8px 16px;
+  text-decoration: none;
+  border-radius: 4px;
+  font-weight: bold;
+  transition: top 0.3s ease;
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  top: 6px;
+}
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+  
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .button {
+    border: 2px solid;
+  }
+}
+```
+
+🎯 **无障碍模式**：“跳转链接”对键盘用户至关重要。它应是页面上的第一个可聚焦元素，并允许直接跳转到主要内容区域。
+
+✅ **实现跳转导航**：为页面添加跳转链接，页面加载后按 Tab 测试，跳转链接应出现并允许运行跳至主要内容。
+
+## 编写有意义的链接文本
+
+链接基本上是网络的高速公路，但糟糕的链接文本就像路标只写着“某地”，却不写“芝加哥市中心”。没什么用吧？
+
+这里有个我刚学时震惊的事实：屏幕阅读器可以提取页面上的所有链接并作为一个大列表显示。想象一下，如果有人给你一份页面中每个链接的目录，每个链接本身都能立即让你理解它的作用吗？这是你的链接文本需要通过的测试！
+
+### 理解链接导航模式
+
+屏幕阅读器提供了强大的链接导航功能，依赖于写得好的链接文本：
+
+**链接导航方式：**
+- **顺序阅读**：作为内容流的一部分按顺序朗读链接
+- **链接列表生成**：将所有页面链接汇编成可搜索的目录
+- **快速导航**：用键盘快捷键在链接间跳转（NVDA中的K键）
+- **搜索功能**：通过输入部分文本定位特定链接
+
+**上下文为什么重要：**
+当屏幕阅读器用户生成链接列表时，他们看到：
+- “下载报告”
+- “了解更多”
+- “点击这里”
+- “隐私政策”
+- “点击这里”
+
+其中只有两个链接在脱离上下文时提供有用信息！
+
+📊 **用户影响**：屏幕阅读器用户扫描链接列表以快速了解页面内容。泛泛的链接文本迫使他们回到上下文，极大地减慢浏览速度。
+
+### 避免常见的链接文本错误
+
+理解错误模式可帮助你识别并修复现有内容中的无障碍问题。
+
+**❌ 不提供上下文的泛用链接文本：**
+
+```html
+ 
+&lt;p&gt;Our sustainability efforts are detailed in our recent report. 
+   &lt;a href="/sustainability-2024.pdf"&gt;Click here&lt;/a&gt; to view it.&lt;/p&gt;
+
+ 
+&lt;div class="article-card"&gt;
+  &lt;h3&gt;Web Accessibility Guide&lt;/h3&gt;
+  &lt;p&gt;Learn the fundamentals...&lt;/p&gt;
+  &lt;a href="/accessibility-guide"&gt;Read more&lt;/a&gt;
+&lt;/div&gt;
+&lt;div class="article-card"&gt;
+  &lt;h3&gt;Color Contrast Tips&lt;/h3&gt;
+  &lt;p&gt;Improve your design...&lt;/p&gt;
+  &lt;a href="/color-contrast"&gt;Read more&lt;/a&gt;
+&lt;/div&gt;
+
+ 
+&lt;p&gt;Visit https://www.w3.org/WAI/WCAG21/quickref/ for WCAG guidelines.&lt;/p&gt;
+
+ 
+&lt;a href="/contact"&gt;Go&lt;/a&gt; | &lt;a href="/about"&gt;See&lt;/a&gt; | &lt;a href="/help"&gt;View&lt;/a&gt;
+```
+
+**这些模式为什么失败：**
+- **“点击这里”** 不告诉用户目的地
+- **“阅读更多”** 多次重复引起混淆
+- **裸露 URL** 屏幕阅读器难以清晰朗读
+- **单词如“去”或“查看”** 缺乏描述性上下文
+
+### 编写出色的链接文本
+
+描述性链接文本惠及所有人——有视力的用户能快速扫描，屏幕阅读器用户能立即理解目的地。
+
+**✅ 清晰描述性链接文本示例：**
+
+```html
+ 
+&lt;p&gt;Our comprehensive &lt;a href="/sustainability-2024.pdf"&gt;2024 sustainability report (PDF, 2.1MB)&lt;/a&gt; details our environmental initiatives.&lt;/p&gt;
+
+ 
+&lt;div class="article-card"&gt;
+  &lt;h3&gt;Web Accessibility Guide&lt;/h3&gt;
+  &lt;p&gt;Learn the fundamentals of inclusive design...&lt;/p&gt;
+  &lt;a href="/accessibility-guide"&gt;Read our complete web accessibility guide&lt;/a&gt;
+&lt;/div&gt;
+&lt;div class="article-card"&gt;
+  &lt;h3&gt;Color Contrast Tips&lt;/h3&gt;
+  &lt;p&gt;Improve your design with better color choices...&lt;/p&gt;
+  &lt;a href="/color-contrast"&gt;Explore color contrast best practices&lt;/a&gt;
+&lt;/div&gt;
+
+ 
+&lt;p&gt;The &lt;a href="https://www.w3.org/WAI/WCAG21/quickref/"&gt;WCAG 2.1 Quick Reference guide&lt;/a&gt; provides comprehensive accessibility guidelines.&lt;/p&gt;
+
+ 
+&lt;a href="/contact"&gt;Contact our support team&lt;/a&gt; | 
+&lt;a href="/about"&gt;About our company&lt;/a&gt; | 
+&lt;a href="/help"&gt;Get help with your account&lt;/a&gt;
+```
+
+**链接文本最佳实践：**
+- **具体明确**：比如“下载季度财务报告” 比 “下载” 更好
+- **包含文件类型和大小**：针对可下载文件附加“（PDF，1.2MB）”
+- **指出是否外部打开**：适当时注明“（在新窗口打开）”
+- **使用主动语言**：如“联系我们”而非“联系方式页面”
+- **保持简洁**：尽量控制在 2-8 个词内
+
+### 高级链接无障碍模式
+
+有时视觉设计限制或技术需求需特殊方案。以下是常见挑战场景的高级技巧：
+
+**使用 ARIA 增强上下文：**
+
+```html
+ 
+&lt;a href="/report.pdf" 
+   aria-label="Download 2024 annual financial report, PDF format, 2.3MB"&gt;
+  Download Report
+&lt;/a&gt;
+
+ 
+&lt;h3 id="sustainability-heading"&gt;Sustainability Initiative&lt;/h3&gt;
+&lt;p&gt;Our efforts to reduce environmental impact...&lt;/p&gt;
+&lt;a href="/sustainability-details" 
+   aria-labelledby="sustainability-heading"
+   aria-describedby="sustainability-summary"&gt;
+  Learn more
+&lt;/a&gt;
+&lt;p id="sustainability-summary"&gt;Detailed breakdown of our 2024 environmental goals and achievements&lt;/p&gt;
+```
+
+**指示文件类型和外部链接：**
+
+```html
+ 
+&lt;a href="/annual-report.pdf"&gt;
+  Download our 2024 annual report (PDF, 2.3MB)
+&lt;/a&gt;
+
+ 
+&lt;a href="/annual-report.pdf"&gt;
+  Download our 2024 annual report
+  &lt;span class="sr-only"&gt;(PDF format, 2.3MB)&lt;/span&gt;
+&lt;/a&gt;
+
+ 
+&lt;a href="https://example.com" 
+   target="_blank" 
+   aria-describedby="external-link-warning"&gt;
+  Visit external resource
+&lt;/a&gt;
+&lt;span id="external-link-warning" class="sr-only"&gt;
+  (opens in new window)
+&lt;/span&gt;
+
+ 
+&lt;a href="https://example.com" class="external-link"&gt;
+  External resource
+&lt;/a&gt;
+```
+
+```css
+/* Visual indicator for external links */
+.external-link::after {
+  content: " ↗";
+  font-size: 0.8em;
+  color: #666;
+}
+
+/* Screen reader announcement for external links */
+.external-link::before {
+  content: "External link: ";
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+```
+
+⚠️ **重要**：使用 `target="_blank"` 时，务必告知用户链接会在新窗口或标签页打开。意外的导航变化可能引起迷惑。
+
+✅ **测试链接上下文**：用浏览器开发者工具生成页面上的所有链接列表。你能在无上下文的情况下理解每个链接的用途吗？
+
+## ARIA：为 HTML 无障碍加速
+
+[无障碍富互联网应用（ARIA）](https://developer.mozilla.org/docs/Web/Accessibility/ARIA) 就像你的复杂 Web 应用与辅助技术间的通用翻译器。当纯 HTML 无法表达交互组件行为时，ARIA 填补这些空白。
+
+我喜欢将 ARIA 看作是给 HTML 加上辅助注释——就像戏剧剧本中的舞台指示，帮助演员理解角色和关系。
+
+**关于 ARIA 的最重要规则**：始终先用语义 HTML，然后用 ARIA 进行增强。把 ARIA 看作调味料，而不是主菜。它应当澄清并提升 HTML 结构，绝不会替代它。务必先把基础打好！
+
+### ARIA 的战略性实施
+
+ARIA 很强大，但强大也意味责任。错误使用 ARIA 反而会让无障碍比没有 ARIA 更糟。何时以及如何有效使用：
+
+**✅ 何时使用 ARIA：**
+- 创建自定义交互控件（手风琴、标签页、轮播）
+- 构建不用刷新页面就动态变化的内容
+- 为复杂 UI 关系提供额外上下文
+- 指示加载状态或实时内容更新
+- 构建具有自定义控件的类应用界面
+
+**❌ 避免使用 ARIA：**
+- 已有标准 HTML 元素提供所需语义
+- 你不确定如何正确实现
+- 与语义 HTML 重复提供信息
+- 未经过实际辅助技术测试
+
+🎯 **ARIA 终极法则**：“除非万不得已不要更改语义，确保始终支持键盘操作，并用真实辅助技术测试。”
+**ARIA 的五大类别：**
+
+1. **角色**：这个元素是什么？（`button`，`tab`，`dialog`）
+
+2. **属性**：它有什么特征？（`aria-required`，`aria-haspopup`）
+
+3. **状态**：它当前的状态如何？（`aria-expanded`，`aria-checked`）
+
+4. **地标**：它在页面结构中的位置？（`banner`，`navigation`，`main`）
+
+5. **动态区域**：应如何发布更改？（`aria-live`，`aria-atomic`）
+
+### 现代网络应用的基本 ARIA 模式
+
+这些模式解决了交互式网络应用中最常见的无障碍挑战：
+
+**为元素命名和描述：**
+
+```html
+ 
+&lt;button aria-label="Close newsletter subscription dialog"&gt;×&lt;/button&gt;
+
+ 
+&lt;section aria-labelledby="news-heading"&gt;
+  &lt;h2 id="news-heading"&gt;Latest News&lt;/h2&gt;
+  
+&lt;/section&gt;
+
+ 
+&lt;input type="password" 
+       aria-describedby="pwd-requirements pwd-strength"
+       required&gt;
+&lt;div id="pwd-requirements"&gt;
+  Password must contain at least 8 characters, including uppercase, lowercase, and numbers.
+&lt;/div&gt;
+&lt;div id="pwd-strength" aria-live="polite"&gt;
+  
+&lt;/div&gt;
+```
+
+**动态内容的动态区域：**
+
+```html
+ 
+&lt;div aria-live="polite" id="status-updates"&gt;
+  
+&lt;/div&gt;
+
+ 
+&lt;div aria-live="assertive" id="urgent-alerts"&gt;
+  
+&lt;/div&gt;
+
+ 
+&lt;button id="submit-btn" aria-describedby="loading-status"&gt;
+  Submit Application
+&lt;/button&gt;
+&lt;div id="loading-status" aria-live="polite" aria-atomic="true"&gt;
+  
+&lt;/div&gt;
+```
+
+**交互式控件示例（手风琴）：**
+
+```html
+&lt;div class="accordion"&gt;
+  &lt;h3&gt;
+    &lt;button aria-expanded="false" 
+            aria-controls="panel-1" 
+            id="accordion-trigger-1"
+            class="accordion-trigger"&gt;
+      Accessibility Guidelines
+    &lt;/button&gt;
+  &lt;/h3&gt;
+  &lt;div id="panel-1" 
+       role="region"
+       aria-labelledby="accordion-trigger-1" 
+       hidden&gt;
+    &lt;p&gt;WCAG 2.1 provides comprehensive guidelines...&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+```
+
+```javascript
+// 管理手风琴状态的JavaScript
+function toggleAccordion(trigger) {
+  const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+  const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+  
+  // 切换状态
+  trigger.setAttribute('aria-expanded', !isExpanded);
+  panel.hidden = isExpanded;
+  
+  // 向屏幕阅读器宣布更改
+  const status = document.getElementById('status-updates');
+  status.textContent = isExpanded ? 'Section collapsed' : 'Section expanded';
+}
+```
+
+### ARIA 实现最佳实践
+
+ARIA 功能强大，但需要小心实现。遵循这些指南有助于确保您的 ARIA 能提升而非阻碍无障碍：
+
+**🛡️ 核心原则：**
+
+```
+flowchart TD
+    A[🚀 从语义化HTML开始] --&gt; B{HTML是否提供所需的语义？}
+    B --&gt;|是| C[✅ 仅使用HTML]
+    B --&gt;|否| D[考虑ARIA增强]
+    D --&gt; E{能否用更简单的方法实现？}
+    E --&gt;|是| F[🔄 简化方法]
+    E --&gt;|否| G[📝 小心实现ARIA]
+    G --&gt; H[🧪 用真实辅助技术测试]
+    H --&gt; I{是否按预期工作？}
+    I --&gt;|否| J[🔧 调试并修复]
+    I --&gt;|是| K[✅ 成功！]
+    J --&gt; H
+    F --&gt; C
+    
+    style A fill:#e3f2fd
+    style C fill:#e8f5e8
+    style K fill:#e8f5e8
+    style G fill:#fff3e0
+    style H fill:#f3e5f5
+</pre><nav><a href="c-webdev.3.html">上一段</a><a href="c-webdev.3-p3.html">下一段</a><a href="c-webdev.3.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

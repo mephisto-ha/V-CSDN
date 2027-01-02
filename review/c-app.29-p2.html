@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>创建列表 (List) · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>创建列表 (List)</h1><p>课号　app.29　<a href="../ai/l/oh-991bac.md">原始 Markdown</a>　<a href="../#l-app.29">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 2 / 4 段</small><nav><a href="c-app.29.html">上一段</a><a href="c-app.29-p3.html">下一段</a><a href="c-app.29.html">回到开头</a></nav><pre class="text">### 添加滚动条
+
+当列表项高度（宽度）超出屏幕高度（宽度）时，列表可以沿垂直（水平）方向滚动。在页面内容很多时，若用户需快速定位，可拖拽滚动条，如下图所示。
+
+**图14** 列表的滚动条 
+
+（图：zh-cn_image_0000001511740544）
+
+在使用List组件时，可通过scrollBar属性控制列表滚动条的显示。scrollBar的取值类型为[BarState](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-appendix-enums.md#barstate)，当取值为BarState.Auto表示按需显示滚动条。此时，当触摸到滚动条区域时显示控件，可上下拖拽滚动条快速浏览内容，拖拽时会变粗。若不进行任何操作，2秒后滚动条自动消失。
+
+scrollBar属性API version 9及以下版本默认值为BarState.Off，从API version 10版本开始默认值为BarState.Auto。
+
+```typescript
+List(
+  // ···
+) {
+  // ···
+}
+// ···
+.scrollBar(BarState.Auto)
+```
+
+## 添加外置滚动条
+
+列表[List](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-list.md)可与[ScrollBar](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-basic-components-scrollbar.md)组件配合使用，为列表添加外置滚动条。两者通过绑定同一个[Scroller](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-scroll.md#scroller)滚动控制器对象实现联动。
+
+1. 首先，需要创建一个[Scroller](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-scroll.md#scroller)类型的对象listScroller。
+
+```typescript
+private listScroller: Scroller = new Scroller();
+```
+
+1. 然后，列表通过[scroller](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-list.md#listoptions18对象说明)参数绑定滚动控制器。
+
+```typescript
+// listScroller初始化List组件的scroller参数，绑定listScroller与列表。
+List({ scroller: this.listScroller }) {
+// ···
+}
+```
+
+1. 最后，滚动条通过[scroller](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-basic-components-scrollbar.md#scrollbaroptions对象说明)参数绑定滚动控制器。
+
+```typescript
+// listScroller初始化ScrollBar组件的scroller参数，绑定listScroller与列表。
+ScrollBar({ scroller: this.listScroller})
+```
+
+**图15** 列表的外置滚动条
+
+（图：ScrollBar）
+
+**说明：**
+- 滚动条组件[ScrollBar](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-basic-components-scrollbar.md)，还可配合其他可滚动组件使用，如[ArcList](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-arclist.md)、[Grid](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-grid.md)、[Scroll](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-scroll.md)、[WaterFlow](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-waterflow.md)。
+- 在圆形屏幕设备上，[List](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-list.md)可以与弧形滚动条组件[ArcScrollBar](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-basic-components-arcscrollbar.md)配合使用为列表添加弧形外置滚动条，使用方式可参考[创建弧形列表 (ArcList)](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/arkts-layout-development-create-arclist.md)的[添加外置滚动条ArcScrollBar](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/arkts-layout-development-create-arclist.md#添加外置滚动条arcscrollbar)章节。
+
+## 支持分组列表
+
+在列表中支持数据的分组展示，可以使列表显示结构清晰，查找方便，从而提高使用效率。分组列表在实际应用中十分常见，如下图所示联系人列表。
+
+**图16** 联系人分组列表 
+
+（图：zh-cn_image_0000001511580948）
+
+在List组件中使用ListItemGroup对项目进行分组，可以构建二维列表。
+
+在List组件中可以直接使用一个或者多个ListItemGroup组件，ListItemGroup的宽度默认充满List组件。在初始化ListItemGroup时，可通过header参数设置列表分组的头部组件。
+
+```typescript
+@Entry
+@Component
+export struct GroupedList {
+  @Builder
+  itemHead(text: string) {
+    // 列表分组的头部组件，对应联系人分组A、B等位置的组件
+    Text(text)
+      .fontSize(20)
+      .backgroundColor('#fff1f3f5')
+      .width('100%')
+      .padding(5)
+  }
+
+  build() {
+    // ···
+          List(
+            // ···
+          ) {
+            ListItemGroup({ header: this.itemHead('A') }) {
+              // 循环渲染分组A的ListItem
+            // ···
+            }
+
+            ListItemGroup({ header: this.itemHead('B') }) {
+              // 循环渲染分组B的ListItem
+            // ···
+            }
+          }
+        // ···
+  }
+}
+```
+
+如果多个ListItemGroup结构类似，可以将多个分组的数据组成数组，然后使用ForEach对多个分组进行循环渲染。例如在联系人列表中，将每个分组的联系人数据contacts（可参考迭代列表内容章节）和对应分组的标题title数据进行组合，定义为数组contactsGroups。然后在ForEach中对contactsGroups进行循环渲染，即可实现多个分组的联系人列表。可参考添加粘性标题章节示例代码。
+
+## 添加粘性标题
+
+粘性标题是一种常见的标题模式，常用于定位字母列表的头部元素。如下图所示，在联系人列表中滚动A部分时，B部分开始的头部元素始终处于A的下方。而在开始滚动B部分时，B的头部会固定在屏幕顶部，直到所有B的项均完成滚动后，才被后面的头部替代。
+
+粘性标题不仅有助于阐明列表中数据的表示形式和用途，还可以帮助用户在大量信息中进行数据定位，从而避免用户在标题所在的表的顶部与感兴趣区域之间反复滚动。
+
+**图17** 粘性标题  
+
+（图：zh-cn_image_0000001511740552）
+
+List组件的[sticky](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-list.md#sticky9)属性配合ListItemGroup组件使用，用于设置ListItemGroup中的头部组件是否呈现吸顶效果或者尾部组件是否呈现吸底效果。
+
+通过给List组件设置sticky属性为StickyStyle.Header，即可实现列表的粘性标题效果。如果需要支持吸底效果，可以通过footer参数初始化ListItemGroup的底部组件，并将sticky属性设置为StickyStyle.Footer。
+
+```typescript
+import { util } from '@kit.ArkTS';
+
+class Contact {
+  public key: string = util.generateRandomUUID(true);
+  public name: string | Resource;
+  public icon: Resource;
+
+  constructor(name: string | Resource, icon: Resource) {
+    this.name = name;
+    this.icon = icon;
+  }
+}
+
+class ContactsGroup {
+  public title: string = '';
+  public contacts: Array&lt;object&gt; | null = null;
+  public key: string = '';
+}
+
+export class ContactsGroupDataSource implements IDataSource {
+  private list: object[] = [];
+
+  constructor(list: object[]) {
+    this.list = list;
+  }
+
+  totalCount(): number {
+    return this.list.length;
+  }
+
+  getData(index: number): object {
+    return this.list[index];
+  }
+
+  registerDataChangeListener(listener: DataChangeListener): void {
+  }
+
+  unregisterDataChangeListener(listener: DataChangeListener): void {
+  }
+}
+
+export let contactsGroups: object[] = [
+  {
+    title: 'A',
+    contacts: [
+      // app.string.contacts_A_one 资源文件中的value值为'艾佳'，app.media.iconA为自定义资源
+      new Contact($r('app.string.contacts_A_one'), $r('app.media.iconA')),
+      // app.string.contacts_A_two 资源文件中的value值为'安安'，app.media.iconB为自定义资源
+      new Contact($r('app.string.contacts_A_two'), $r('app.media.iconB')),
+      // app.media.iconC为自定义资源
+      new Contact('Angela', $r('app.media.iconC')),
+    ],
+    key: util.generateRandomUUID(true)
+  } as ContactsGroup,
+  {
+    title: 'B',
+    contacts: [
+      // app.string.contacts_B_one 资源文件中的value值为'白叶'，app.media.iconD为自定义资源
+      new Contact($r('app.string.contacts_B_one'), $r('app.media.iconD')),
+      // app.string.contacts_B_three 资源文件中的value值为'伯明'，app.media.iconE为自定义资源
+      new Contact($r('app.string.contacts_B_three'), $r('app.media.iconE'))
+    ],
+    key: util.generateRandomUUID(true)
+  } as ContactsGroup
+];
+export let contactsGroupsDataSource: ContactsGroupDataSource = new ContactsGroupDataSource(contactsGroups);
+
+@Entry
+@Component
+export struct StickyHeaderList {
+  // 定义分组联系人数据集合contactsGroups数组
+  @Builder
+  itemHead(text: string) {
+    // 列表分组的头部组件，对应联系人分组A、B等位置的组件
+    Text(text)
+      .fontSize(20)
+      .backgroundColor('#fff1f3f5')
+      .width('100%')
+      .padding(5)
+  }
+
+  build() {
+    // ...
+          List() {
+            // 懒加载ListItemGroup，contactsGroups为多个分组联系人contacts和标题title的数据集合
+            LazyForEach(contactsGroupsDataSource, (itemGroup: ContactsGroup) =&gt; {
+              ListItemGroup({ header: this.itemHead(itemGroup.title) }) {
+                // 循环渲染ListItem
+                if (itemGroup.contacts) {
+                  LazyForEach(new ContactsGroupDataSource(itemGroup.contacts), (item: Contact) =&gt; {
+                    ListItem() {
+                      Row() {
+                        Image(item.icon).width(40).height(40).margin(10)
+                        Text(item.name).fontSize(20)
+                      }.width('100%').justifyContent(FlexAlign.Start)
+                    }
+                  }, (item: Contact) =&gt; JSON.stringify(item))
+                }
+              }
+            }, (itemGroup: ContactsGroup) =&gt; JSON.stringify(itemGroup))
+          }
+          .sticky(StickyStyle.Header) // 设置吸顶，实现粘性标题效果
+          // ...
+  }
+}
+```
+
+## 控制滚动位置
+
+控制滚动位置在实际应用中十分常见，例如当新闻页列表项数量庞大，用户滚动列表到一定位置时，希望快速滚动到列表底部或返回列表顶部。此时，可以通过控制滚动位置来实现列表的快速定位，如下图所示。
+
+**图18** 返回列表顶部  
+
+（图：zh-cn_image_0000001511900520）
+
+List组件初始化时，可以通过scroller参数绑定一个[Scroller](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-scroll.md#scroller)对象，进行列表的滚动控制。例如，用户在新闻应用中，点击新闻页面底部的返回顶部按钮时，就可以通过Scroller对象的scrollToIndex方法使列表滚动到指定的列表项索引位置。
+
+首先，需要创建一个Scroller的对象listScroller。
+
+```typescript
+private listScroller: Scroller = new Scroller();
+```
+
+然后，通过将listScroller用于初始化List组件的scroller参数，完成listScroller与列表的绑定。在需要跳转的位置指定scrollToIndex的参数为0，表示返回列表顶部。
+
+```typescript
+Stack({ alignContent: Alignment.Bottom }) {
+  // 将listScroller用于初始化List组件的scroller参数，完成listScroller与列表的绑定。
+  List({ space: 20, scroller: this.listScroller }) {
+    // ...
+  }
+
+  Button() {
+    // ...
+  }
+  // ...
+  .onClick(() =&gt; {
+    // 点击按钮时，指定跳转位置，返回列表顶部
+    this.listScroller.scrollToIndex(0);
+  })
+}
+```
+
+## 响应滚动位置
+
+许多应用需要监听列表的滚动位置变化并作出响应。例如，在联系人列表滚动时，如果跨越了不同字母开头的分组，则侧边字母索引栏也需要更新到对应的字母位置。
+
+除了字母索引之外，滚动列表结合多级分类索引在应用开发过程中也很常见，例如购物应用的商品分类页面，多级分类也需要监听列表的滚动位置。
+
+**图19** 字母索引响应联系人列表滚动  
+
+（图：zh-cn_image_0000001563060769）
+
+如上图所示，当联系人列表从A滚动到B时，右侧索引栏也需要同步从选中A状态变成选中B状态。此场景可以通过监听List组件的[onScrollIndex](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-list.md#onscrollindex)事件来实现，右侧索引栏需要使用字母表索引组件[AlphabetIndexer](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-alphabet-indexer.md)。
+
+在列表滚动时，根据列表此时所在的索引值位置firstIndex，重新计算字母索引栏对应字母的位置selectedIndex。由于AlphabetIndexer组件通过selected属性设置了选中项索引值，当selectedIndex变化时会触发AlphabetIndexer组件重新渲染，从而显示为选中对应字母的状态。
+
+```typescript
+const alphabets = ['#', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K',
+  'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
+
+// ...
+
+@Entry
+@Component
+export struct ResponsiveScrollPositionList {
+  @State selectedIndex: number = 0;
+  private listScroller: Scroller = new Scroller();
+  // ...
+
+  build() {
+    // ...
+          Stack({ alignContent: Alignment.End }) {
+            // 此为响应滚动位置示例List容器
+            // listScroller初始化List组件的scroller参数，绑定listScroller与列表。
+            List({ scroller: this.listScroller }) {
+              // ...
+            }
+            .onScrollIndex((firstIndex: number) =&gt; {
+              // 根据列表滚动到的索引值，重新计算对应联系人索引栏的位置this.selectedIndex
+              // ...
+            })
+
+            // 字母表索引组件
+            AlphabetIndexer({ arrayValue: alphabets, selected: 0 })
+              .selected(this.selectedIndex)
+              .onSelect((index: number) =&gt; {
+                this.listScroller.scrollToIndex(index);
+              })
+          }
+          // ...
+  }
+}
+```
+
+**说明：**
+
+计算索引值时，ListItemGroup作为一个整体占一个索引值，不计算ListItemGroup内部ListItem的索引值。
+
+## 响应列表项侧滑
+
+侧滑菜单在许多应用中都很常见。例如，通讯类应用通常会给消息列表提供侧滑删除功能，即用户可以通过向左侧滑列表的某一项，再点击删除按钮删除消息，如下图所示。其中，列表项头像右上角标记设置参考给列表项添加标记。
+
+**图20** 侧滑删除列表项  
+
+（图：zh-cn_image_0000001563060773）
+
+ListItem的[swipeAction](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-listitem.md#swipeaction9)属性可用于实现列表项的左右滑动功能。swipeAction属性方法初始化时有必填参数SwipeActionOptions，其中，start参数表示设置列表项右滑时起始端滑出的组件，end参数表示设置列表项左滑时尾端滑出的组件。
+
+</pre><nav><a href="c-app.29.html">上一段</a><a href="c-app.29-p3.html">下一段</a><a href="c-app.29.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

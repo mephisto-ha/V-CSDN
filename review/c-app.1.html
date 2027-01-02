@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>把 APP 发布到各个系统：账号、测试、审核一次看清 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>把 APP 发布到各个系统：账号、测试、审核一次看清</h1><p>课号　app.1　<a href="../ai/a/app-publish.md">原始 Markdown</a>　<a href="../#l-app.1">交互版课程</a></p><p>来源与许可　站内整理，来源见文末</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 把 APP 发布到各个系统：账号、测试、审核一次看清
+
+- 课号：app.1
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-app.1
+- 来源：V-CSDN 整理
+- 许可：站内整理，来源见文末
+
+---
+
+**站内导读**　提审前要留出哪些账号和测试准备时间？
+
+以下要求核对于 2026 年 12 月。商店规则每年都改，提交前以官方页面为准。微软商店那一行没有逐条核对最新条款。
+
+## 一、一张表
+
+| 平台 | 账号 | 现在的硬要求 | 最容易卡住的地方 |
+| --- | --- | --- | --- |
+| Google Play | 一次性注册费，要验证身份 | 新应用和更新要面向 Android 16（API 36） | 新的个人账号要先做封闭测试：至少 12 人连续参加 14 天 |
+| App Store | 每年付费 | 用 Xcode 26 和 iOS 26 SDK 以上构建，最低支持 iOS 13 以上 | 能注册账号的应用，必须能在应用里注销账号 |
+| 国内安卓市场 | 每家分别注册 | 应用备案、隐私政策、权限说明 | 每家审核不同，材料要准备多份 |
+| 鸿蒙 AppGallery | 华为开发者账号，实名 | 用 DevEco Studio 打包签名 | 需要适配原生接口，不是装安卓包 |
+| Microsoft Store | 开发者账号 | MSIX 打包最顺利 | 不上架也能自己发安装包，但没签名会被警告 |
+| macOS | 同苹果账号 | 商店外分发要签名并公证 | 没公证，用户打开时会被拦下 |
+| Linux | 不用账号，或 Snap、Flathub | 各自的打包格式 | 权限沙箱 |
+
+**国内上架的合规流程要一步接一步，没法全部同时做**，常见耗时如下：
+
+| 事项 | 大约多久 |
+| --- | --- |
+| 开发者账号和实名认证 | 半小时 |
+| 域名、服务器和相应备案 | 3 到 5 个工作日 |
+| APP 核准（备案） | 提交后 5 到 10 个工作日 |
+| 软件著作权登记 | 约 30 个工作日，可以加急 |
+| 生成式 AI 相关的算法备案 | 几个月 |
+| 行业牌照（出版、金融、医疗等） | 几周到几个月 |
+
+普通应用至少留三周。用了生成式 AI，或属于要牌照的行业，提前一两个月就动手。
+
+## 二、倒着排时间
+
+先把等待时间长的事提前做：
+
+| 什么时候 | 做什么 |
+| --- | --- |
+| 写第一行代码的那周 | 注册所有账号，提交身份验证；国内的提交备案 |
+| 有能用的版本 | 开始 Google 的 14 天封闭测试，找 16 到 20 人，防止有人退出 |
+| 发布前三周 | 写隐私政策，截图，商店文字，准备审核用的测试账号 |
+| 发布前两周 | 提交苹果审核，留出被打回一次的时间 |
+| 发布当天 | 分阶段放量：先 5%，看崩溃率，再放开 |
+
+## 三、签名密钥：丢了就完了
+
+安卓的上传密钥、苹果的证书，**生成后立刻备份到两个地方**，不要放进代码仓库。Google Play 开启应用签名托管后，上传密钥丢了还能申请重置；自己分发的安装包，密钥丢了就再也无法更新老用户。
+
+## 四、最常见的被拒理由
+
+1. 审核员登录不进去：在备注里写清测试账号和操作步骤
+
+2. 隐私说明和实际不符：用了哪些第三方组件，它们收集什么，都要写
+
+3. 要了用不到的权限：能不要就不要，要的时候当场解释
+
+4. 功能太少，只是把网页包了一层
+
+5. 内购绕过了商店规则：数字内容的收费规则各地区不同，先查清楚
+
+6. AI 生成内容没有举报和过滤的办法
+
+被拒了不要重复提交，在回复里逐条说明改了什么，附上截图。
+
+## 五、上线以后
+
+- 崩溃率、启动时间、评分，每天看一眼
+
+- 每条差评都回复，先解决再请对方更新评价
+
+- 旧版本留一个能强制提示更新的开关
+
+打包命令和每一步截图，接着看这门课的[第三阶段](https://mephisto-ha.github.io/V-CSDN/#learn-app)。
+
+## 来源
+
+- Google Play 目标 API 要求　https://support.google.com/googleplay/android-developer/answer/11926878?hl=en　官方网页，仅引用结论　用于：目标 API 级别
+- Apple 即将生效的要求　https://developer.apple.com/news/upcoming-requirements/　官方网页，仅引用结论　用于：Xcode 与 SDK 版本
+- 鸿蒙应用上架指南（少数派）　https://sspai.com/post/112884　网页，仅引用结论　用于：国内备案、软著的顺序和耗时
+- 华为应用市场资质要求　https://developer.huawei.com/consumer/en/doc/App/80301/　官方网页，仅引用结论　用于：中国大陆发布需提交资质
+- Flutter 部署文档（中文）　https://github.com/cfug/flutter.cn　CC BY 4.0　用于：各平台打包步骤
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

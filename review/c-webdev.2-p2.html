@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>GitHub简介 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>GitHub简介</h1><p>课号　webdev.2 · eng.1　<a href="../ai/l/web-7358bf.md">原始 Markdown</a>　<a href="../#l-webdev.2">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-webdev.2.html">上一段</a></nav><pre class="text">      Experimental work
+    Pull Requests
+      Code review
+      Discussion
+      Testing
+    Best Practices
+      Clear commit messages
+      Small focused changes
+      Good documentation
+```
+
+**信心提升**：你敬佩的每个开发者当年也曾紧张他们的第一次拉取请求。GitHub 社区对新手非常友好！
+
+1. **打开拉取请求（PR）**。接下来你要在 GitHub 上打开 PR。访问你的 fork 仓库，GitHub 会提示你是否创建新 PR，点击进入后可以修改提交信息标题，写更合适的描述。原仓库维护者会看到该 PR，希望他们会喜欢并合并它。你现在是贡献者，太棒了 :)
+
+💡 **现代小贴士**：你也可以用 GitHub CLI 创建 PR：
+
+```bash
+gh pr create --title "Your PR title" --body "Description of changes"
+```
+
+🔧 **PR 最佳实践**：
+   - 使用关键词关联相关 issues，如 “Fixes #123”
+   - 为界面改动添加截图
+   - 指定特定评审人
+   - 对进行中的工作使用草稿 PR
+   - 确保所有 CI 检查通过再请求评审
+1. **清理**。在你成功合并一个 PR 之后，进行_清理_工作被认为是一种良好习惯。你需要清理你的本地分支以及你推送到 GitHub 的分支。首先，用以下命令在本地删除它：
+
+```bash
+git branch -d [branch-name]
+```
+
+确保接下来访问 Fork 的 GitHub 页面，删除你刚刚推送的远程分支。
+
+“拉取请求”（Pull request）这个术语看起来有些奇怪，实际上你是想将你的变更推送到项目里。但项目维护者（项目所有者）或者核心团队需要先审查你的变更，才会将它合并到项目的“主”分支，所以你实际上是在请求维护者做出变更的决定。
+
+拉取请求是一个比较和讨论某个分支引入的差异的地方，带有评审、评论、集成测试等等功能。一个好的拉取请求大致遵循提交信息的相同规则。当你的工作修复了某个问题时，你可以添加该问题追踪器中问题的引用。方法是用 `#` 加上你的问题编号。例如 `#97`。
+
+🤞 希望所有检查都通过，项目所有者能将你的改动合并进项目 🤞
+
+使用以下命令更新你当前本地工作分支，使其包含 GitHub 上对应远程分支的所有新提交：
+
+`git pull`
+
+## 为开源贡献（您改变世界的机会！）
+
+你准备好迎接将彻底震撼你心灵的事情了吗？🤯 让我们聊聊如何为开源项目做贡献——想到与您分享这些我都热血沸腾！
+
+这是你成为真正非凡事物一部分的机会。想象一下，改进数百万开发者每天使用的工具，或者修复你朋友喜欢的应用中的一个 bug。这不仅仅是梦想——这就是开源贡献的意义！
+
+让我每次想到都会激动的是：你学习过的每一个工具——代码编辑器、我们将探索的框架，甚至你现在用来阅读这篇文章的浏览器——最初都是由和你一样的人首次做出贡献而开始的。那个打造你最喜欢的 VS Code 插件的优秀开发者？他们也曾是一个初学者，用颤抖的手点下“创建拉取请求”，就像你即将做的那样。
+
+最美妙的是：开源社区就像互联网最大的集体拥抱。大多数项目都会积极欢迎新人，而且有专门标记为“good first issue”（好入门问题）的任务，就是为像你这样的人准备的！维护者看到新贡献者会非常兴奋，因为他们记得自己的第一步。
+
+```
+flowchart TD
+    A[🔍 探索 GitHub] --&gt; B[🏷️ 找到 “good first issue”]
+    B --&gt; C[📖 阅读贡献指南]
+    C --&gt; D[🍴 派生仓库]
+    D --&gt; E[💻 设置本地环境]
+    E --&gt; F[🌿 创建功能分支]
+    F --&gt; G[✨ 做出你的贡献]
+    G --&gt; H[🧪 测试你的更改]
+    H --&gt; I[📝 写清晰的提交信息]
+    I --&gt; J[📤 推送并创建 PR]
+    J --&gt; K[💬 参与反馈交流]
+    K --&gt; L[🎉 合并成功！你成为贡献者了！]
+    L --&gt; M[🌟 寻找下一个问题]
+    
+    style A fill:#e1f5fe
+    style L fill:#c8e6c9
+    style M fill:#fff59d
+```
+
+你不仅仅是在学编程——你正在准备加入一个每天醒来都想着“我们如何让数字世界变得更好一点”的全球建设者家庭。欢迎加入！🌟
+
+首先，让我们找到一个你感兴趣且想贡献变更的 GitHub 代码库（**repo**）。你需要把它的内容复制到你的电脑上。
+
+✅ 一个很好的寻找“初学者友好”仓库的方法是[通过“good-first-issue”标签搜索](https://github.blog/2020-01-22-browse-good-first-issues-to-start-contributing-to-open-source/)。
+
+（图：在本地复制仓库）
+
+有几种方式可以复制代码。一种是使用 HTTPS、SSH，或者 GitHub CLI（命令行界面）“克隆”仓库内容。
+
+打开终端，输入以下命令克隆仓库：
+
+```bash
+# 使用 HTTPS
+git clone https://github.com/ProjectURL
+
+# 使用 SSH（需要设置 SSH 密钥）
+git clone git@github.com:username/repository.git
+
+# 使用 GitHub CLI
+gh repo clone username/repository
+```
+
+要开始项目工作，切换到相应文件夹：
+
+`cd ProjectURL`
+
+你也可以用以下方式打开整个项目：
+
+- **[GitHub Codespaces](https://github.com/features/codespaces)** —— GitHub 提供的带有浏览器中 VS Code 的云开发环境
+
+- **[GitHub Desktop](https://desktop.github.com/)** —— Git 操作的图形界面应用
+
+- **[GitHub.dev](https://github.dev)** —— 在任意 GitHub 仓库按 `.` 键打开浏览器中 VS Code
+
+- 安装 GitHub Pull Requests 扩展的 VS Code
+
+最后，你也可以下载代码的压缩包。
+
+### 关于 GitHub 的几点更多有趣内容
+
+你可以给任何 GitHub 上的公共仓库加星、关注和/或“Fork”（派生）。你可以在右上角的下拉菜单中找到你加星的仓库。它就像收藏书签，但针对代码。
+
+项目通常有一个问题追踪器，通常在 GitHub 的“Issues”标签页（除非另有说明），这是人们讨论与项目有关问题的地方。拉取请求页是人们讨论和复审正在进行的改动的地方。
+
+项目还可能有论坛、邮件列表，或者像 Slack、Discord、IRC 这样的聊天频道。
+
+🔧 **现代 GitHub 功能**：
+
+- **GitHub Discussions** —— 内置社区讨论论坛
+
+- **GitHub Sponsors** —— 金融支持维护者
+
+- **安全标签** —— 漏洞报告与安全公告
+
+- **Actions 标签** —— 查看自动化工作流和 CI/CD 管道
+
+- **Insights 标签** —— 关于贡献者、提交和项目健康的数据分析
+
+- **Projects 标签** —— GitHub 内置的项目管理工具
+
+✅ 试着熟悉你的新 GitHub 仓库，尝试编辑设置、为仓库添加信息、创建项目（如看板），以及设置 GitHub Actions 实现自动化。你可以做很多事情！
+
+---
+
+## 🚀 挑战
+
+好了，是时候检验你闪亮的新 GitHub 超能力了！🚀 这项挑战会让一切以最令人满意的方式水到渠成：
+
+找一个朋友（或者一直问你“你那些电脑玩意儿在干嘛”的亲戚）一起开始一场协作编程冒险！这才是真正的魔法所在——创建项目，让他们 Fork，创建几个分支，然后像专业人士一样合并变更。
+
+我说实话——你们很可能会哈哈大笑（尤其是当你们俩试图同时改同一行代码时），也许会一起摸不着头脑，但你们肯定会有那些令人激动的“啊哈！”时刻，让所有学习都物有所值。而且，和别人分享第一次成功合并总是特别的——就像是对你来之不易进步的一次小小庆祝！
+
+还没有编程伙伴？没关系！GitHub 社区里有无数热情欢迎的成员，他们都记得自己刚开始时是什么样子。寻找带有“good first issue”标签的仓库——它们基本上是在说“嘿，初学者，来和我们一起学习吧！”多棒啊！
+
+## 课后测验
+
+[课后测验](https://ff-quizzes.netlify.app/web/en/)
+
+## 复习与持续学习
+
+呼！🎉 看你——你刚刚像个绝对的高手一样掌握了 GitHub 基础！如果现在感觉大脑有点满，那很正常，老实说这其实是好现象。你刚刚学会的工具，我当初花了好几周才熟悉。
+
+Git 和 GitHub 非常强大（真的非常强大），我认识的每个开发者——包括现在看起来像个高手的那帮人——都必须不断练习、跌跌撞撞才能完全掌握。你能完成这课说明你已经在向掌握开发者工具箱里最重要的东西迈进了。
+
+这里有一些绝佳资源，帮你练习且变得更棒：
+
+- [开源软件贡献指南](https://opensource.guide/how-to-contribute/#how-to-submit-a-contribution) —— 你的改变之路地图
+
+- [Git 速查表](https://training.github.com/downloads/github-git-cheat-sheet/) —— 随时备查！
+
+记住：练习带来进步，不是完美！你用 Git 和 GitHub 越多，越觉得自然。GitHub 还推出了些很棒的交互课程，让你在安全环境中练习：
+
+- [GitHub 入门](https://github.com/skills/introduction-to-github)
+
+- [使用 Markdown 交流](https://github.com/skills/communicate-using-markdown)
+
+- [GitHub Pages](https://github.com/skills/github-pages)
+
+- [管理合并冲突](https://github.com/skills/resolve-merge-conflicts)
+
+**想挑战现代工具？查看这些：**
+
+- [GitHub CLI 文档](https://cli.github.com/manual/) —— 想成为命令行巫师必备
+
+- [GitHub Codespaces 文档](https://docs.github.com/en/codespaces) —— 云端编程！
+
+- [GitHub Actions 文档](https://docs.github.com/en/actions) —— 自动化一切
+
+- [Git 最佳实践](https://www.atlassian.com/git/tutorials/comparing-workflows) —— 升级你的工作流玩法
+
+## GitHub Copilot Agent 挑战 🚀
+
+使用 Agent 模式完成下面的挑战：
+
+**描述：** 创建一个协作网页开发项目，展示你在本课中学到的完整 GitHub 工作流程。本挑战将帮助你在真实场景中练习仓库创建、协作功能以及现代 Git 工作流。
+
+**提示：** 在 GitHub 创建一个新的公共仓库，名为“Web Development Resources”。仓库应包含结构良好的 README.md 文件，列出按类别组织的实用网页开发工具和资源（HTML、CSS、JavaScript 等）。为仓库设置合适的社区规范，包括许可协议、贡献指南和行为准则。创建至少两个功能分支：一个用于添加 CSS 资源，另一个用于 JavaScript 资源。分别在两个分支做提交，并附上描述性提交信息，然后创建拉取请求合并回主分支。启用 GitHub 诸如 Issues、Discussions 功能，并设置基础的 GitHub Actions 工作流，实现自动检查。
+
+## 任务
+
+你的任务，如果你愿意接受：完成 GitHub Skills 上的 [GitHub 入门](https://github.com/skills/introduction-to-github) 课程。这个交互式课程会让你在安全的引导环境中练习所学。完成还有酷炫徽章奖励！🏅
+
+**准备好接受更多挑战？**
+
+- 为你的 GitHub 账户设置 SSH 认证（告别密码！）
+
+- 试用 GitHub CLI 进行日常 Git 操作
+
+- 创建包含 GitHub Actions 工作流的仓库
+
+- 通过 GitHub Codespaces 在云端编辑这个仓库
+
+---
+
+## 🚀 你的 GitHub 掌握时间线
+
+### ⚡ 接下来 5 分钟能做的事
+
+- [ ] 给这个仓库及另外 3 个你感兴趣的项目加星
+
+- [ ] 为你的 GitHub 账户设置双因素认证
+
+- [ ] 为你的第一个仓库创建简单的 README
+
+- [ ] 关注 5 位启发你的开发者
+
+### 🎯 本小时能完成的目标
+
+- [ ] 完成课后测验并反思你的 GitHub 学习之旅
+
+- [ ] 配置 SSH 密钥实现免密码登录 GitHub
+
+- [ ] 做出你第一个有意义且带有良好提交信息的 commit
+
+- [ ] 探索 GitHub“Explore”标签页，发现热门项目
+
+- [ ] 练习 Fork 仓库并做一些小改动
+
+### 📅 一周的 GitHub 冒险
+
+- [ ] 完成 GitHub Skills 课程（GitHub 入门，Markdown）
+
+- [ ] 向开源项目提交第一个拉取请求
+
+- [ ] 搭建 GitHub Pages 展示你的作品
+
+- [ ] 参与你感兴趣项目的 GitHub Discussions
+
+- [ ] 创建符合社区规范的仓库（README，授权等）
+
+- [ ] 试用 GitHub Codespaces 云端开发
+
+### 🌟 一个月的转变
+
+- [ ] 向 3 个不同开源项目贡献代码
+
+- [ ] 指导 GitHub 新手（传帮带！）
+
+- [ ] 配置自动化工作流（GitHub Actions）
+
+- [ ] 构建展示你 GitHub 贡献的作品集
+
+- [ ] 参加 Hacktoberfest 或类似社区活动
+
+- [ ] 成为自己项目的维护者，吸引他人贡献
+
+### 🎓 最终 GitHub 掌握确认
+
+**庆祝你的进步：**
+
+- 你最喜欢 GitHub 的哪一点？
+
+- 哪个协作功能让你最兴奋？
+
+- 现在你对开源贡献有多自信？
+
+- 你第一个想贡献的项目是什么？
+
+```
+journey
+    title 你的 GitHub 信心旅程
+    section 今天
+      紧张: 3: 你
+      好奇: 4: 你
+      兴奋: 5: 你
+    section 本周
+      练习中: 4: 你
+      贡献中: 5: 你
+      连接中: 5: 你
+    section 下个月
+      合作中: 5: 你
+      领导中: 5: 你
+      激励他人: 5: 你
+```
+
+🌍 **欢迎加入全球开发者社区！** 你现在拥有了与全球数百万开发者协作的工具。你的第一次贡献可能看上去很小，但请记住——每个重大开源项目都是从有人第一次提交代码开始的。问题不在于你是否能产生影响，而是哪个令人惊叹的项目会首先受益于你独特的视角！🚀
+
+记住：每个专家都曾是初学者。你可以的！💪
+</pre><nav><a href="c-webdev.2.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

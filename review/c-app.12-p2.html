@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>构建和发布为 Android 应用 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>构建和发布为 Android 应用</h1><p>课号　app.12　<a href="../ai/l/fl-8362a4.md">原始 Markdown</a>　<a href="../#l-app.12">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 2 / 3 段</small><nav><a href="c-app.12.html">上一段</a><a href="c-app.12-p3.html">下一段</a><a href="c-app.12.html">回到开头</a></nav><pre class="text">[R8](https://developer.android.google.cn/studio/build/shrink-code) 是谷歌推出的最新代码压缩器。
+当你打包 release 版本的 APK 或者 AAB 时会默认开启。
+如果要关闭 R8，请运行 `flutter build apk` 或
+在运行 `flutter build appbundle` 时加上 `--no-shrink` 参数。
+
+混淆和压缩会显著增加 Android 应用的编译时间。
+
+`--[no-]shrink` 标志不起作用。
+代码缩减是始终在 release 构建中启用的。
+要了解更多信息，请参阅 [缩减、混淆处理和优化应用](https://developer.android.google.cn/studio/build/shrink-code)。
+
+## 启用 Multidex 支持
+
+Android API 21 及更高版本原生支持 Multidex。
+由于 Flutter 的 [支持的部署平台](https://docs.flutter.cn/reference/supported-platforms)
+要求 Android API 24 或更高版本，
+因此 Flutter 应用无需手动配置 Multidex。
+
+如果要了解 Android 在较旧的 API 上如何处理 Multidex，
+请参考 [Android 官方文档](https://developer.android.google.cn/studio/build/multidex)。
+
+## 检查 app manifest 文件
+
+Review the default [App Manifest](https://developer.android.google.cn/guide/topics/manifest/manifest-intro) file:
+
+```xml
+&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;application
+        [!android:label="[project]"!]
+        ...
+    &lt;/application&gt;
+    ...
+    [!&lt;uses-permission android:name="android.permission.INTERNET"/&gt;!]
+&lt;/manifest&gt;
+```
+
+Verify the following values:
+
+| Tag | Attribute | Value |
+| --- | --- | --- |
+| `application` | Edit the `android:label` in the `application` tag to reflect the final name of the app. |  |
+| `uses-permission` | Add the `android.permission.INTERNET` permission value to the `android:name` attribute if your app needs Internet access. The standard template doesn't include this tag but allows Internet access during development to enable communication between Flutter tools and a running app. |  |
+
+{:.table .table-striped}
+
+## Review the Gradle build configuration
+
+To verify the Android build configuration,
+review the `android` block in the default
+[Gradle build script](https://developer.android.google.cn/studio/build/#module-level)
+found at `[project]/android/app/build.gradle.kts`:
+
+```kotlin
+android {
+    namespace = "com.example.[project]"
+    // Any value starting with "flutter." gets its value from
+    // the Flutter Gradle plugin.
+    // To change from these defaults, make your changes in this file.
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    ...
+
+    defaultConfig {
+        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        applicationId = "com.example.[project]"
+        // You can update the following values to match your application needs.
+        // For details, see https://flutter.dev/to/review-gradle-config.
+        minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    buildTypes {
+        ...
+    }
+}
+```
+
+### Application ID
+
+The `applicationId` is the unique identifier for your app on the Google Play Store
+and on developers' devices.
+
+Review the `applicationId` in `defaultConfig` and ensure it is unique.
+Typically, this is a reverse domain name, such as `com.example.myapp`.
+Once you upload your app to the Play Store, you cannot change the Application ID.
+
+If you update the `applicationId` and `namespace` properties,
+you must also update the `package` statement in your `MainActivity.kt`
+or `MainActivity.java` file and move the file
+to the corresponding directory structure.
+
+For example:
+
+- In Kotlin, if your new ID is `com.example.myapp`,
+  move your `MainActivity` file to
+  `android/app/src/main/kotlin/com/example/myapp/MainActivity.kt`
+  and ensure the first line is `package com.example.myapp`.
+
+- In Java, move your `MainActivity` file to
+  `android/app/src/main/java/com/example/myapp/MainActivity.java`
+  and ensure the first line is `package com.example.myapp`.
+
+### Android SDK versions
+
+The Flutter tooling sets default values for the Android SDK versions:
+
+- **`compileSdk`**: The version of the Android SDK used to
+  compile the app.
+
+- **`minSdk`**: The minimum Android version that the
+  app supports.
+
+- **`targetSdk`**: The Android version the app is designed and
+  tested to run on.
+
+These default values (`flutter.compileSdkVersion`, etc.) are managed by Flutter
+to ensure compatibility with the framework and plugins.
+You typically **do not** need to change these unless:
+
+1. **You need a newer API**: If you are using a plugin or feature that requires a higher
+   `minSdk` than Flutter's default, you can manually set it to a higher version number
+   (for example, `minSdk = 24`).
+
+2. **You need to lock versions**: If you want to prevent automatic updates to these versions
+   when upgrading Flutter, you can replace the default variables with specific integer values.
+
+### Version code and name
+
+The `versionCode` and `versionName` are automatically set from your `pubspec.yaml` file
+(using the `version: 1.0.0+1` field). You generally don't need to modify these in the Gradle file.
+
+## 构建生产版本应用
+
+当要发布到 Play Store 时，你有两种发布方式的选择：
+
+- App bundle (preferred)
+
+App bundle（推荐）
+
+- APK
+
+Google Play 更推荐使用 app bundle 格式的应用，
+更多信息可以参考 [Android App Bundle](https://developer.android.google.cn/guide/app-bundle)。
+
+### 构建一个 app bundle
+
+这个部分描述了如何构建一个发布的 app bundle。
+如果在前面的部分已经完成了签名步骤，发布的 bundle 会被签名。
+这时你也许想要 [混淆你的 Dart 代码](https://docs.flutter.cn/deployment/obfuscate) 以加大反编译难度。
+混淆你的代码需要在 build 的时候添加一些标志，并维护其他文件以消除反编译的堆栈跟踪。
+
+使用如下命令：
+
+1. Enter `cd [project]`
+
+运行 `cd [project]`。
+
+1. Run `flutter build appbundle`
+
+   (Running `flutter build` defaults to a release build.)
+
+运行 `flutter build appbundle`。
+   (运行 `flutter build` 默认构建一个发布版本。)
+
+你的应用的 release bundle 会被创建到
+`&lt;app dir&gt;/build/app/outputs/bundle/release/app.aab`.
+
+此 app bundle 会默认地包含为
+[armeabi-v7a](https://developer.android.google.cn/ndk/guides/abis#v7a) (ARM 32-bit)、[arm64-v8a](https://developer.android.google.cn/ndk/guides/abis#arm64-v8a) (ARM 64-bit)
+以及 [x86-64](https://developer.android.google.cn/ndk/guides/abis#86-64) (x86 64-bit) 编译的 Dart 和 Fluter 运行时代码。
+
+### 测试 app bundle
+
+一个 app bundle 可以用多种方法测试，这里介绍两种。
+
+#### 离线使用 bundle tool
+
+1. If you haven't done so already, download `bundletool` from
+   its [GitHub repository](https://github.com/google/bundletool/releases/latest).
+
+如果你还没准备好，可以从 [GitHub 仓库](https://github.com/google/bundletool/releases/latest) 下载 `bundletool`。
+
+1. [Generate a set of APKs](https://developer.android.google.cn/studio/command-line/bundletool#generate_apks) from your app bundle.
+
+从你的 app bundle [生成 APKs](https://developer.android.google.cn/studio/command-line/bundletool#generate_apks)。
+
+1. [Deploy the APKs](https://developer.android.google.cn/studio/command-line/bundletool#deploy_with_bundletool) to connected devices.
+
+[将这 APKs 部署到](https://developer.android.google.cn/studio/command-line/bundletool#deploy_with_bundletool) 已连接的设备。
+
+#### 在线使用 Google Play
+
+1. Upload your bundle to Google Play to test it.
+   You can use the internal test track,
+   or the alpha or beta channels to test the bundle before
+   releasing it in production.
+
+上传你的 bundle 到 Google Play 去测试它。
+   或者在正式发布之前用 alpha 或 beta 频道去测试。
+
+1. Follow the steps to [upload your bundle](https://developer.android.google.cn/studio/publish/upload-bundle)
+   to the Play Store.
+
+按照步骤 [上传你的 bundle](https://developer.android.google.cn/studio/publish/upload-bundle) 到 Play Store。
+
+### 构建一个 APK
+
+虽然 app bundle 比 APKs 更被推荐使用，
+但是有一些 Store 目前还不支持 app bundle方式。
+这种情况下，要为各种目标
+ABI (Application Binary Interface) 分别构建发布的 APK 文件。
+
+如果你完成签名步骤，APK 就被签名了。
+这时你也许想要 [混淆你的 Dart 代码](https://docs.flutter.cn/deployment/obfuscate) 以加大反编译难度。
+混淆你的代码需要在构建时添加一些参数。
+
+使用如下命令：
+
+1. Enter `cd [project]`.
+
+输入命令 `cd [project]`。
+
+1. Run `flutter build apk --split-per-abi`.
+
+运行 `flutter build apk --split-per-abi`
+
+   （`flutter build` 默认带有 `--release` 参数。）
+
+这个命令会生成如下三个 APK 文件
+
+- `[project]/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk`
+
+- `[project]/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`
+
+- `[project]/build/app/outputs/flutter-apk/app-x86_64-release.apk`
+
+如果移除 `--split-per-abi` 将会生成一个包含 **所有** 目标 ABI 的 fat APK 文件。
+这种 APK 文件将会在比单独构建的 APK 文件尺寸要大，
+会导致用户下载一些不适用于其设备架构的二进制文件。
+
+使用拆分 APK 的时候，框架会在版本代码中添加 `ABI_VERSION * 1000`。
+这是因为 Google Play Store
+[不允许](https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
+同一应用的多个 APK 具有相同的版本代码。
+如果要强制使用默认版本代码，请在构建的时候指定 `-P force-version-code-ignoring-abi=true`。
+
+### 在设备上安装 APK 文件
+
+按照如下这些步骤，将前一步中构建出来的 APK 安装到 Android 设备上。
+
+使用如下命令：
+
+1. Connect your Android-powered device to your computer with a USB cable.
+
+用 USB 线将 Android 设备连接到电脑上。
+
+1. Enter `cd [project]`.
+
+输入命令 `cd [project]`。
+
+1. Run `flutter install`.
+
+运行 `flutter install`。
+
+## 发布到 Google Play Store
+
+要了解如何发布一个 app 到 Google Play Store，
+可以参考 [Google Play 发布文档](https://github.com/distribute)。
+
+## 更新应用版本号
+
+每个应用默认的初始版本号是 `1.0.0`。若要更新它，
+请转到 `pubspec.yaml` 文件并更新以下内容：
+
+```yaml
+version: 1.0.0+1
+```
+
+版本号由三个点分隔的数字组成，例如上面样例中的 `1.0.0`。然后是可选的
+构建号，例如上面样例中的 `1`，以 `+` 分隔。
+
+版本号与构建号都可以在 Flutter 打包时分别使用
+`--build-name` 和 `--build-number` 重新指定。
+
+在 Android 中，`build-number` 被用作 `versionCode`，
+`build-name` 将作为 `versionName` 使用。
+更多信息请参考 Android 文档中的 [为你的应用添加版本](https://developer.android.google.cn/studio/publish/versioning)。
+
+当重新构建 Android 应用后，任何在 pubspec 文件所做的版本号更新，
+都将会更新 `local.properties` 文件中的
+`versionName` 和 `versionCode`。
+
+## Android 发布常见问题
+
+这里是一些关于 Android 应用发布的常见问题。
+
+### 我应该什么时候构建 app bundles 而不是 APKs?
+
+Google Play Store 相对于 APKs 更建议你发布 app bundles，
+因为那样应用会更有效率地交付给你的用户。
+但是，如果你想将应用发布到其他的应用商店，APK可能是唯一选项。
+
+### 什么是 fat APK?
+
+一个 [fat APK](https://en.wikipedia.org/wiki/Fat_binary) 是一个包含了支持多个 ABI 架构的 APK 文件。
+这样做的好处是单个 APK 可以运行在多个架构上，因此
+具有更广泛的兼容性。但同时缺点就是文件体积会比较大，
+导致用户在安装你的应用时会下载和储存更多的字节。
+当构建 APK 而不是 app bundles 时强烈建议分开构建 APK，
+如 build an APK 所描述的那样，
+使用 `--split-per-abi` 指令。
+
+### 哪些目标架构是被支持的?
+
+当使用 release 模式构建你的应用时,
+Flutter app 可以基于 [armeabi-v7a](https://developer.android.google.cn/ndk/guides/abis#v7a) (ARM 32 位)、
+[arm64-v8a](https://developer.android.google.cn/ndk/guides/abis#arm64-v8a) (ARM 64 位) 以及 [x86-64](https://developer.android.google.cn/ndk/guides/abis#86-64) (x86 64 位) 被编译。
+Flutter 目前支持通过 ARM 模拟 x86 Android。
+
+### 如何为一个使用 flutter build appbundle 创建的 app bundle 签名？
+
+请查看 为 app 签名。
+
+### 如何使用 Android Studio 构建一个发布？
+
+在Android Studio中, 打开你的 app 文件夹下的 `android/`
+文件夹. 然后在项目面板中选择 **build.gradle (Module: app)** :
+
+接下来，选择构建变体。在主菜单中点击 **Build &gt; Select Build Variant**。
+从 **Build Variants** 面板中选择任意一个变体（默认是 debug）。
+
+生成的 app bundle 或 APK 文件会在你的 app 所在文件夹下的 `build/app/outputs` 文件夹下。
+
+### How to tell if an apk uses Flutter?
+
+You can use the [`apkanalyzer`][] tool and list the files:
+
+```bash
+apkanalyzer files list --files-only &lt;SOME-APK&gt;
+```
+
+Then look for a file in `/lib/&lt;ARCH&gt;/libflutter.so`.
+
+For example, the following should return a number greater than 0:
+
+```bash
+apkanalyzer files list some-flutter-app.apk | grep flutter.so | wc -l
+```
+
+**Why this works**
+
+Flutter depends on C++ code used by the Flutter engine. In Android,
+this code is bundled with the Flutter framework and the developer's
+Dart code as a native library called `libflutter.so`.
+The Java/Android tooling renames the `flutter` library with the `lib` prefix
+and handles library location across architectures.
+This is how some reverse engineer an APK to identify it as a Flutter app.
+
+#### Secondary Evaluation:
+
+Run `apkanalyzer manifest print &lt;SOME-APK&gt;` and look for a `&lt;meta-data&gt;`
+tag with `android:name="flutterEmbedding"` and `android:value="2"`.
+
+This command,
+`apkanalyzer manifest print some-flutter-app.apk | grep flutterEmbedding -C 2`,
+returns the following output:
+
+```
+&lt;meta-data
+   android:name="flutterEmbedding"
+   android:value="2" /&gt;
+```
+
+**Why this works**
+
+</pre><nav><a href="c-app.12.html">上一段</a><a href="c-app.12-p3.html">下一段</a><a href="c-app.12.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

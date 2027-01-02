@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 50 / 75 段　起始行 L10078</small><nav><a href="s-base.js-p49.html">上一段</a><a href="s-base.js-p51.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      return e.createElement("details", { className: "mtoc steps" }, e.createElement("summary", null, "操作配图（", n.length, " 张）"), e.createElement("ol", null, n.map((t, s) =&gt; e.createElement("li", { key: s }, e.createElement("b", null, s + 1, ". ", t.t), e.createElement(Gs, { s: t }), e.createElement("p", null, t.cap, "。"), e.createElement("p", { className: "cred" }, to(t.img))))));
+    }
+    g();
+    var Hs = ie(le());
+    function no({ how: n, onOpen: t }) {
+      return e.createElement("section", { className: "how" }, e.createElement("h2", null, "从零开始，按什么顺序写"), e.createElement("ol", null, n.map(([s, i, o], r) =&gt; e.createElement("li", { key: r }, e.createElement("b", null, s), e.createElement("button", { className: "link", onClick: () =&gt; t(i) }, i), e.createElement("p", null, o, "。")))));
+    }
+    function so({ w: n, repo: t }) {
+      let [s, i] = (0, Hs.useState)(0), [o, r] = (0, Hs.useState)(0), l = n.files[s], a = l.notes[o], h = l.start + l.rows.length - 1, d = (u) =&gt; {
+        i(u), r(0);
+      };
+      return e.createElement("section", { className: "walk" }, e.createElement("h2", { id: "order" }, "如果让你来写，按什么顺序"), e.createElement("ol", { className: "order" }, n.order.map(([u, c]) =&gt; e.createElement("li", { key: u }, e.createElement("b", null, u), e.createElement("p", null, c, "。")))), e.createElement("h2", { id: "lines" }, "逐行读关键源码"), e.createElement("p", { className: "hint" }, "选了 ", n.files.length, " 段最能说明设计思路的代码。点右边的解释，左边会标出对应的行；也可以直接点代码行。"), e.createElement("div", { className: "tabs2", role: "tablist", "aria-label": "源码片段" }, n.files.map((u, c) =&gt; e.createElement("button", { key: c, role: "tab", "aria-selected": c === s, onClick: () =&gt; d(c) }, u.path.split("/").pop(), e.createElement("span", null, u.start, " 到 ", u.start + u.rows.length - 1, " 行")))), e.createElement("p", { className: "idea" }, e.createElement("b", null, "这一段的思路："), l.idea), e.createElement("div", { className: "wk" }, e.createElement("div", { className: "wk-code" }, e.createElement("p", { className: "wk-path" }, l.path, t &amp;&amp; e.createElement("a", { href: `${t}/blob/HEAD/${l.path}`, target: "_blank", rel: "noreferrer" }, "完整文件")), e.createElement("pre", { tabIndex: 0 }, l.rows.map((u, c) =&gt; {
+        let m = l.start + c, p = l.notes.findIndex(([y, b]) =&gt; m &gt;= y &amp;&amp; m &lt;= b), f = m &gt;= a[0] &amp;&amp; m &lt;= a[1];
+        return e.createElement("span", { key: c, className: "wl" + (f ? " on" : "") + (p &gt;= 0 ? " has" : ""), onClick: () =&gt; {
+          p &gt;= 0 &amp;&amp; r(p);
+        } }, e.createElement("i", null, m), e.createElement("span", { dangerouslySetInnerHTML: { __html: u || " " } }));
+      }))), e.createElement("ol", { className: "wk-note", "aria-label": "逐行解释" }, l.notes.map(([u, c, m], p) =&gt; e.createElement("li", { key: p }, e.createElement("button", { "aria-pressed": p === o, onClick: () =&gt; r(p) }, e.createElement("b", null, u === c ? `第 ${u} 行` : `${u} 到 ${c} 行`), m))))), e.createElement("div", { className: "pager" }, e.createElement("button", { disabled: !s &amp;&amp; !o, onClick: () =&gt; o ? r(o - 1) : (i(s - 1), r(n.files[s - 1].notes.length - 1)) }, "上一条"), e.createElement("span", null, o + 1, " / ", l.notes.length), e.createElement("button", { disabled: s === n.files.length - 1 &amp;&amp; o === l.notes.length - 1, onClick: () =&gt; o &lt; l.notes.length - 1 ? r(o + 1) : d(s + 1) }, "下一条")), e.createElement("p", { className: "hint" }, "源码第 ", l.start, " 到 ", h, " 行，", n.license, "。其余部分请看原项目。"));
+    }
+    g();
+    var $e = ie(le());
+    g();
+    var he = ie(le());
+    g();
+    var vn = (n, t) =&gt; {
+      let s = n[0]?.[1] ?? 1;
+      for (let [i, o] of n) {
+        if (i &gt; t) break;
+        s = o;
+      }
+      return s;
+    };
+    function io(n, t) {
+      let s = 1e6 / t, i = [[0, 1]], o = [], r = s * 2;
+      for (let l of n) {
+        let a = l.charCodeAt(0) &amp; 255;
+        i.push([r, 0]), o.push({ at: r, end: r + s, t: "起始" }), r += s;
+        for (let h = 0; h &lt; 8; h++) {
+          let d = a &gt;&gt; h &amp; 1;
+          i.push([r, d]), o.push({ at: r, end: r + s, t: String(d) }), r += s;
+        }
+        i.push([r, 1]), o.push({ at: r, end: r + s, t: "停止" }), r += s;
+      }
+      return { w: i, marks: o, end: r + s * 2 };
+    }
+    function ro(n, t, s) {
+      let i = 1e6 / t, o = [], r = 0;
+      for (let l = 0; l &lt; 64; l++) {
+        let a = n.find(([c, m], p) =&gt; c &gt;= r &amp;&amp; m === 0 &amp;&amp; (p === 0 || n[p - 1][1] === 1));
+        if (!a || a[0] &gt; s) break;
+        let h = Array.from({ length: 9 }, (c, m) =&gt; a[0] + i * (m + 1.5)), d = h.slice(0, 8).reduce((c, m, p) =&gt; c | vn(n, m) &lt;&lt; p, 0), u = vn(n, h[8]) === 1;
+        o.push({ c: d &gt;= 32 &amp;&amp; d &lt; 127 ? String.fromCharCode(d) : "□", ok: u, at: h }), r = h[8];
+      }
+      return o;
+    }
+    function oo(n) {
+      let t = [[0, 1]], s = [[0, 1]], i = [], o = 10, r = 5;
+      if (n.pull === "none") return { sda: [[0, 0]], scl: [[0, 0]], marks: [], end: 120, result: "两根线一直是低电平，主机以为总线被占用", ok: false };
+      let l = (f) =&gt; {
+        t.push([o, f]), s.push([o + r, 1], [o + r * 3, 0]), o += r * 4;
+      }, a = (f) =&gt; {
+        f !== "起始" &amp;&amp; (t.push([o, 1]), s.push([o + r, 1]), o += r * 2), t.push([o, 0]), s.push([o + r, 0]), i.push({ at: o - r, end: o + r * 2, t: f }), o += r * 2;
+      }, h = (f, y, b) =&gt; {
+        let x = o;
+        for (let E = 7; E &gt;= 0; E--) l(f &gt;&gt; E &amp; 1);
+        i.push({ at: x, end: o, t: y });
+        let v = o;
+        return l(b ? 0 : 1), i.push({ at: v, end: o, t: b ? "应答" : "无应答", bad: !b }), b;
+      }, d = () =&gt; {
+        t.push([o, 0]), s.push([o + r, 1]), t.push([o + r * 2, 1]), i.push({ at: o, end: o + r * 3, t: "停止" }), o += r * 4;
+      }, u = (f) =&gt; "0x" + f.toString(16).toUpperCase().padStart(2, "0"), c = n.ask === n.real;
+      if (a("起始"), !h(n.ask &lt;&lt; 1, `地址 ${u(n.ask)} 写`, c)) return d(), { sda: t, scl: s, marks: i, end: o, result: `没有设备应答 ${u(n.ask)}，读取失败`, ok: false };
+      h(n.reg, `寄存器 ${u(n.reg)}`, true), a("重新起始"), h(n.ask &lt;&lt; 1 | 1, `地址 ${u(n.ask)} 读`, true);
+      let m = o;
+      for (let f = 7; f &gt;= 0; f--) l(n.data &gt;&gt; f &amp; 1);
+      i.push({ at: m, end: o, t: `数据 ${u(n.data)}` });
+      let p = o;
+      return l(1), i.push({ at: p, end: o, t: "不再读" }), d(), { sda: t, scl: s, marks: i, end: o, result: n.pull === "weak" ? "上升沿太慢，高速时会偶尔读错" : `读到 ${u(n.data)}`, ok: n.pull === "ok" };
+    }
+    function qs(n, t, s) {
+      let i = s, o = () =&gt; (i = i * 16807 % 2147483647) / 2147483647, r = [[0, 1]];
+      for (let [l, a] of [[n, 0], [t, 1]]) {
+        let h = l;
+        for (let d = 0; d &lt; 3 + Math.floor(o() * 4); d++) r.push([h, a]), h += 0.4 + o() * 1.6, r.push([h, 1 - a]), h += 0.3 + o() * 1.2;
+        r.push([h, a]);
+      }
+      return r;
+    }
+    function Us(n) {
+      let t = 0;
+      for (let s = 1; s &lt; n.length; s++) n[s][1] === 0 &amp;&amp; n[s - 1][1] === 1 &amp;&amp; t++;
+      return t;
+    }
+    function Ws(n, t, s) {
+      let i = [[0, n[0][1]]], o = n[0][1];
+      return n.forEach(([r, l], a) =&gt; {
+        let h = n[a + 1]?.[0] ?? s;
+        l !== o &amp;&amp; h - r &gt;= t &amp;&amp; (o = l, i.push([r + t, l]));
+      }), i;
+    }
+    var lo = (n) =&gt; [...n].sort((t, s) =&gt; t - s)[Math.floor(n.length / 2)], ao = (n) =&gt; n.reduce((t, s) =&gt; t + s, 0) / n.length, co = (n) =&gt; Math.max(0, Math.min(180, (n - 500) / 2e3 * 180)), ho = (n) =&gt; n * 58;
+    function po(n, t, s, i) {
+      return n &amp;&amp; t || s &amp;&amp; i ? "short" : n &amp;&amp; i ? "forward" : s &amp;&amp; t ? "back" : t &amp;&amp; i || n &amp;&amp; s ? "brake" : "coast";
+    }
+    function mo(n, t, s, i, o, r) {
+      return n.state === "ok" ? t &gt;= i ? { state: "pending", since: s } : n : n.state === "pending" ? t &lt; i ? { state: "ok", since: s } : s - n.since &gt;= r ? { state: "alarm", since: s } : n : t &lt;= o ? { state: "ok", since: s } : n;
+    }
+    var N1 = [{ id: "power", n: "电源没有接上", fix: "所有点都是 0 伏，问题在最前面" }, { id: "wire", n: "引脚到电阻的线断了", fix: "B 有电而 C 没有，断在它们之间" }, { id: "pin", n: "引脚没有设为输出，或程序没有运行", fix: "A 有电，B 没有，供电正常但引脚没有输出高电平" }, { id: "res", n: "电阻虚焊", fix: "C 有电而 D 没有，电压到不了灯" }, { id: "rev", n: "发光二极管装反了", fix: "没有电流，电阻上没有压降，所以 C 和 D 都是 3.3 伏，而 E 是 0 伏" }, { id: "gnd", n: "灯的负极没有接地", fix: "没有回路就没有电流，C 和 D 都是电源电压。E 本该是 0 伏，却量到了电压" }];
+    function Xs(n, t) {
+      return { none: [3.3, 3.28, 3.28, 2.02, 0], power: [0, 0, 0, 0, 0], pin: [3.3, 0, 0, 0, 0], wire: [3.3, 3.3, 0, 0, 0], res: [3.3, 3.3, 3.3, 0, 0], rev: [3.3, 3.3, 3.3, 3.3, 0], gnd: [3.3, 3.3, 3.3, 3.3, 1.6] }[n]["ABCDE".indexOf(t)];
+    }
+    g();
+    var B0 = ie(le());
+    var I0 = 86, Ks = 700, C1 = 74;
+    function ft({ traces: n, end: t, unit: s, marks: i = [], dots: o = [], now: r, label: l }) {
+      let a = (p) =&gt; I0 + p / t * Ks, h = n.length * C1 + 44 + (i.length ? 26 : 0), d = i.length ? 34 : 10, u = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1e3, 2e3, 5e3, 1e4, 2e4, 5e4].find((p) =&gt; t / p &lt;= 8) ?? t, c = Array.from({ length: Math.floor(t / u) + 1 }, (p, f) =&gt; f * u), m = (p, f) =&gt; {
+        let y = p.max ?? 1, b = (E) =&gt; f + 50 - Math.max(0, Math.min(y, E)) / y * 42;
+        if (p.pts) return p.pts.map(([E, $], S) =&gt; `${S ? "L" : "M"}${a(E).toFixed(1)} ${b($).toFixed(1)}`).join("");
+        let x = p.wave, v = `M${I0} ${b(x[0][1] * y)}`;
+        return x.forEach(([E, $], S) =&gt; {
+          if (!S || E &gt; t) return;
+          let A = Math.min(x[S + 1]?.[0] ?? t, t);
+          if (p.slow &amp;&amp; $) for (let w = 0; w &lt;= 8; w++) {
+            let _ = (A - E) * w / 8;
+            v += `L${a(E + _).toFixed(1)} ${b(y * (1 - Math.exp(-_ / p.slow))).toFixed(1)}`;
+          }
+          else v += `H${a(E).toFixed(1)}V${b($ * y)}`;
+        }), v + `H${a(t)}`;
+      };
+      return e.createElement(e.Fragment, null, e.createElement("div", { className: "scope" }, e.createElement("svg", { viewBox: `0 0 800 ${h}`, role: "img", "aria-label": l }, c.map((p) =&gt; e.createElement("g", { key: p, className: "gr" }, e.createElement("path", { d: `M${a(p)} ${d}V${d + n.length * C1 - 14}` }), e.createElement("text", { x: a(p), y: h - 8 }, p))), e.createElement("text", { className: "gu", x: "8", y: h - 8 }, s), i.map((p, f) =&gt; {
+        let y = a(p.end) - a(p.at);
+        return e.createElement("g", { key: f, className: "mk" + (p.bad ? " bad" : "") + (r !== void 0 &amp;&amp; r &gt;= p.at &amp;&amp; r &lt; p.end ? " on" : "") }, e.createElement("rect", { x: a(p.at) + 1, y: 4, width: Math.max(2, y - 2), height: 22, rx: "2" }), y &gt; p.t.length * 8 &amp;&amp; e.createElement("text", { x: a(p.at) + y / 2, y: 20 }, p.t));
+      }), n.map((p, f) =&gt; {
+        let y = d + f * C1;
+        return e.createElement("g", { key: p.n }, e.createElement("text", { className: "tn", x: "8", y: y + 26 }, p.n), r !== void 0 &amp;&amp; p.wave &amp;&amp; e.createElement("text", { className: "tv", x: "8", y: y + 44 }, vn(p.wave, r) ? "高" : "低"), p.at?.map((b, x) =&gt; e.createElement("g", { key: b.t, className: "th" }, e.createElement("path", { d: `M${I0} ${y + 50 - b.v / (p.max ?? 1) * 42}H${I0 + Ks}` }), e.createElement("text", { className: x % 2 ? "lt" : "", x: x % 2 ? I0 + 6 : I0 + Ks - 4, y: y + 46 - b.v / (p.max ?? 1) * 42 }, b.t))), e.createElement("path", { className: "tr " + (p.c ?? "ca"), d: m(p, y) }));
+</pre><nav><a href="s-base.js-p49.html">上一段</a><a href="s-base.js-p51.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

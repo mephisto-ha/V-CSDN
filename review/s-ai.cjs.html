@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/ai.cjs · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/ai.cjs</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/ai.cjs">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/ai.cjs">原始文件</a></p><small>SHA-256　e2c9081bcf15c56e0cd8952fca89f0e96e28796dc0fec27847e3a261ac52c4cb</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">// 生成 AI 可读的 Markdown 目录：llms.txt、ai/index.json、ai/&lt;方向&gt;.md、ai/l/&lt;课&gt;.md。
+// 正文由课程 HTML 转写，只改排版不改内容。每份文件开头写明出处、许可和课号。
+const fs = require("node:fs"), path = require("node:path");
+const SITE = require("./site.json").static;
+const projectIndex = require("./project-index.cjs");
+const ENT = { amp: "&amp;", lt: "&lt;", gt: "&gt;", quot: '"', nbsp: " ", "#39": "'" };
+const dec = (s) =&gt; s.replace(/&amp;(amp|lt|gt|quot|nbsp|#39);/g, (_, k) =&gt; ENT[k]).replace(/&amp;#(\d+);/g, (_, n) =&gt; String.fromCodePoint(+n)).replace(/&amp;#x([0-9a-f]+);/gi, (_, n) =&gt; String.fromCodePoint(parseInt(n, 16)));
+const bare = (s) =&gt; dec(s.replace(/&lt;[^&gt;]+&gt;/g, ""));
+// 代码块一行一个 span.ln，换行要补回来
+const code = (c) =&gt; bare(c.replace(/&lt;span class="ln"&gt;/g, "\n")).replace(/^\n/, "").replace(/\n \n/g, "\n\n").replace(/\s+$/, "");
+function markdown(html) {
+  const keep = [], hold = (s) =&gt; "\u0001" + (keep.push(s) - 1) + "\u0001";
+  let s = html.replace(/&lt;button[\s\S]*?&lt;\/button&gt;/g, "")
+    .replace(/&lt;div class="code-bar"&gt;(?:&lt;span&gt;([^&lt;]*)&lt;\/span&gt;)?[\s\S]*?&lt;\/div&gt;/g, (_, l) =&gt; "\u0002" + (l || "") + "\u0002")
+    .replace(/(?:\u0002([^\u0002]*)\u0002)?\s*&lt;pre[^&gt;]*&gt;([\s\S]*?)&lt;\/pre&gt;/g, (_, l, c) =&gt; { const t = code(c), f = t.includes("```") ? "````" : "```"; return "\n\n" + hold(f + (l || "").trim().toLowerCase().replace(/[^\w+#-]/g, "") + "\n" + t + "\n" + f) + "\n\n"; })
+    .replace(/&lt;code[^&gt;]*&gt;([\s\S]*?)&lt;\/code&gt;/g, (_, c) =&gt; { const t = bare(c).replace(/\n/g, " "); return t ? hold(t.includes("`") ? "`` " + t + " ``" : "`" + t + "`") : ""; })
+    .replace(/&lt;table[\s\S]*?&lt;\/table&gt;/g, (t) =&gt; { const r = [...t.matchAll(/&lt;tr[^&gt;]*&gt;([\s\S]*?)&lt;\/tr&gt;/g)].map((m) =&gt; [...m[1].matchAll(/&lt;t[hd][^&gt;]*&gt;([\s\S]*?)&lt;\/t[hd]&gt;/g)].map((c) =&gt; bare(c[1].replace(/&lt;br\s*\/?&gt;/g, " ")).replace(/\s+/g, " ").replace(/\|/g, "\\|").trim())).filter((x) =&gt; x.length); return r.length ? "\n\n" + hold([r[0], r[0].map(() =&gt; "---"), ...r.slice(1)].map((x) =&gt; "| " + x.join(" | ") + " |").join("\n")) + "\n\n" : ""; })
+    .replace(/&lt;img[^&gt;]*?alt="([^"]*)"[^&gt;]*&gt;/g, (_, a) =&gt; a.trim() ? "（图：" + a.trim() + "）" : "（图）").replace(/&lt;img[^&gt;]*&gt;/g, "（图）").replace(/&lt;figcaption[\s\S]*?&lt;\/figcaption&gt;/g, "")
+    .replace(/&lt;h([1-6])[^&gt;]*&gt;([\s\S]*?)&lt;\/h\1&gt;/g, (_, n, t) =&gt; "\n\n" + "#".repeat(Math.min(6, +n)) + " " + t.replace(/\s+/g, " ") + "\n\n")
+    .replace(/&lt;a [^&gt;]*?href="(https?:[^"]+)"[^&gt;]*&gt;([\s\S]*?)&lt;\/a&gt;/g, (_, u, t) =&gt; bare(t).trim() ? "[" + t + "](" + u + ")" : "").replace(/&lt;a [^&gt;]*?href="\/([^"]+)"[^&gt;]*&gt;([\s\S]*?)&lt;\/a&gt;/g, (_, u, t) =&gt; bare(t).trim() ? "[" + t + "](" + SITE + "#" + u.replace("/", "-") + ")" : "").replace(/&lt;(strong|b)&gt;([\s\S]*?)&lt;\/\1&gt;/g, "**$2**").replace(/&lt;br\s*\/?&gt;/g, "\n")
+    .replace(/&lt;ol[^&gt;]*&gt;([\s\S]*?)&lt;\/ol&gt;/g, (_, b) =&gt; { let n = 0; return b.replace(/&lt;li[^&gt;]*&gt;/g, () =&gt; "\n" + ++n + ". "); }).replace(/&lt;li[^&gt;]*&gt;/g, "\n- ").replace(/&lt;\/(p|div|ul|ol|blockquote|figure|section|dd|dt|details|summary)&gt;/g, "\n\n").replace(/&lt;hr[^&gt;]*&gt;/g, "\n\n---\n\n");
+  s = bare(s.replace(/\u0002[^\u0002]*\u0002/g, "")).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n"); while (/\u0001\d+\u0001/.test(s)) s = s.replace(/\u0001(\d+)\u0001/g, (_, i) =&gt; keep[i]);
+  return s.trim() + "\n";
+}
+module.exports = function ({ courses, inside, hash, write, size, catalogue }) {
+  const out = process.env.OUT ? path.resolve(process.env.OUT) : path.dirname(__dirname); fs.rmSync(path.join(out, "ai"), { recursive: true, force: true });
+  const sector=require("./practice93.json");const context=at=&gt;{const x=sector[at];return x&amp;&amp;at!=="biz.4"?"\n\n## "+x.intro+"\n\n"+x.parts.map(([h,s])=&gt;"### "+h+"\n\n"+s).join("\n\n")+"\n\n"+x.links.map(([n,u])=&gt;"- ["+n+"]("+u+")").join("\n")+"\n":""}; const C = courses.content, src = C.course.src, items = [], where = {}, lists = []; let total = 0;
+  for (const t of C.course.tracks) { let n = 0; for (const s of t.stages) for (const l of s.l) { n++; (where[l] ??= []).push(t.id + "." + n); } }
+  for (const t of C.course.tracks) {
+    let n = 0; const list = [];
+    for (const s of t.stages) { const [deliver,criteria]=require("./outcomes.json")[t.id][t.stages.indexOf(s)]; list.push("", "## " + s.n, "", s.d+"。", "", "阶段作品　"+deliver, "", "验收方法　"+criteria+"。", ""); for (const l of s.l) { n++; const at = t.id + "." + n, art = l[0] === "@", id = art ? l.slice(1) : l, a = art &amp;&amp; C.articles.find((x) =&gt; x.id === id), b = art ? courses.articles[id] : courses.lessons[id], title = a ? a.title : b.t, link = SITE + "#l-" + at;
+      if (b.reading7) {
+        const page=projectIndex(inside,SITE,b.reading7,hash), p="ai/projects/"+b.reading7+".md"
+        list.push("- ["+title+"](projects/"+b.reading7+".md)　项目原件与源码位置")
+        if (where[l][0]===at) {
+          total+=write(p,page.text+context(at))
+          items.push({id,t:title,c:t.n,h:[page.question,...require('./guide.json')[at]].join(' '),p,l:"原件许可见各文件",at:where[l],project:true})
+        }
+        continue
+      }
+      const p = "ai/" + (art ? "a/" : "l/") + id + ".md", lic = art ? (b.files?.length?"站内示例源码，外部出处未列":b.sources?.length ? "站内整理，来源见文末" : "站内整理，原文未列出处") : src[b.s].l; list.push(`- [${title}](${id ? "../" + p : ""})　${lic}`);
+      if (where[l][0] !== at) continue;
+      const from = art ? (b.sources || []).map((x) =&gt; `- ${x.n}　${x.u}　${x.l}${x.w ? "　用于：" + x.w : ""}`).join("\n") : "";
+      const files = (b.files || []).map((f) =&gt; `\n## ${f.path}\n\n${f.note || ""}\n\n\`\`\`\`\n${code(f.html || "")}\n\`\`\`\`\n`).join("");
+      const item93=catalogue.nodes.find(x=&gt;x.at===at)
+      const head = `# ${title}\n\n- 课号：${where[l].join("、")}\n- 网页：${link}\n- 来源：${art ? "V-CSDN 整理" : src[b.s].n + " " + b.o}\n- 许可：${lic}${!art &amp;&amp; src[b.s].mt ? "\n- 说明：中文由上游机器翻译" : ""}${!art &amp;&amp; src[b.s].en ? "\n- 说明：英文原文" : ""}\n\n---\n\n`;
+      total += write(p, head + (item93?'**站内导读**　'+item93.question+'\n\n'+(item93.kind==='code'||at==='ue.8'?item93.abstract+'\n\n'+item93.links.map(([n,u])=&gt;'- ['+n+']('+u+')').join('\n')+'\n\n':''):'')+markdown(b.html || "") + files + context(at) + (from ? "\n## 来源\n\n" + from + "\n" : "")); items.push({ id, t: title, c: t.n, h: (art ? a.heads : (b.toc || []).map((x) =&gt; x.text)).join(" ").slice(0, 260), p, l: lic, at: where[l] }); } }
+    write("ai/" + t.id + ".md", `# ${t.n}\n\n${t.d}　网页版 ${SITE}#learn-${t.id}\n${list.join("\n")}\n`); lists.push(`- [${t.n}](ai/${t.id}.md)：${t.d}`);
+  }
+  const lookup=new Map(catalogue.nodes.map(x=&gt;[x.at,x]))
+  for(const x of items){const r=lookup.get(x.at[0]);x.h=[r.stack,r.topic,r.question,r.heads.slice(0,9).join(' '),x.h].join(' ').slice(0,670);x.related=catalogue.edges.filter(([a,b])=&gt;x.at.includes(a)||x.at.includes(b))}
+  write("ai/index.json", JSON.stringify({ site: SITE, note: "id 唯一；p 为 Markdown 路径；l 为许可；at 为课号", items }));
+  write("llms.txt", `# V-CSDN\n\n&gt; 中文技术课程与项目原件。下面每个方向的目录都指向 Markdown 正文，正文开头写明来源、许可和课号。\n\n引用时请保留来源与许可，并给出课号链接，例如 ${SITE}#l-eng.18 。课程来自多个开放教程，版本可能落后于官方文档，涉及具体版本时请再核对原始来源。项目课提供查阅顺序、版本、源码位置与站内文件数据。交互操作请打开网页。\n\n机器可读索引：[ai/index.json](ai/index.json)\n\n## 方向\n\n${lists.join("\n")}\n\n## 登录后的资料\n\n私人、公共和企业知识库不在这里。本机完整服务提供 /mcp，令牌仅能读取已授权空间或提交待审稿。\n`);
+  console.log("AI 可读目录", items.length, "篇", size(total));
+};
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

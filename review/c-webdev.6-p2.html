@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>JavaScript基础：做出决策 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>JavaScript基础：做出决策</h1><p>课号　webdev.6　<a href="../ai/l/web-450b77.md">原始 Markdown</a>　<a href="../#l-webdev.6">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-webdev.6.html">上一段</a></nav><pre class="text">阅读更多关于用户可用的多种运算符，[请见 MDN](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Operators)。
+
+浏览 Josh Comeau 精彩的[运算符查找](https://joshwcomeau.com/operator-lookup/)！
+
+## 作业
+
+[运算符](https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/2-js-basics/3-making-decisions/assignment.md)
+
+---
+
+## 🧠 你的决策工具包总结
+
+```
+graph TD
+    A["🎯 JavaScript 决策"] --&gt; B["🔍 布尔逻辑"]
+    A --&gt; C["📊 条件语句"]
+    A --&gt; D["🔗 逻辑运算符"]
+    A --&gt; E["⚡ 高级模式"]
+    
+    B --&gt; B1["true/false 值"]
+    B --&gt; B2["比较运算符"]
+    B --&gt; B3["真值概念"]
+    
+    C --&gt; C1["if 语句"]
+    C --&gt; C2["if-else 链"]
+    C --&gt; C3["switch 语句"]
+    
+    D --&gt; D1["&amp;&amp; (与)"]
+    D --&gt; D2["|| (或)"]
+    D --&gt; D3["! (非)"]
+    
+    E --&gt; E1["三元运算符"]
+    E --&gt; E2["短路求值"]
+    E --&gt; E3["复杂条件"]
+    
+    F["💡 关键原则"] --&gt; F1["清晰易读的条件"]
+    F --&gt; F2["一致的比较风格"]
+    F --&gt; F3["正确的运算符优先级"]
+    F --&gt; F4["高效的求值顺序"]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e0f2f1
+    style F fill:#fce4ec
+```
+
+---
+
+## 🚀 你的 JavaScript 决策能力掌握时间线
+
+### ⚡ 接下来 5 分钟内你能做什么
+
+- [ ] 在浏览器控制台练习比较运算符
+
+- [ ] 编写一个简单的 if-else 语句来检查你的年龄
+
+- [ ] 尝试挑战：用三元运算符重写 if-else
+
+- [ ] 测试不同“真值”和“假值”时的表现
+
+### 🎯 接下来一小时内你能完成的任务
+
+- [ ] 完成课后测验并复习任何困惑的概念
+
+- [ ] 构建 GitHub Copilot 挑战中的综合成绩计算器
+
+- [ ] 创建一个现实场景的简单决策树（例如选择穿什么）
+
+- [ ] 练习用逻辑运算符组合多个条件
+
+- [ ] 试验 switch 语句在不同用例中的应用
+
+### 📅 你的周度逻辑掌握
+
+- [ ] 完成包含创造性示例的运算符作业
+
+- [ ] 使用各种条件结构构建迷你测验应用
+
+- [ ] 创建一个检查多个输入条件的表单验证器
+
+- [ ] 练习 Josh Comeau 的[运算符查找](https://joshwcomeau.com/operator-lookup/)练习
+
+- [ ] 重构现有代码以使用更合适的条件结构
+
+- [ ] 研究短路求值和性能影响
+
+### 🌟 你的月度提升计划
+
+- [ ] 精通复杂嵌套条件且保持代码可读性
+
+- [ ] 构建带有复杂决策逻辑的应用
+
+- [ ] 通过改进现有项目中的条件逻辑参与开源贡献
+
+- [ ] 教授他人不同条件结构及其适用场景
+
+- [ ] 探索函数式编程在条件逻辑中的应用
+
+- [ ] 创建一份条件最佳实践的个人参考指南
+
+### 🏆 最终决策大师自查
+
+**庆祝你的逻辑思维掌握：**
+
+- 你成功实现过的最复杂的决策逻辑是什么？
+
+- 你觉得哪种条件结构最自然，为什么？
+
+- 学习逻辑运算符如何改变了你的问题解决方法？
+
+- 哪些现实应用会从复杂决策逻辑中获益？
+
+```
+journey
+    title 你的逻辑思维进化
+    section 今天
+      布尔困惑: 3: You
+      If-Else 理解: 4: You
+      操作符识别: 5: You
+    section 本周
+      复杂条件: 4: You
+      Switch 精通: 5: You
+      逻辑组合: 5: You
+    section 下个月
+      高级模式: 5: You
+      性能意识: 5: You
+      教授他人: 5: You
+```
+
+🧠 **你已经掌握了数字决策的艺术！** 每个交互式应用都依赖条件逻辑来智能地响应用户操作和变化的环境。你现在理解了如何让程序进行思考、评估并选择适当的响应。这一逻辑基础将为你构建的每一个动态应用提供强大动力！ 🎉
+</pre><nav><a href="c-webdev.6.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

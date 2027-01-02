@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 48 / 75 段　起始行 L9836</small><nav><a href="s-base.js-p47.html">上一段</a><a href="s-base.js-p49.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      return e.createElement("div", { className: "term" }, e.createElement("p", { className: "term-h" }, e.createElement("b", null, i.n), e.createElement("span", null, i.c)), e.createElement("p", null, i.d, "。"), i.p ? e.createElement("dl", { className: "plain" }, e.createElement("dt", null, "生活里像什么"), e.createElement("dd", null, i.p.like, "。"), e.createElement("dt", null, "它其实是什么"), e.createElement("dd", null, i.p.real, "。"), e.createElement("dt", null, "在哪里能看到"), e.createElement("dd", null, i.p.see, "。", i.p.img &amp;&amp; e.createElement("img", { src: o(i.p.img), alt: i.n + "的实际样子", loading: "lazy" })), e.createElement("dt", null, "常见误解"), e.createElement("dd", null, i.p.wrong, "。")) : e.createElement("p", { className: "more" }, i.m, "。"), i.al.length &gt; 0 &amp;&amp; e.createElement("p", { className: "hint" }, "也叫：", i.al.join("、")), e.createElement("div", { className: "chips" }, e.createElement("span", null, "相关"), i.r.map((r) =&gt; e.createElement("button", { key: r, onClick: () =&gt; t(r) }, a0.get(r).n))), i.arts.length &gt; 0 &amp;&amp; e.createElement("ul", { className: "term-a" }, i.arts.slice(0, 3).map((r) =&gt; e.createElement("li", { key: r }, e.createElement(D, { to: Ve(ze.get(r)) }, ze.get(r).title)))), s &amp;&amp; e.createElement(D, { to: "/graph/" + n, className: "all" }, "在概念网络里看"));
+    }
+    function T0({ html: n }) {
+      let { shot: t, pic: s } = ae(), { go: i, href: o } = Se(), [r, l] = (0, nt.useState)(null), a = (0, nt.useRef)(null), [h, d] = (0, nt.useState)(null), u = (0, nt.useMemo)(() =&gt; ({ __html: n.replace(/href="(\/(?:[axl]\/|c\/|lab|hw|sim|prompts|plan|career|exam|code|graph|mind|atlas|feed|learn)[^"]*)"/g, (y, b) =&gt; `href="${o(b)}" data-to="${b}"`).replace(/data-l="([\w.]+)"/g, (y, b) =&gt; `src="${s(b)}" tabindex="0"`).replace(/data-shot="(\w+)"/g, (y, b) =&gt; `src="${t(b)}" tabindex="0" role="button"`) }), [n, o, t, s]), c = (0, nt.useMemo)(() =&gt; e.createElement("div", { className: "md", dangerouslySetInnerHTML: u }), [u]), m = (y = false) =&gt; d((b) =&gt; (y &amp;&amp; b?.from.focus(), null)), p = (y) =&gt; {
+        let b = y.getBoundingClientRect(), x = a.current.getBoundingClientRect(), v = Math.min(340, x.width);
+        d({ id: y.dataset.t, x: Math.max(0, Math.min(b.left - x.left, x.width - v)), y: b.bottom - x.top + 6, from: y });
+      }, f = async (y) =&gt; {
+        let b = y.target, x = b.closest("a[data-to]"), v = b.closest(".cp"), E = b.closest(".tm"), $ = b.closest(".rn");
+        if ($) {
+          let S = $.closest(".code"), A = f2(Mt(S.querySelector("pre").innerHTML));
+          S.querySelector(".rn-out")?.remove();
+          let w = document.createElement("div");
+          w.className = "rn-out" + (A.bad ? " bad" : ""), w.setAttribute("role", "status"), w.textContent = A.text, S.appendChild(w);
+          return;
+        }
+        if (b.tagName === "IMG") {
+          l({ src: b.src, alt: b.alt });
+          return;
+        }
+        if (E) {
+          h?.from === E ? m() : p(E);
+          return;
+        }
+        if (x &amp;&amp; !y.metaKey &amp;&amp; !y.ctrlKey &amp;&amp; (y.preventDefault(), i(x.dataset.to)), v) {
+          let S = v.closest(".code").querySelector("pre"), A = await Is(S.querySelector(".ln") ? Mt(S.innerHTML) : S.textContent);
+          v.textContent = A ? "已复制" : "请手动选中", setTimeout(() =&gt; {
+            v.textContent = "复制";
+          }, 1600);
+        }
+      };
+      return (0, nt.useEffect)(() =&gt; {
+        if (!h) return;
+        let y = (x) =&gt; {
+          let v = x.target;
+          !v.closest(".pop") &amp;&amp; !v.closest(".tm") &amp;&amp; m();
+        }, b = (x) =&gt; {
+          x.key === "Escape" &amp;&amp; m(true);
+        };
+        return addEventListener("pointerdown", y), addEventListener("keydown", b), () =&gt; {
+          removeEventListener("pointerdown", y), removeEventListener("keydown", b);
+        };
+      }, [h]), e.createElement("div", { className: "prose", ref: a, onClick: f, onKeyDown: (y) =&gt; {
+        let b = y.target;
+        b.classList.contains("tm") &amp;&amp; (y.key === "Enter" || y.key === " ") &amp;&amp; (y.preventDefault(), p(b));
+      } }, c, r &amp;&amp; e.createElement(d0, { ...r, close: () =&gt; l(null) }), h &amp;&amp; e.createElement("div", { className: "pop", role: "dialog", "aria-label": "名词解释", style: { left: h.x, top: h.y } }, e.createElement(Gt, { id: h.id, onTerm: (y) =&gt; d({ ...h, id: y }) }), e.createElement("button", { className: "x", "aria-label": "关闭", onClick: () =&gt; m(true) }, "×")));
+    }
+    function f2(n) {
+      let t = window, s = [], i = 0, o = (h) =&gt; {
+        if (typeof h == "string") return h;
+        try {
+          return typeof h == "function" || h instanceof Error ? String(h) : JSON.stringify(h, (d, u) =&gt; typeof u == "bigint" ? u + "n" : u === void 0 ? "undefined" : u) ?? String(h);
+        } catch {
+          return String(h);
+        }
+      }, r = (...h) =&gt; {
+        s.length &lt; 200 &amp;&amp; s.push(h.map(o).join(" "));
+      };
+      t.__tick = () =&gt; {
+        if (++i &gt; 2e5) throw new Error("循环次数太多，已停下");
+      }, t.__con = { log: r, info: r, warn: r, error: r, table: r, dir: r, debug: r, assert: (h, ...d) =&gt; {
+        h || r("断言失败", ...d);
+      }, time() {
+      }, timeEnd() {
+      }, group: r, groupEnd() {
+      }, count: r, clear() {
+      }, trace: r }, t.__say = (h) =&gt; r(h), t.__e = null;
+      let l = n.split(`
+`).map((h) =&gt; {
+        let d = h.match(/^([\w$'"\[(!+\-~`.][^\n]*?);?\s*(\/\/.*)?$/);
+        return !d || /^(var|let|const|if|for|while|do|switch|function|class|return|throw|try|import|export|async|else|case|break|continue|console|alert|delete|debugger)\b/.test(h) || /[{,(\[&amp;|?:+*/=.]$/.test(d[1]) || /^[^'"`(]*[^=!&lt;&gt;]=[^=&gt;]/.test(d[1]) || (d[1].match(/[([{]/g)?.length ?? 0) !== (d[1].match(/[)\]}]/g)?.length ?? 0) ? h : `console.log(${d[1]})`;
+      }).join(`
+`), a = (h) =&gt; {
+        t.__e = null, s.length = 0, i = 0;
+        let d = document.createElement("script");
+        d.textContent = `try{(function(console,alert,confirm,prompt,__tick){${g1(h)}
+})(window.__con,window.__say,()=&gt;true,()=&gt;null,window.__tick)}catch(e){window.__e=e}`;
+        let u = (c) =&gt; {
+          t.__e ?? (t.__e = c.error ?? c.message), c.preventDefault();
+        };
+        addEventListener("error", u), document.head.appendChild(d), d.remove(), removeEventListener("error", u);
+      };
+      return a(l), t.__e &amp;&amp; String(t.__e).includes("Syntax") &amp;&amp; a(n), t.__e &amp;&amp; s.push("报错：" + String(t.__e?.message ?? t.__e)), { text: s.join(`
+`) || "运行完毕，没有输出。在最后加一行 console.log(变量名) 看看", bad: !!t.__e };
+    }
+    function d0({ src: n, alt: t, close: s }) {
+      let i = (0, nt.useRef)(null);
+      return (0, nt.useEffect)(() =&gt; {
+        i.current?.showModal();
+      }, []), e.createElement("dialog", { className: "zoomer", ref: i, onClose: s, onClick: (o) =&gt; {
+        o.target === i.current &amp;&amp; i.current.close();
+      } }, e.createElement("img", { src: n, alt: t }), e.createElement("p", null, t), e.createElement("button", { className: "btn", onClick: () =&gt; i.current.close() }, "关闭"));
+    }
+    function Mt(n) {
+      let t = document.createElement("template");
+      return t.innerHTML = n, [...t.content.querySelectorAll(".ln")].map((s) =&gt; s.textContent === " " ? "" : s.textContent).join(`
+`);
+    }
+    g();
+    var y1 = ie(le());
+    function Kr({ i: n, title: t, repo: s }) {
+      let { shot: i, full: o } = ae(), [r, l] = (0, y1.useState)(0), [a, h] = (0, y1.useState)(false), [d, u] = (0, y1.useState)(false), c = o &amp;&amp; !n.live.includes("github.com");
+      return e.createElement("section", { className: "case-p", "aria-label": "项目参数" }, e.createElement("p", { className: "case-w" }, n.what), e.createElement("div", { className: "chips" }, n.kw.map((m) =&gt; e.createElement("span", { key: m, className: "kwd" }, m))), e.createElement("div", { className: "case-g" }, e.createElement("dl", null, [["前端", n.front], ["后端", n.back], ["数据", n.data], ["部署", n.deploy], ["最难的地方", n.hard]].map(([m, p]) =&gt; e.createElement("div", { key: m }, e.createElement("dt", null, m), e.createElement("dd", null, p))), e.createElement("div", null, e.createElement("dt", null, "跑起来"), e.createElement("dd", null, e.createElement("code", null, n.run), e.createElement(oe, { className: "link", text: n.run })))), e.createElement("div", { className: "win" }, e.createElement("div", { className: "win-bar" }, e.createElement("span", null, n.live.replace("https://", "")), c &amp;&amp; e.createElement("button", { onClick: () =&gt; u(!d) }, d ? "看截图" : "载入真实网站"), n.shot.length &gt; 0 &amp;&amp; !d &amp;&amp; e.createElement("button", { onClick: () =&gt; h(true) }, "放大"), e.createElement("a", { href: n.live, target: "_blank", rel: "noreferrer" }, "打开网站")), d ? e.createElement("iframe", { src: n.live, title: t, loading: "lazy", sandbox: "allow-scripts allow-same-origin allow-pointer-lock" }) : n.shot.length ? e.createElement("button", { className: "win-img", onClick: () =&gt; h(true), "aria-label": "放大效果图" }, e.createElement("img", { src: i(n.shot[r]), alt: t + "的运行效果" })) : e.createElement("div", { className: "win-none" }, e.createElement("p", null, n.note), e.createElement("a", { className: "btn main", href: n.live, target: "_blank", rel: "noreferrer" }, "去官网看效果")), n.shot.length &gt; 1 &amp;&amp; !d &amp;&amp; e.createElement("div", { className: "win-t" }, n.shot.map((m, p) =&gt; e.createElement("button", { key: m, "aria-pressed": p === r, onClick: () =&gt; l(p) }, e.createElement("img", { src: i(m), alt: `第 ${p + 1} 张` })))), e.createElement("p", { className: "cred" }, d ? "如果是空白，说明对方不允许被嵌入，请点“打开网站”。" : n.note + "。", s &amp;&amp; e.createElement(e.Fragment, null, " ", e.createElement("a", { className: "lk", href: s, target: "_blank", rel: "noreferrer" }, "源码仓库"))))), a &amp;&amp; e.createElement(d0, { src: i(n.shot[r]), alt: t + "。" + n.note, close: () =&gt; h(false) }));
+    }
+    g();
+    var yn = ie(le()), at = 168, Ht = 52, fn = 26, Bs = 78, L0 = 18, gn = 30, g2 = (n) =&gt; [...n].reduce((t, s) =&gt; t + (s.charCodeAt(0) &gt; 255 ? 13 : 7.2), 0), Yr = (n, t) =&gt; {
+      let s = 0, i = "";
+      for (let o of n) {
+        if (s += o.charCodeAt(0) &gt; 255 ? 14 : 7.8, s &gt; t) return i + "…";
+        i += o;
+      }
+      return i;
+    };
+    function y2(n) {
+      let t = Math.max(...n.rows.map((d) =&gt; d.nodes.length)) * (at + fn) - fn + L0 * 2, s = /* @__PURE__ */ new Map();
+      n.rows.forEach((d, u) =&gt; {
+        let c = d.nodes.length * (at + fn) - fn, m = (t - c) / 2;
+        d.nodes.forEach((p, f) =&gt; s.set(p.id, { x: m + f * (at + fn), y: u * (gn + Ht + L0 + Bs) + gn, row: u, i: f }));
+      });
+      let i = n.rows.length * (gn + Ht + L0 + Bs) - Bs, o = /* @__PURE__ */ new Map(), r = (d) =&gt; {
+        let u = s.get(d.a), c = s.get(d.b);
+        return u.row === c.row ? ["s", "s"] : u.row &lt; c.row ? ["b", "t"] : ["t", "b"];
+      };
+      n.edges.forEach((d, u) =&gt; r(d).forEach((c, m) =&gt; {
+        let p = (m ? d.b : d.a) + c;
+        o.set(p, [...o.get(p) ?? [], u]);
+      })), o.forEach((d, u) =&gt; d.sort((c, m) =&gt; {
+        let p = (f) =&gt; {
+          let y = n.edges[f], b = u.slice(0, -1);
+          return s.get(y.a === b ? y.b : y.a).x;
+        };
+        return p(c) - p(m);
+      }));
+      let l = (d, u, c) =&gt; {
+        let m = o.get(d + u);
+        return s.get(d).x + at * (m.indexOf(c) + 1) / (m.length + 1);
+      }, a = [...s.values()].map((d) =&gt; [d.x - 2, d.y - 2, d.x + at + 2, d.y + Ht + 2]), h = n.edges.map((d, u) =&gt; {
+        let c = s.get(d.a), m = s.get(d.b), p;
+        if (c.row === m.row) {
+          let x = l(d.a, "s", u), v = l(d.b, "s", u), E = c.y + Ht, $ = 26 + Math.min(18, Math.abs(c.i - m.i) * 9);
+</pre><nav><a href="s-base.js-p47.html">上一段</a><a href="s-base.js-p49.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

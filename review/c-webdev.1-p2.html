@@ -1,0 +1,427 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>编程语言与现代开发工具简介 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>编程语言与现代开发工具简介</h1><p>课号　webdev.1　<a href="../ai/l/web-6a1fa2.md">原始 Markdown</a>　<a href="../#l-webdev.1">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-webdev.1.html">上一段</a></nav><pre class="text">你知道厨师手中那些平衡极佳、像手臂扩展一样的刀具是什么感觉吗？或是音乐家那把刚被触碰就会唱歌的吉他？开发者们也有自己的“魔法工具”，让我爆料一波——它们中的大多数居然是完全免费的！
+
+想到要跟你分享这些工具我已经兴奋得坐立不安了，因为它们彻底改变了我们构建软件的方式。我们说的是由 AI 驱动的代码助手，它们能帮你写代码（不是开玩笑！），基于云的开发环境可以让你随时随地有 Wi-Fi 都能做完整应用，调试工具强大到就像给程序装上了 X 光眼。
+
+还有让我浑身起鸡皮疙瘩的是：这些可不是“初学者工具”，你用着会觉得棒极了，这正是 Google、Netflix 和你喜欢的那些独立应用工作室此刻正在使用的专业级工具。你用起来一定也会觉得自己超专业！
+
+```
+graph TD
+    A["💡 你的想法"] --&gt; B["⌨️ 代码编辑器&lt;br/&gt;(VS Code)"] 
+    B --&gt; C["🌐 浏览器开发者工具&lt;br/&gt;(测试与调试)"]
+    C --&gt; D["⚡ 命令行&lt;br/&gt;(自动化与工具)"]
+    D --&gt; E["📚 文档&lt;br/&gt;(学习与参考)"]
+    E --&gt; F["🚀 奇妙的网页应用！"]
+    
+    B -.-&gt; G["🤖 AI 助手&lt;br/&gt;(GitHub Copilot)"]
+    C -.-&gt; H["📱 设备测试&lt;br/&gt;(响应式设计)"]
+    D -.-&gt; I["📦 包管理器&lt;br/&gt;(npm, yarn)"]
+    E -.-&gt; J["👥 社区&lt;br/&gt;(Stack Overflow)"]
+    
+    style A fill:#fff59d
+    style F fill:#c8e6c9
+    style G fill:#e1f5fe
+    style H fill:#f3e5f5
+    style I fill:#ffccbc
+    style J fill:#e8eaf6
+```
+
+### 代码编辑器和 IDE：你的数字新好友
+
+说说代码编辑器——这些将成为你新的最爱地盘！把它们看作你专属的编程圣地，大部分时间你都将在这里打造和完善数字作品。
+
+现代编辑器的神奇之处在于：它们不仅仅是高级文本编辑器，更像是全天候在你旁边鼎力相助的天才导师。它们能在你察觉错字前帮你抓住，智能推荐让你代码写得像大神一样，帮你理解每行代码的功能，有些甚至能预测你要敲的内容并帮你补全思路！
+
+我还记得第一次用到自动补全时的感觉，仿佛活在未来。你开始敲字，编辑器就“嗨，你是不是想调用这个正好符合需求的函数？”这简直像是有个心灵感应的编程伙伴！
+
+**这些编辑器为何如此神奇？**
+
+现代代码编辑器提供了令人印象深刻的功能，极大提升你的生产力：
+
+| 功能 | 作用 | 益处 |
+| --- | --- | --- |
+| 语法高亮 | 用颜色区分代码的不同部分 | 让代码更易读，帮助发现错误 |
+| 自动补全 | 输入时建议代码 | 加快编码速度，减少错别字 |
+| 调试工具 | 帮助定位和修复错误 | 节省大量排查时间 |
+| 扩展功能 | 添加专门的功能模块 | 可针对任意技术定制编辑器 |
+| AI助手 | 提供代码建议和解释 | 加速学习与编程效率 |
+
+🎥 **视频资源**：想看看这些工具如何运作？请观看这段[工具介绍视频](https://youtube.com/watch?v=69WJeXGBdxg)了解详细内容。
+
+#### 推荐用于 Web 开发的编辑器
+
+**[Visual Studio Code](https://code.visualstudio.com/?WT.mc_id=academic-77807-sagibbon)**（免费）
+- Web 开发者中的首选
+- 优秀的扩展生态系统
+- 内置终端和 Git 集成
+- **必装扩展**：
+  - [GitHub Copilot](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot) - AI 驱动代码建议
+  - [Live Share](https://marketplace.visualstudio.com/items?itemName=MS-vsliveshare.vsliveshare) - 实时协作
+  - [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) - 自动代码格式化
+  - [Code Spell Checker](https://marketplace.visualstudio.com/items?itemName=streetsidesoftware.code-spell-checker) - 代码拼写检查
+
+**[JetBrains WebStorm](https://www.jetbrains.com/webstorm/)**（付费，学生免费）
+- 高级调试和测试工具
+- 智能代码补全
+- 内置版本控制
+
+**云端 IDE**（多种价格）
+- [GitHub Codespaces](https://github.com/features/codespaces) - 浏览器中的完整 VS Code
+- [Replit](https://replit.com/) - 适合学习和分享代码
+- [StackBlitz](https://stackblitz.com/) - 即刻启动的全栈 Web 开发
+
+💡 **入门建议**：从 Visual Studio Code 开始——它免费、业界广泛使用，有庞大的社区提供教程和扩展。
+
+### 网页浏览器：你的秘密开发实验室
+
+准备好被完全震撼了吗！你平时用浏览器滚动社交媒体、看视频，但其实它们一直隐藏着一个惊人的秘密开发实验室，等着你去发现！
+
+每次你右键点击网页选择“检查元素”，就打开了一个隐藏的开发者工具世界。这些工具强大得比我以前花几百美元买的软件还厉害。就像发现普通厨房背后藏着专业大厨基地的秘密开关一样！
+第一次有人给我演示浏览器开发者工具的时候，我光是瞎点瞎点就花了三个小时，然后不断地惊呼：“等等，它居然还能这样？！”你真的可以实时编辑任何网站，准确地看到加载速度，测试你的网站在不同设备上的显示效果，甚至像专业人士一样调试 JavaScript。简直令人震惊！
+
+**这就是浏览器成为你秘密武器的原因：**
+
+当你创建网站或网络应用时，你需要看到它在现实世界中的外观和表现。浏览器不仅展示你的作品，还提供有关性能、可访问性和潜在问题的详细反馈。
+
+#### 浏览器开发者工具（DevTools）
+
+现代浏览器包含全面的开发套件：
+
+| 工具类别 | 功能描述 | 示例用例 |
+| --- | --- | --- |
+| 元素检查器 | 实时查看和编辑 HTML/CSS | 调整样式立即查看效果 |
+| 控制台 | 查看错误信息和测试 JavaScript | 调试问题和尝试代码 |
+| 网络监视器 | 跟踪资源加载情况 | 优化性能和加载速度 |
+| 可访问性检查器 | 测试包容性设计 | 确保网站适合所有用户 |
+| 设备模拟器 | 预览不同屏幕尺寸 | 无需多台设备测试响应式设计 |
+
+#### 推荐的开发浏览器
+
+- **[Chrome](https://developers.google.com/web/tools/chrome-devtools/)** - 行业标准的 DevTools，文档丰富
+
+- **[Firefox](https://developer.mozilla.org/docs/Tools)** - 出色的 CSS Grid 和可访问性工具
+
+- **[Edge](https://docs.microsoft.com/microsoft-edge/devtools-guide-chromium/?WT.mc_id=academic-77807-sagibbon)** - 基于 Chromium，拥有微软开发资源
+
+⚠️ **重要测试提示**：务必在多个浏览器中测试你的网站！在 Chrome 上完美运行的内容，在 Safari 或 Firefox 可能会有不同表现。专业开发者会在所有主流浏览器中测试，以确保一致的用户体验。
+
+### 命令行工具：开发者超级力量的大门
+
+好了，我们来个坦白时刻聊聊命令行，因为我想让你听听一个真正懂它的人说说感受。一开始我看到那个——黑漆漆的屏幕上闪烁着文字——直接想：“不，不行！这看起来就像80年代黑客电影里的东西，我肯定没那个头脑！”😅
+
+但我当时希望有人告诉我，现在我也想告诉你：命令行其实一点都不可怕——它就像你和电脑在直接对话。想象一下，这就好比你不是用附带图片和菜单的精美应用点餐（那很简单），而是走进你最爱的当地餐馆，厨师知道你喜欢什么，你一句“给我惊喜”的话，他就能做出完美美味。
+
+命令行是开发者感受魔力的地方。你输入几个看似神奇的词（其实就是命令，但感觉很神奇！），按回车，哔——你可以创建整个项目结构，安装来自全世界的强大工具，或者把应用部署到互联网上供数百万人访问。一旦尝过这种力量，真是让人上瘾！
+
+**命令行将成为你最喜欢工具的理由：**
+
+虽然图形界面适合许多任务，但命令行在自动化、精确和速度上无可匹敌。许多开发工具主要通过命令行接口工作，学会高效使用它们能显著提升你的生产力。
+
+```bash
+# 第一步：创建并进入项目目录
+mkdir my-awesome-website
+cd my-awesome-website
+```
+
+**这段代码做了什么：**
+
+- **创建**一个名为"my-awesome-website"的新目录用于你的项目
+
+- **进入**新建目录开始工作
+
+```bash
+# 第2步：使用 package.json 初始化项目
+npm init -y
+
+# 安装现代开发工具
+npm install --save-dev vite prettier eslint
+npm install --save-dev @eslint/js
+```
+
+**一步步来看发生了什么：**
+
+- 使用 `npm init -y` **初始化**一个默认配置的新 Node.js 项目
+
+- **安装** Vite 作为现代构建工具用于快速开发和生产构建
+
+- **添加** Prettier 进行自动代码格式化，ESLint 检查代码质量
+
+- 使用 `--save-dev` 标记它们为仅开发环境依赖
+
+```bash
+# 第3步：创建项目结构和文件
+mkdir src assets
+echo '&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;My Site&lt;/title&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;Hello World&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;' &gt; index.html
+
+# 启动开发服务器
+npx vite
+```
+
+**以上操作包括：**
+
+- **组织**项目，创建源码和资源分别存放的文件夹
+
+- **生成**结构完整的基本 HTML 文件
+
+- **启动** Vite 开发服务器实现实时重载和热模块替换
+
+#### Web 开发必备命令行工具
+
+| 工具 | 作用 | 你需要它的理由 |
+| --- | --- | --- |
+| Git | 版本控制 | 追踪更改、协作与备份 |
+| Node.js &amp; npm | JavaScript 运行时与包管理 | 在浏览器外运行 JS，安装现代开发工具 |
+| Vite | 构建工具与开发服务器 | 极速开发与热模块替换 |
+| ESLint | 代码质量 | 自动发现并修复 JS 问题 |
+| Prettier | 代码格式化 | 保持代码格式统一易读 |
+
+#### 不同平台的选择
+
+**Windows:**
+- **[Windows Terminal](https://docs.microsoft.com/windows/terminal/?WT.mc_id=academic-77807-sagibbon)** - 现代化功能丰富的终端
+
+- **[PowerShell](https://docs.microsoft.com/powershell/?WT.mc_id=academic-77807-sagibbon)** 💻 - 强大的脚本环境
+
+- **[命令提示符](https://learn.microsoft.com/windows-server/administration/windows-commands/windows-commands)** 💻 - 传统 Windows 命令行
+
+**macOS:**
+- **[Terminal](https://support.apple.com/guide/terminal/)** 💻 - 内置终端应用
+
+- **[iTerm2](https://iterm2.com/)** - 功能增强型终端
+
+**Linux:**
+- **[Bash](https://www.gnu.org/software/bash/)** 💻 - 标准 Linux Shell
+
+- **[KDE Konsole](https://docs.kde.org/trunk5/en/konsole/konsole/index.html)** - 高级终端模拟器
+
+💻 = 操作系统预装
+
+🎯 **学习路径**：先掌握基本命令如 `cd`（切换目录），`ls` 或 `dir`（列出文件），`mkdir`（创建文件夹）。练习现代工作流命令如 `npm install`，`git status`，`code .`（在 VS Code 打开当前目录）。熟悉后自然能掌握更高级命令和自动化技巧。
+
+### 文档：你随时可依赖的学习导师
+
+好，我来透露一个让你作为初学者心里踏实点的小秘密：即便是最有经验的开发者也会花大量时间阅读文档。这不是因为他们不懂，而是智慧的表现！
+
+可以把文档看作全球最耐心、知识最丰富的老师，全天候在线。凌晨两点卡在问题上？文档给你温暖的虚拟拥抱，恰到好处的答案。想了解热门新功能？文档带你一步步学。试图理解为什么某个东西会这样工作？没错，文档就是帮你“恍然大悟”的那把钥匙！
+
+这彻底改变我看法的一点是：网络开发变化非常快，没人（真的没人！）能背下所有东西。我见过有 15 年经验的高级开发者查基础语法，知道吗？这不丢脸——那是聪明！不是完美记忆，而是知道快速找到可靠答案的方法，并懂得如何应用。
+
+**真正的魔力在哪里：**
+
+专业开发者大量时间用来阅读文档——不是因为他们不懂，而是网络开发领域更新太快，保持领先需要不断学习。优秀文档不仅告诉你怎么用东西，更说明为什么和何时用。
+
+#### 必备文档资源
+
+**[Mozilla Developer Network (MDN)](https://developer.mozilla.org/docs/Web)**
+
+- 网页技术文档的黄金标准
+
+- HTML、CSS 和 JavaScript 全面指南
+
+- 包含浏览器兼容性信息
+
+- 具实用示例和互动演示
+
+**[Web.dev](https://web.dev)**（谷歌出品）
+
+- 现代网络开发最佳实践
+
+- 性能优化指南
+
+- 可访问性和包容性设计原则
+
+- 真实项目案例研究
+
+**[Microsoft Developer Documentation](https://docs.microsoft.com/microsoft-edge/#microsoft-edge-for-developers)**
+
+- Edge 浏览器开发资源
+
+- 渐进式 Web App 指南
+
+- 跨平台开发见解
+
+**[Frontend Masters 学习路径](https://frontendmasters.com/learn/)**
+
+- 结构化学习课程
+
+- 行业专家视频课程
+
+- 实战编码练习
+
+📚 **学习策略**：别试图死记文档，学会高效浏览才重要。收藏常用文档，多练习用搜索功能快速找到所需信息。
+
+### 🔧 工具掌握度自测：你最共鸣的是？
+
+**花点时间想想：**
+
+- 你最想先试哪个工具？（答案无对错！）
+
+- 命令行还让你害怕吗，还是渐渐好奇了？
+
+- 你能想象用浏览器 DevTools 去窥探你最喜欢网站的“幕后”吗？
+
+```
+pie title "开发者使用工具所花费的时间"
+    "代码编辑器" : 40
+    "浏览器测试" : 25
+    "命令行" : 15
+    "阅读文档" : 15
+    "调试" : 5
+```
+
+**有趣的见解**：多数开发者约 40% 时间花在代码编辑器里，但更多时间用于测试、学习和解决问题。编程不仅是写代码，更是打造体验！
+
+✅ **思考点**：思考一个有趣问题——构建网站的工具（开发）和设计网站外观的工具（设计）可能有什么不同？就像建筑师设计漂亮房子和承包商真正建造一样。两者都关键，但需要不同的工具箱！这种思路能帮你更好理解网站诞生的全貌。
+
+## GitHub Copilot Agent 挑战 🚀
+
+使用 Agent 模式完成以下挑战：
+
+**描述：** 探索现代代码编辑器或 IDE 的功能，展示它如何提升你作为网页开发者的工作流程。
+
+**提示：** 选择一个代码编辑器或 IDE（如 Visual Studio Code、WebStorm 或云端 IDE）。列出三个帮助你更高效编写、调试或维护代码的功能或扩展。简要说明它们对你工作流程的好处。
+
+---
+
+## 🚀 挑战
+
+**好了，侦探，准备好接第一单案子吗？**
+
+既然你已经打下了坚实基础，这次冒险将帮助你认识编程世界多么丰富多彩、有趣。而且听着——这还不是写代码的时候，完全无压力！把你当作编程语言侦探，踏上第一单激动人心的案件！
+
+**你的任务，如果你愿意接受：**
+
+1. **成为语言探索者**：选三种来自完全不同领域的编程语言——也许一个用于建网站，一个做移动应用，另一个助科学家分析数据。找到每种语言写的同一简单任务示例。我保证你会惊叹它们虽然做同样事，却长得多么不一样！
+
+2. **挖掘起源故事**：每种语言有什么特别之处？有个酷事实——每种语言诞生，都是因为有人想：“解决这个问题一定有更好方式。”你能找出那个问题是什么吗？这些故事往往非常有趣！
+
+3. **见见社区**：看看每种语言社区多么热情友好。有的有数百万开发者互帮互助，有的虽小但紧密团结。你会喜欢了解这些社区各自的个性！
+
+4. **跟随直觉**：哪种语言现在看起来最容易上手？别急着找“完美”答案——相信你的直觉！真的没有错误答案，而且你以后可以随时探索其他语言。
+
+**额外侦探任务**：看看能否发现哪些主流网站或应用用每种语言开发。我保证你会被 Instagram、Netflix 或那个让你停不下来的手游背后的技术震惊！
+
+💡 **记住**：你今天不是要成为这些语言专家，只是在决定“落脚点”前先逛逛附近。放轻松，玩得开心，让好奇心带路！
+
+## 来庆祝你的新发现吧！
+
+天哪，你今天吸收了这么多不可思议的信息！我真的很兴奋看到你对这段精彩旅程的理解。记住——这不是必须完全正确的测试，而是庆祝你对这个迷人世界学到的所有酷知识的时刻！
+
+[参加课后测验](https://ff-quizzes.netlify.app/web/)
+
+## 复习与自学
+
+**慢慢探索，玩得开心！**
+你今天已经学了很多东西，这值得你骄傲！现在有趣的部分来了——探索那些激发你好奇心的主题。记住，这不是作业——而是一场冒险！
+
+**深入探索让你兴奋的内容：**
+
+**动手体验编程语言：**
+- 访问你感兴趣的2-3个编程语言的官方网站。每种语言都有自己独特的个性和故事！
+- 试试一些在线编码平台，比如 [CodePen](https://codepen.io/)、[JSFiddle](https://jsfiddle.net/) 或 [Replit](https://replit.com/)。不要害怕尝试——你不会破坏任何东西！
+- 阅读你喜欢的编程语言是如何诞生的。真的，有些起源故事非常有趣，能帮助你理解语言为什么会以这样的方式运作。
+
+**熟悉你的新工具：**
+- 如果还没下载 Visual Studio Code，赶快下载吧——它是免费的，你会喜欢它的！
+- 花几分钟浏览一下扩展市场。它就像你的代码编辑器的应用商店！
+- 打开浏览器的开发者工具，随便点点。别担心马上理解所有东西——先熟悉它们的存在就好。
+
+**加入社区：**
+- 关注一些开发者社区，比如 [Dev.to](https://dev.to/)、[Stack Overflow](https://stackoverflow.com/) 或 [GitHub](https://github.com/)。编程社区对新人非常友好！
+- 在 YouTube 上观看一些适合初学者的编程视频。有很多优秀的创作者会记得刚开始时的感受。
+- 考虑参加本地聚会或加入线上社区。相信我，开发者们很乐意帮助新手！
+
+🎯 **听着，我希望你记住的是**：你不需要一夜之间成为编程高手！现在，你只是开始认识你即将加入的这个惊奇世界。慢慢来，享受这段旅程，记住——每一个你崇拜的开发者，都曾坐在你的位置上，感到既兴奋又有点不知所措。这完全正常，意味着你走在正确的路上！
+
+## 任务
+
+[Reading the Docs](https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/1-getting-started-lessons/1-intro-to-programming-languages/assignment.md)
+
+💡 **给你任务的小提示**：我非常希望看到你去探索一些我们还没涉及过的工具！跳过我们已经讨论过的编辑器、浏览器和命令行工具——外面有一整个令人惊叹的开发工具世界等待你去发现。挑选那些活跃维护且拥有活跃帮助社区的工具（通常这些工具有最棒的教程，以及当你卡住时最乐于助人的人群）。
+
+---
+
+## 🚀 你的编程旅程时间表
+
+### ⚡ 接下来5分钟你可以做的事
+
+- [ ] 收藏2-3个引起你兴趣的编程语言网站
+
+- [ ] 如果还没下载，安装 Visual Studio Code
+
+- [ ] 打开浏览器的开发者工具（F12），随意浏览任何网站
+
+- [ ] 加入一个编程社区（Dev.to、Reddit r/webdev，或 Stack Overflow）
+
+### ⏰ 这一小时你可以完成的任务
+
+- [ ] 完成课后测验并反思你的答案
+
+- [ ] 配置 VS Code，安装 GitHub Copilot 扩展
+
+- [ ] 在线尝试用两种不同的编程语言写一个“Hello World”示例
+
+- [ ] 在 YouTube 上观看一条“开发者的一天”视频
+
+- [ ] 开始你的编程语言侦探之旅（挑战内容）
+
+### 📅 你的一周冒险计划
+
+- [ ] 完成任务并探索3个新的开发工具
+
+- [ ] 关注5位开发者或编程账号的社交媒体
+
+- [ ] 在 CodePen 或 Replit 上尝试做点小东西（哪怕只是“Hello, [你的名字]！”）
+
+- [ ] 阅读一篇开发者博客，了解他们的编程历程
+
+- [ ] 参加一次线上聚会或观看一次编程讲座
+
+- [ ] 开始用在线教程学习你选择的语言
+
+### 🗓️ 你一个月的转变
+
+- [ ] 构建你的第一个小项目（即使是一个简单的网页也算！）
+
+- [ ] 参与开源项目（从文档修正开始）
+
+- [ ] 指导一个刚开始编程的人
+
+- [ ] 创建你的开发者个人网站作品集
+
+- [ ] 连接本地的开发者社区或学习小组
+
+- [ ] 开始规划你的下一个学习目标
+
+### 🎯 最终反思检查
+
+**在前进之前，花点时间庆祝一下：**
+- 今天让你对编程感到兴奋的是什么？
+- 你最想先探索哪个工具或概念？
+- 你对开始这段编程旅程的感觉如何？
+- 你现在最想问开发者的一个问题是什么？
+
+```
+journey
+    title 你的自信心建设之旅
+    section 今天
+      好奇: 3: You
+      不知所措: 4: You
+      兴奋: 5: You
+    section 本周
+      探索: 4: You
+      学习: 5: You
+      连接: 4: You
+    section 下个月
+      建设: 5: You
+      自信: 5: You
+      帮助他人: 5: You
+```
+
+🌟 **记住**：每个专家曾经都是新手。每个高级开发者曾经和你现在一样——兴奋，也许有点不知所措，当然还有对可能性的好奇。你现在处于一个了不起的大家庭中，这段旅程将会令人难以置信。欢迎来到奇妙的编程世界！ 🎉
+</pre><nav><a href="c-webdev.1.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

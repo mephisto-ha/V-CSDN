@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 42 / 75 段　起始行 L8458</small><nav><a href="s-base.js-p41.html">上一段</a><a href="s-base.js-p43.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          &lt;stop stop-color="#595959" offset=".4" /&gt;
+          &lt;stop stop-color="#595959" offset=".6" /&gt;
+          &lt;stop stop-color="#1a1a1a" offset="1" /&gt;
+        &lt;/linearGradient&gt;
+        &lt;radialGradient
+          id="bodyGradient"
+          cx="62.59"
+          cy="65.437"
+          r="22.5"
+          gradientTransform="matrix(1.9295 3.7154e-8 0 .49697 -98.268 -23.02)"
+          gradientUnits="userSpaceOnUse"
+        &gt;
+          &lt;stop stop-color="#d2d2d2" offset="0" /&gt;
+          &lt;stop stop-color="#7a7a7a" offset="1" /&gt;
+        &lt;/radialGradient&gt;
+        &lt;g id="screw"&gt;
+          &lt;circle cx="0" cy="0" r="1" fill="#858585" stroke="#000" stroke-width=".05" /&gt;
+          &lt;path d="m0 1 0-2" fill="none" stroke="#000" stroke-width=".151" /&gt;
+        &lt;/g&gt;
+      &lt;/defs&gt;
+      &lt;!-- pins --&gt;
+      &lt;g fill="#ccc"&gt;
+        &lt;rect x="0" y="11" width="5" height="0.75" /&gt;
+        &lt;rect x="${o + 20}" y="11" width="5" height="0.75" /&gt;
+        &lt;rect x="0" y="16.25" width="5" height="0.75" /&gt;
+      &lt;/g&gt;
+      &lt;g transform="translate(5 5)"&gt;
+        &lt;!-- Body --&gt;
+        &lt;rect
+          id="sliderCase"
+          x="0"
+          y="5"
+          width="${o + 15}"
+          height="9"
+          rx=".2"
+          ry=".2"
+          fill="url(#bodyGradient)"
+          fill-rule="evenodd"
+        /&gt;
+        &lt;rect
+          x="3.25"
+          y="8"
+          width="${o + 8.5}"
+          height="3"
+          rx=".1"
+          ry=".1"
+          fill="#3f1e1e"
+        /&gt;
+        &lt;!-- Screw Left --&gt;
+        &lt;g transform="translate(1.625 9.5) rotate(45)"&gt;
+          &lt;use href="#screw" /&gt;
+        &lt;/g&gt;
+        &lt;!-- Screw Right --&gt;
+        &lt;g transform="translate(${o + 13.375} 9.5) rotate(45)"&gt;
+          &lt;use href="#screw" /&gt;
+        &lt;/g&gt;
+        &lt;!-- Tip --&gt;
+        &lt;g
+          id="tip"
+          transform="translate(${a} 0)"
+          @mousedown=${this.down}
+          @touchstart=${this.down}
+          @touchmove=${this.touchMove}
+          @touchend=${this.up}
+          @keydown=${this.down}
+          @keyup=${this.up}
+          @click="${this.focusInput}"
+        &gt;
+          &lt;rect x="19.75" y="8.6" width="5.5" height="1.8" /&gt;
+          &lt;rect
+            x="16.5"
+            y="0"
+            width="12"
+            height="19"
+            fill="url(#tipGradient)"
+            stroke-width="2.6518"
+            rx=".1"
+            ry=".1"
+          /&gt;
+          &lt;rect x="22.2" y="0" width=".6" height="19" fill="#efefef" /&gt;
+        &lt;/g&gt;
+      &lt;/g&gt;
+      &lt;rect x="0" y="14" width="1" height="1" fill="none" id="firefox-workaround" /&gt;
+    &lt;/svg&gt;`;
+        }
+        render() {
+          return O`
+      &lt;input
+        tabindex="0"
+        type="range"
+        min="${this.min}"
+        max="${this.max}"
+        value="${this.value}"
+        step="${this.step}"
+        aria-valuemin="${this.min}"
+        aria-valuenow="${this.value}"
+        aria-valuemax="${this.max}"
+        @input="${this.onInputValueChange}"
+        class="hide-input"
+      /&gt;
+      ${this.renderSVG()}
+    `;
+        }
+        connectedCallback() {
+          super.connectedCallback(), window.addEventListener("mouseup", this.up), window.addEventListener("mousemove", this.mouseMove), window.addEventListener("mouseleave", this.up);
+        }
+        disconnectedCallback() {
+          super.disconnectedCallback(), window.removeEventListener("mouseup", this.up), window.removeEventListener("mousemove", this.mouseMove), window.removeEventListener("mouseleave", this.up);
+        }
+        focusInput() {
+          this.shadowRoot?.querySelector(".hide-input")?.focus();
+        }
+        down() {
+          this.isPressed || this.updateCaseDisplayProperties(), this.isPressed = true;
+        }
+        updateCaseDisplayProperties() {
+          let t = this.shadowRoot?.querySelector("#sliderCase"), s = this.shadowRoot?.querySelector("#firefox-workaround");
+          t &amp;&amp; s &amp;&amp; (this.pageToLocalTransformationMatrix = $s(t, s, new DOMRect(0, 14, 1, 1)));
+          let i = getComputedStyle(window.document.body)?.zoom;
+          i !== void 0 ? this.zoom = Number(i) : this.zoom = 1;
+        }
+        onInputValueChange(t) {
+          let s = t.target;
+          s.value &amp;&amp; this.updateValue(Number(s.value));
+        }
+        touchMove(t) {
+          if (this.isPressed &amp;&amp; t.targetTouches.length &gt; 0) {
+            let s = t.targetTouches[0];
+            this.updateValueFromXCoordinate(new DOMPointReadOnly(s.pageX, s.pageY));
+          }
+        }
+        updateValueFromXCoordinate(t) {
+          if (this.pageToLocalTransformationMatrix) {
+            let s = new DOMPointReadOnly(t.x / this.zoom, t.y / this.zoom);
+            s = s.matrixTransform(this.pageToLocalTransformationMatrix);
+            let o = s.x - 7.5, r = this.travelLength / (this.max - this.min);
+            this.updateValue(Math.round(o / r));
+          }
+        }
+        updateValue(t) {
+          this.value = rn(this.min, this.max, t), this.dispatchEvent(new InputEvent("input", { detail: this.value }));
+        }
+      };
+      on([N({ type: Number })], It.prototype, "travelLength", void 0);
+      on([N({ type: Number })], It.prototype, "value", void 0);
+      on([N({ type: Number })], It.prototype, "min", void 0);
+      on([N({ type: Number })], It.prototype, "max", void 0);
+      on([N({ type: Number })], It.prototype, "step", void 0);
+      It = on([I("wokwi-slide-potentiometer")], It);
+    });
+    var Va, o1, Ga = F(() =&gt; {
+      g();
+      R();
+      ee();
+      Va = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, o1 = class extends T {
+        constructor() {
+          super(...arguments), this.value = 0, this.pinInfo = [{ name: "1", number: 1, y: 34, x: 6.5, signals: [] }, { name: "2", number: 2, y: 34, x: 16, signals: [] }, { name: "3", number: 3, y: 34, x: 25.5, signals: [] }];
+        }
+        static get styles() {
+          return re`
+      .hide-input {
+        position: absolute;
+        clip: rect(0 0 0 0);
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+      }
+      svg #handle {
+        transition: transform 0.2s linear;
+      }
+      input:checked + svg #handle {
+        transform: translate(2px, 0);
+      }
+      input:focus + svg #handle {
+        stroke-width: 0.4px;
+        stroke: #8080ff;
+      }
+    `;
+        }
+        onClick() {
+          let t = this.shadowRoot?.querySelector(".hide-input");
+          t &amp;&amp; (t.checked = !t.checked, this.onValueChange(t), t?.focus());
+        }
+        onValueChange(t) {
+          this.value = t.checked ? 1 : 0, this.dispatchEvent(new InputEvent("input", { detail: this.value }));
+        }
+        renderSVG() {
+          return O`&lt;svg
+      width="8.5mm"
+      height="9.23mm"
+      version="1.1"
+      viewBox="0 0 8.5 9.23"
+      xmlns="http://www.w3.org/2000/svg"
+      xmlns:xlink="http://www.w3.org/1999/xlink"
+      @click="${this.onClick}"
+    &gt;
+      &lt;defs&gt;
+        &lt;radialGradient
+          id="a"
+          cx="9.33"
+          cy="122"
+          r="4.25"
+          gradientTransform="matrix(1.75 -.511 .28 .959 -41.2 8.15)"
+          gradientUnits="userSpaceOnUse"
+        &gt;
+          &lt;stop stop-color="#808080" offset="0" /&gt;
+          &lt;stop stop-color="#b5b5b5" offset="1" /&gt;
+        &lt;/radialGradient&gt;
+      &lt;/defs&gt;
+      &lt;g fill="#aaa" stroke-width=".0673"&gt;
+        &lt;rect x="4" y="5" width=".5" height="4.2" rx=".25" ry=".25" /&gt;
+        &lt;rect x="1.54" y="5" width=".5" height="4.2" rx=".25" ry=".25" /&gt;
+        &lt;rect x="6.5" y="5" width=".5" height="4.2" rx=".25" ry=".25" /&gt;
+      &lt;/g&gt;
+      &lt;path
+        id="handle"
+        d="m2.74 0.128 0.145-0.128 0.177 0.0725 0.174-0.0725 0.151 0.0725 0.154-0.0725 0.151 0.0725 0.128-0.0725 0.134 0.0725 0.123-0.0725 0.145 0.128 2e-5 2h-1.48z"
+        stroke-width=".0623"
+      /&gt;
+      &lt;rect x="0" y="2.06" width="8.5" height="3.48" fill="url(#a)" stroke-width=".0548" /&gt;
+      &lt;rect x=".0322" y="4.74" width="1.55" height=".805" stroke-width=".0637" /&gt;
+      &lt;rect x="6.95" y="4.74" width="1.55" height=".805" stroke-width=".0637" /&gt;
+      &lt;rect x="2.55" y="4.74" width="3.47" height=".805" stroke-width=".0955" /&gt;
+    &lt;/svg&gt;`;
+        }
+        render() {
+          let { value: t } = this;
+          return O`
+      &lt;input
+        tabindex="0"
+        type="checkbox"
+        class="hide-input"
+        .checked=${t}
+        @input="${(s) =&gt; this.onValueChange(s.target)}"
+      /&gt;
+      ${this.renderSVG()}
+    `;
+        }
+      };
+      Va([N()], o1.prototype, "value", void 0);
+      o1 = Va([I("wokwi-slide-switch")], o1);
+    });
+    var wr, ln, Ha = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      wr = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, ln = class extends T {
+        constructor() {
+          super(...arguments), this.ledPower = false, this.ledSignal = false, this.pinInfo = [{ name: "AOUT", y: 11, x: 0, number: 1, signals: [] }, { name: "GND", y: 20.5, x: 0, number: 2, signals: [ge()] }, { name: "VCC", y: 30.5, x: 0, number: 3, signals: [xe()] }, { name: "DOUT", y: 40.5, x: 0, number: 4, signals: [] }];
+        }
+        render() {
+          let { ledPower: t, ledSignal: s } = this;
+          return O`
+      &lt;svg
+        width="35.211mm"
+        height="13.346mm"
+        clip-rule="evenodd"
+        fill-rule="evenodd"
+        version="1.1"
+        viewBox="0 0 133 50.4"
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+      &gt;
+        &lt;defs&gt;
+          &lt;pattern id="pin-pattern" height="3.6" width="14" patternUnits="userSpaceOnUse"&gt;
+            &lt;path
+              d="m5.09 1.3c0-0.618-0.502-1.12-1.12-1.12h-3.97v2.6h3.97c0.618 0 1.12-0.502 1.12-1.12z"
+              fill="#eaecec"
+            /&gt;
+            &lt;path
+              d="m5.09 1.3c0-0.297-0.118-0.582-0.328-0.792-0.211-0.21-0.496-0.328-0.793-0.328h-1.14v2.6h1.14c0.297 0 0.582-0.118 0.793-0.328 0.21-0.21 0.328-0.495 0.328-0.793z"
+              fill="#adafb0"
+            /&gt;
+          &lt;/pattern&gt;
+          &lt;g id="header-pin"&gt;
+            &lt;path d="m3.4 1.8v-6.55h-6.55v6.55z" fill="#433b38" /&gt;
+            &lt;path
+              d="m0 0c0.382 0 0.748-0.152 1.02-0.422 0.27-0.27 0.421-0.637 0.421-1.02s-0.151-0.748-0.421-1.02c-0.271-0.27-0.637-0.422-1.02-0.422h-26.1c-0.233 0-0.423 0.19-0.423 0.424v2.04c0 0.233 0.19 0.423 0.423 0.423h26.1z"
+              fill="#9f9f9f"
+            /&gt;
+          &lt;/g&gt;
+        &lt;/defs&gt;
+
+        &lt;!-- Board --&gt;
+        &lt;path
+</pre><nav><a href="s-base.js-p41.html">上一段</a><a href="s-base.js-p43.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

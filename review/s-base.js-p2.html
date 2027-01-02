@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 2 / 75 段　起始行 L259</small><nav><a href="s-base.js.html">上一段</a><a href="s-base.js-p3.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          } catch (s) {
+            Promise.reject(s);
+          }
+          let t = this.scheduleUpdate();
+          return t != null &amp;&amp; await t, !this.isUpdatePending;
+        }
+        scheduleUpdate() {
+          return this.performUpdate();
+        }
+        performUpdate() {
+          if (!this.isUpdatePending) return;
+          if (!this.hasUpdated) {
+            if (this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this._$Ep) {
+              for (let [o, r] of this._$Ep) this[o] = r;
+              this._$Ep = void 0;
+            }
+            let i = this.constructor.elementProperties;
+            if (i.size &gt; 0) for (let [o, r] of i) {
+              let { wrapped: l } = r, a = this[o];
+              l !== true || this._$AL.has(o) || a === void 0 || this.C(o, void 0, r, a);
+            }
+          }
+          let t = false, s = this._$AL;
+          try {
+            t = this.shouldUpdate(s), t ? (this.willUpdate(s), this._$EO?.forEach((i) =&gt; i.hostUpdate?.()), this.update(s)) : this._$EM();
+          } catch (i) {
+            throw t = false, this._$EM(), i;
+          }
+          t &amp;&amp; this._$AE(s);
+        }
+        willUpdate(t) {
+        }
+        _$AE(t) {
+          this._$EO?.forEach((s) =&gt; s.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = true, this.firstUpdated(t)), this.updated(t);
+        }
+        _$EM() {
+          this._$AL = /* @__PURE__ */ new Map(), this.isUpdatePending = false;
+        }
+        get updateComplete() {
+          return this.getUpdateComplete();
+        }
+        getUpdateComplete() {
+          return this._$ES;
+        }
+        shouldUpdate(t) {
+          return true;
+        }
+        update(t) {
+          this._$Eq &amp;&amp; (this._$Eq = this._$Eq.forEach((s) =&gt; this._$ET(s, this[s]))), this._$EM();
+        }
+        updated(t) {
+        }
+        firstUpdated(t) {
+        }
+      };
+      Pt.elementStyles = [], Pt.shadowRootOptions = { mode: "open" }, Pt[Bn("elementProperties")] = /* @__PURE__ */ new Map(), Pt[Bn("finalized")] = /* @__PURE__ */ new Map(), u3?.({ ReactiveElement: Pt }), (Rt.reactiveElementVersions ?? (Rt.reactiveElementVersions = [])).push("2.1.2");
+    });
+    function yl(n, t) {
+      if (!tr(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
+      return al !== void 0 ? al.createHTML(t) : t;
+    }
+    function U0(n, t, s = n, i) {
+      if (t === pt) return t;
+      let o = i !== void 0 ? s._$Co?.[i] : s._$Cl, r = qn(t) ? void 0 : t._$litDirective$;
+      return o?.constructor !== r &amp;&amp; (o?._$AO?.(false), r === void 0 ? o = void 0 : (o = new r(n), o._$AT(n, s, i)), i !== void 0 ? (s._$Co ?? (s._$Co = []))[i] = o : s._$Cl = o), o !== void 0 &amp;&amp; (t = U0(n, o._$AS(n, t.values), o, i)), t;
+    }
+    var Gn, ll, X1, al, ul, e0, fl, f3, y0, Hn, qn, tr, g3, Yi, Vn, cl, hl, f0, dl, pl, gl, nr, O, q, a6, pt, je, ml, g0, y3, Un, Ji, Wn, W0, Zi, Qi, Ri, er, x3, xl, X0 = F(() =&gt; {
+      g();
+      Gn = globalThis, ll = (n) =&gt; n, X1 = Gn.trustedTypes, al = X1 ? X1.createPolicy("lit-html", { createHTML: (n) =&gt; n }) : void 0, ul = "$lit$", e0 = `lit$${Math.random().toFixed(9).slice(2)}$`, fl = "?" + e0, f3 = `&lt;${fl}&gt;`, y0 = document, Hn = () =&gt; y0.createComment(""), qn = (n) =&gt; n === null || typeof n != "object" &amp;&amp; typeof n != "function", tr = Array.isArray, g3 = (n) =&gt; tr(n) || typeof n?.[Symbol.iterator] == "function", Yi = `[ 	
+\f\r]`, Vn = /&lt;(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^&gt;\s]*)|(\/?$))/g, cl = /--&gt;/g, hl = /&gt;/g, f0 = RegExp(`&gt;|${Yi}(?:([^\\s"'&gt;=/]+)(${Yi}*=${Yi}*(?:[^ 	
+\f\r"'\`&lt;&gt;=]|("|')|))|$)`, "g"), dl = /'/g, pl = /"/g, gl = /^(?:script|style|textarea|title)$/i, nr = (n) =&gt; (t, ...s) =&gt; ({ _$litType$: n, strings: t, values: s }), O = nr(1), q = nr(2), a6 = nr(3), pt = /* @__PURE__ */ Symbol.for("lit-noChange"), je = /* @__PURE__ */ Symbol.for("lit-nothing"), ml = /* @__PURE__ */ new WeakMap(), g0 = y0.createTreeWalker(y0, 129);
+      y3 = (n, t) =&gt; {
+        let s = n.length - 1, i = [], o, r = t === 2 ? "&lt;svg&gt;" : t === 3 ? "&lt;math&gt;" : "", l = Vn;
+        for (let a = 0; a &lt; s; a++) {
+          let h = n[a], d, u, c = -1, m = 0;
+          for (; m &lt; h.length &amp;&amp; (l.lastIndex = m, u = l.exec(h), u !== null); ) m = l.lastIndex, l === Vn ? u[1] === "!--" ? l = cl : u[1] !== void 0 ? l = hl : u[2] !== void 0 ? (gl.test(u[2]) &amp;&amp; (o = RegExp("&lt;/" + u[2], "g")), l = f0) : u[3] !== void 0 &amp;&amp; (l = f0) : l === f0 ? u[0] === "&gt;" ? (l = o ?? Vn, c = -1) : u[1] === void 0 ? c = -2 : (c = l.lastIndex - u[2].length, d = u[1], l = u[3] === void 0 ? f0 : u[3] === '"' ? pl : dl) : l === pl || l === dl ? l = f0 : l === cl || l === hl ? l = Vn : (l = f0, o = void 0);
+          let p = l === f0 &amp;&amp; n[a + 1].startsWith("/&gt;") ? " " : "";
+          r += l === Vn ? h + f3 : c &gt;= 0 ? (i.push(d), h.slice(0, c) + ul + h.slice(c) + e0 + p) : h + e0 + (c === -2 ? a : p);
+        }
+        return [yl(n, r + (n[s] || "&lt;?&gt;") + (t === 2 ? "&lt;/svg&gt;" : t === 3 ? "&lt;/math&gt;" : "")), i];
+      }, Un = class n {
+        constructor({ strings: t, _$litType$: s }, i) {
+          let o;
+          this.parts = [];
+          let r = 0, l = 0, a = t.length - 1, h = this.parts, [d, u] = y3(t, s);
+          if (this.el = n.createElement(d, i), g0.currentNode = this.el.content, s === 2 || s === 3) {
+            let c = this.el.content.firstChild;
+            c.replaceWith(...c.childNodes);
+          }
+          for (; (o = g0.nextNode()) !== null &amp;&amp; h.length &lt; a; ) {
+            if (o.nodeType === 1) {
+              if (o.hasAttributes()) for (let c of o.getAttributeNames()) if (c.endsWith(ul)) {
+                let m = u[l++], p = o.getAttribute(c).split(e0), f = /([.?@])?(.*)/.exec(m);
+                h.push({ type: 1, index: r, name: f[2], strings: p, ctor: f[1] === "." ? Zi : f[1] === "?" ? Qi : f[1] === "@" ? Ri : W0 }), o.removeAttribute(c);
+              } else c.startsWith(e0) &amp;&amp; (h.push({ type: 6, index: r }), o.removeAttribute(c));
+              if (gl.test(o.tagName)) {
+                let c = o.textContent.split(e0), m = c.length - 1;
+                if (m &gt; 0) {
+                  o.textContent = X1 ? X1.emptyScript : "";
+                  for (let p = 0; p &lt; m; p++) o.append(c[p], Hn()), g0.nextNode(), h.push({ type: 2, index: ++r });
+                  o.append(c[m], Hn());
+                }
+              }
+            } else if (o.nodeType === 8) if (o.data === fl) h.push({ type: 2, index: r });
+            else {
+              let c = -1;
+              for (; (c = o.data.indexOf(e0, c + 1)) !== -1; ) h.push({ type: 7, index: r }), c += e0.length - 1;
+            }
+            r++;
+          }
+        }
+        static createElement(t, s) {
+          let i = y0.createElement("template");
+          return i.innerHTML = t, i;
+        }
+      };
+      Ji = class {
+        constructor(t, s) {
+          this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = s;
+        }
+        get parentNode() {
+          return this._$AM.parentNode;
+        }
+        get _$AU() {
+          return this._$AM._$AU;
+        }
+        u(t) {
+          let { el: { content: s }, parts: i } = this._$AD, o = (t?.creationScope ?? y0).importNode(s, true);
+          g0.currentNode = o;
+          let r = g0.nextNode(), l = 0, a = 0, h = i[0];
+          for (; h !== void 0; ) {
+            if (l === h.index) {
+              let d;
+              h.type === 2 ? d = new Wn(r, r.nextSibling, this, t) : h.type === 1 ? d = new h.ctor(r, h.name, h.strings, this, t) : h.type === 6 &amp;&amp; (d = new er(r, this, t)), this._$AV.push(d), h = i[++a];
+            }
+            l !== h?.index &amp;&amp; (r = g0.nextNode(), l++);
+          }
+          return g0.currentNode = y0, o;
+        }
+        p(t) {
+          let s = 0;
+          for (let i of this._$AV) i !== void 0 &amp;&amp; (i.strings !== void 0 ? (i._$AI(t, i, s), s += i.strings.length - 2) : i._$AI(t[s])), s++;
+        }
+      }, Wn = class n {
+        get _$AU() {
+          return this._$AM?._$AU ?? this._$Cv;
+        }
+        constructor(t, s, i, o) {
+          this.type = 2, this._$AH = je, this._$AN = void 0, this._$AA = t, this._$AB = s, this._$AM = i, this.options = o, this._$Cv = o?.isConnected ?? true;
+        }
+        get parentNode() {
+          let t = this._$AA.parentNode, s = this._$AM;
+          return s !== void 0 &amp;&amp; t?.nodeType === 11 &amp;&amp; (t = s.parentNode), t;
+        }
+        get startNode() {
+          return this._$AA;
+        }
+        get endNode() {
+          return this._$AB;
+        }
+        _$AI(t, s = this) {
+          t = U0(this, t, s), qn(t) ? t === je || t == null || t === "" ? (this._$AH !== je &amp;&amp; this._$AR(), this._$AH = je) : t !== this._$AH &amp;&amp; t !== pt &amp;&amp; this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : g3(t) ? this.k(t) : this._(t);
+        }
+        O(t) {
+          return this._$AA.parentNode.insertBefore(t, this._$AB);
+        }
+        T(t) {
+          this._$AH !== t &amp;&amp; (this._$AR(), this._$AH = this.O(t));
+        }
+        _(t) {
+          this._$AH !== je &amp;&amp; qn(this._$AH) ? this._$AA.nextSibling.data = t : this.T(y0.createTextNode(t)), this._$AH = t;
+        }
+        $(t) {
+          let { values: s, _$litType$: i } = t, o = typeof i == "number" ? this._$AC(t) : (i.el === void 0 &amp;&amp; (i.el = Un.createElement(yl(i.h, i.h[0]), this.options)), i);
+          if (this._$AH?._$AD === o) this._$AH.p(s);
+          else {
+            let r = new Ji(o, this), l = r.u(this.options);
+            r.p(s), this.T(l), this._$AH = r;
+          }
+        }
+        _$AC(t) {
+          let s = ml.get(t.strings);
+          return s === void 0 &amp;&amp; ml.set(t.strings, s = new Un(t)), s;
+        }
+        k(t) {
+          tr(this._$AH) || (this._$AH = [], this._$AR());
+          let s = this._$AH, i, o = 0;
+          for (let r of t) o === s.length ? s.push(i = new n(this.O(Hn()), this.O(Hn()), this, this.options)) : i = s[o], i._$AI(r), o++;
+          o &lt; s.length &amp;&amp; (this._$AR(i &amp;&amp; i._$AB.nextSibling, o), s.length = o);
+        }
+        _$AR(t = this._$AA.nextSibling, s) {
+          for (this._$AP?.(false, true, s); t !== this._$AB; ) {
+            let i = ll(t).nextSibling;
+            ll(t).remove(), t = i;
+          }
+        }
+        setConnected(t) {
+          this._$AM === void 0 &amp;&amp; (this._$Cv = t, this._$AP?.(t));
+        }
+      }, W0 = class {
+        get tagName() {
+          return this.element.tagName;
+        }
+        get _$AU() {
+          return this._$AM._$AU;
+        }
+        constructor(t, s, i, o, r) {
+          this.type = 1, this._$AH = je, this._$AN = void 0, this.element = t, this.name = s, this._$AM = o, this.options = r, i.length &gt; 2 || i[0] !== "" || i[1] !== "" ? (this._$AH = Array(i.length - 1).fill(new String()), this.strings = i) : this._$AH = je;
+        }
+        _$AI(t, s = this, i, o) {
+          let r = this.strings, l = false;
+          if (r === void 0) t = U0(this, t, s, 0), l = !qn(t) || t !== this._$AH &amp;&amp; t !== pt, l &amp;&amp; (this._$AH = t);
+          else {
+            let a = t, h, d;
+            for (t = r[0], h = 0; h &lt; r.length - 1; h++) d = U0(this, a[i + h], s, h), d === pt &amp;&amp; (d = this._$AH[h]), l || (l = !qn(d) || d !== this._$AH[h]), d === je ? t = je : t !== je &amp;&amp; (t += (d ?? "") + r[h + 1]), this._$AH[h] = d;
+          }
+          l &amp;&amp; !o &amp;&amp; this.j(t);
+        }
+        j(t) {
+</pre><nav><a href="s-base.js.html">上一段</a><a href="s-base.js-p3.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

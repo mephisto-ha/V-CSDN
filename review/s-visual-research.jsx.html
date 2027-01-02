@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/visual-research.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/visual-research.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/visual-research.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/visual-research.jsx">原始文件</a></p><small>SHA-256　c9d4173f012dd899ec18f95810d760c4ab5408c0eb6a3034ac5303b58f1c38bf</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">const React=window.React
+const modern=s=&gt;window.__MODERN?.[s]||'assets/modern/'+s
+const palette=['#00A6ED','#0074BA','#F9C23C','#FF6723']
+function Measure(){
+ const [ratios,show]=React.useState(null)
+ function sample(e){
+  try{
+   const cv=document.createElement('canvas')
+   cv.width=cv.height=512
+   const g=cv.getContext('2d')
+   g.drawImage(e.currentTarget,0,0,512,512)
+   const b=g.getImageData(0,0,512,512).data
+   const colors=palette.map(x=&gt;parseInt(x.slice(1),16)), counts=colors.map(()=&gt;0)
+   for(let i=0;i&lt;b.length;i+=4){
+    if(b[i+3]!==255)continue
+    const ix=colors.indexOf((b[i]&lt;&lt;16)+(b[i+1]&lt;&lt;8)+b[i+2])
+    if(ix&gt;=0)counts[ix]++
+   }
+   const total=counts.reduce((a,x)=&gt;a+x,0)
+   show(counts.every(n=&gt;n&gt;0)?counts.map(n=&gt;n/total):false)
+  }catch{show(false)}
+ }
+ return &lt;figure className="measure92"&gt;&lt;div className="svg92"&gt;&lt;img onLoad={sample} onError={()=&gt;show(false)} src={modern('shopping_bags_flat.svg')} alt="微软 Fluent 购物袋平面版"/&gt;&lt;small&gt;Fluent Emoji · Flat&lt;/small&gt;&lt;/div&gt;
+ &lt;div&gt;&lt;b&gt;等宽排列&lt;/b&gt;&lt;div className="bands92"&gt;{palette.map(c=&gt;&lt;i key={c} style={{background:c,flex:1}}/&gt;)}&lt;/div&gt;
+ {ratios?&lt;&gt;&lt;b&gt;按图中纯色面积排列&lt;/b&gt;&lt;div className="bands92"&gt;{palette.map((c,i)=&gt;&lt;i key={c} style={{background:c,flex:ratios[i]}}/&gt;)}&lt;/div&gt;
+ &lt;div className="ratio92"&gt;{palette.map((c,i)=&gt;&lt;small key={c}&gt;&lt;i style={{background:c}}/&gt;{c} &lt;strong&gt;{(100*ratios[i]).toFixed(1)}%&lt;/strong&gt;&lt;/small&gt;)}&lt;/div&gt;
+ &lt;p&gt;右侧橙色提手只占这四种纯色的 {(100*ratios[3]).toFixed(1)}%。等宽色条给它留了四分之一。回到原图看，橙色沿着黄袋开口弯折，左端被蓝袋挡住。放大橙色面积会改变两个袋子的前后关系吗？&lt;/p&gt;
+ &lt;details&gt;&lt;summary&gt;本站怎样测量这张图&lt;/summary&gt;浏览器将原 SVG 绘制到 512 × 512 的透明画布。只数与这四个色号完全相同的不透明像素，分母为四组像素总数。忽略透明背景与抗锯齿过渡色。结果受渲染器和取整影响。论文没有测过这张图。&lt;/details&gt;&lt;/&gt;:&lt;p&gt;{ratios===false?'此环境无法读取图像像素。请对照左侧原图看各色块的位置。':'正在读取原始 SVG…'}&lt;/p&gt;}&lt;/div&gt;&lt;/figure&gt;
+}
+function Exposure(){
+ const [mode,set]=React.useState(0),[ready,loaded]=React.useState(false)
+ React.useEffect(()=&gt;{if(mode===1){const id=setTimeout(()=&gt;set(2),5000);return()=&gt;clearTimeout(id)}},[mode])
+ return &lt;div className="expose92"&gt;&lt;p&gt;看板首屏观察　·　shadcn/ui 官方示例&lt;/p&gt;
+ &lt;div className="view92"&gt;&lt;img style={{visibility:mode===1||mode===3?'visible':'hidden'}} src={modern('ui-dashboard-light.png')} onLoad={()=&gt;loaded(true)} alt="经营看板原图"/&gt;
+ {(mode===0||mode===2)&amp;&amp;&lt;div&gt;&lt;p&gt;{mode===0?'请一位没看过这张图的同事观察首屏。图片五秒后收起。':'请对方复述刚才看到的金额。能说出它对应的时间范围吗？'}&lt;/p&gt;&lt;button className="btn" disabled={!ready} onClick={()=&gt;set(mode===0?1:3)}&gt;{mode===0?'展示五秒':'对照原图'}&lt;/button&gt;&lt;/div&gt;}&lt;/div&gt;
+ {mode&gt;0&amp;&amp;&lt;button className="link" onClick={()=&gt;set(0)}&gt;重置&lt;/button&gt;}&lt;small&gt;本站的观察方法只记录口头回答。未采集眼动数据，无法据此判断视线轨迹。&lt;/small&gt;&lt;/div&gt;
+}
+export function VisualEvidence({at}){
+ if(at==='art.4')return &lt;Measure/&gt;
+ if(at==='art.6')return &lt;Exposure/&gt;
+ if(at==='art.9'||at==='art.5'||at==='art.7')return &lt;figure className="shot92"&gt;&lt;img alt="shadcn/ui 官方页面示例" src={modern(at==='art.9'?'ui-dashboard-light.png':'ui-tasks-light.png')}/&gt;&lt;figcaption&gt;shadcn/ui　·　{at==='art.9'?'经营看板':'任务列表'}　&lt;a href="#sample" onClick={e=&gt;{e.preventDefault();document.querySelector('.paper92 .product10')?.scrollIntoView({block:'center'})}}&gt;对照原图与入口代码 ↓&lt;/a&gt;&lt;/figcaption&gt;&lt;/figure&gt;
+ return null
+}</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Flutter 中的状态管理 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Flutter 中的状态管理</h1><p>课号　app.8　<a href="../ai/l/fl-0e531c.md">原始 Markdown</a>　<a href="../#l-app.8">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># Flutter 中的状态管理
+
+- 课号：app.8
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-app.8
+- 来源：Flutter 官方文档（中文） https://github.com/cfug/flutter.cn/blob/main/sites/docs/src/content/learn/pathway/tutorial/change-notifier.md
+- 许可：CC BY 4.0
+
+---
+
+**站内导读**　多个组件需要同一份数据时状态放在哪里？
+
+学习使用 ChangeNotifier 创建 ViewModel，并管理加载、成功与错误状态。
+
+---
+
+### 介绍
+
+当开发者在 Flutter 中谈论状态管理时，
+他们本质上指的是应用更新正确渲染所需数据，
+然后通知 Flutter 用新数据重新渲染 UI 的模式。
+
+在 MVVM 中，这一职责落在 ViewModel 层，
+它位于 UI 与 Model 层之间并连接两者。
+在 Flutter 中，ViewModel 使用 Flutter 的 `ChangeNotifier` 类在数据变化时通知 UI。
+
+要使用 [`ChangeNotifier`][]，在你的状态管理类中继承它以
+获得 `notifyListeners()` 方法的访问权限，
+调用该方法时会触发 UI 重建。
+
+### 创建基本 view model 结构
+
+创建 `ArticleViewModel` 类及其基本结构与状态属性：
+
+```dart
+class ArticleViewModel extends ChangeNotifier {
+  final ArticleModel model;
+  Summary? summary;
+  Exception? error;
+  bool isLoading = false;
+
+  ArticleViewModel(this.model);
+}
+```
+
+`ArticleViewModel` 保存三份状态：
+
+- `summary`: The current Wikipedia article data.
+
+`summary`：当前的 Wikipedia 文章数据。
+
+- `error`: Any error that occurred during data fetching.
+
+`error`：数据获取过程中发生的任何错误。
+
+- `isLoading`: A flag to show progress indicators.
+
+`isLoading`：用于显示进度指示器的标志。
+
+### 添加构造函数初始化
+
+更新构造函数，以便在创建 `ArticleViewModel` 时自动获取内容：
+
+```dart
+class ArticleViewModel extends ChangeNotifier {
+  final ArticleModel model;
+  Summary? summary;
+  Exception? error;
+  bool isLoading = false;
+
+  ArticleViewModel(this.model) {
+    fetchArticle();
+  }
+
+  // Methods will be added next.
+  Future&lt;void&gt; fetchArticle() async {}
+}
+```
+
+此构造函数初始化在创建
+`ArticleViewModel` 对象时即可提供内容。
+由于构造函数不能是异步的，
+它将初始内容获取委托给单独的方法。
+
+### 设置 fetchArticle 方法
+
+添加用于获取数据并管理状态更新的 `fetchArticle` 方法：
+
+```dart
+class ArticleViewModel extends ChangeNotifier {
+  final ArticleModel model;
+  Summary? summary;
+  Exception? error;
+  bool isLoading = false;
+
+  ArticleViewModel(this.model) {
+    fetchArticle();
+  }
+
+  Future&lt;void&gt; fetchArticle() async {
+    isLoading = true;
+    notifyListeners();
+
+    // TODO: Add data fetching logic
+
+    isLoading = false;
+    notifyListeners();
+  }
+}
+```
+
+ViewModel 会更新 `isLoading` 属性并
+调用 `notifyListeners()` 通知 UI 已更新。
+操作完成后，它会将该属性切换回来。
+构建 UI 时，你将使用此 `isLoading` 属性在
+获取新文章时显示加载指示器。
+
+### 从 ArticleModel 获取文章
+
+完善 `fetchArticle` 方法以获取文章摘要。
+使用 [try-catch block](https://dart.cn/language/error-handling#catch) 优雅地处理网络错误并
+保存 UI 可向用户显示的错误消息。
+该方法在成功时清除先前的错误，
+在出错时清除先前的文章摘要以保持一致的状态。
+
+```dart
+class ArticleViewModel extends ChangeNotifier {
+  final ArticleModel model;
+  Summary? summary;
+  Exception? error;
+  bool isLoading = false;
+
+  ArticleViewModel(this.model) {
+    fetchArticle();
+  }
+
+  Future&lt;void&gt; fetchArticle() async {
+    isLoading = true;
+    notifyListeners();
+    try {
+      summary = await model.getRandomArticleSummary();
+      error = null; // Clear any previous errors.
+    } on HttpException catch (e) {
+      error = e;
+      summary = null;
+    }
+    isLoading = false;
+    notifyListeners();
+  }
+}
+```
+
+### 测试 ViewModel
+
+在构建完整 UI 之前，
+通过将结果打印到控制台来测试 HTTP 请求是否有效。
+首先，更新 `fetchArticle` 方法以打印结果：
+
+```dart
+Future&lt;void&gt; fetchArticle() async {
+  isLoading = true;
+  notifyListeners();
+  try {
+    summary = await model.getRandomArticleSummary();
+    print('Article loaded: ${summary!.titles.normalized}'); // Temporary
+    error = null; // Clear any previous errors.
+  } on HttpException catch (e) {
+    print('Error loading article: ${e.message}'); // Temporary
+    error = e;
+    summary = null;
+  }
+  isLoading = false;
+  notifyListeners();
+}
+```
+
+然后，更新 `MainApp` widget 以创建 `ArticleViewModel`，
+它在创建时会调用 `fetchArticle` 方法：
+
+```dart
+class MainApp extends StatelessWidget {
+  const MainApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Instantiate your `ArticleViewModel` to test its HTTP requests.
+    final viewModel = ArticleViewModel(ArticleModel());
+
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Wikipedia Flutter')),
+        body: const Center(child: Text('Check console for article data')),
+      ),
+    );
+  }
+}
+```
+
+热重载应用并查看控制台输出。
+你应看到文章标题或错误消息，
+这确认 Model 与 ViewModel 已正确连接。
+
+### 回顾
+
+### 自测
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

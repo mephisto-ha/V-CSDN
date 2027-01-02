@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>数据并行与分布式数据并行 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>数据并行与分布式数据并行</h1><p>课号　mlsys.18　<a href="../ai/l/ais-6de609.md">原始 Markdown</a>　<a href="../#l-mlsys.18">交互版课程</a></p><p>来源与许可　Apache-2.0</p><small>第 2 / 3 段</small><nav><a href="c-mlsys.18.html">上一段</a><a href="c-mlsys.18-p3.html">下一段</a><a href="c-mlsys.18.html">回到开头</a></nav><pre class="text">                        self._auto_collation, self._collate_fn, self._drop_last,
+                        self._base_seed, self._worker_init_fn, i, self._num_workers,
+                        self._persistent_workers, self._shared_seed))
+            w.daemon = True
+            w.start()
+            self._index_queues.append(index_queue)
+            self._workers.append(w)
+        ...
+```
+
+其中每一个进程都运行 `_worker_loop` 函数，从 `index_queue` 中获取 `index`，而后从 `Dataset` 中获取对应的数据。
+
+```python
+# torch.utils.data._utils.worker.py
+def _worker_loop(dataset_kind, dataset, index_queue, data_queue, done_event,
+                 auto_collation, collate_fn, drop_last, base_seed, init_fn, worker_id,
+                 num_workers, persistent_workers, shared_seed):
+    ...
+        while watchdog.is_alive():
+            try:
+                r = index_queue.get(timeout=MP_STATUS_CHECK_INTERVAL)
+            except queue.Empty:
+                continue
+            ...
+            idx, index = r
+            ...
+            try:
+                data = fetcher.fetch(index)
+            except Exception as e:
+                if isinstance(e, StopIteration) and dataset_kind == _DatasetKind.Iterable:
+                    data = _IterableDatasetStopIteration(worker_id)
+                    # Set `iteration_end`
+                    #   (1) to save future `next(...)` calls, and
+                    #   (2) to avoid sending multiple `_IterableDatasetStopIteration`s.
+                    iteration_end = True
+                else:
+                    # It is important that we don't store exc_info in a variable.
+                    # `ExceptionWrapper` does the correct thing.
+                    # See NOTE [ Python Traceback Reference Cycle Problem ]
+                    data = ExceptionWrapper(
+                        where=f"in DataLoader worker process {worker_id}")
+            data_queue.put((idx, data))
+```
+
+值得注意的是，每当处理完一个 batch，就需要调用 `_process_data` 将一个待处理的 batch 放入 `_index_queue` 中等待某个进程来处理。这可以使得，在使用当前批次的数据进行训练时，同时加载下一个批次的数据，而不需要在下一次迭代开始使再进行数据的加载，将数据加载的等待时间大大缩减。
+
+```python
+# torch.utils.data.dataLoader.py
+class _MultiProcessingDataLoaderIter(_BaseDataLoaderIter):
+    def _next_data(self):
+        while True:
+            ...
+            # Check if the next sample has already been generated
+            if len(self._task_info[self._rcvd_idx]) == 2:
+                data = self._task_info.pop(self._rcvd_idx)[1]
+                return self._process_data(data)
+
+    def _process_data(self, data):
+        self._rcvd_idx += 1
+        self._try_put_index()
+        if isinstance(data, ExceptionWrapper):
+            data.reraise()
+        return data
+```
+
+如果设置了 pin_memory=True，则主进程会启动一个内存固定线程，该线程从结果队列中获取数据，并使用 `_pin_memory_loop` 将其复制到 NPU 内存中。复制后的数据被放入数据队列中，供主进程使用。
+
+```python
+# torch.utils.data.dataLoader.py
+class _MultiProcessingDataLoaderIter(_BaseDataLoaderIter):
+    def __init__(self, loader):
+        ...
+            pin_memory_thread = threading.Thread(
+                target=_utils.pin_memory._pin_memory_loop,
+                args=(self._worker_result_queue, self._data_queue,
+                      current_device,
+                      self._pin_memory_thread_done_event, self._pin_memory_device))
+```
+
+在分布式环境下，通过 `DistributedSampler` 可以获取到基于 NPU 索引的数据切分，这样就确保了每个 NPU 可以拿到不同的数据。
+
+```python
+# torch.utils.data.distributed.py
+class DistributedSampler(Sampler[T_co]):
+    def __iter__(self) -&gt; Iterator[T_co]:
+        if self.shuffle:
+            # deterministically shuffle based on epoch and seed
+            g = torch.Generator()
+            g.manual_seed(self.seed + self.epoch)
+            indices = torch.randperm(len(self.dataset), generator=g).tolist()
+        else:
+            indices = list(range(len(self.dataset)))
+        ...
+
+        # subsample
+        indices = indices[self.rank:self.total_size:self.num_replicas]
+        assert len(indices) == self.num_samples
+
+        return iter(indices)
+```
+
+### DDP 性能分析
+
+使用 `torch.profiler.profile` 对 DDP 的过程进行性能分析。只需要对训练的循环进行简单嵌套，就能得到清晰的具体分析结果。
+
+| Configuration | GPU Summary |
+| --- | --- |
+| Number of Worker(s): 2 | Name: Tesla V100-SXM2-16GB |
+| Device Type: GPU | Compute Capability: 7.0 |
+
+这里使用了两张 V100-SXM2-16GB 作为设备并使用 NV-Link 连接，通过 CIFAR10 训练 ResNet50 网络。
+
+（图：DDP 性能分析）
+
+从 `profile` 对 ResNet50 的性能分析结果可以看到，计算与通信的重叠几乎覆盖了整个反向传播的过程（反向传播的计算时间约为前向传播的两倍，图中重叠的部分约为只计算部分的两倍，只通信的部分可以忽略不记）
+
+（图：DDP 性能分析）
+
+同样，在追踪视图中，可以看到反向传播的主要计算函数 `autograd::engine::evaluate_function:ConvolutionBackward0` 与集合通信的函数 `nccl:all_reduce` 执行是重叠的。
+
+DDP 反向传播中计算与通信的重叠导致无需等待所有计算完成后再集中进行通信，也不必在计算完成后等待通信完成，提高了 AI 集群的使用率。
+
+## 异步数据并行
+
+前面的介绍都是基于**同步的数据并行**，同步的数据并行特别适用于计算资源相对均衡的情况。在同步数据并行中，每个 NPU 都处理数据的一个子集，并独立地计算梯度。在每次迭代中，所有 NPU 都将它们的梯度汇总，并通过一致的规则来更新模型参数。这样，所有 NPU 上的模型都保持一致，不会出现不同步的情况。
+
+由于所有 NPU 在每个训练步骤中都执行相同的更新操作，模型的收敛性更容易得到保证。且所有 NPU 都参与到梯度更新的计算中，整体计算效率也相对较高。此外，同步数据并行还易于实现，因为所有 NPU 的操作都是同步的，不需要复杂的同步机制。
+
+（图：数据并行）
+
+但是同步数据并行也有一些局限性。当集群中的某些 NPU 性能较差或者出现故障时，整体的训练效率会受到影响，所有 NPU 都需要等待最慢的 NPU 完成计算。又或是当 NPU 数量过多时，集合通信的时间可能会成为训练的瓶颈，从而限制整体的扩展性。
+
+**异步的数据并行（Asynchronous Data Parallelism, ADP）** 可以在一定程度上解决这些问题。在异步数据并行中，不同 NPU 的计算过程相互独立，不再需要等待其他 NPU 完成计算。每个 NPU 都按照自己的速度进行前向和反向传播，随时将计算得到的梯度更新到模型参数中。这样，快速的 NPU 不再受到慢速 NPU 的影响，整体计算效率得到提高。异步数据并行的步骤为：
+
+（图：数据并行）
+
+-
+**前向传播**：将 mini-batch 数据平均分配到每个 NPU 上。接下来进行分布式初始化，将模型和优化器复制到每个 NPU 上，保证各 NPU 的模型、优化器完全相同。初始化完成后，各 NPU 根据分配到的数据和模型同时进行前向传播。
+
+-
+**损失计算与反向传播**：前向传播完成后，每个 NPU 分别计算模型损失并进行反向传播。得到梯度后，各 NPU 将自己的梯度发送到主进程。主进程接收到多个梯度后，进行梯度累加和平均，根据累加后的梯度更新模型参数。
+
+由于是异步更新，不需要等待所有 NPU 都完成计算后再进行更新，这样快速的 NPU 可以频繁更新参数，而慢速的 NPU 则不影响整体更新进度。
+
+- **参数更新**：主进程将更新后的模型参数广播给各个 NPU 。每个 NPU 接收到更新后的参数后，进行下一轮的训练。
+
+上述步骤重复进行，直到模型收敛或者达到预定的训练轮数。
+
+异步数据并行的优点之一是它可以充分利用集群中每个 NPU 的计算能力，快速的 NPU 不会受到慢速 NPU 的影响，从而提高了整体的训练速度。此外，由于每个 NPU 都独立地进行计算和参数更新，异步数据并行也具有较好的扩展性，能够适应不同规模的集群和不同数量、类型的 NPU 。
+
+但是异步数据并行也存在一些挑战。由于计算过程是异步的，可能会出现梯度更新之间的竞争条件，需要采取一些机制来解决，如：**参数服务器**。同时由于计算过程不再同步，模型的收敛性可能会受到影响，需要通过调整学习率或者采用一些优化算法来弥补。
+
+## 弹性数据并行
+
+弹性训练是一种分布式机器学习训练方法，旨在提高系统在动态环境中的容错性和灵活性。其核心理念是通过动态调整训练过程中的资源分配和任务调度，以应对节点故障、资源变化等不可预测的情况，从而保证训练过程的连续性和高效性。弹性训练主要通过以下方法实现其目标：
+
+1.
+**动态调度**：系统根据当前资源状况动态分配任务，并在资源变化时进行重新调度。这种方法能够有效利用可用资源，提高训练效率。
+
+2.
+**检查点机制**：在训练过程中定期保存模型状态和训练进度，以便在故障发生时能够从最近的检查点继续训练，减少因故障导致的训练时间损失。
+
+3.
+**故障检测和恢复**：系统持续监控各个节点的状态，及时检测故障并采取相应的恢复措施，如重新启动失败的任务或重新分配资源。这种机制保证了训练过程的鲁棒性。
+
+PyTorch 提供了 Torchelastic 组件，用于支持分布式训练过程中的弹性调度和故障恢复。它使得在大规模分布式训练环境中，可以动态调整参与训练的节点数量，并在节点发生故障时进行自动恢复，从而提高训练过程的鲁棒性和效率。Torchelastic 包括 Elastic Agent 服务器、Rendezvous 等组件。
+
+### Elastic Agent 服务器
+
+Elastic Agent 是 Torch Elastic 的控制面板。它是一个进程，负责启动和管理底层的工作进程。其主要职责包括：
+
+1.
+**与分布式 Torch 的集成**：启动工作进程，并提供所有必要信息，使其能够成功且轻松地调用 `torch.distributed.init_process_group()` 进行分布式环境管理。
+
+2.
+**故障恢复**：监控工作进程，一旦检测到工作进程失败或不健康，立即终止所有工作进程并重新启动。
+
+3.
+**弹性调度**：响应成员变化，重新启动包含新成员的工作进程。
+
+最简单的 Agent 部署在每个节点上，管理本地进程。更高级的 Agent 可以远程启动和管理工作进程。Agent 可以完全去中心化，根据其管理的工作进程独立做出决策，也可以通过与其他管理同一作业的 Agent 协作，做出集体决策。
+
+下图是一个管理本地工作进程组的 Agent 的示意图。每个 Agent 都会管理多个 Worker，并运行一个 Rendezvous 模块，用于在分布式环境中实现节点的同步和发现，阻塞会持续到至少 Min 个 Elastic Agent 加入后返回。
+
+当有新的节点加入或现有节点退出时（即成员变更），Rendezvous 过程会重新开始。Rendezvous 过程包括两个关键步骤：屏障操作（barrier）和排名分配（rank assignment）。屏障操作确保所有节点在达到最小节点数量之前都处于等待状态，并在达到最大节点数量后立即完成。排名分配则为每个节点分配一个唯一的 rank，确保每个节点在分布式训练中的 rank 是明确的。
+
+（图：数据并行）
+
+Elastic Agent 持续监控本地的工作进程状态。如果检测到任何工作进程失败或不健康，Elastic Agent 会立即终止所有工作进程，并重新启动。这一过程通过重新启动（respawn）工作进程来实现，确保训练任务的持续进行。
+
+监控工作进程的健康状态是一个持续的过程，Elastic Agent 不断检查工作进程的状态，并在必要时触发故障恢复机制。
+
+Elastic Agent 还具备弹性调度功能。它能够动态调整参与训练的节点数量，响应成员变更，重新启动包含新成员的工作进程。这样，即使在训练过程中有节点故障或新增节点，Elastic Agent 也能够及时调整，保证训练过程的鲁棒性和灵活性。
+
+### Rendezvous 功能
+
+在 Torch Distributed Elastic 中，Rendezvous 是一种功能，结合了分布式同步原语和节点发现。它用于在分布式训练作业中聚集节点，确保所有节点对节点列表及其角色达成一致，并一致决定何时开始或恢复训练。Rendezvous 的关键功能有：
+
+1.
+**Barrier**：执行 Rendezvous 的节点将阻塞，直到至少达到最小节点数量为止。这意味着 Barrier 的大小不固定。达到最小节点数量后，会有一个额外的等待时间，以防止过快完成，可能排除同时尝试加入的其他节点。如果达到最大节点数量，Rendezvous 会立即完成。若在指定时间内未达到最小节点数量，Rendezvous 将失败，以释放部分分配的作业资源。
+
+2.
+**排他性**：确保在任何时候只有一个节点组存在（对于同一作业）。新的节点若试图晚加入，只能宣布等待，直到现有的 Rendezvous 被销毁。
+
+3.
+**一致性**：Rendezvous 完成后，所有成员将同意作业成员和各自的角色。角色由一个整数表示，称为 rank，范围在 0 到 world size 之间。需要注意的是，rank 不是固定的，同一节点在下一次（重新）Rendezvous 中可以分配不同的 rank。
+
+4.
+**故障恢复**：在 Rendezvous 过程中容忍节点故障。如果在加入 Rendezvous 和其完成之间发生进程崩溃（或失去网络连接等），将自动进行重新 Rendezvous。若节点在完成 Rendezvous 后故障，将由 Torch Distributed Elastic 的 train_loop 处理，并触发重新 Rendezvous。
+
+5.
+**共享键值存储**：Rendezvous 完成后，将创建并返回一个共享键值存储，实现 `torch.distributed.Store` API。此存储仅在已完成的 Rendezvous 成员间共享，用于初始化作业控制和数据平面所需的信息交换。
+
+Torch Distributed Elastic 提供了 `DynamicRendezvousHandler` 类，实现上述 Rendezvous 机制。它是一种与后端无关的类型，需在构造时指定特定的 `RendezvousBackend` 实例。Torch 分布式用户可以实现自己的后端类型，或使用 PyTorch 提供的实现：
+
+1. **C10dRendezvousBackend**：使用 C10d 存储（默认 TCPStore）作为 Rendezvous 后端。其主要优势是不需要第三方依赖（如 etcd）来建立 Rendezvous。
+
+2. **EtcdRendezvousBackend**：取代了旧的 `EtcdRendezvousHandler` 类。将 `EtcdRendezvousBackend` 实例传递给 `DynamicRendezvousHandler` 功能等同于实例化 `EtcdRendezvousHandler`。
+
+以下是使用 `DynamicRendezvousHandler` 的示例代码：
+
+```python
+store = TCPStore("localhost")
+
+backend = C10dRendezvousBackend(store, "my_run_id")
+
+rdzv_handler = DynamicRendezvousHandler.from_backend(
+    run_id="my_run_id",
+    store=store,
+    backend=backend,
+    min_nodes=2,
+    max_nodes=4
+)
+```
+
+下面是描述 Rendezvous 工作流程的状态图。
+
+（图：数据并行）
+
+1.
+**Version Counter**：在流程开始时，Rendezvous 机制会创建一个版本号（如果不存在则创建初始值为“0”）。这个版本号由 /rdzv/version_counter 跟踪，并使用原子操作 fetch-add(1) 来确保版本号的唯一性和一致性。当新的节点加入或现有节点重新启动时，版本号会递增，从而标识新的 Rendezvous 过程。
+
+2.
+**Active Version**：初始状态为非存在状态（non-existent），表示当前没有活跃的 Rendezvous。当版本号更新后，状态切换为活跃版本（active version），并记录在 /rdzv/active_version。这个活跃版本标识了当前正在进行的 Rendezvous 实例。
+
+3.
+**Setup**：当达到最小工作节点数（min_workers）时，Rendezvous 进入设置（setup）阶段，并切换到临时状态（ephemeral）。这个阶段确保有足够的节点参与训练，使得训练过程能够顺利进行。
+
+4.
+**Join Phase**：在加入阶段（join phase），节点开始加入当前的 Rendezvous。此时，Rendezvous 处于 joinable 状态，允许新的节点加入。每个节点加入后，参与者列表（participants）会更新，记录当前已加入的节点。例如，当第一个节点加入时，参与者列表为 [0]；当第二个节点加入时，列表更新为 [0, 1]；以此类推。这个阶段会持续到达到最大工作节点数（max_workers）或最后调用超时（last-call timeout）。
+
+5.
+**Confirm Phase**：当达到最大工作节点数或最后调用超时时，Rendezvous 进入确认阶段（confirm phase），状态变为 frozen。在这个阶段，参与者列表和保活键（keep-alives）被记录，以确保所有已加入节点的状态一致。每次更新后，参与者和保活键列表会逐步更新，直到所有节点都达到 frozen 状态。
+
+6.
+**Final State**：在最终状态（final state），Rendezvous 被认为是有效的。所有参与者和保活键被记录在案，确保训练过程的一致性和稳定性。如果有晚加入的节点，它们会增加 num_pending，表示正在等待下一次机会加入训练。这些晚加入的节点不会立即参与当前的训练，而是等待现有的 Rendezvous 完成。
+
+### 弹性数据并行实现
+
+弹性数据并行和数据并行的启动方式一致，但有以下区别：
+
+1.
+无需手动传递 `RANK`、`WORLD_SIZE`、`MASTER_ADDR` 和 `MASTER_PORT`。
+
+2.
+确保在脚本中包含 `load_checkpoint(path)` 和 `save_checkpoint(path)` 逻辑。当任何数量的工作进程失败时，会使用相同的程序参数重新启动所有工作进程，因此您会丢失最近一次检查点之前的所有进度（见 elastic launch）。
+
+以下是一个训练脚本的示例，它在每个 epoch 上进行检查点操作，因此在失败时最坏情况下会丢失一个完整 epoch 的训练进度。
+
+```python
+def main():
+    args = parse_args(sys.argv[1:])
+    state = load_checkpoint(args.checkpoint_path)
+    initialize(state)
+
+    torch.distributed.init_process_group(backend=args.backend)
+
+    for i in range(state.epoch, state.total_num_epochs):
+        for batch in iter(state.dataset):
+            train(batch, state.model)
+
+        state.epoch += 1
+        save_checkpoint(state)
+```
+
+可以通过 torchrun 启动分布式和弹性训练，在启动弹性作业时，需要在至少 MIN_SIZE 节点和最多 MAX_SIZE 节点上运行以下命令。
+
+```bash
+torchrun --nnodes=MIN_SIZE:MAX_SIZE \
+    --nproc-per-node=TRAINERS_PER_NODE \
+    --max-restarts=NUM_ALLOWED_FAILURES_OR_MEMBERSHIP_CHANGES \
+    --rdzv-id=JOB_ID \
+    --rdzv-backend=c10d \
+    --rdzv-endpoint=HOST_NODE_ADDR \
+    YOUR_TRAINING_SCRIPT.py (--arg1 ... train script args...)
+```
+
+## 小结与思考
+
+-
+数据并行技术通过在多个计算节点上分割数据集和并行处理来提升神经网络模型训练的效率。
+
+-
+分布式数据并行（DDP）是数据并行的高级形式，使用多进程方法避免 Python GIL 限制，支持跨机器扩展，并通过 Ring AllReduce 算法优化通信。
+
+-
+PyTorch 的 DDP 使得在多个 NPU 上实现分布式训练变得简单，通过自动梯度聚合和参数同步，提高了训练的可扩展性和效率。
+
+-
+弹性数据并行通过动态资源管理、检查点保存和自动故障恢复，增强了分布式训练的鲁棒性和灵活性，PyTorch 的 Torchelastic 组件支持这些特性，使得训练作业能适应节点变化和故障情况。
+
+</pre><nav><a href="c-mlsys.18.html">上一段</a><a href="c-mlsys.18-p3.html">下一段</a><a href="c-mlsys.18.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

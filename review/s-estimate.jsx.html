@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/estimate.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/estimate.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/estimate.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/estimate.jsx">原始文件</a></p><small>SHA-256　4dbc5e9bf556640315a5d17c936b972c65ec293d315e53cd9ada6c7f739737b6</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">const React=window.React
+const storageKey='vcsdn9:estimate:biz.8'
+const initial={title:'',scope:'',accept:'',exclude:'',rate:'',cost:'',quote:'',hours:['','','',''],days:''}
+const phases=['需求核对','设计与实现','联调与验收','部署与售后']
+const yuan=n=&gt;'¥'+(n/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+function read(){
+ try{const x=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(x?.hours)&amp;&amp;x.hours.length===4&amp;&amp;x.hours.every(t=&gt;typeof t==='string')&amp;&amp;Object.keys(initial).every(k=&gt;k==='hours'||x[k]===undefined||typeof x[k]==='string'))return {...initial,...x}}catch{}
+ return initial
+}
+function amount(v){
+ return /^\d{1,7}(\.\d{1,2})?$/.test(v)?Math.round(Number(v)*100):null
+}
+export function Estimate({go,save,keep}){
+ const [d,set]=React.useState(read),[msg,status]=React.useState('')
+ function edit(k,v){const next={...d,[k]:v};set(next)
+  try{localStorage.setItem(storageKey,JSON.stringify(next));status('底稿已存到本机')}catch{status('浏览器未能保存，请下载底稿。')}
+ }
+ const q=amount(d.quote),c=amount(d.cost),rate=amount(d.rate),hours=d.hours.map(amount)
+ const ok=hours.every(h=&gt;h!==null&amp;&amp;h&lt;=1000000)&amp;&amp;rate&gt;0&amp;&amp;c!==null
+ const time=hours.reduce((s,h)=&gt;s+(h||0),0),labor=Math.round(time*rate/100),total=labor+c
+ const margin=q-total,available=q===null||q&lt;c?0:Math.floor((q-c)*100/rate)/100
+ const warn=!ok?'请填写小时单价、四项工时和其他成本。无费用填 0，金额和工时最多两位小数，单项工时不超过 10000 小时。':time===0?'请至少计入一项工时。':d.quote&amp;&amp;q===null?'请检查预算金额。':''
+ const field=(k,t,hint,num=false)=&gt;&lt;label&gt;{t}&lt;input value={d[k]} inputMode={num?'decimal':'text'} placeholder={hint} onChange={e=&gt;edit(k,e.target.value)}/&gt;&lt;/label&gt;
+ function draft(){return ['# '+(d.title.trim()||'项目报价底稿'),'交付范围　'+(d.scope||'待确认'),'验收依据　'+(d.accept||'待确认'),'不包含　'+(d.exclude||'待确认'),'工期与售后　'+(d.days||'待确认'),'## 工时与成本（人民币）',...phases.map((p,i)=&gt;'- '+p+'　'+hours[i]/100+' 小时'),'合计 '+time/100+' 小时 × '+yuan(rate)+'/小时 = '+yuan(labor),'其他直接成本　'+yuan(c),'预计总成本　'+yuan(total),q===null?'客户预算待确认':'客户预算 '+yuan(q)+'，预算减预计成本 '+yuan(margin),'数字来自个人填写。差额未扣除未计入的税费、平台费用及返工成本。','核对材料　V-CSDN 课程 biz.8 · 公开价格、原始用料表、商城功能范围'].join('\n\n')}
+ return &lt;section className="quote9"&gt;
+  &lt;div className="e8-tools"&gt;&lt;b&gt;项目报价底稿&lt;/b&gt;&lt;button onClick={()=&gt;go(0)}&gt;对照公开价格&lt;/button&gt;&lt;button onClick={()=&gt;go(1)}&gt;核对用料&lt;/button&gt;&lt;button onClick={()=&gt;go(2)}&gt;核对商城范围&lt;/button&gt;&lt;/div&gt;
+  &lt;p&gt;公开报价的范围各不相同。请用自己的工时和成本估算，客户预算可以暂时留空。&lt;/p&gt;
+  &lt;div className="q9grid"&gt;{field('title','项目名称','项目或版本')}{field('scope','交付范围','具体页面、接口或制造文件')}{field('accept','验收依据','客户如何确认结果')}{field('exclude','不包含','第三方服务、额外修改等')}{field('days','工期与售后','交付时间和维护期限')}{field('rate','人工单价（元/小时）','按实际成本填写',true)}&lt;/div&gt;
+  &lt;div className="q9grid"&gt;{phases.map((p,i)=&gt;&lt;label key={p}&gt;{p}（小时）&lt;input inputMode="decimal" placeholder="未计入请填 0" value={d.hours[i]} onChange={e=&gt;edit('hours',d.hours.map((s,j)=&gt;j===i?e.target.value:s))}/&gt;&lt;/label&gt;)}
+  {field('cost','其他直接成本（元）','物料、云资源、外包等',true)}{field('quote','客户预算（元）','选填',true)}&lt;/div&gt;
+  &lt;div className="e8-panel" aria-live="polite"&gt;{warn||&lt;&gt;&lt;b&gt;预计总成本 {yuan(total)}&lt;/b&gt;&lt;p&gt;{time/100} 小时 × {yuan(rate)} / 小时，另计直接成本 {yuan(c)}。&lt;/p&gt;
+   {q!==null&amp;&amp;&lt;p&gt;{margin&lt;0?'预算缺口 '+yuan(-margin):'预算余额 '+yuan(margin)}。{q&lt;c?'预算还不足以支付直接成本。':'按现有单价和直接成本，预算最多能覆盖 '+available+' 小时。'} 未计入的税费、平台费用和返工还需另核。&lt;/p&gt;}&lt;/&gt;}&lt;/div&gt;
+  &lt;div className="e8-tools"&gt;&lt;button disabled={!!warn} className="go9" onClick={()=&gt;save('项目报价底稿.md',draft())}&gt;下载报价底稿&lt;/button&gt;&lt;button disabled={!!warn} onClick={()=&gt;keep(draft(),d.title.trim()||'项目报价底稿').then(()=&gt;status('已存入本机私人知识库'),()=&gt;status('保存失败，请下载底稿。'))}&gt;存入私人知识库&lt;/button&gt;&lt;small role="status"&gt;{msg}&lt;/small&gt;&lt;/div&gt;
+ &lt;/section&gt;
+}</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

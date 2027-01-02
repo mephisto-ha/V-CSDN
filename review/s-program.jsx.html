@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/program.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/program.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/program.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/program.jsx">原始文件</a></p><small>SHA-256　b9dc6b4f660c064b5a2e42cfca1910c8c890b3457d3484a28b56e9187ae75bb6</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">
+import {VisualEvidence} from './visual-research.jsx'
+import papers from './design-research.json'
+import paths from './pathways.json'
+import results from './outcomes.json'
+import {saveNote,saveFile} from './store.js'
+import {Interfaces,Modern} from './modern.jsx'
+const React=window.React
+const {useState}=React
+export function TrackPlan({D,t}){
+ const path=paths[t.id], sequence=t.stages
+ return &lt;section className="plan92"&gt;&lt;div&gt;&lt;b&gt;主线项目&lt;/b&gt;&lt;h2&gt;{path.work}&lt;/h2&gt;&lt;/div&gt;
+ &lt;ol&gt;{sequence.map((s,i)=&gt;{
+ const start=sequence.slice(0,i).reduce((x,r)=&gt;x+r.l.length,1),end=start+s.l.length-1
+ return &lt;li key={i}&gt;&lt;D to={'/l/'+t.id+'.'+start}&gt;&lt;small&gt;第 {start}{end===start?'':'–'+end} 课&lt;/small&gt;&lt;strong&gt;{s.n.replace(/^\d+ /,'')}&lt;/strong&gt;&lt;/D&gt;&lt;span&gt;{s.question}&lt;small&gt;{s.d}。&lt;/small&gt;&lt;/span&gt;&lt;/li&gt;
+ })}&lt;/ol&gt;&lt;/section&gt;
+}
+export function StageHead({t,i}){
+ const [name,accept]=results[t.id][i],prev=results[t.id][i-1]
+ return &lt;div className="stage92"&gt;{prev&amp;&amp;&lt;span&gt;沿用　{prev[0]}&lt;/span&gt;}&lt;span&gt;验收　{accept}。&lt;/span&gt;&lt;/div&gt;
+}
+export function Evidence({at,D}){
+ const p=papers[at],k='vcsdn9:research:'+at
+ const brief=[p.title,p.q,'## 项目审查',...p.fields.map(f=&gt;'- '+f),p.prompt,'## 研究依据',p.name,p.url,p.loc,p.bound].join('\n\n')
+ return &lt;article className="paper92"&gt;
+ &lt;div className="pre92"&gt;&lt;D to="/learn/art"&gt;产品设计与写作&lt;/D&gt;　/　第 {at.slice(4)} 课&lt;/div&gt;
+ &lt;h1&gt;{p.title}&lt;/h1&gt;&lt;p className="q92"&gt;{p.q}&lt;/p&gt;
+ &lt;div className="cite92"&gt;&lt;small&gt;{p.by}　·　{p.loc}&lt;/small&gt;&lt;a href={p.url} target="_blank" rel="noreferrer"&gt;{p.name} ↗&lt;/a&gt;&lt;/div&gt;
+ &lt;VisualEvidence key={at} at={at}/&gt;&lt;h2&gt;研究怎样做&lt;/h2&gt;&lt;p&gt;{p.method}&lt;/p&gt;
+ &lt;div className="mat92"&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;{p.table[0].map((s,i)=&gt;&lt;th key={i}&gt;{s}&lt;/th&gt;)}&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{p.table.slice(1).map((row,i)=&gt;&lt;tr key={i}&gt;{row.map((s,j)=&gt;&lt;td key={j}&gt;{s}&lt;/td&gt;)}&lt;/tr&gt;)}&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+ &lt;p&gt;{p.bound}&lt;/p&gt;&lt;h2&gt;用在项目里&lt;/h2&gt;&lt;p&gt;{p.job}&lt;/p&gt;
+ {at==='art.10'&amp;&amp;&lt;p&gt;&lt;button className="link" onClick={()=&gt;document.querySelector('.ls-m .e8')?.scrollIntoView({block:'start'})}&gt;查看下方 OpenSCAD 源文件 ↓&lt;/button&gt;&lt;/p&gt;}
+ {['art.9','art.6','art.5','art.7'].includes(at)?&lt;Interfaces D={D} initial={['art.5','art.7'].includes(at)?1:0}/&gt;:['art.4','art.11'].includes(at)?&lt;Modern D={D} initial={at==='art.4'?4:0}/&gt;:&lt;div className="links92"&gt;{at==='art.10'?&lt;D to="/l/hw.31"&gt;外壳与板框的联动 ›&lt;/D&gt;:&lt;&gt;&lt;D to="/l/art.9"&gt;看板原图与入口代码 ›&lt;/D&gt;&lt;D to="/design"&gt;设计委托与品牌资料 ›&lt;/D&gt;&lt;/&gt;}&lt;/div&gt;}
+ &lt;details className="record92"&gt;&lt;summary&gt;{p.task} · 交接参考&lt;/summary&gt;&lt;ul&gt;{p.fields.map(f=&gt;&lt;li key={f}&gt;{f}&lt;/li&gt;)}&lt;/ul&gt;&lt;p&gt;{p.prompt}&lt;/p&gt;&lt;button className="link" onClick={()=&gt;saveFile(p.task+'.md',brief,'text/markdown')}&gt;下载审查依据&lt;/button&gt;&lt;/details&gt;
+ &lt;/article&gt;
+}
+export function FocusMap({tracks,D}){
+ const [key,pick]=useState('hw')
+ const current=tracks.find(t=&gt;t.id===key)
+ return &lt;&gt;&lt;section className="map92"&gt;&lt;div className="mapbar92"&gt;&lt;label&gt;课程路径　&lt;select aria-label="选择课程方向" value={key} onChange={e=&gt;pick(e.target.value)}&gt;{tracks.map(t=&gt;&lt;option key={t.id} value={t.id}&gt;{t.n}&lt;/option&gt;)}&lt;/select&gt;&lt;/label&gt;&lt;D to={'/learn/'+key}&gt;查看完整课表 ›&lt;/D&gt;&lt;/div&gt;
+ &lt;h2&gt;{current.work}&lt;/h2&gt;&lt;p&gt;{current.d}&lt;/p&gt;
+ &lt;ol&gt;{current.stages.map((s,i)=&gt;{const start=current.stages.slice(0,i).reduce((n,x)=&gt;n+x.l.length,1)
+ return &lt;li key={i}&gt;&lt;D to={'/l/'+key+'.'+start}&gt;&lt;span&gt;{String(i+1).padStart(2,'0')}&lt;/span&gt;{results[key][i][0]}&lt;/D&gt;&lt;/li&gt;})}&lt;/ol&gt;
+ &lt;/section&gt;&lt;/&gt;
+}</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

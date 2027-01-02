@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>JavaScript基础：做出决策 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>JavaScript基础：做出决策</h1><p>课号　webdev.6　<a href="../ai/l/web-450b77.md">原始 Markdown</a>　<a href="../#l-webdev.6">交互版课程</a></p><p>来源与许可　MIT</p><small>第 1 / 2 段</small><nav><a href="c-webdev.6-p2.html">下一段</a></nav><pre class="text"># JavaScript基础：做出决策
+
+- 课号：webdev.6
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-webdev.6
+- 来源：Web-Dev-For-Beginners（微软） https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/2-js-basics/3-making-decisions/README.md
+- 许可：MIT
+- 说明：中文由上游机器翻译
+
+---
+
+**站内导读**　真假条件怎样决定分支？
+
+（图：JavaScript Basics - Making decisions）
+
+速写笔记由 [Tomomi Imura](https://twitter.com/girlie_mac) 提供
+
+```
+journey
+    title 你的 JavaScript 决策冒险
+    section 基础
+      布尔值: 5: 你
+      比较运算符: 4: 你
+      逻辑思维: 5: 你
+    section 基本决策
+      If 语句: 4: 你
+      If-Else 逻辑: 5: 你
+      Switch 语句: 4: 你
+    section 高级逻辑
+      逻辑运算符: 5: 你
+      复杂条件: 4: 你
+      三元表达式: 5: 你
+```
+
+你有没有想过应用程序是如何做出智能决策的？比如导航系统如何选择最快路线，或者恒温器如何决定何时开启供暖？这就是编程中决策制定的基本概念。
+
+正如查尔斯·巴贝奇的分析机设计为根据条件执行不同的操作序列一样，现代的JavaScript程序也需要根据不同的情况做出选择。分支和决策的能力使得静态代码变成响应型的智能应用程序。
+
+在本课中，你将学习如何在程序中实现条件逻辑。我们将探讨条件语句、比较运算符和逻辑表达式，让你的代码能够评估情况并做出恰当响应。
+
+## 课前小测
+
+[课前小测](https://ff-quizzes.netlify.app/web/quiz/11)
+
+做出决策和控制程序流程的能力是编程的基础部分。本节涵盖如何使用布尔值和条件逻辑来控制JavaScript程序的执行路径。
+
+🎥 点击上方图片观看关于做出决策的视频。
+
+你还可以在[Microsoft Learn](https://docs.microsoft.com/learn/modules/web-development-101-if-else/?WT.mc_id=academic-77807-sagibbon)上学习本课程！
+
+```
+mindmap
+  root((决策制定))
+    Boolean Logic
+      true/false
+      比较结果
+      逻辑表达式
+    Conditional Statements
+      if statements
+        单一条件
+        代码执行
+      if-else
+        两个路径
+        替代操作
+      switch
+        多个选项
+        清晰结构
+    Operators
+      Comparison
+        === !== &lt; &gt; &lt;= &gt;=
+        值关系
+      Logical
+        &amp;&amp; || !
+        组合条件
+    Advanced Patterns
+      Ternary
+        ? : 语法
+        内联决策
+      Complex Logic
+        嵌套条件
+        多重标准
+```
+
+## 布尔值简要回顾
+
+在探讨决策制定前，让我们回顾上一节课提到的布尔值。布尔值以数学家乔治·布尔命名，代表两个二进制状态——`true` 或 `false`。没有模糊，没有中间状态。
+
+这些二进制值构成了所有计算逻辑的基础。你程序中每个决策最终都归结为一次布尔值判断。
+
+创建布尔变量非常简单：
+
+```javascript
+let myTrueBool = true;
+let myFalseBool = false;
+```
+
+这创建了两个明确具有布尔值的变量。
+
+✅ 布尔值以英国数学家、哲学家和逻辑学家乔治·布尔（1815–1864）命名。
+
+## 比较运算符与布尔值
+
+在实际中，你很少手动设置布尔值。相反，你会通过条件判断生成它们：比如“这个数字大于那个吗？”或者“这些值相等吗？”
+
+比较运算符支持这些判断。它们比较两个值并根据操作数之间的关系返回布尔结果。
+
+| 符号 | 描述 | 例子 |
+| --- | --- | --- |
+| `&lt;` | 小于：比较两个值，如果左边的值小于右边，则返回布尔值 `true` | `5 &lt; 6 // true` |
+| `&lt;=` | 小于或等于：比较两个值，如果左边的值小于或等于右边，则返回布尔值 `true` | `5 &lt;= 6 // true` |
+| `&gt;` | 大于：比较两个值，如果左边的值大于右边，则返回布尔值 `true` | `5 &gt; 6 // false` |
+| `&gt;=` | 大于或等于：比较两个值，如果左边的值大于或等于右边，则返回布尔值 `true` | `5 &gt;= 6 // false` |
+| `===` | 严格相等：比较两个值，如果两边的值相等且数据类型相同，返回布尔值 `true` | `5 === 6 // false` |
+| `!==` | 不等于：比较两个值，返回严格相等运算符相反的布尔值 | `5 !== 6 // true` |
+
+✅ 通过在浏览器控制台里写一些比较语句来检验你的理解。有返回结果让你感到惊讶吗？
+
+```
+flowchart LR
+    A["🔢 值"] --&gt; B["⚖️ 比较"]
+    B --&gt; C["✅ 布尔结果"]
+    
+    D["5"] --&gt; E["&lt; 6"]
+    E --&gt; F["true"]
+    
+    G["10"] --&gt; H["=== '10'"]
+    H --&gt; I["false"]
+    
+    J["'hello'"] --&gt; K["!== 'world'"]
+    K --&gt; L["true"]
+    
+    M["📋 操作符类型"] --&gt; M1["相等：=== !=="]
+    M --&gt; M2["关系：&lt; &gt; &lt;= &gt;="]
+    M --&gt; M3["严格与宽松"]
+    
+    style A fill:#e3f2fd
+    style C fill:#e8f5e8
+    style M fill:#fff3e0
+```
+
+### 🧠 比较运算理解测试：布尔逻辑掌握
+
+**测试你的比较理解能力：**
+- 为什么一般推荐用 `===` (严格相等) 而不是 `==` (宽松相等)？
+- 你能预测 `5 === '5'` 返回什么吗？`5 == '5'` 呢？
+- `!==` 和 `!=` 有什么区别？
+
+```
+stateDiagram-v2
+    [*] --&gt; Comparison: 两个值
+    Comparison --&gt; StrictEqual: === 或 !==
+    Comparison --&gt; Relational: &lt; &gt; &lt;= &gt;=
+    
+    StrictEqual --&gt; TypeCheck: 检查类型和数值
+    Relational --&gt; NumberCompare: 转换为数字
+    
+    TypeCheck --&gt; BooleanResult: true 或 false
+    NumberCompare --&gt; BooleanResult
+    
+    note right of StrictEqual
+        推荐方法
+        不进行类型转换
+    end note
+    
+    note right of Relational
+        适用于区间
+        数值比较
+    end note
+```
+
+**实用建议**：除非需要类型转换，否则总是使用 `===` 和 `!==` 进行相等性检查。这能防止意外行为发生！
+
+## If 语句
+
+`if` 语句就像在你的代码中提出一个问题。“如果这个条件为真，那么就执行这件事。” 这可能是你在JavaScript中做决策时用得最重要的工具。
+
+运作方式如下：
+
+```javascript
+if (condition) {
+  // 条件为真。此代码块中的代码将会执行。
+}
+```
+
+条件放在括号内，如果结果为 `true`，JavaScript会执行大括号中的代码。如果是 `false`，JavaScript会跳过这整个代码块。
+
+你经常会用比较运算符来组成这些条件。来看一个实际的例子：
+
+```javascript
+let currentMoney = 1000;
+let laptopPrice = 800;
+
+if (currentMoney &gt;= laptopPrice) {
+  // 条件为真。此块中的代码将会运行。
+  console.log("Getting a new laptop!");
+}
+```
+
+因为 `1000 &gt;= 800` 计算结果为 `true`，代码块内的内容得以执行，控制台打印出“Getting a new laptop!”。
+
+```
+flowchart TD
+    A["🚀 程序开始"] --&gt; B{"💰 currentMoney &gt;= laptopPrice?"}
+    B --&gt;|true| C["🎉 '买新笔记本电脑！'"]
+    B --&gt;|false| D["⏭️ 跳过代码块"]
+    C --&gt; E["📋 继续程序"]
+    D --&gt; E
+    
+    F["📊 If语句结构"] --&gt; F1["if (condition) {"]
+    F1 --&gt; F2["  // 如果条件为真时运行的代码"]
+    F2 --&gt; F3["}"]
+    
+    style B fill:#fff3e0
+    style C fill:#e8f5e8
+    style D fill:#ffebee
+    style F fill:#e3f2fd
+```
+
+## If..Else 语句
+
+但是如果你想在条件为假时执行不同的操作呢？这时就用到 `else` —— 就像有备选方案一样。
+
+`else` 语句让你说“如果这个条件不为真，那就执行另一件事情。”
+
+```javascript
+let currentMoney = 500;
+let laptopPrice = 800;
+
+if (currentMoney &gt;= laptopPrice) {
+  // 条件为真。此代码块中的代码将运行。
+  console.log("Getting a new laptop!");
+} else {
+  // 条件为假。此代码块中的代码将运行。
+  console.log("Can't afford a new laptop, yet!");
+}
+```
+
+现在由于 `500 &gt;= 800` 为 `false`，JavaScript跳过第一个代码块，转而执行 `else` 代码块。你会看到控制台打印“Can't afford a new laptop, yet!”。
+
+✅ 通过运行这段代码和下面代码来测试你的理解。改变 `currentMoney` 和 `laptopPrice` 变量的值，观察控制台输出变化。
+
+### 🎯 If-Else 逻辑检测：分支路径
+
+**评估你对条件逻辑的理解：**
+- 如果 `currentMoney` 正好等于 `laptopPrice` 会发生什么？
+- 你能想到一个现实场景，哪里使用if-else逻辑会很有用？
+- 你如何扩展这个逻辑来处理多个价格区间？
+
+```
+flowchart TD
+    A["🔍 评估条件"] --&gt; B{"条件为真？"}
+    B --&gt;|是| C["📤 执行 IF 块"]
+    B --&gt;|否| D["📥 执行 ELSE 块"]
+    
+    C --&gt; E["✅ 一条路径被执行"]
+    D --&gt; E
+    
+    F["🌐 现实示例"] --&gt; F1["用户登录状态"]
+    F --&gt; F2["年龄验证"]
+    F --&gt; F3["表单验证"]
+    F --&gt; F4["游戏状态变化"]
+    
+    style B fill:#fff3e0
+    style C fill:#e8f5e8
+    style D fill:#e3f2fd
+    style F fill:#f3e5f5
+```
+
+**关键见解**：If-else 确保只有一条路径被执行。这保证你的程序对任何条件都有响应！
+
+## Switch 语句
+
+有时你需要把一个值和多个选项进行比较。虽然可以串联多个 `if..else` 语句，但代码会变得难以管理。`switch` 语句为多个离散值提供了更清晰的结构。
+
+这个概念类似于早期电话交换机中的机械切换系统 — 一个输入值决定执行哪个具体路径。
+
+```javascript
+switch (expression) {
+  case x:
+    // 代码块
+    break;
+  case y:
+    // 代码块
+    break;
+  default:
+    // 代码块
+}
+```
+
+它的结构如下：
+- JavaScript只计算表达式一次
+- 遍历每个 `case` 寻找匹配项
+- 找到匹配时执行该代码块
+- `break` 使JavaScript停止并退出switch
+- 如果没有匹配项执行 `default` 块（如果存在）
+
+```javascript
+// 使用 switch 语句的周日程序
+let dayNumber = 2;
+let dayName;
+
+switch (dayNumber) {
+  case 1:
+    dayName = "Monday";
+    break;
+  case 2:
+    dayName = "Tuesday";
+    break;
+  case 3:
+    dayName = "Wednesday";
+    break;
+  default:
+    dayName = "Unknown day";
+    break;
+}
+console.log(`Today is ${dayName}`);
+```
+
+在该例中，JavaScript看到 `dayNumber` 为 `2`，匹配到 `case 2`，将 `dayName` 设置为"Tuesday"，然后跳出switch。结果就是控制台打印“Today is Tuesday”。
+
+```
+flowchart TD
+    A["📥 switch(表达式)"] --&gt; B["🔍 只计算一次"]
+    B --&gt; C{"匹配案例 1?"}
+    C --&gt;|是| D["📋 执行案例 1"]
+    C --&gt;|否| E{"匹配案例 2?"}
+    E --&gt;|是| F["📋 执行案例 2"]
+    E --&gt;|否| G{"匹配案例 3?"}
+    G --&gt;|是| H["📋 执行案例 3"]
+    G --&gt;|否| I["📋 执行默认"]
+    
+    D --&gt; J["🛑 break"]
+    F --&gt; K["🛑 break"]
+    H --&gt; L["🛑 break"]
+    
+    J --&gt; M["✅ 退出 switch"]
+    K --&gt; M
+    L --&gt; M
+    I --&gt; M
+    
+    style A fill:#e3f2fd
+    style B fill:#fff3e0
+    style M fill:#e8f5e8
+```
+
+✅ 通过运行这段代码和接下来的代码来测试你的理解。改变变量 `a` 的值，观察控制台输出变化。
+
+### 🔄 Switch 语句掌握：多选项处理
+
+**测试你的switch理解：**
+- 如果忘了写 `break` 会发生什么？
+- 你什么时候会选择用 `switch` 而不是多个 `if-else` 语句？
+- 即使你认为涵盖了所有可能，为什么 `default` 情况仍然有用？
+
+```
+pie title "何时使用每种决策结构"
+    "简单的 if-else" : 40
+    "复杂的 if-else 链" : 25
+    "Switch 语句" : 20
+    "三元运算符" : 15
+```
+
+**最佳实践**：当需要对一个变量与多个具体值进行比较时，用 `switch`。处理数值范围或复杂条件时，用 `if-else`。
+
+## 逻辑运算符与布尔值
+
+复杂决策通常需要同时评估多个条件。正如布尔代数允许数学家结合逻辑表达式，编程语言也提供了逻辑运算符来连接多个布尔条件。
+
+这些运算符通过组合简单的真/假判断，支持复杂的条件逻辑。
+
+| 符号 | 描述 | 示例 |
+| --- | --- | --- |
+| `&amp;&amp;` | 逻辑与（AND）：比较两个布尔表达式，只有两边都为真时返回 `true` | `(5 &gt; 3) &amp;&amp; (5 &lt; 10) // 两边都为真，返回true` |
+| `\|\|` | 逻辑或（OR）：比较两个布尔表达式，只要有一边为真就返回 `true` | `(5 &gt; 10) \|\| (5 &lt; 10) // 一边是假，另一边是真，返回true` |
+| `!` | 逻辑非（NOT）：返回布尔表达式的相反值 | `!(5 &gt; 10) // 5不大于10，"!"使其变成true` |
+
+这些运算符让你以有用的方式组合条件：
+- AND (`&amp;&amp;`) 表示两个条件都必须为真
+- OR (`||`) 表示至少一个条件为真
+
+- NOT (`!`) 将真变假，假变真
+
+```
+flowchart LR
+    A["🔗 逻辑运算符"] --&gt; B["&amp;&amp; 与"]
+    A --&gt; C["|| 或"]
+    A --&gt; D["! 非"]
+    
+    B --&gt; B1["两者都必须为真"]
+    B --&gt; B2["真 &amp;&amp; 真 = 真"]
+    B --&gt; B3["真 &amp;&amp; 假 = 假"]
+    
+    C --&gt; C1["至少一个为真"]
+    C --&gt; C2["真 || 假 = 真"]
+    C --&gt; C3["假 || 假 = 假"]
+    
+    D --&gt; D1["取反值"]
+    D --&gt; D2["!真 = 假"]
+    D --&gt; D3["!假 = 真"]
+    
+    E["🌍 真实例子"] --&gt; E1["年龄 &gt;= 18 &amp;&amp; 有驾照"]
+    E --&gt; E2["是周末 || 是假日"]
+    E --&gt; E3["!已登录"]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e0f2f1
+```
+
+## 逻辑运算符的条件与决策
+
+来看一个更现实的例子，演示这些逻辑运算符的用法：
+
+```javascript
+let currentMoney = 600;
+let laptopPrice = 800;
+let laptopDiscountPrice = laptopPrice - (laptopPrice * 0.2); // 笔记本电脑价格打八折
+
+if (currentMoney &gt;= laptopPrice || currentMoney &gt;= laptopDiscountPrice) {
+  // 条件为真。此代码块中的代码将被执行。
+  console.log("Getting a new laptop!");
+} else {
+  // 条件为假。此代码块中的代码将被执行。
+  console.log("Can't afford a new laptop, yet!");
+}
+```
+
+在此示例中：我们计算出20%的折扣价（640），然后判断资金是否足够支付全价或折扣价。由于600未达到折扣价640条件，整个表达式计算结果为false。
+
+### 🧮 逻辑运算符检测：条件组合
+
+**测试你的逻辑运算符理解：**
+- 在表达式 `A &amp;&amp; B` 中，如果 A 为假，B 会被计算吗？
+- 你能想到什么情况下需要同时使用 `&amp;&amp;`, `||`, `!` 三个运算符吗？
+- `!user.isActive` 和 `user.isActive !== true` 有什么区别？
+
+```
+stateDiagram-v2
+    [*] --&gt; EvaluateA: A &amp;&amp; B
+    EvaluateA --&gt; CheckB: A为真
+    EvaluateA --&gt; ReturnFalse: A为假
+    CheckB --&gt; ReturnTrue: B为真
+    CheckB --&gt; ReturnFalse: B为假
+    
+    [*] --&gt; EvaluateC: A || B
+    EvaluateC --&gt; ReturnTrue: A为真
+    EvaluateC --&gt; CheckD: A为假
+    CheckD --&gt; ReturnTrue: B为真
+    CheckD --&gt; ReturnFalse: B为假
+    
+    note right of EvaluateA
+        短路求值：
+        如果A为假，永远不会检查B
+    end note
+```
+
+**性能提示**：JavaScript使用“短路求值”——在 `A &amp;&amp; B` 中，如果 A 为假，B不会被计算。利用这一点可以优化代码！
+
+### 取反运算符
+
+有时更容易思考某事“不成立”的情况。比如不问“用户是否登录？”，而是问“用户是否未登录？”。感叹号(`!`)运算符就帮你翻转逻辑。
+
+```javascript
+if (!condition) {
+  // 如果条件为假则执行
+} else {
+  // 如果条件为真则执行
+}
+```
+
+`!` 运算符就像说“相反的……”，如果条件是 `true`，`!` 使它变成 `false`，反之亦然。
+
+### 三元表达式
+
+对于简单的条件赋值，JavaScript提供了**三元运算符**。这种简洁写法允许你在一行中写出条件表达式，在需要根据条件赋值两种情形时特别有用。
+
+```javascript
+let variable = condition ? returnThisIfTrue : returnThisIfFalse;
+```
+
+它读起来像个问题：“这个条件成立吗？如果是，用这个值。不成立，用那个值。”
+
+下面是更具体的例子：
+
+```javascript
+let firstNumber = 20;
+let secondNumber = 10;
+let biggestNumber = firstNumber &gt; secondNumber ? firstNumber : secondNumber;
+```
+
+✅ 花点时间多读几遍这段代码。你理解这些运算如何工作吗？
+
+这句代码相当于：“`firstNumber` 是否大于 `secondNumber`？如果是，把 `firstNumber` 赋给 `biggestNumber`，否则赋 `secondNumber`。”
+
+三元运算符是传统 `if..else` 语句的简写方式：
+
+```javascript
+let biggestNumber;
+if (firstNumber &gt; secondNumber) {
+  biggestNumber = firstNumber;
+} else {
+  biggestNumber = secondNumber;
+}
+```
+
+两种写法结果相同。三元运算符较简洁，而传统的if-else结构在复杂条件下更易读。
+
+```
+flowchart LR
+    A["🤔 三元运算符"] --&gt; B["条件 ?"]
+    B --&gt; C["值为真时 :"]
+    C --&gt; D["值为假时"]
+    
+    E["📝 传统的 If-Else"] --&gt; F["if (条件) {"]
+    F --&gt; G["  返回 值为真"]
+    G --&gt; H["} else {"]
+    H --&gt; I["  返回 值为假"]
+    I --&gt; J["}"]
+    
+    K["⚡ 何时使用"] --&gt; K1["简单赋值"]
+    K --&gt; K2["简短条件"]
+    K --&gt; K3["内联决策"]
+    K --&gt; K4["返回语句"]
+    
+    style A fill:#e3f2fd
+    style E fill:#fff3e0
+    style K fill:#e8f5e8
+```
+
+---
+
+## 🚀 挑战
+
+写一个程序，先用逻辑运算符实现，再用三元表达式重写。你更喜欢哪种写法？
+
+---
+
+## GitHub Copilot Agent 挑战 🚀
+
+用Agent模式完成以下挑战：
+
+**描述：** 创建一个综合评分计算器，演示本课多种决策概念，包括 if-else 语句、switch 语句、逻辑运算符和三元表达式。
+
+**提示：** 编写一个 JavaScript 程序，输入学生的数字成绩（0-100），根据以下标准确定字母等级：
+- A：90-100
+- B：80-89
+
+- C：70-79
+- D：60-69
+- F：低于60
+
+要求：
+1. 使用 if-else 语句确定字母等级
+2. 使用逻辑运算符检查学生是否及格（grade &gt;= 60）且获得荣誉（grade &gt;= 90）
+
+3. 使用 switch 语句为每个成绩等级提供具体反馈
+
+4. 使用三元运算符判断学生是否有资格参加下一门课程（grade &gt;= 70）
+
+5. 包含输入验证以确保分数在 0 到 100 之间
+
+使用多种分数测试你的程序，包括临界值如 59、60、89、90 以及无效输入。
+
+在此处了解更多关于 [agent mode](https://code.visualstudio.com/blogs/2025/02/24/introducing-copilot-agent-mode) 的信息。
+
+## 课后测验
+
+[课后测验](https://ff-quizzes.netlify.app/web/quiz/12)
+
+## 复习与自学
+
+</pre><nav><a href="c-webdev.6-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

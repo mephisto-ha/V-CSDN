@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 54 / 75 段　起始行 L10400</small><nav><a href="s-base.js-p53.html">上一段</a><a href="s-base.js-p55.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">        return n().then((m) =&gt; {
+          if (u || !t.current) return;
+          let p = t.current, f;
+          try {
+            f = new m.WebGLRenderer({ antialias: true });
+          } catch {
+            h("这台设备打不开三维画面，不影响阅读正文。");
+            return;
+          }
+          f.setPixelRatio(Math.min(devicePixelRatio, 2)), p.appendChild(f.domElement);
+          let y = new m.Scene(), b = new m.PerspectiveCamera(45, 2, 0.1, 100), x = new m.BoxGeometry(0.5, 0.5, 0.5), v = new m.MeshStandardMaterial({ color: "#2f6fed" });
+          y.background = new m.Color("#eef1f5");
+          let E = new m.DirectionalLight("#ffffff", 2), $ = new m.HemisphereLight("#ffffff", "#8d99ae", 1.2);
+          E.position.set(3, 5, 2), y.add(E, $);
+          let S = new m.Group(), A = 0.6, w = 0, _ = 0, G = false, z = null;
+          y.add(S);
+          let X = () =&gt; {
+            w = 0, _++, b.position.set(Math.sin(A) * 9, 5.5, Math.cos(A) * 9), b.lookAt(0, 0, 0), f.render(y, b), l({ calls: f.info.render.calls, frames: _ }), G &amp;&amp; P();
+          }, P = () =&gt; {
+            w || (w = requestAnimationFrame(X));
+          }, H = (me, k) =&gt; [(me % k - (k - 1) / 2) * 0.8, 0, (Math.floor(me / k) - (k - 1) / 2) * 0.8];
+          s.current = { set(me) {
+            y.remove(S), S.traverse((C) =&gt; {
+              C.isInstancedMesh &amp;&amp; C.dispose();
+            }), S = new m.Group();
+            let k = Math.ceil(Math.sqrt(me.n));
+            if (me.inst) {
+              let C = new m.InstancedMesh(x, v, me.n), B = new m.Matrix4();
+              for (let V = 0; V &lt; me.n; V++) C.setMatrixAt(V, B.makeTranslation(...H(V, k)));
+              S.add(C);
+            } else for (let C = 0; C &lt; me.n; C++) {
+              let B = new m.Mesh(x, v);
+              B.position.set(...H(C, k)), S.add(B);
+            }
+            S.scale.setScalar(Math.min(1, 9 / (k * 0.8))), y.add(S), E.visible = $.visible = me.light, G = me.loop, P();
+          } };
+          let K = new ResizeObserver(() =&gt; {
+            let me = p.clientWidth, k = p.clientHeight;
+            !me || !k || (f.setSize(me, k), b.aspect = me / k, b.updateProjectionMatrix(), P());
+          });
+          K.observe(p);
+          let Pe = f.domElement;
+          Pe.onpointerdown = (me) =&gt; {
+            z = me.clientX, Pe.setPointerCapture(me.pointerId);
+          }, Pe.onpointermove = (me) =&gt; {
+            z !== null &amp;&amp; (A -= (me.clientX - z) * 0.01, z = me.clientX, P());
+          }, Pe.onpointerup = Pe.onpointercancel = () =&gt; {
+            z = null;
+          }, s.current.set(i), c = () =&gt; {
+            G = false, cancelAnimationFrame(w), K.disconnect(), x.dispose(), v.dispose(), f.dispose(), Pe.remove(), s.current = null;
+          };
+        }).catch(() =&gt; h("三维库没有加载成功，请检查网络后刷新。")), () =&gt; {
+          u = true, c();
+        };
+      }, [n]);
+      let d = (u) =&gt; {
+        let c = { ...i, ...u };
+        o(c), s.current?.set(c);
+      };
+      return e.createElement("div", null, e.createElement("div", { className: "demo-ctl" }, e.createElement("label", { className: "slide" }, "方块数量 ", i.n, e.createElement("input", { type: "range", min: 1, max: 1e3, value: i.n, onChange: (u) =&gt; d({ n: +u.target.value }) })), e.createElement("label", { className: "tick" }, e.createElement("input", { type: "checkbox", checked: i.inst, onChange: (u) =&gt; d({ inst: u.target.checked }) }), "使用 InstancedMesh"), e.createElement("label", { className: "tick" }, e.createElement("input", { type: "checkbox", checked: i.light, onChange: (u) =&gt; d({ light: u.target.checked }) }), "开灯"), e.createElement("label", { className: "tick" }, e.createElement("input", { type: "checkbox", checked: i.loop, onChange: (u) =&gt; d({ loop: u.target.checked }) }), "不停重画")), a ? e.createElement("p", { className: "demo-say" }, a) : e.createElement("div", { className: "stage", ref: t, role: "img", "aria-label": "可以左右拖动旋转的方块阵列" }), e.createElement("p", { className: "demo-say" }, "每帧绘制 ", r.calls, " 次，已画 ", r.frames, " 帧。勾选 InstancedMesh，看绘制次数怎样变化；关灯会全黑；勾选“不停重画”，画面没变，帧数却一直涨。"));
+    }
+    var go = { request: _2, animate: O2, value: T2, stats: L2, circuit: I2, three: B2, fault: Ys };
+    function kn({ id: n, body: t }) {
+      let s = ze.get(n), i = ut.get(s.column), o = _0(s.column), r = o.findIndex((b) =&gt; b.id === n), l = o[r - 1], a = o[r + 1], [h, d] = Ke(), [u, c] = (0, z1.useState)(""), m = t.demo ? go[t.demo] : void 0, p = [...t.diagram ? [{ id: "dia", level: 2, text: "架构图" }] : [], ...t.toc, ...t.walk ? [{ id: "order", level: 2, text: "按什么顺序写" }, { id: "lines", level: 2, text: "逐行读关键源码" }] : [], ...t.quiz ? [{ id: "quiz", level: 2, text: `自测题（${t.quiz.length} 道）` }] : []];
+      (0, z1.useEffect)(() =&gt; {
+        let b = () =&gt; {
+          let x = "";
+          for (let v of document.querySelectorAll("#dia,.md h2[id],.md h3[id],#order,#lines,#quiz")) v.getBoundingClientRect().top &lt; 110 &amp;&amp; (x = v.id);
+          c(x || t.toc[0]?.id || "");
+        };
+        return b(), addEventListener("scroll", b, { passive: true }), () =&gt; removeEventListener("scroll", b);
+      }, [n, t.toc]);
+      let f = (b) =&gt; {
+        document.getElementById(b)?.scrollIntoView(), c(b);
+      }, y = () =&gt; e.createElement("ul", null, p.map((b) =&gt; e.createElement("li", { key: b.id, className: "t" + b.level }, e.createElement("button", { "aria-current": u === b.id ? "location" : void 0, onClick: () =&gt; f(b.id) }, b.text))));
+      return e.createElement("div", { className: "cols art" + (t.steps ? " withsteps" : "") }, e.createElement("aside", { className: "side left" }, e.createElement("div", { className: "card stick" }, e.createElement("h2", null, e.createElement(D, { to: "/c/" + i.id }, i.name)), e.createElement("ul", null, o.map((b) =&gt; e.createElement("li", { key: b.id }, e.createElement(D, { to: Ve(b), "aria-current": b.id === n ? "page" : void 0 }, b.title)))))), e.createElement("article", { className: "card post" }, e.createElement("h1", null, s.title), e.createElement("div", { className: "info" }, e.createElement("span", { className: "kind" }, c0[s.kind]), e.createElement("span", null, "更新于 ", t.updated), e.createElement("span", null, s.words, " 字"), s.kind === "tutorial" &amp;&amp; e.createElement("span", null, "难度：", s.level), e.createElement("span", null, "专栏：", e.createElement(D, { to: "/c/" + i.id }, i.name))), s.kind === "tutorial" &amp;&amp; e.createElement("p", { className: "abs" }, e.createElement("b", null, "摘要："), s.summary), e.createElement("details", { className: "mtoc" }, e.createElement("summary", null, "文章目录"), e.createElement(y, null)), t.steps &amp;&amp; e.createElement($1, { steps: t.steps }), m &amp;&amp; e.createElement("section", { className: "demo", "aria-label": "互动演示" }, e.createElement("h2", null, "动手试试"), e.createElement(m, null)), t.info &amp;&amp; e.createElement(Kr, { i: t.info, title: s.title, repo: t.sources[0]?.u }), t.diagram &amp;&amp; e.createElement(x1, { d: t.diagram, name: s.title, repo: t.sources[0]?.u }), e.createElement(T0, { html: t.html }), t.walk &amp;&amp; e.createElement(so, { w: t.walk, repo: t.sources[0]?.u }), t.terms &amp;&amp; t.terms.length &gt; 2 &amp;&amp; e.createElement(eo, { id: n, terms: t.terms }), t.quiz &amp;&amp; e.createElement(Jr, { id: n, questions: t.quiz }), t.sources.length &gt; 0 &amp;&amp; e.createElement("section", { className: "src" }, e.createElement("h2", null, "参考来源"), e.createElement("p", null, "本文由以下资料归纳改写，代码另行编写。"), e.createElement("ul", null, t.sources.map((b) =&gt; e.createElement("li", { key: b.u }, e.createElement("a", { href: b.u, target: "_blank", rel: "noreferrer" }, b.n), e.createElement("span", null, "许可：", b.l), e.createElement("span", null, "用途：", b.w))))), e.createElement("div", { className: "end" }, e.createElement("button", { className: h[n] ? "btn" : "btn main", onClick: () =&gt; d((b) =&gt; ({ ...b, [n]: !b[n] })) }, h[n] ? "已学完，点此取消" : "标记为学完")), e.createElement("nav", { className: "pn", "aria-label": "前后文章" }, l ? e.createElement(D, { to: Ve(l) }, e.createElement("span", null, "上一篇"), l.title) : e.createElement("i", null), a ? e.createElement(D, { to: Ve(a) }, e.createElement("span", null, "下一篇"), a.title) : e.createElement("i", null))), e.createElement("aside", { className: "side right" }, e.createElement("div", { className: "card stick" }, t.steps &amp;&amp; e.createElement(k1, { steps: t.steps, now: u, toc: t.toc }), e.createElement("h2", null, "目录"), e.createElement(y, null))));
+    }
+    g();
+    var Be = ie(le());
+    g();
+    var j2 = (n) =&gt; n.charCodeAt(0) &gt; 255 ? 15 : 8.4, M1 = (n) =&gt; n.kind === "choice" ? `${n.text}：${n.options?.[n.pick ?? 0]?.name ?? "未定"}` : n.text;
+    function F2(n) {
+      let t = [], s = "", i = 0, o = 0;
+      for (let r of n.match(/[A-Za-z0-9.+#/-]+|\s|./gu) ?? [""]) {
+        let l = [...r].reduce((a, h) =&gt; a + j2(h), 0);
+        i + l &gt; 190 &amp;&amp; s &amp;&amp; !/^[，。、：；）]$/.test(r) &amp;&amp; (t.push(s), o = Math.max(o, i), s = "", i = 0), !(!s &amp;&amp; r === " ") &amp;&amp; (s += r, i += l);
+      }
+      return t.push(s), o = Math.max(o, i), { lines: t, w: Math.ceil(o) + 26, h: t.length * 21 + 13 };
+    }
+    function yo(n, t, s = false) {
+      let i = [], o = /* @__PURE__ */ new Map(), r = (x, v, E, $) =&gt; {
+        let S = { node: x, x: 0, y: 0, ...F2(M1(x)), depth: v, side: E, dir: 1, parent: $, hidden: 0 };
+        return i.push(S), t[x.id] ? S.hidden = A1(x) - 1 : o.set(S, x.children.map((A, w) =&gt; r(A, v + 1, v ? E : w, S))), S;
+      }, l = r(n, 0, 0), a = (x) =&gt; {
+        let v = o.get(x) ?? [];
+        return v.length ? Math.max(x.h, v.reduce((E, $) =&gt; E + a($) + 10, 0)) : x.h;
+      }, h = o.get(l) ?? [];
+      if (s &amp;&amp; h.length &gt; 2) {
+        let x = h.reduce(($, S) =&gt; $ + a(S), 0), v = 0, E = ($) =&gt; {
+          $.dir = -1, (o.get($) ?? []).forEach(E);
+        };
+        h.forEach(($, S) =&gt; {
+          let A = a($);
+          S &amp;&amp; v + A / 2 &gt; x / 2 &amp;&amp; E($), v += A;
+        });
+      }
+      let d = (x, v) =&gt; {
+        let E = [];
+        i.forEach((w) =&gt; {
+          w.depth &amp;&amp; w.dir === v &amp;&amp; (E[w.depth] = Math.max(E[w.depth] ?? 0, w.w));
+        });
+        let $ = [0, l.w + 50];
+        for (let w = 2; w &lt;= E.length; w++) $[w] = $[w - 1] + (E[w - 1] ?? 0) + 46;
+        let S = 0, A = (w) =&gt; {
+          w.x = v === 1 ? $[w.depth] : l.w - $[w.depth] - w.w;
+          let _ = o.get(w) ?? [], G = S;
+          if (_.length) {
+            if (_.forEach(A), w.y = (_[0].y + _[_.length - 1].y + _[_.length - 1].h) / 2 - w.h / 2, w.y &lt; G) {
+              let z = G - w.y, X = (P) =&gt; {
+                P.y += z, (o.get(P) ?? []).forEach(X);
+              };
+              _.forEach(X), w.y = G, S += z;
+            }
+          } else w.y = S;
+          S = Math.max(S, w.y + w.h + 10) + (w.depth === 1 ? 14 : 0);
+        };
+        return x.forEach(A), S;
+      }, u = h.filter((x) =&gt; x.dir === 1), c = h.filter((x) =&gt; x.dir === -1), m = d(u, 1), p = d(c, -1), f = Math.max(m, p, l.h) / 2;
+      i.forEach((x) =&gt; {
+        x.depth &amp;&amp; (x.y += f - (x.dir === 1 ? m : p) / 2);
+      }), l.y = f - l.h / 2;
+      let y = Math.min(...i.map((x) =&gt; x.x)), b = Math.min(...i.map((x) =&gt; x.y));
+      return i.forEach((x) =&gt; {
+        x.x -= y, x.y -= b;
+      }), { nodes: i, w: Math.max(...i.map((x) =&gt; x.x + x.w)), h: Math.max(...i.map((x) =&gt; x.y + x.h)) };
+    }
+    var A1 = (n) =&gt; 1 + n.children.reduce((t, s) =&gt; t + A1(s), 0);
+    function p0(n, t) {
+      if (n.id === t) return n;
+      for (let s of n.children) {
+        let i = p0(s, t);
+        if (i) return i;
+      }
+    }
+    function Qs(n, t, s) {
+</pre><nav><a href="s-base.js-p53.html">上一段</a><a href="s-base.js-p55.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

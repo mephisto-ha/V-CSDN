@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 34 / 75 段　起始行 L6599</small><nav><a href="s-base.js-p33.html">上一段</a><a href="s-base.js-p35.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      &lt;/svg&gt;
+    `;
+        }
+      };
+      tn([N()], Lt.prototype, "ledRed", void 0);
+      tn([N()], Lt.prototype, "ledGreen", void 0);
+      tn([N()], Lt.prototype, "ledBlue", void 0);
+      tn([N()], Lt.prototype, "ledBuiltIn", void 0);
+      tn([N()], Lt.prototype, "ledPower", void 0);
+      Lt = tn([I("wokwi-nano-rp2040-connect")], Lt);
+    });
+    var fs, S0, va = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      fs = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, S0 = class extends T {
+        constructor() {
+          super(...arguments), this.r = 0, this.g = 0, this.b = 0, this.pinInfo = [{ name: "VDD", y: 3.5, x: 1, number: 1, signals: [xe()] }, { name: "DOUT", y: 14, x: 1, number: 2, signals: [] }, { name: "VSS", y: 14, x: 21, number: 3, signals: [{ type: "power", signal: "GND" }] }, { name: "DIN", y: 3.5, x: 21, number: 4, signals: [ge()] }];
+        }
+        render() {
+          let { r: t, g: s, b: i } = this, o = (b) =&gt; b &gt; 1e-3 ? 0.7 + b * 0.3 : 0, r = Math.max(t, s, i), l = Math.min(t, s, i), a = r - l, h = Math.max(1, 2 - a * 20), d = 0.1 + Math.max(r * 2 - a * 5, 0), u = (b) =&gt; b &gt; 5e-3 ? 0.1 + b * 0.9 : 0, c = (b) =&gt; b &gt; 5e-3 ? d + b * (1 - d) : 0, m = (b) =&gt; r ? Math.floor(Math.min(u(b / r) * h, 1) * 255) : 255, p = `rgb(${m(t)}, ${m(s)}, ${m(i)})`, f = 242 - (r &gt; 0.1 &amp;&amp; a &lt; 0.2 ? Math.floor(r * 50 * (1 - a / 0.2)) : 0), y = `rgb(${f}, ${f}, ${f})`;
+          return O`
+      &lt;svg
+        width="5.6631mm"
+        height="5mm"
+        version="1.1"
+        viewBox="0 0 5.6631 5"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;filter id="light1" x="-0.8" y="-0.8" height="2.8" width="2.8"&gt;
+          &lt;feGaussianBlur stdDeviation="${Math.max(0.1, r)}" /&gt;
+        &lt;/filter&gt;
+        &lt;filter id="light2" x="-0.8" y="-0.8" height="2.2" width="2.8"&gt;
+          &lt;feGaussianBlur stdDeviation="0.5" /&gt;
+        &lt;/filter&gt;
+        &lt;rect x=".33308" y="0" width="5" height="5" fill="${y}" /&gt;
+        &lt;rect x="0" y=".5" width=".35" height=".9" fill="#c3c2c3" /&gt;
+        &lt;rect x="0" y="3.1" width=".35" height=".9" fill="#c3c2c3" /&gt;
+        &lt;rect x="5.3" y="3.1" width=".35" height=".9" fill="#c3c2c3" /&gt;
+        &lt;rect x="5.3" y=".5" width=".35" height=".9" fill="#c3c2c3" /&gt;
+        &lt;circle cx="2.8331" cy="2.5" r="2.1" fill="#ddd" /&gt;
+        &lt;circle cx="2.8331" cy="2.5" r="1.7325" fill="#e6e6e6" /&gt;
+        &lt;g fill="#bfbfbf"&gt;
+          &lt;path
+            d="m4.3488 3.3308s-0.0889-0.087-0.0889-0.1341c0-0.047-6e-3 -1.1533-6e-3 -1.1533s-0.0591-0.1772-0.2008-0.1772c-0.14174 0-0.81501 0.012-0.81501 0.012s-0.24805 0.024-0.23624 0.3071c0.0118 0.2835 0.032 2.0345 0.032 2.0345 0.54707-0.046 1.0487-0.3494 1.3146-0.8888z"
+          /&gt;
+          &lt;path
+            d="m4.34 1.6405h-1.0805s-0.24325 0.019-0.26204-0.2423l6e-3 -0.6241c0.57782 0.075 1.0332 0.3696 1.3366 0.8706z"
+          /&gt;
+          &lt;path
+            d="m2.7778 2.6103-0.17127 0.124-0.8091-0.012c-0.17122-0.019-0.17062-0.2078-0.17062-0.2078-1e-3 -0.3746 1e-3 -0.2831-9e-3 -0.8122l-0.31248-0.018s0.43453-0.9216 1.4786-0.9174c-1.1e-4 0.6144-4e-3 1.2289-6e-3 1.8434z"
+          /&gt;
+          &lt;path
+            d="m2.7808 3.0828-0.0915-0.095h-0.96857l-0.0915 0.1447-3e-3 0.1127c0 0.065-0.12108 0.08-0.12108 0.08h-0.20909c0.55906 0.9376 1.4867 0.9155 1.4867 0.9155 1e-3 -0.3845-2e-3 -0.7692-2e-3 -1.1537z"
+          /&gt;
+        &lt;/g&gt;
+        &lt;path
+          d="m4.053 1.8619c-0.14174 0-0.81494 0.013-0.81494 0.013s-0.24797 0.024-0.23616 0.3084c3e-3 0.077 5e-3 0.3235 9e-3 0.5514h1.247c-2e-3 -0.33-4e-3 -0.6942-4e-3 -0.6942s-0.0593-0.1781-0.20102-0.1781z"
+          fill="#666"
+        /&gt;
+        &lt;ellipse
+          cx="2.5"
+          cy="2.3"
+          rx="0.3"
+          ry="0.3"
+          fill="red"
+          opacity=${o(t)}
+          filter="url(#light1)"
+        &gt;&lt;/ellipse&gt;
+        &lt;ellipse
+          cx="3.5"
+          cy="3.2"
+          rx="0.3"
+          ry="0.3"
+          fill="green"
+          opacity=${o(s)}
+          filter="url(#light1)"
+        &gt;&lt;/ellipse&gt;
+        &lt;ellipse
+          cx="3.3"
+          cy="1.45"
+          rx="0.3"
+          ry="0.3"
+          fill="blue"
+          opacity=${o(i)}
+          filter="url(#light1)"
+        &gt;&lt;/ellipse&gt;
+        &lt;ellipse
+          cx="3"
+          cy="2.5"
+          rx="2.2"
+          ry="2.2"
+          opacity="${c(r)}"
+          fill="${p}"
+          filter="url(#light2)"
+        &gt;&lt;/ellipse&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      fs([N()], S0.prototype, "r", void 0);
+      fs([N()], S0.prototype, "g", void 0);
+      fs([N()], S0.prototype, "b", void 0);
+      S0 = fs([I("wokwi-neopixel")], S0);
+    });
+    var E0, gs, ys, St, wa = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      _t();
+      E0 = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, gs = 5.66, ys = 5, St = class extends T {
+        constructor() {
+          super(...arguments), this.rows = 8, this.cols = 8, this.rowSpacing = 1, this.colSpacing = 1, this.blurLight = false, this.animation = false, this.pixelElements = null, this.animationFrame = null, this.animateStep = () =&gt; {
+            let t = (/* @__PURE__ */ new Date()).getTime(), { rows: s, cols: i } = this, o = (r) =&gt; r % 2e3 &gt; 1e3 ? 1 - r % 1e3 / 1e3 : r % 1e3 / 1e3;
+            for (let r = 0; r &lt; s; r++) for (let l = 0; l &lt; i; l++) {
+              let a = Math.sqrt((r - s / 2 + 0.5) ** 2 + (l - i / 2 + 0.5) ** 2);
+              this.setPixel(r, l, { r: o(a * 100 + t), g: o(a * 100 + t + 200), b: o(a * 100 + t + 400) });
+            }
+            this.animationFrame = requestAnimationFrame(this.animateStep);
+          };
+        }
+        get pinInfo() {
+          let { cols: t, rows: s, rowSpacing: i, colSpacing: o } = this, l = 2.54 * 3.78, a = t * (o + gs) / 2 * 3.78, h = s * (i + ys) * 3.78;
+          return [{ name: "GND", x: a - 1.5 * l, y: h, signals: [ge()] }, { name: "VCC", x: a - 0.5 * l, y: h, signals: [xe()] }, { name: "DIN", x: a + 0.5 * l, y: h, signals: [] }, { name: "DOUT", x: a + 1.5 * l, y: h, signals: [] }];
+        }
+        static get styles() {
+          return re`
+      :host {
+        display: flex;
+      }
+    `;
+        }
+        getPixelElements() {
+          return this.shadowRoot ? (this.pixelElements || (this.pixelElements = Array.from(this.shadowRoot.querySelectorAll("g.pixel")).map((t) =&gt; Array.from(t.querySelectorAll("ellipse")))), this.pixelElements) : null;
+        }
+        reset() {
+          let t = this.getPixelElements();
+          if (t) for (let [s, i, o, r] of t) s.style.opacity = "0", i.style.opacity = "0", o.style.opacity = "0", r.style.opacity = "0";
+        }
+        setPixel(t, s, i) {
+          let o = this.getPixelElements();
+          if (t &lt; 0 || s &lt; 0 || t &gt;= this.rows || s &gt;= this.cols || !o) return null;
+          let { r, g: l, b: a } = i, h = (w) =&gt; w &gt; 1e-3 ? 0.7 + w * 0.3 : 0, d = Math.max(r, l, a), u = Math.min(r, l, a), c = d - u, m = Math.max(1, 2 - c * 20), p = 0.1 + Math.max(d * 2 - c * 5, 0), f = (w) =&gt; w &gt; 5e-3 ? 0.1 + w * 0.9 : 0, y = (w) =&gt; w &gt; 5e-3 ? p + w * (1 - p) : 0, b = (w) =&gt; d ? Math.floor(Math.min(f(w / d) * m, 1) * 255) : 255, x = `rgb(${b(r)}, ${b(l)}, ${b(a)})`, v = o[t * this.cols + s], [E, $, S, A] = v;
+          E.style.opacity = h(r).toFixed(2), $.style.opacity = h(l).toFixed(2), S.style.opacity = h(a).toFixed(2), A.style.opacity = y(d).toFixed(2), A.style.fill = x;
+        }
+        update(t) {
+          (t.has("rows") || t.has("cols") || t.has("rowSpacing") || t.has("colSpacing")) &amp;&amp; this.dispatchEvent(new CustomEvent("pininfo-change")), super.update(t);
+        }
+        updated() {
+          this.animation &amp;&amp; !this.animationFrame ? this.animationFrame = requestAnimationFrame(this.animateStep) : !this.animation &amp;&amp; this.animationFrame &amp;&amp; (cancelAnimationFrame(this.animationFrame), this.animationFrame = null);
+        }
+        renderPixels() {
+          let t = [], { cols: s, rows: i, colSpacing: o, rowSpacing: r } = this, l = gs + o, a = ys + r;
+          for (let h = 0; h &lt; i; h++) for (let d = 0; d &lt; s; d++) t.push(q`
+        &lt;g transform="translate(${l * d}, ${a * h})" class="pixel"&gt;
+          &lt;ellipse cx="2.5" cy="2.3" rx="0.3" ry="0.3" fill="red" opacity="0" /&gt;
+          &lt;ellipse cx="3.5" cy="3.2" rx="0.3" ry="0.3" fill="green" opacity="0" /&gt;
+          &lt;ellipse cx="3.3" cy="1.45" rx="0.3" ry="0.3" fill="blue" opacity="0" /&gt;
+          &lt;ellipse cx="3" cy="2.5" rx="2.2" ry="2.2" opacity="0" /&gt;
+        &lt;/g&gt;`);
+          return this.pixelElements = null, t;
+        }
+        render() {
+          let { cols: t, rows: s, rowSpacing: i, colSpacing: o, blurLight: r } = this, l = gs + o, a = ys + i, h = gs * t + o * (t - 1), d = ys * s + i * (s - 1);
+          return O`
+      &lt;svg
+        width="${h}mm"
+        height="${d}mm"
+        version="1.1"
+        viewBox="0 0 ${h} ${d}"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;filter id="blurLight" x="-0.8" y="-0.8" height="2.8" width="2.8"&gt;
+          &lt;feGaussianBlur stdDeviation="0.3" /&gt;
+        &lt;/filter&gt;
+
+        &lt;pattern id="pixel" width="${l}" height="${a}" patternUnits="userSpaceOnUse"&gt;
+          &lt;rect x=".33308" y="0" width="5" height="5" fill="#fff" /&gt;
+          &lt;rect x=".016709" y=".4279" width=".35114" height=".9" fill="#eaeaea" /&gt;
+          &lt;rect x="0" y="3.6518" width=".35114" height=".9" fill="#eaeaea" /&gt;
+          &lt;rect x="5.312" y="3.6351" width=".35114" height=".9" fill="#eaeaea" /&gt;
+          &lt;rect x="5.312" y=".3945" width=".35114" height=".9" fill="#eaeaea" /&gt;
+          &lt;circle cx="2.8331" cy="2.5" r="2.1" fill="#ddd" /&gt;
+          &lt;circle cx="2.8331" cy="2.5" r="1.7325" fill="#e6e6e6" /&gt;
+          &lt;g fill="#bfbfbf"&gt;
+            &lt;path
+              d="m4.3488 3.3308s-0.0889-0.087-0.0889-0.1341c0-0.047-6e-3 -1.1533-6e-3 -1.1533s-0.0591-0.1772-0.2008-0.1772c-0.14174 0-0.81501 0.012-0.81501 0.012s-0.24805 0.024-0.23624 0.3071c0.0118 0.2835 0.032 2.0345 0.032 2.0345 0.54707-0.046 1.0487-0.3494 1.3146-0.8888z"
+            /&gt;
+            &lt;path
+              d="m4.34 1.6405h-1.0805s-0.24325 0.019-0.26204-0.2423l6e-3 -0.6241c0.57782 0.075 1.0332 0.3696 1.3366 0.8706z"
+            /&gt;
+            &lt;path
+              d="m2.7778 2.6103-0.17127 0.124-0.8091-0.012c-0.17122-0.019-0.17062-0.2078-0.17062-0.2078-1e-3 -0.3746 1e-3 -0.2831-9e-3 -0.8122l-0.31248-0.018s0.43453-0.9216 1.4786-0.9174c-1.1e-4 0.6144-4e-3 1.2289-6e-3 1.8434z"
+            /&gt;
+            &lt;path
+</pre><nav><a href="s-base.js-p33.html">上一段</a><a href="s-base.js-p35.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

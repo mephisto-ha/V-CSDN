@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/network94.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/network94.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/network94.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/network94.jsx">原始文件</a></p><small>SHA-256　dfe23b738009f7c2116773fb9dbb823393cceaab7c06eada77d4271b7f3fb1ff</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">import {Force94,groups94,groupOf94} from './force94.jsx'
+import {useLibrary,Pin,find} from './hub93.jsx'
+import {useNotes,saveFile} from './store.js'
+const React=window.React,{useState:S,useMemo:M,useEffect:E}=React
+const categories=[['webdev','app','js','ts'],['db','pyweb'],['c','cpp','java','python','rust','linux','eng'],['sec'],['ml','aiapp','llm','mlsys','research','dl','mathai'],['csbase'],['hw'],['anim','art','game','unity','ue'],['career','biz']]
+const norm=s=&gt;String(s||'').trim().normalize('NFKC').toLowerCase()
+function make(lib,data){
+ const terms=[...data.terms,...lib.network.extend]
+ const points=terms.map(t=&gt;({id:t.id,label:t.n,g:groupOf94(t.c),kind:'term',t}))
+ for(const r of lib.nodes)points.push({id:r.at,label:r.title,g:categories.findIndex(a=&gt;a.includes(r.tid)),kind:'art',r})
+ const dict=new Map(points.map(x=&gt;[x.id,x])),next=new Map(points.map(x=&gt;[x.id,new Map()]))
+ function add(a,b,k,s,rev){
+  const m=next.get(a),v=m.get(b)||{node:dict.get(b),reasons:[]}
+  const hint=k==='sequence'?(rev?'上一课':'下一课'):k==='file'?'同一文件 · '+s.split('/').pop():k==='workflow'?(rev?'前序 · ':'后续 · ')+s:k==='concept'?'共同术语 · '+s:rev&amp;&amp;['theory','case','practice'].includes(k)?'被引用 · '+s:s
+  if(!v.reasons.includes(hint))v.reasons.push(hint)
+  m.set(b,v)
+ }
+ for(const [a,b,k,s] of [...lib.network.links,...lib.edges]){add(a,b,k,s,false);add(b,a,k,s,true)}
+ return {points,dict,next,terms}
+}
+function graph(index,hidden,show,center,steps){
+ const {points,dict,next}=index
+ const allowed=x=&gt;x&amp;&amp;!hidden.has(x.g)&amp;&amp;(show||x.t)
+ const nodes=[],links=[],included=new Set()
+ if(center&amp;&amp;allowed(dict.get(center))){
+  let queue=[center];included.add(center)
+  for(let j=0;j&lt;steps;j++){
+   const later=[]
+   for(const id of queue)for(const {node} of next.get(id).values())if(!included.has(node.id)&amp;&amp;allowed(node)){
+    included.add(node.id);later.push(node.id)
+   }
+   queue=later
+  }
+ }else for(const x of points)if(allowed(x))included.add(x.id)
+ for(const x of points)if(included.has(x.id)){
+  nodes.push(x)
+  for(const key of next.get(x.id).keys())if(included.has(key)&amp;&amp;key&gt;x.id)links.push([x.id,key])
+ }
+ return {nodes,links}
+}
+export function Network94(props){
+ const [lib,loading]=useLibrary('catalogue')
+ if(!lib)return &lt;div className="full"&gt;&lt;div className="card phead"&gt;{loading}&lt;/div&gt;&lt;/div&gt;
+ return &lt;View {...props} lib={lib}/&gt;
+}
+function View({lib,id,D,data}){
+ const index=M(()=&gt;make(lib,data),[lib,data]),{terms,dict,next}=index
+ const {list}=useNotes(),initial=dict.get(id)
+ const [sel,set]=S(initial?.id||''),[show,overlay]=S(!!initial?.r),[near,scope]=S(!!initial),[hidden,hide]=S(new Set()),[steps,depth]=S(2),[q,query]=S(''),[focus,pan]=S(0)
+ const side=React.useRef(),selected=dict.get(sel),t=selected?.t,r=selected?.r
+ const center=near?sel:''
+ const net=M(()=&gt;graph(index,hidden,show,center,steps),[index,hidden,show,center,steps])
+ const adjacent=[...next.get(sel)?.values()||[]]
+ const related=adjacent.filter(x=&gt;x.node.t),courses=adjacent.filter(x=&gt;x.node.r)
+ const hits=M(()=&gt;{
+  const w=norm(q)
+  if(!w)return []
+  const names=terms.filter(t=&gt;[t.n,t.id,...t.al].some(v=&gt;norm(v).includes(w))).sort((a,b)=&gt;Number(norm(b.n)===w)-Number(norm(a.n)===w))
+  return [...names.map(t=&gt;dict.get(t.id)),...find(lib,null,'','',w).map(({r})=&gt;dict.get(r.at))]
+ },[q,index,lib])
+ const clear=()=&gt;{set('');scope(false);query('');if(id)location.hash='graph'}
+ const select=(id,locate=false)=&gt;{
+  const x=dict.get(id)
+  if(!x)return
+  if(hidden.has(x.g)){const h=new Set(hidden);h.delete(x.g);hide(h)}
+  if(x.r)overlay(true)
+  set(id);query('')
+  if(locate&amp;&amp;!near)pan(v=&gt;v+1)
+  if(side.current)side.current.scrollTop=0
+ }
+ E(()=&gt;{if(initial){select(initial.id);scope(true)}else {set('');scope(false)}},[id])
+ const toggle=g=&gt;{
+  const next=new Set(hidden)
+  if(next.has(g))next.delete(g);else next.add(g)
+  if(next.size===groups94.length)next.clear()
+  hide(next)
+  if(selected&amp;&amp;next.has(selected.g))clear()
+ }
+ const chips=nodes=&gt;&lt;div className="chips"&gt;{nodes.map(x=&gt;&lt;button key={x.id} onClick={()=&gt;select(x.id,true)}&gt;{x.label}&lt;/button&gt;)}&lt;/div&gt;
+ const doc=(x)=&gt; &lt;button className="netlink94" key={x.node.id} onClick={()=&gt;select(x.node.id,true)}&gt;&lt;small&gt;{x.node.id}　{x.reasons.join(' / ')}&lt;/small&gt;{x.node.label}&lt;/button&gt;
+ const detail=selected&amp;&amp;&lt;div className="term chosen94" data-current={sel}&gt;
+ &lt;p className="term-h"&gt;&lt;b&gt;{selected.label}&lt;/b&gt;&lt;span&gt;{t?t.c:r.at}&lt;/span&gt;&lt;/p&gt;
+ {t?&lt;&gt;{t.d&amp;&amp;&lt;p&gt;{t.d}。&lt;/p&gt;}{t.lead&amp;&amp;&lt;p&gt;{dict.get(t.lead)?.r.question}&lt;/p&gt;}
+ {t.al.length&gt;0&amp;&amp;&lt;p className="hint"&gt;{t.al.join(' · ')}&lt;/p&gt;}&lt;/&gt;:&lt;&gt;
+ &lt;small&gt;{r.stack}{r.topic!==r.title?' · '+r.topic:''}&lt;/small&gt;&lt;p&gt;{r.question}&lt;/p&gt;
+ &lt;div className="actions94"&gt;&lt;D className="btn main" to={'/l/'+r.at}&gt;打开原课&lt;/D&gt;&lt;Pin D={D} r={r}/&gt;&lt;/div&gt;
+ {r.abstract&amp;&amp;&lt;details&gt;&lt;summary&gt;查看段落与来源&lt;/summary&gt;&lt;p&gt;{r.abstract}&lt;/p&gt;{r.links.map(([n,u])=&gt;&lt;p key={u}&gt;&lt;a href={u} target="_blank" rel="noreferrer"&gt;{n} ↗&lt;/a&gt;&lt;/p&gt;)}&lt;/details&gt;}
+ {(list||[]).filter(n=&gt;n.source?.at===r.at).map(n=&gt;&lt;p key={n.id}&gt;&lt;D to={'/kb/private-'+n.id}&gt;{n.title} ›&lt;/D&gt;&lt;/p&gt;)}
+ &lt;/&gt;}
+ {related.length&gt;0&amp;&amp;&lt;&gt;&lt;h3&gt;相关概念&lt;/h3&gt;{chips(related.map(x=&gt;x.node))}&lt;/&gt;}
+ {courses.length&gt;0&amp;&amp;&lt;div className="near94"&gt;&lt;h3&gt;关联课程 · {courses.length}&lt;/h3&gt;{courses.map(doc)}&lt;/div&gt;}
+ &lt;div className="actions94"&gt;&lt;D to={'/graph/'+sel}&gt;定位到本节点&lt;/D&gt;&lt;button className="link" onClick={()=&gt;saveFile('network-'+sel+'.json',JSON.stringify({current:r||t,connections:adjacent.map(({node,reasons})=&gt;({id:node.id,title:node.label,reasons}))},null,2),'application/json')}&gt;导出关联&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+ return &lt;div className="full graph94"&gt;
+ &lt;header className="card phead"&gt;&lt;h1&gt;概念网络&lt;/h1&gt;&lt;p&gt;{terms.length} 个概念　{lib.nodes.length} 个课位　·　拖动节点或空白处，滚轮缩放。点击节点查看解释和课程。&lt;/p&gt;&lt;/header&gt;
+ &lt;div className="desk two"&gt;
+ &lt;section className="desk-main" aria-label="网络图"&gt;
+ &lt;div className="desk-bar wrap"&gt;
+ &lt;div className="seg" role="group" aria-label="范围"&gt;&lt;button aria-pressed={!center} onClick={clear}&gt;全部&lt;/button&gt;&lt;button disabled={!sel} aria-pressed={!!center} onClick={()=&gt;scope(true)}&gt;只看选中的周围&lt;/button&gt;&lt;/div&gt;
+ {center&amp;&amp;&lt;label className="inl"&gt;距离&lt;input type="range" min={1} max={3} value={steps} onChange={e=&gt;depth(+e.target.value)}/&gt;{steps} 步&lt;/label&gt;}
+ &lt;label className="inl"&gt;&lt;input type="checkbox" checked={show} onChange={e=&gt;{if(r&amp;&amp;!e.target.checked)clear();overlay(e.target.checked)}}/&gt;显示教程&lt;/label&gt;
+ &lt;/div&gt;
+ &lt;Force94 net={net} sel={sel} focus={focus} onPick={select} onClear={clear}/&gt;
+ &lt;ul className="legend gl"&gt;{groups94.map((group,i)=&gt;&lt;li key={group.n}&gt;&lt;button aria-pressed={!hidden.has(i)} onClick={()=&gt;toggle(i)}&gt;&lt;i style={{'--l':group.light,'--d':group.dark}}/&gt;{group.n}&lt;/button&gt;&lt;/li&gt;)}&lt;/ul&gt;
+ &lt;/section&gt;
+ &lt;aside className="desk-side" ref={side} aria-label="名词解释"&gt;
+ &lt;label className="field"&gt;查名词或课程&lt;input autoComplete="off" value={q} placeholder="例如 事务、I2C、eng.18" onChange={e=&gt;query(e.target.value)} onKeyDown={e=&gt;{if(e.key==='Enter'&amp;&amp;hits[0]&amp;&amp;!e.nativeEvent.isComposing)select(hits[0].id,true);if(e.key==='Escape')query('')}}/&gt;&lt;/label&gt;
+ {q.trim()?&lt;ul className="found"&gt;{hits.map(x=&gt;&lt;li key={x.id}&gt;&lt;button onClick={()=&gt;select(x.id,true)}&gt;&lt;b&gt;{x.label}&lt;/b&gt;{x.t?.c||x.id}&lt;/button&gt;&lt;/li&gt;)}{!hits.length&amp;&amp;&lt;li className="hint"&gt;没有匹配的概念或课程&lt;/li&gt;}&lt;/ul&gt;:detail||&lt;&gt;
+ &lt;p className="hint pad0"&gt;常用概念&lt;/p&gt;{chips(['http','transaction','agent','gpio','process','state','vllm','kicad','palette'].map(x=&gt;dict.get(x)))}
+ &lt;p className="hint start94"&gt;圆点表示概念，大小取决于直接关联的数量。勾选「显示教程」可查看方形课程节点。&lt;/p&gt;
+ &lt;details className="idx94"&gt;&lt;summary&gt;节点目录 · {net.nodes.length}&lt;/summary&gt;{net.nodes.map(x=&gt;&lt;button className="netlink94" key={x.id} onClick={()=&gt;select(x.id,true)}&gt;{x.label}&lt;/button&gt;)}&lt;/details&gt;
+ &lt;/&gt;}
+ &lt;p className="foot94"&gt;&lt;D to="/kb/private"&gt;私人知识库 ›&lt;/D&gt;&lt;/p&gt;&lt;/aside&gt;
+ &lt;/div&gt;&lt;/div&gt;
+}</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

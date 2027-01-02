@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/modern.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/modern.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/modern.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/modern.jsx">原始文件</a></p><small>SHA-256　2e5120d0c7941b3885292c208d6f506adc36fea5695be1802053dfef4569d48e</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">import {saveFile} from './store.js'
+const React=window.React
+const items=[['camera','影像工具','取景器和镜头谁先被看见？缩小到 24 px 后再比较镜头内的层次。'],['headphone','音频服务','检查耳罩与头梁之间的负形。在深色播放器里，耳罩与底色是否仍能区分？'],['video_game','游戏发行','手柄的按键颜色在小尺寸下是否仍能辨认？按钮旁需要保留文字标签。'],['package','物流履约','箱体上沿和胶带能否区分？比较发货列表与空状态页的尺寸。'],['shopping_bags','电商活动','购物袋相互叠压后，哪个轮廓在窄屏中还完整？'],['artist_palette','创作工具','对比颜色数量和笔刷轮廓。将工具入口缩小后还能看出调色板吗？'],['laptop','企业软件','屏幕与机身需要多大明度差？把素材放进暗色导航后检查四周。'],['rocket','新功能发布','观察喷焰与主体的方向，标题放在哪一侧更容易保持完整轮廓？']]
+const styles=[['3d.png','3D'],['color.svg','彩色矢量'],['flat.svg','平面'],['high_contrast.svg','高对比']]
+const img=(k,f)=&gt;window.__MODERN?.[k+'_'+f]||'assets/modern/'+k+'_'+f
+export function Modern({D,initial=0}){
+ const [item,pick]=React.useState(initial),[index,choose]=React.useState(0),[sz,resize]=React.useState(128),[dark,mode]=React.useState(false),[note,set]=React.useState(''),[name,rename]=React.useState('')
+ const [k,label,desc]=items[item], [f,style]=styles[index]
+ const src=img(k,f)
+ const draft=['# '+name,'使用位置　'+label,'交付尺寸　'+sz+' px · '+(dark?'深色':'浅色')+'背景','采用版本　'+style,'判断依据　'+note,'源文件　'+k+'_'+f,'Microsoft Fluent Emoji · MIT · https://github.com/microsoft/fluentui-emoji','交付前核对原文件和授权。素材包的 LICENSE.txt 在 assets/modern 中。'].join('\n\n')
+ return &lt;section className="ed-box prodesign field10"&gt;
+ &lt;div className="bizhead"&gt;&lt;h2&gt;同一套产品插画如何适配不同页面&lt;/h2&gt;&lt;a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noreferrer"&gt;Microsoft Fluent Emoji · MIT ↗&lt;/a&gt;&lt;/div&gt;
+ &lt;div className="prolist"&gt;{items.map(([key,t],i)=&gt;&lt;button key={key} aria-pressed={item===i} onClick={()=&gt;pick(i)}&gt;&lt;img src={img(key,'3d.png')} alt=""/&gt;{t}&lt;/button&gt;)}&lt;/div&gt;
+ &lt;div className={'progrid'+(dark?' dim':'')}&gt;{styles.map(([suffix,t],i)=&gt;&lt;button key={suffix} aria-pressed={index===i} onClick={()=&gt;choose(i)}&gt;&lt;span&gt;&lt;img alt={label+' · '+t} style={{width:sz}} src={img(k,suffix)}/&gt;&lt;/span&gt;&lt;b&gt;{t}&lt;/b&gt;&lt;/button&gt;)}&lt;/div&gt;
+ &lt;div className="bar9"&gt;&lt;label&gt;显示宽度　&lt;input type="range" min="16" max="144" step="8" value={sz} onChange={e=&gt;resize(+e.target.value)}/&gt; {sz} px&lt;/label&gt;&lt;button className="btn" onClick={()=&gt;mode(!dark)}&gt;切换到{dark?'浅色':'深色'}背景&lt;/button&gt;&lt;a download={k+'_'+f} href={src}&gt;下载所选原件&lt;/a&gt;&lt;/div&gt;
+ &lt;p&gt;{desc}&lt;/p&gt;
+ &lt;p&gt;这里使用同一作者团队发布的四个原文件。交付给开发时，逐一指定用途、像素尺寸、背景与格式。在 Figma 中按用途建立组件变体，把开发侧资源键写入交付说明。网页端在实际布局宽度下复核，避免把营销页的大图直接缩进操作栏。&lt;/p&gt;
+ &lt;details&gt;&lt;summary&gt;交付给产品与前端&lt;/summary&gt;&lt;p&gt;IBM Carbon 将说明性图形与操作图标分开，并对表现型插图的使用场景作了区分。这里把它作为评审参考，微软素材按原许可使用。&lt;a href="https://carbondesignsystem.com/elements/pictograms/usage/"&gt;查看规范&lt;/a&gt;&lt;/p&gt;&lt;input placeholder="产品与页面名称" value={name} onChange={e=&gt;rename(e.target.value)}/&gt;&lt;textarea placeholder="写下选用理由、实际测试尺寸和不适用的场景" value={note} onChange={e=&gt;set(e.target.value)}/&gt;&lt;button disabled={!note.trim()||!name.trim()} className="btn main" onClick={()=&gt;saveFile('视觉交付.md',draft,'text/markdown')}&gt;下载交付说明&lt;/button&gt;&lt;/details&gt;
+ &lt;div className="bizhead"&gt;&lt;D to="/design"&gt;31 个设计委托与品牌系统 ›&lt;/D&gt;&lt;D to="/l/art.10"&gt;产品外壳与参数建模 ›&lt;/D&gt;&lt;D to="/l/art.11"&gt;视觉资产评审依据 ›&lt;/D&gt;&lt;/div&gt;&lt;/section&gt;
+}
+import dashboard from '../assets/samples/shadcn/apps--v4--app--(app)--examples--dashboard--page.tsx'
+import tasks from '../assets/samples/shadcn/apps--v4--app--(app)--examples--tasks--page.tsx'
+export function Interfaces({D,initial=0}){
+ const [ix,choose]=React.useState(initial),[dark,toggle]=React.useState(false),[zoom,focus]=React.useState(false)
+ const [id,title,check,code,explain]=[
+ ['dashboard','经营看板','客户下钻某天的订单时，图表和明细表要采用同一时区和退款口径。先检查筛选范围影响了哪些汇总，再用明细合计验证。',dashboard,'入口把导航、摘要、趋势图和明细拆成组件。DataTable 接收 data，不能据此推断图表也用了同一份数据。对接真实服务时要复核两处查询条件。'],
+ ['tasks','任务管理','把审核人视角换成执行人视角。筛选后哪些批量操作仍有效？需求要明确跨页选择、重复提交和无权限时的反馈。',tasks,'getTasks 读取本地文件并通过 schema 校验数组。交付时把样例数据替换成按权限过滤的接口，保留边界校验。'],
+ ['cards','组件系统','组件并排时检查标题基线、单位、辅助信息和主要操作。把中文名称换成长文本，确认数字与主要操作没有被挤掉。',null,'为金额、时间、状态和空数据各写一条显示规则。与开发约定最小可用宽度、加载状态和暗色背景，再把规范带到业务页面。']
+ ][ix]
+ const file='ui-'+id+'-'+(dark?'dark':'light')+'.png'
+ return &lt;section className="ed-box prodesign field10"&gt;
+ &lt;div className="bizhead"&gt;&lt;div className="ed-tabs"&gt;{['经营看板','任务管理','组件系统'].map((x,n)=&gt;&lt;button key={n} aria-pressed={ix===n} onClick={()=&gt;choose(n)}&gt;{x}&lt;/button&gt;)}&lt;/div&gt;&lt;div className="bar9"&gt;&lt;button className="btn" onClick={()=&gt;toggle(!dark)}&gt;{dark?'查看浅色':'查看深色'}&lt;/button&gt;&lt;button className="btn" onClick={()=&gt;focus(!zoom)}&gt;{zoom?'适应宽度':'放大查看'}&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;div className="product10"&gt;&lt;div className="shot10" tabIndex="0"&gt;&lt;img className={zoom?'zoom10':''} alt={title+' · shadcn/ui 官方示例'} src={window.__MODERN?.[file]||'assets/modern/'+file}/&gt;&lt;/div&gt;
+ &lt;div&gt;&lt;small&gt;shadcn/ui  ·  MIT&lt;/small&gt;&lt;h2&gt;{title}的交付边界&lt;/h2&gt;&lt;p&gt;{check}&lt;/p&gt;&lt;p&gt;{explain}&lt;/p&gt;&lt;p&gt;图像为官方预览，画面中的数据仅供展示。源码和预览可能来自不同修订。&lt;/p&gt;
+ &lt;a target="_blank" rel="noreferrer" href={'https://github.com/shadcn-ui/ui/tree/main/apps/v4/public/examples'}&gt;原始图版 ↗&lt;/a&gt;　&lt;D to="/l/eng.19"&gt;检查部署链路 ›&lt;/D&gt;&lt;/div&gt;&lt;/div&gt;
+ {code&amp;&amp;&lt;details&gt;&lt;summary&gt;对照页面入口 · {id}/page.tsx&lt;/summary&gt;&lt;pre className="src10"&gt;{code.split('\n').map((s,i)=&gt;&lt;span key={i} className={/DataTable |SectionCards |ChartAreaInteractive |getTasks|taskSchema\)/.test(s)?'focus10':''}&gt;{i+1}　{s+'\n'}&lt;/span&gt;)}&lt;/pre&gt;&lt;a href={'https://github.com/shadcn-ui/ui/blob/main/apps/v4/app/(app)/examples/'+id+'/page.tsx'}&gt;查看上游文件 ↗&lt;/a&gt;&lt;/details&gt;}
+ &lt;/section&gt;
+}
+export function Commercial({D}){return &lt;&gt;&lt;Interfaces D={D}/&gt;&lt;Modern D={D}/&gt;&lt;/&gt;}
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

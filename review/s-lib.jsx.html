@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/lib.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/lib.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/lib.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/lib.jsx">原始文件</a></p><small>SHA-256　221e7c54b9468ee1803a8b15f652da5a20eef06e63886fb8651417fd4336539e</small><small>第 1 / 2 段　起始行 L1</small><nav><a href="s-lib.jsx-p2.html">下一段</a></nav><pre class="">import papers from "./design-research.json";
+import { cards } from "./lib/cards";
+import { links as originalLinks, shelf } from "./lib/links";
+import { checked } from "./lib/checked";
+const React = window.React, { useState: S, useMemo: M, useRef: R, useEffect: E } = React;
+const get = (k, d) =&gt; { try { return JSON.parse(localStorage.getItem("vckb:" + k)) ?? d; } catch { return d; } };
+const put = (k, v) =&gt; { try { localStorage.setItem("vckb:" + k, JSON.stringify(v)); return true; } catch { return false; } };
+
+/* 每个领域围着一个绕不开的取舍来排：q 是那个问题，parts 是把它拆开后的四步 */
+export const FIELDS = {
+  wen: { n: "写作与编辑研究", q: "需求、协作编辑与选题", parts: ["谁在说，他知道多少", "写什么，不写什么", "句子怎么走", "怎么改，怎么判断好坏"] },
+  hua: { n: "视觉与交付研究", q: "配色、构图、视觉评审和交接", parts: ["先看懂", "怎么摆", "怎么下笔", "毛病和评判"] },
+  dong: { n: "动画与影像", q: "关键帧、镜头、叙事与制作流程", parts: ["动起来", "讲清楚", "故事的骨架", "一部片子怎么做完"] },
+  she: { n: "设计与审美", q: "可用性、字体、版式与案例", parts: ["可用性", "视觉", "字体、版式与说明", "案例积累"] },
+  you: { n: "游戏", q: "规则、手感、关卡与复盘", parts: ["规则和选择", "手感和实现", "关卡和叙事", "做完和复盘"] },
+  ke: { n: "科研", q: "选题、查证、实验与写作", parts: ["选什么题", "读和查证", "实验和统计", "写出来"] },
+  shang: { n: "商业与工作", q: "生意模式、核算、组织与复盘", parts: ["看清生意", "算账和取舍", "把人组织起来", "出错以后"] },
+  ji: { n: "技术书架", q: "官方文档、论文与原作者教程", parts: [] },
+};
+export const fieldOf = { write: "wen", art: "hua", film: "dong", anim: "dong", ui: "she", game: "you", unity: "you", ue: "you", research: "ke", sci: "ke", biz: "shang", career: "shang", plan: "shang" };
+const KIND = { 文: "文章", 访: "访谈", 影: "影片", 课: "书和课", 库: "资料库", 练: "资料" };
+
+const selected=(k)=&gt;Object.entries(papers).filter(([at])=&gt;k==="wen"?+at.slice(4)&lt;=3:+at.slice(4)&gt;3)
+const links={...originalLinks,wen:[],hua:[]}
+function find(q) { return "https://zh.wikisource.org/w/index.php?search=" + encodeURIComponent(q); }
+const deck = cards.map(([id, f, p, t, by, era, kind, q, look]) =&gt; ({ id, f, p, t, by, era, kind, look, url: /^https?:/.test(q) ? q : find(q), sn: /gutenberg/.test(q) ? "古登堡计划" : /archive\.org/.test(q) ? "互联网档案馆" : /^https?:/.test(q) ? "英文维基文库" : "维基文库" }));
+const all = deck.filter(x=&gt;!["wen","hua"].includes(x.f));
+const mine = () =&gt; get("mine", []);
+const own = (id) =&gt; get("own", {})[id];
+const words = (s) =&gt; s.replace(/\s/g, "").length;
+const outer = Object.values(links).reduce((a, b) =&gt; a + b.length, 0) + shelf.reduce((a, b) =&gt; a + b[2].length, 0);
+export const libIndex = () =&gt; [
+  ...all.map((x) =&gt; [x.t, x.by + " · " + x.kind + " · " + x.look[0], "书库 · " + FIELDS[x.f].n, "/read/" + x.id]),
+  ...Object.entries(FIELDS).map(([k, x]) =&gt; [x.n + "书库", x.q, "书库", "/lib/" + k]),
+  ...Object.entries(links).flatMap(([k, a]) =&gt; a.map((x) =&gt; [x[2], x[3] + " · " + x[6], "书库 · " + FIELDS[k].n, "/lib/" + k])),
+];
+const Out = ({ u, children, ...p }) =&gt; &lt;a href={u} target="_blank" rel="noreferrer" {...p}&gt;{children} ↗&lt;/a&gt;;
+/* 书签样子的竖排封面 */
+const Slip = ({ x, D, on }) =&gt; {
+  const en = /^[\x00-\x7f]/.test(x.t), t = en ? x.t.split(":")[0] : x.t.replace(/（.*）/, "").slice(0, 13);
+  return &lt;D to={"/read/" + x.id} title={x.t} className={"b-slip" + (on ? " on" : "") + (en ? " en" : "")}&gt;&lt;b&gt;{t}&lt;/b&gt;&lt;i&gt;{en ? x.by.split(" ").at(-1) : x.by.split("、")[0]}&lt;/i&gt;&lt;/D&gt;;
+};
+
+function Paste({ x, done }) {
+  const [v, V] = S(""), [m, Msg] = S(""), f = R();
+  /* 古登堡的旧文件每行会硬断开，这里接回去 */
+  const clean = (s) =&gt; {
+    const l = s.replace(/\r/g, "").split("\n").map((a) =&gt; a.trim()).filter(Boolean), open = l.filter((a) =&gt; !/[。！？”’」』：；…—.!?"')]$/.test(a)).length;
+    if (l.length &lt; 8 || open / l.length &lt; 0.5) return l.join("\n");
+    return l.reduce((r, a) =&gt; { const p = r.at(-1); if (p &amp;&amp; !/[。！？”」』.!?"]$/.test(p)) r[r.length - 1] = p + (/[a-z,;]$/i.test(p) ? " " : "") + a; else r.push(a); return r; }, []).join("\n");
+  };
+  const save = () =&gt; {
+    const t = clean(v);
+    if (words(t) &lt; 10) return Msg("内容太短了。");
+    if (words(t) &gt; 400000) return Msg("太长了，请只贴要读的章节。");
+    if (!put("own", { ...get("own", {}), [x.id]: t })) return Msg("浏览器存不下了，请只贴要读的章节。");
+    done();
+  };
+  return (
+    &lt;div className="b-paste"&gt;
+      &lt;h2&gt;把原文放进来&lt;/h2&gt;
+      &lt;p&gt;粘贴的文本保存在本机，支持离线阅读和竖排。&lt;/p&gt;
+      &lt;p&gt;&lt;Out u={x.url} className="b-go"&gt;去看原文（{x.sn}）&lt;/Out&gt;&lt;/p&gt;
+      &lt;textarea aria-label="原文" rows={7} value={v} onChange={(e) =&gt; V(e.target.value)} placeholder="粘贴原文，或者选一个 txt 文件" /&gt;
+      &lt;p className="b-act"&gt;&lt;button className="ed-primary" onClick={save}&gt;开始读&lt;/button&gt;&lt;button onClick={() =&gt; f.current.click()}&gt;选 txt 文件&lt;/button&gt;&lt;input ref={f} hidden type="file" accept=".txt,.md,text/plain" onChange={async (e) =&gt; { const a = e.target.files[0]; if (a) V((await a.text()).slice(0, 900000)); e.target.value = ""; }} /&gt;&lt;span role="status"&gt;{m}&lt;/span&gt;&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export function Reader({ D, id, image, W }) {
+  const [, again] = S(0), user = mine().find((a) =&gt; a.id === id), x = user ?? all.find((a) =&gt; a.id === id);
+  const [look, setLook] = S(() =&gt; get("rd", { font: "song", size: 19, v: false })), box = R();
+  const body = x ? own(id) ?? x.body : null;
+  const set = (k, v) =&gt; setLook((o) =&gt; { const n = { ...o, [k]: v }; put("rd", n); return n; });
+  const paras = M(() =&gt; (body ? body.split("\n").filter((a) =&gt; a.trim()).map((p) =&gt; (p.startsWith("# ") ? { h: p.slice(2) } : { s: p.match(/[^。！？!?.]+[。！？!?.]*[”’」』"')]*|[。！？!?.]+/g) || [p] })) : []), [body]);
+  E(() =&gt; { if (look.v &amp;&amp; box.current) box.current.scrollLeft = 0; }, [look.v, id]);
+  if (!x) return &lt;div className="vsite ed-section"&gt;&lt;div className="ed-box ed-pad"&gt;&lt;h1&gt;没有这一篇&lt;/h1&gt;&lt;p&gt;&lt;D to="/lib"&gt;回书库&lt;/D&gt;&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;;
+  const F = FIELDS[x.f] ?? FIELDS.wen, group = all.filter((a) =&gt; a.f === x.f &amp;&amp; a.p === x.p &amp;&amp; a.id !== id);
+  const total = body ? words(body) : 0;
+  const art = { shanshuixun: 1, banqiao: 6, yanzhu: 6, huaji: 6, huashanshui: 0, morris: 10 }[id];
+  return (
+    &lt;div className="vsite ed-reading b-read"&gt;
+      &lt;article className="ed-box ed-post"&gt;
+        &lt;div className="ed-path"&gt;&lt;D to="/lib"&gt;书库&lt;/D&gt;　/　&lt;D to={"/lib/" + (x.f ?? "wen")}&gt;{F.n}&lt;/D&gt;{x.p ? `　/　${F.parts[x.p - 1]}` : ""}&lt;/div&gt;
+        &lt;h1&gt;{x.t}&lt;/h1&gt;
+        &lt;p className="ed-lead"&gt;{[x.by, x.era, x.kind, x.from, body &amp;&amp; total.toLocaleString("en-US") + " 字"].filter(Boolean).join("　·　")}&lt;/p&gt;
+        {body ? (
+          &lt;&gt;
+            &lt;div className="b-bar" role="toolbar" aria-label="阅读设置"&gt;
+              &lt;span className="seg"&gt;&lt;button aria-pressed={!look.v} onClick={() =&gt; set("v", false)}&gt;横排&lt;/button&gt;&lt;button aria-pressed={look.v} onClick={() =&gt; set("v", true)}&gt;竖排&lt;/button&gt;&lt;/span&gt;
+              &lt;span className="seg"&gt;{[["song", "宋"], ["kai", "楷"], ["hei", "黑"]].map(([k, n]) =&gt; &lt;button key={k} aria-pressed={look.font === k} onClick={() =&gt; set("font", k)}&gt;{n}&lt;/button&gt;)}&lt;/span&gt;
+              &lt;button aria-label="字小一点" onClick={() =&gt; set("size", Math.max(15, look.size - 1))}&gt;A−&lt;/button&gt;
+              &lt;button aria-label="字大一点" onClick={() =&gt; set("size", Math.min(30, look.size + 1))}&gt;A＋&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div ref={box} className={`b-body f-${look.font}${look.v ? " v" : ""}`} style={{ fontSize: look.size }}&gt;
+              {paras.map((p, i) =&gt; p.h ? &lt;h2 key={i}&gt;{p.h}&lt;/h2&gt; : (
+                &lt;p key={i}&gt;{p.s.join("")}&lt;/p&gt;
+              ))}
+            &lt;/div&gt;
+            &lt;div className="ed-source"&gt;{user ? "你自己导入的文章，只存在这台设备。" : own(id) ? &lt;&gt;你粘贴的原文，只存在这台设备。　&lt;button className="link" onClick={() =&gt; { const o = get("own", {}); delete o[id]; put("own", o); again((n) =&gt; n + 1); }}&gt;换一份&lt;/button&gt;&lt;/&gt; : x.ck === 2 ? &lt;&gt;文字对照过{x.sn}。　&lt;Out u={x.url}&gt;原书&lt;/Out&gt;&lt;/&gt; : &lt;&gt;按通行本录入，还没有逐字校勘，引用前请核对原书。　&lt;Out u={x.url}&gt;查原书&lt;/Out&gt;&lt;/&gt;}&lt;/div&gt;
+          &lt;/&gt;
+        ) : &lt;Paste x={x} done={() =&gt; again((n) =&gt; n + 1)} /&gt;}
+      &lt;/article&gt;
+      &lt;aside&gt;
+        {x.look?.length &gt; 0 &amp;&amp; &lt;section className="ed-box ed-pane b-look"&gt;&lt;h3&gt;读的时候看&lt;/h3&gt;{x.look.map((l) =&gt; &lt;p key={l}&gt;{l}&lt;/p&gt;)}&lt;/section&gt;}
+        {group.length &gt; 0 &amp;&amp; &lt;section className="ed-box ed-pane"&gt;&lt;h3&gt;{F.parts[x.p - 1]}&lt;D to={"/lib/" + x.f}&gt;全部 ›&lt;/D&gt;&lt;/h3&gt;{group.slice(0, 7).map((a) =&gt; &lt;D key={a.id} to={"/read/" + a.id}&gt;{a.t}&lt;/D&gt;)}&lt;/section&gt;}
+        {!user &amp;&amp; &lt;p className="ed-quiet b-note"&gt;导读由本站整理。&lt;/p&gt;}
+      &lt;/aside&gt;
+    &lt;/div&gt;
+  );
+}
+
+function Add({ D }) {
+  const [on, On] = S(false), [t, setT] = S(""), [by, setBy] = S(""), [f, setF] = S("wen"), [id] = S(() =&gt; "mine" + Date.now().toString(36)), [list, L] = S(mine);
+  const save = () =&gt; { const n = [{ id, t: t.trim(), by: by.trim(), f, look: [], url: "" }, ...list].slice(0, 200); put("mine", n); location.hash = "read-" + id; };
+  return (
+    &lt;section className="ed-box ed-pad b-mine"&gt;
+      &lt;h3&gt;我的文章&lt;/h3&gt;
+      {list.length &gt; 0 &amp;&amp; &lt;div className="b-list"&gt;{list.map((a) =&gt; &lt;span key={a.id}&gt;&lt;D to={"/read/" + a.id}&gt;{a.t}{a.by &amp;&amp; "　" + a.by}&lt;/D&gt;&lt;button aria-label={"删除 " + a.t} onClick={() =&gt; { const n = list.filter((b) =&gt; b.id !== a.id), o = get("own", {}); delete o[a.id]; put("own", o); put("mine", n); L(n); }}&gt;删除&lt;/button&gt;&lt;/span&gt;)}&lt;/div&gt;}
+      {!on ? &lt;p&gt;可以导入自己的文章。　&lt;button className="ed-primary" onClick={() =&gt; On(true)}&gt;＋ 导入一篇&lt;/button&gt;&lt;/p&gt; : (
+        &lt;&gt;
+          &lt;p className="b-act"&gt;&lt;input aria-label="篇名" placeholder="篇名" maxLength={60} value={t} onChange={(e) =&gt; setT(e.target.value)} /&gt;&lt;input aria-label="作者" placeholder="作者" maxLength={40} value={by} onChange={(e) =&gt; setBy(e.target.value)} /&gt;&lt;select aria-label="领域" value={f} onChange={(e) =&gt; setF(e.target.value)}&gt;{Object.entries(FIELDS).filter(([k]) =&gt; k !== "ji").map(([k, a]) =&gt; &lt;option key={k} value={k}&gt;{a.n}&lt;/option&gt;)}&lt;/select&gt;&lt;/p&gt;
+          {t.trim() ? &lt;Paste x={{ id, url: find(t), sn: "维基文库搜索" }} done={save} /&gt; : &lt;p className="ed-quiet"&gt;先写篇名。&lt;/p&gt;}
+        &lt;/&gt;
+      )}
+    &lt;/section&gt;
+  );
+}
+
+export function Library({ D, id, F: lec }) {
+  const f = FIELDS[id] ? id : null;
+  if (!f) return &lt;Hall D={D} /&gt;;
+  if(f==="wen"||f==="hua")return &lt;div className="vsite ed-home b-lib two"&gt;&lt;Side D={D} f={f}/&gt;&lt;div&gt;&lt;section className="ed-box b-head"&gt;&lt;h1&gt;{FIELDS[f].n}&lt;/h1&gt;&lt;/section&gt;{selected(f).map(([at,p])=&gt;&lt;section className="ed-box ed-pad" key={at}&gt;&lt;h2&gt;&lt;D to={'/l/'+at}&gt;{p.title}&lt;/D&gt;&lt;/h2&gt;&lt;p&gt;{p.q}&lt;/p&gt;&lt;div className="cite92"&gt;&lt;small&gt;{p.by} · {p.loc}&lt;/small&gt;&lt;Out u={p.url}&gt;{p.name}&lt;/Out&gt;&lt;/div&gt;&lt;/section&gt;)}&lt;/div&gt;&lt;/div&gt;
+  return f === "ji" ? &lt;Shelf D={D} /&gt; : &lt;Field key={f} D={D} f={f} lec={lec} /&gt;;
+}
+const Side = ({ D, f }) =&gt; (
+  &lt;aside className="ed-left"&gt;&lt;section className="ed-box ed-menu"&gt;&lt;h3&gt;书库&lt;/h3&gt;{[["", "全部"], ...Object.entries(FIELDS).map(([k, x]) =&gt; [k, x.n])].map(([k, n]) =&gt; &lt;D key={k} to={"/lib" + (k &amp;&amp; "/" + k)} aria-current={k === (f ?? "") ? "page" : undefined}&gt;{n}&lt;small&gt;{k === "" ? "" : k === "ji" ? shelf.reduce((a, b) =&gt; a + b[2].length, 0) : all.filter((x) =&gt; x.f === k).length + links[k].length}&lt;/small&gt;&lt;/D&gt;)}&lt;/section&gt;&lt;/aside&gt;
+);
+const Mark = ({ u }) =&gt; (checked.has(u) ? &lt;span className="b-ok" title="2026-12-27 查到过该页或同站页面"&gt;✓&lt;/span&gt; : null);
+const Row = ({ l }) =&gt; (
+  &lt;div className="b-row"&gt;
+    &lt;div&gt;&lt;h4&gt;&lt;Out u={l[5]}&gt;{l[2]}&lt;/Out&gt;&lt;Mark u={l[5]} /&gt;&lt;/h4&gt;&lt;p&gt;{l[6]}&lt;/p&gt;&lt;/div&gt;
+    &lt;small&gt;&lt;i&gt;{KIND[l[1]]}&lt;/i&gt;{l[4] === "中" ? "中文" : l[4] === "英" ? "英文" : l[4] === "日" ? "日文" : l[4] === "中英" ? "中英" : "多语"}&lt;br /&gt;{l[3]}&lt;/small&gt;
+  &lt;/div&gt;
+);
+function Field({ D, f, lec }) {
+  const X = FIELDS[f], [k, K] = S("all"), mineT = all.filter((x) =&gt; x.f === f), out = links[f], kinds = [...new Set(out.map((l) =&gt; l[1]))];
+  const lecture = { wen: "writing", hua: "painting", she: "design", you: "game", ke: "research", shang: "business" }[f], t = lec.find((x) =&gt; x.id === lecture);
+  return (
+    &lt;div className="vsite ed-home b-lib"&gt;
+      &lt;Side D={D} f={f} /&gt;
+      &lt;div&gt;
+</pre><nav><a href="s-lib.jsx-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

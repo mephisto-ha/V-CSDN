@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Zotero 文献管理与笔记 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Zotero 文献管理与笔记</h1><p>课号　research.7　<a href="../ai/projects/research.7.md">原始 Markdown</a>　<a href="../#l-research.7">交互版课程</a></p><p>来源与许可　原件许可见各文件</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># Zotero 文献管理与笔记
+
+Zotero · 从标识符追到引文
+
+导入 DOI 后核对作者、出版年份和版本。引文要回到具体页码和上下文，保留支持结论的原文位置，便于合作者从笔记返回原始材料。
+
+[相关原理](https://mephisto-ha.github.io/V-CSDN/#l-research.1) · [关联课](https://mephisto-ha.github.io/V-CSDN/#l-research.10)
+
+如何把一条 DOI 变成可引用的笔记？
+
+[打开课程](https://mephisto-ha.github.io/V-CSDN/#l-research.7)
+
+## 查阅顺序
+
+- **标识符导入**　快速开始 · 通过标识符添加条目
+- **原文批注**　阅读笔记 · 管理注释
+- **导出**　阅读笔记 · 导出笔记
+- **引用**　快速开始 · 引用
+
+## 课内文件和对照材料
+
+同一课可能引用不同项目。每项来源独立，不能据此推断它们属于同一套实现。
+
+- 快速开始 · [user-guide/quick-start.md](https://github.com/zotero-chinese/wiki/blob/bbe4a7d991f1482afd49cf4e9eaa1c2c6931149b/user-guide/quick-start.md) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/7a76a3e484.json) · [zotero-chinese/wiki](https://github.com/zotero-chinese/wiki/tree/bbe4a7d991f1482afd49cf4e9eaa1c2c6931149b) bbe4a7d991 · CC BY-SA 4.0
+- 阅读笔记 · [user-guide/take-notes.md](https://github.com/zotero-chinese/wiki/blob/bbe4a7d991f1482afd49cf4e9eaa1c2c6931149b/user-guide/take-notes.md) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/9c1ba40d1f.json) · [zotero-chinese/wiki](https://github.com/zotero-chinese/wiki/tree/bbe4a7d991f1482afd49cf4e9eaa1c2c6931149b) bbe4a7d991 · CC BY-SA 4.0
+- 论文中的引用 · [docs/example_paper.md](https://github.com/openjournals/joss/blob/be1cc8a96c3737923cfb6e8928193828a570a801/docs/example_paper.md) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/96068eb902.json) · [openjournals/joss](https://github.com/openjournals/joss/tree/be1cc8a96c3737923cfb6e8928193828a570a801) be1cc8a96c · MIT
+
+## 可复现实验
+
+文献批注怎样对应到实验结果？
+
+在 Zotero 里选一条有 DOI 的论文，记录支持结论的页码和原文位置。用 marimo 的 Python 文件把输入、计算、展示分成独立单元。换一个数据子集，确认依赖单元更新后图表标题中的样本数也变了。把数据版本和运行入口跟图表一起提交到 Git。
+
+marimo 可以将同一份笔记作为脚本或交互应用使用。复核人在新环境里应能重新得到表中一个具体数字。没有分发权的数据只提供来源和读取步骤。
+
+### 交付核对
+
+- DOI 与页码
+- 输入版本和授权
+- 复现命令与依赖
+- 选定的数字、实际结果与差异
+
+- [marimo 源码与示例](https://github.com/marimo-team/marimo)
+- [Zotero 使用文档](https://github.com/zotero-chinese/wiki)
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

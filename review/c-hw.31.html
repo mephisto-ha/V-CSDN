@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Micropad 的 OpenSCAD 外壳与板框 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Micropad 的 OpenSCAD 外壳与板框</h1><p>课号　hw.31　<a href="../ai/projects/hw.31.md">原始 Markdown</a>　<a href="../#l-hw.31">交互版课程</a></p><p>来源与许可　原件许可见各文件</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># Micropad 的 OpenSCAD 外壳与板框
+
+OpenSCAD · KiCad · 外壳与装配公差
+
+用同一坐标原点对齐板框和外壳。把插座本体、插头外包尺寸、外壳壁厚分开记录，检查插头能否完全插入。
+
+[相关原理](https://mephisto-ha.github.io/V-CSDN/#l-hw.21) · [关联课](https://mephisto-ha.github.io/V-CSDN/#l-art.10)
+
+更换连接器后，外壳哪些尺寸也得改？
+
+[打开课程](https://mephisto-ha.github.io/V-CSDN/#l-hw.31)
+
+## 查阅顺序
+
+- **改版记录**　作者修订记录 · L16 — &lt;code&gt;* DONE Update PCB to USB-C&lt;/code&gt;
+- **接口尺寸**　外壳参数 · L51 — &lt;code&gt;usb_width = 9;&lt;/code&gt;
+- **板卡尺寸**　外壳参数 · L62 — &lt;code&gt;pcb_width = 76.4;&lt;/code&gt;
+- **开孔**　外壳参数 · L165 — &lt;code&gt;module usb_case_cutout() {&lt;/code&gt;
+
+## 课内文件和对照材料
+
+同一课可能引用不同项目。每项来源独立，不能据此推断它们属于同一套实现。
+
+- 外壳参数 · [hardware/case.scad](https://github.com/blakesmith/micropad/blob/7f9e0d7f4d5bea40027f659142c2137c538ae678/hardware/case.scad#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/cde16b6855.json) · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+- PCB 布线 · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+- 工程说明 · [README.md](https://github.com/blakesmith/micropad/blob/7f9e0d7f4d5bea40027f659142c2137c538ae678/README.md) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/24059bf4b3.json) · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+- 板框坐标 · [hardware/micropad/gerbers/micropad-Edge_Cuts.gbr](https://github.com/blakesmith/micropad/blob/7f9e0d7f4d5bea40027f659142c2137c538ae678/hardware/micropad/gerbers/micropad-Edge_Cuts.gbr#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/653a2c616c.json) · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+- 电路图 · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+- 作者修订记录 · [TODO.org](https://github.com/blakesmith/micropad/blob/7f9e0d7f4d5bea40027f659142c2137c538ae678/TODO.org#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/f5e40b62a5.json) · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+- 引脚配置 · [firmware/src/main.rs](https://github.com/blakesmith/micropad/blob/7f9e0d7f4d5bea40027f659142c2137c538ae678/firmware/src/main.rs#L202) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/572a0dee33.json) · [blakesmith/micropad](https://github.com/blakesmith/micropad/tree/7f9e0d7f4d5bea40027f659142c2137c538ae678) 7f9e0d7f4d · MIT
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

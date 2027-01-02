@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Next.js 留言板 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Next.js 留言板</h1><p>课号　ts.21 · webdev.25　<a href="../ai/a/nextjs-board.md">原始 Markdown</a>　<a href="../#l-ts.21">交互版课程</a></p><p>来源与许可　站内示例源码，外部出处未列</p><small>第 2 / 2 段</small><nav><a href="c-ts.21.html">上一段</a></nav><pre class="text">      {state.error &amp;&amp; &lt;p role="alert"&gt;{state.error}&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}
+````
+
+## components/PostForm.tsx
+
+发帖表单
+
+````
+'use client'; // 需要显示提交状态和错误，所以是客户端组件。整个项目里只有两个
+import { useActionState } from 'react';
+import { publish } from '@/app/actions';
+
+export function PostForm() {
+  const [state, action, pending] = useActionState(publish, {});
+  return (
+    &lt;form action={action}&gt;
+      &lt;p&gt;&lt;label&gt;标题 &lt;input name="title" required maxLength={80} defaultValue={state.title} /&gt;&lt;/label&gt;&lt;/p&gt;
+      &lt;p&gt;&lt;label&gt;正文 &lt;textarea name="body" required maxLength={2000} rows={4} defaultValue={state.body} /&gt;&lt;/label&gt;&lt;/p&gt;
+      &lt;button disabled={pending}&gt;{pending ? '正在发布' : '发布'}&lt;/button&gt;
+      {state.error &amp;&amp; &lt;p role="alert"&gt;{state.error}&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}
+````
+
+## lib/session.test.ts
+
+签名的测试
+
+````
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { open, seal } from './session.ts';
+
+const KEY = 'test-secret', LATER = Date.now() + 1000;
+
+test('正常往返', () =&gt; assert.equal(open(seal('林晓', KEY, LATER), KEY), '林晓'));
+test('过期、改动、换密钥、空值都不通过', () =&gt; {
+  const t = seal('林晓', KEY, LATER), fake = Buffer.from(JSON.stringify({ name: '管理员', expires: LATER })).toString('base64url');
+  assert.equal(open(seal('林晓', KEY, 1), KEY), null);
+  assert.equal(open(`${fake}.${t.split('.')[1]}`, KEY), null);
+  assert.equal(open(t, 'other'), null);
+  assert.equal(open(undefined, KEY), null);
+  assert.equal(open('乱写的', KEY), null);
+});
+````
+
+## package.json
+
+依赖和命令
+
+````
+{
+  "name": "nextjs-board",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --experimental-strip-types --test lib/session.test.ts"
+  },
+  "dependencies": { "next": "16.5.1", "react": "19.3.1", "react-dom": "19.3.1" },
+  "devDependencies": { "@types/node": "^26.0.0", "@types/react": "19.3.3", "@types/react-dom": "19.3.0", "typescript": "5.9.3" }
+}
+````
+
+## tsconfig.json
+
+类型检查配置
+
+````
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["dom", "dom.iterable", "esnext"], "strict": true, "noEmit": true, "skipLibCheck": true,
+    "module": "esnext", "moduleResolution": "bundler", "resolveJsonModule": true, "isolatedModules": true, "esModuleInterop": true,
+    "allowImportingTsExtensions": true, "jsx": "react-jsx", "incremental": true, "plugins": [{ "name": "next" }], "paths": { "@/*": ["./*"] }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+````
+
+## .env.example
+
+环境变量样例
+
+````
+# 复制成 .env.local。生成：openssl rand -base64 48
+SESSION_SECRET=
+DB_PATH=board.db
+````
+</pre><nav><a href="c-ts.21.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

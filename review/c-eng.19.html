@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>商城部署与 Nginx 配置 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>商城部署与 Nginx 配置</h1><p>课号　eng.19　<a href="../ai/projects/eng.19.md">原始 Markdown</a>　<a href="../#l-eng.19">交互版课程</a></p><p>来源与许可　原件许可见各文件</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 商城部署与 Nginx 配置
+
+Nginx · Vue · 请求分发与回退
+
+沿浏览器请求核对前端构建路径、代理匹配范围、应用路由与数据库依赖。只恢复静态资源能否解决故障，取决于旧页面是否仍能调用当前接口。
+
+[相关原理](https://mephisto-ha.github.io/V-CSDN/#l-eng.7) · [关联课](https://mephisto-ha.github.io/V-CSDN/#l-eng.18)
+
+项目从开发机迁到服务器后，请求经过哪些服务？
+
+[打开课程](https://mephisto-ha.github.io/V-CSDN/#l-eng.19)
+
+## 查阅顺序
+
+- **打包**　部署架构 · 1.5.1.4 项目打包
+- **入口配置**　Nginx · 1.6.2 nginx
+- **服务定义**　Compose · L1 — &lt;code&gt;version: '3'&lt;/code&gt;
+- **项目评估**　项目评估
+
+## 课内文件和对照材料
+
+同一课可能引用不同项目。每项来源独立，不能据此推断它们属于同一套实现。
+
+- 部署架构 · [doc/project.md](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/doc/project.md) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/aa3e545ff5.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+- Nginx · [doc/project.md](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/doc/project.md) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/a4f6fcda0e.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+- Compose · [docker/docker-compose.yml](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/docker/docker-compose.yml#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/42e9d6c632.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+- 项目评估 · [doc/project.md](https://github.com/linlinjava/litemall/blob/a1ef964a718b7277925b19ea26afe78ea3a1d325/doc/project.md) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/0d3bc7e1ae.json) · [linlinjava/litemall](https://github.com/linlinjava/litemall/tree/a1ef964a718b7277925b19ea26afe78ea3a1d325) a1ef964a71 · MIT
+
+## 版本发布
+
+一条请求失败时，怎么判断应当回退哪一层？
+
+从本课 Vue 构建产物和 Nginx 路径开始，对照后端路由、数据库变更和外部服务。把能重现失败的请求和预期状态放进 CI。发布前在副本上验证数据迁移与旧版应用是否兼容，避免只回滚容器镜像。
+
+OpenTelemetry Demo 是另一个可运行的参考系统。用 Docker Compose 起服务后，选择一条请求沿 trace 查看耗时、错误与依赖。只有重复读、写入顺序或耗时数据支持时，再评估缓存和消息队列。记录重复消费时的处理方式。
+
+### 交付核对
+
+- 仓库版本、依赖锁与构建命令
+- 前端入口、网关路径与后端接口
+- 数据库兼容性与迁移结果
+- 链路标识、失败样本与回退阈值
+- 恢复步骤与回归证据
+
+- [OpenTelemetry Demo](https://opentelemetry.io/docs/demo/docker-deployment/)
+- [GitHub Actions 构建 Node 项目](https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs)
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

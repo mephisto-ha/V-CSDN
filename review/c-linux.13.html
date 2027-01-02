@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>top · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>top</h1><p>课号　linux.13　<a href="../ai/l/linux-c236b8.md">原始 Markdown</a>　<a href="../#l-linux.13">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># top
+
+- 课号：linux.13
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-linux.13
+- 来源：Linux 教程（dunwu） https://github.com/dunwu/linux-tutorial/blob/master/docs/linux/cli/top.md
+- 许可：CC BY-SA 4.0
+
+---
+
+**站内导读**　负载和 CPU 占用分别看哪一列？
+
+显示或管理执行中的程序
+
+## 补充说明
+
+**top 命令** 可以实时动态地查看系统的整体运行情况，是一个综合了多方信息监测系统性能和运行信息的实用工具。通过 top 命令所提供的互动式界面，用热键可以管理。
+
+### 语法
+
+```bash
+top(选项)
+```
+
+### 选项
+
+```bash
+-b：以批处理模式操作；
+-c：显示完整的治命令；
+-d：屏幕刷新间隔时间；
+-I：忽略失效过程；
+-s：保密模式；
+-S：累积模式；
+-i&lt;时间&gt;：设置间隔时间；
+-u&lt;用户名&gt;：指定用户名；
+-p&lt;进程号&gt;：指定进程；
+-n&lt;次数&gt;：循环显示的次数。
+```
+
+### top 交互命令
+
+在 top 命令执行过程中可以使用的一些交互命令。这些命令都是单字母的，如果在命令行中使用了-s 选项，  其中一些命令可能会被屏蔽。
+
+```bash
+h：显示帮助画面，给出一些简短的命令总结说明；
+k：终止一个进程；
+i：忽略闲置和僵死进程，这是一个开关式命令；
+q：退出程序；
+r：重新安排一个进程的优先级别；
+S：切换到累计模式；
+s：改变两次刷新之间的延迟时间（单位为s），如果有小数，就换算成ms。输入0值则系统将不断刷新，默认值是5s；
+f或者F：从当前显示中添加或者删除项目；
+o或者O：改变显示项目的顺序；
+l：切换显示平均负载和启动时间信息；
+m：切换显示内存信息；
+t：切换显示进程和CPU状态信息；
+c：切换显示命令名称和完整命令行；
+M：根据驻留内存大小进行排序；
+P：根据CPU使用百分比大小进行排序；
+T：根据时间/累计时间进行排序；
+w：将当前设置写入~/.toprc文件中。
+```
+
+### 实例
+
+```bash
+top - 09:44:56 up 16 days, 21:23,  1 user,  load average: 9.59, 4.75, 1.92
+Tasks: 145 total,   2 running, 143 sleeping,   0 stopped,   0 zombie
+Cpu(s): 99.8%us,  0.1%sy,  0.0%ni,  0.2%id,  0.0%wa,  0.0%hi,  0.0%si,  0.0%st
+Mem:   4147888k total,  2493092k used,  1654796k free,   158188k buffers
+Swap:  5144568k total,       56k used,  5144512k free,  2013180k cached
+```
+
+**解释：**
+
+- top - 09:44:56[当前系统时间],
+
+- 16 days[系统已经运行了 16 天],
+
+- 1 user[个用户当前登录],
+
+- load average: 9.59, 4.75, 1.92[系统负载，即任务队列的平均长度]
+
+- Tasks: 145 total[总进程数],
+
+- 2 running[正在运行的进程数],
+
+- 143 sleeping[睡眠的进程数],
+
+- 0 stopped[停止的进程数],
+
+- 0 zombie[冻结进程数],
+
+- Cpu(s): 99.8%us[用户空间占用 CPU 百分比],
+
+- 0.1%sy[内核空间占用 CPU 百分比],
+
+- 0.0%ni[用户进程空间内改变过优先级的进程占用 CPU 百分比],
+
+- 0.2%id[空闲 CPU 百分比], 0.0%wa[等待输入输出的 CPU 时间百分比],
+
+- 0.0%hi[],
+
+- 0.0%st[],
+
+- Mem: 4147888k total[物理内存总量],
+
+- 2493092k used[使用的物理内存总量],
+
+- 1654796k free[空闲内存总量],
+
+- 158188k buffers[用作内核缓存的内存量]
+
+- Swap:  5144568k total[交换区总量],
+
+- 56k used[使用的交换区总量],
+
+- 5144512k free[空闲交换区总量],
+
+- 2013180k cached[缓冲的交换区总量],
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

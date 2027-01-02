@@ -1,0 +1,458 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Maven 快速入门 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Maven 快速入门</h1><p>课号　java.4　<a href="../ai/l/jt-9f8089.md">原始 Markdown</a>　<a href="../#l-java.4">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 1 / 2 段</small><nav><a href="c-java.4-p2.html">下一段</a></nav><pre class="text"># Maven 快速入门
+
+- 课号：java.4
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-java.4
+- 来源：Java 教程（dunwu） https://github.com/dunwu/java-tutorial/tree/master/docs/01.Java/11.软件/01.%E6%9E%84%E5%BB%BA/01.Maven/01.Maven%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8.md
+- 许可：CC BY-SA 4.0
+
+---
+
+**站内导读**　依赖版本写在 pom 的哪个位置？
+
+## Maven 简介
+
+### Maven 是什么
+
+[Maven](https://github.com/apache/maven) 是一个项目管理工具。它负责管理项目开发过程中的几乎所有的东西。
+
+- **版本** - maven 有自己的版本定义和规则。
+
+- **构建** - maven 支持许多种的应用程序类型，对于每一种支持的应用程序类型都定义好了一组构建规则和工具集。
+
+- **输出物管理** - maven 可以管理项目构建的产物，并将其加入到用户库中。这个功能可以用于项目组和其他部门之间的交付行为。
+
+- **依赖关系** - maven 对依赖关系的特性进行细致的分析和划分，避免开发过程中的依赖混乱和相互污染行为
+
+- **文档和构建结果** - maven 的 site 命令支持各种文档信息的发布，包括构建过程的各种输出，javadoc，产品文档等。
+
+- **项目关系** - 一个大型的项目通常有几个小项目或者模块组成，用 maven 可以很方便地管理。
+
+- **移植性管理** - maven 可以针对不同的开发场景，输出不同种类的输出结果。
+
+### Maven 的生命周期
+
+maven 把项目的构建划分为不同的生命周期(lifecycle)。粗略一点的话，它这个过程(phase)包括：编译、测试、打包、集成测试、验证、部署。maven 中所有的执行动作(goal)都需要指明自己在这个过程中的执行位置，然后 maven 执行的时候，就依照过程的发展依次调用这些 goal 进行各种处理。
+
+这个也是 maven 的一个基本调度机制。一般来说，位置稍后的过程都会依赖于之前的过程。当然，maven 同样提供了配置文件，可以依照用户要求，跳过某些阶段。
+
+### Maven 的标准工程结构
+
+Maven 的标准工程结构如下：
+
+```bash
+|-- pom.xml(maven的核心配置文件)
+|-- src
+|-- main
+  |-- java(java源代码目录)
+  |-- resources(资源文件目录)
+|-- test
+    |-- java(单元测试代码目录)
+|-- target(输出目录，所有的输出物都存放在这个目录下)
+    |-- classes(编译后的class文件存放处)
+```
+
+### Maven 的"约定优于配置"
+
+所谓的"约定优于配置"，在 maven 中并不是完全不可以修改的，他们只是一些配置的默认值而已。但是除非必要，并不需要去修改那些约定内容。maven 默认的文件存放结构如下：
+
+每一个阶段的任务都知道怎么正确完成自己的工作，比如 compile 任务就知道从 src/main/java 下编译所有的 java 文件，并把它的输出 class 文件存放到 target/classes 中。
+
+对 maven 来说，采用"约定优于配置"的策略可以减少修改配置的工作量，也可以降低学习成本，更重要的是，给项目引入了统一的规范。
+
+### Maven 的版本规范
+
+maven 使用如下几个要素来唯一定位某一个输出物：
+
+- **groupId** - 团体、组织的标识符。团体标识的约定是，它以创建这个项目的组织名称的逆向域名(reverse domain name)开头。一般对应着 JAVA 的包的结构。例如 org.apache
+
+- **artifactId** - 单独项目的唯一标识符。比如我们的 tomcat, commons 等。不要在 artifactId 中包含点号(.)。
+
+- **version** - 一个项目的特定版本。
+
+- **packaging** - 项目的类型，默认是 jar，描述了项目打包后的输出。类型为 jar 的项目产生一个 JAR 文件，类型为 war 的项目产生一个 web 应用。
+
+例如：想在 maven 工程中引入 4.12 版本的 junit 包，添加如下依赖即可。
+
+```xml
+&lt;dependency&gt;
+  &lt;groupId&gt;junit&lt;/groupId&gt;
+  &lt;artifactId&gt;junit&lt;/artifactId&gt;
+  &lt;version&gt;4.12&lt;/version&gt;
+  &lt;scope&gt;compile&lt;/scope&gt;
+&lt;/dependency&gt;
+```
+
+maven 有自己的版本规范，一般是如下定义 `&lt;major version&gt;`、`&lt;minor version&gt;`、`&lt;incremental version&gt;-&lt;qualifier&gt;` ，比如 1.2.3-beta-01。要说明的是，maven 自己判断版本的算法是 major,minor,incremental 部分用数字比 较，qualifier 部分用字符串比较，所以要小心 alpha-2 和 alpha-15 的比较关系，最好用 alpha-02 的格式。
+
+maven 在版本管理时候可以使用几个特殊的字符串 SNAPSHOT，LATEST，RELEASE。比如"1.0-SNAPSHOT"。各个部分的含义和处理逻辑如下说明：
+
+- **SNAPSHOT** - 这个版本一般用于开发过程中，表示不稳定的版本。
+
+- **LATEST** - 指某个特定构件的最新发布，这个发布可能是一个发布版，也可能是一个 snapshot 版，具体看哪个时间最后。
+
+- **RELEASE** - 指最后一个发布版。
+
+## Maven 安装
+
+Linux 环境安装可以使用我写一键安装脚本：https://github.com/dunwu/linux-tutorial/tree/master/codes/linux/ops/service/maven
+
+### 环境准备
+
+Maven 依赖于 Java，所以本地必须安装 JDK。
+
+打开控制台，执行 `java -version` 确认本地已安装 JDK。
+
+```bash
+$ java -version
+java version "1.8.0_191"
+Java(TM) SE Runtime Environment (build 1.8.0_191-b12)
+Java HotSpot(TM) 64-Bit Server VM (build 25.191-b12, mixed mode)
+```
+
+### 下载解压
+
+进入 **[官网下载地址](https://maven.apache.org/download.cgi)**，选择合适版本，下载并解压到本地。解压命令如下：
+
+```bash
+# 以下解压命令分别针对 zip 包和 tar 包
+unzip apache-maven-3.6.3-bin.zip
+tar xzvf apache-maven-3.6.3-bin.tar.gz
+```
+
+### 环境变量
+
+添加环境变量 `MAVEN_HOME`，值为 Maven 的安装路径。
+
+#### 配置 Unix 系统环境变量
+
+输入 `vi /etc/profile` ，添加环境变量如下：
+
+```bash
+# MAVEN 的根路径
+export MAVEN_HOME=/opt/maven/apache-maven-3.5.2
+export PATH=$MAVEN_HOME/bin:$PATH
+```
+
+执行 `source /etc/profile` ，立即生效。
+
+#### 配置 Windows 系统环境变量
+
+右键 "计算机"，选择 "属性"，之后点击 "高级系统设置"，点击"环境变量"，来设置环境变量，有以下系统变量需要配置：
+
+### 检测安装成功
+
+检验是否安装成功，执行 `mvn -v` 命令，如果输出类似下面的 maven 版本信息，说明配置成功。
+
+```bash
+$ mvn -v
+Apache Maven 3.5.4 (1edded0938998edf8bf061f1ceb3cfdeccf443fe; 2018-06-18T02:33:14+08:00)
+Maven home: /opt/maven/apache-maven-3.5.4
+Java version: 1.8.0_191, vendor: Oracle Corporation, runtime: /mnt/disk1/jdk1.8.0_191/jre
+Default locale: zh_CN, platform encoding: UTF-8
+OS name: "linux", version: "3.10.0-327.el7.x86_64", arch: "amd64", family: "unix"
+```
+
+### Maven 配置文件
+
+`setting.xml` 文件是 Maven 的默认配置文件，其默认路径为：`&lt;Maven 安装目录&gt;/conf/settings.xml`。
+
+如果需要修改 Maven 配置，直接修改 `setting.xml` 并保持即可。
+
+例如：想要修改本地仓库位置可以按如下配置，这样，所有通过 Maven 下载打包的 jar 包都会存储在 `D:\maven\repo` 路径下。
+
+```xml
+&lt;settings xmlns="http://maven.apache.org/SETTINGS/1.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.1.0 http://maven.apache.org/xsd/settings-1.1.0.xsd"&gt;
+  &lt;localRepository&gt;D:\maven\repo&lt;localRepository/&gt;
+  
+&lt;/settings&gt;
+```
+
+## 快速入门
+
+### 创建 Maven 工程
+
+#### 初始化工程
+
+执行指令：
+
+```bash
+mvn archetype:generate -DgroupId=com.mycompany.app -DartifactId=my-app -DarchetypeArtifactId=maven-archetype-quickstart -DarchetypeVersion=1.4 -DinteractiveMode=false
+```
+
+会在当前路径新建一个名为 `my-app` 的 Maven 工程，其目录结构如下：
+
+```bash
+my-app
+|-- pom.xml
+`-- src
+    |-- main
+    |   `-- java
+    |       `-- com
+    |           `-- mycompany
+    |               `-- app
+    |                   `-- App.java
+    `-- test
+        `-- java
+            `-- com
+                `-- mycompany
+                    `-- app
+                        `-- AppTest.java
+```
+
+其中， `src/main/java` 目录包含 java 源码， `src/test/java` 目录包含 java 测试源码，而 `pom.xml` 文件是 maven 工程的配置文件。
+
+#### POM 配置
+
+pom.xml 是 maven 工程的配置文件，它描述了 maven 工程的构建方式，其配置信息是很复杂的，这里给一个最简单的配置示例：
+
+```xml
+project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+  &lt;groupId&gt;com.mycompany.app&lt;/groupId&gt;
+  &lt;artifactId&gt;my-app&lt;/artifactId&gt;
+  &lt;version&gt;1.0-SNAPSHOT&lt;/version&gt;
+
+  &lt;properties&gt;
+    &lt;maven.compiler.source&gt;1.7&lt;/maven.compiler.source&gt;
+    &lt;maven.compiler.target&gt;1.7&lt;/maven.compiler.target&gt;
+  &lt;/properties&gt;
+
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;junit&lt;/groupId&gt;
+      &lt;artifactId&gt;junit&lt;/artifactId&gt;
+      &lt;version&gt;4.12&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/project&gt;
+```
+
+#### 构建项目
+
+执行以下命令，即可构建项目：
+
+```bash
+mvn clean package -Dmaven.test.skip=true -B -U
+```
+
+构建成功后，会输出类似下面的信息：
+
+```bash
+...
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.953 s
+[INFO] Finished at: 2019-11-24T13:05:10+01:00
+[INFO] ------------------------------------------------------------------------
+```
+
+这时，在当前路径下会产生一个 `target` 目录，其中包含了构建的输出物，如：jar 包、class 文件等。
+
+这时，我们可以执行以下命令启动 jar 包：
+
+```bash
+java -cp target/my-app-1.0-SNAPSHOT.jar com.mycompany.app.App
+```
+
+### 在 Intellij 中创建 Maven 工程
+
+（1）创建 Maven 工程
+
+依次点击 File -&gt; New -&gt; Project 打开创建工程对话框，选择 Maven 工程。
+
+（2）输入项目信息
+
+（3）点击 Intellij 侧边栏中的 Maven 工具界面，有几个可以直接使用的 maven 命令，可以帮助你进行构建。
+
+### 在 Eclipse 中创建 Maven 工程
+
+（1）Maven 插件
+
+在 Eclipse 中创建 Maven 工程，需要安装 Maven 插件。
+
+一般较新版本的 Eclipse 都会带有 Maven 插件，如果你的 Eclipse 中已经有 Maven 插件，可以跳过这一步骤。
+
+点击 Help -&gt; Eclipse Marketplace，搜索 maven 关键字，选择安装红框对应的 Maven 插件。
+
+（2）Maven 环境配置
+
+点击 Window -&gt; Preferences
+
+如下图所示，配置 settings.xml 文件的位置
+
+（3）创建 Maven 工程
+
+File -&gt; New -&gt; Maven Project -&gt; Next，在接下来的窗口中会看到一大堆的项目模板，选择合适的模板。
+
+接下来设置项目的参数，如下：
+
+**groupId**是项目组织唯一的标识符，实际对应 JAVA 的包的结构，是 main 目录里 java 的目录结构。
+
+**artifactId**就是项目的唯一的标识符，实际对应项目的名称，就是项目根目录的名称。
+
+点击 Finish，Eclipse 会创建一个 Maven 工程。
+
+（4）使用 Maven 进行构建
+
+Eclipse 中构建方式：
+
+在 Elipse 项目上右击 -&gt; Run As 就能看到很多 Maven 操作。这些操作和 maven 命令是等效的。例如 Maven clean，等同于 mvn clean 命令。
+
+你也可以点击 Maven build，输入组合命令，并保存下来。如下图：
+
+Maven 命令构建方式：
+
+当然，你也可以直接使用 maven 命令进行构建。
+
+进入工程所在目录，输入 maven 命令就可以了。
+
+## 使用说明
+
+### 如何添加依赖
+
+在 Maven 工程中添加依赖 jar 包，很简单，只要在 POM 文件中引入对应的`&lt;dependency&gt;`标签即可。
+
+参考下例：
+
+```xml
+&lt;project xmlns="http://maven.apache.org/POM/4.0.0"xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;
+
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;groupId&gt;com.zp.maven&lt;/groupId&gt;
+  &lt;artifactId&gt;MavenDemo&lt;/artifactId&gt;
+  &lt;version&gt;0.0.1-SNAPSHOT&lt;/version&gt;
+  &lt;packaging&gt;jar&lt;/packaging&gt;
+  &lt;name&gt;MavenDemo&lt;/name&gt;
+  &lt;url&gt;http://maven.apache.org&lt;/url&gt;
+
+  &lt;properties&gt;
+    &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+    &lt;junit.version&gt;3.8.1&lt;/junit.version&gt;
+  &lt;/properties&gt;
+
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;junit&lt;/groupId&gt;
+      &lt;artifactId&gt;junit&lt;/artifactId&gt;
+      &lt;version&gt;${junit.version}&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+
+    &lt;dependency&gt;
+      &lt;groupId&gt;log4j&lt;/groupId&gt;
+      &lt;artifactId&gt;log4j&lt;/artifactId&gt;
+      &lt;version&gt;1.2.12&lt;/version&gt;
+      &lt;scope&gt;compile&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/project&gt;
+```
+
+`&lt;dependency&gt;` 标签最常用的四个属性标签：
+
+- `&lt;groupId&gt;` - 项目组织唯一的标识符，实际对应 JAVA 的包的结构。
+
+- `&lt;artifactId&gt;` - 项目唯一的标识符，实际对应项目的名称，就是项目根目录的名称。
+
+- `&lt;version&gt;` - jar 包的版本号。可以直接填版本数字，也可以在 properties 标签中设置属性值。
+
+- `&lt;scope&gt;` - jar 包的作用范围。可以填写 compile、runtime、test、system 和 provided。用来在编译、测试等场景下选择对应的 classpath。
+
+### 如何寻找 jar 包
+
+可以在 [http://mvnrepository.com/](http://mvnrepository.com/) 站点搜寻你想要的 jar 包版本
+
+例如，想要使用 log4j，可以找到需要的版本号，然后拷贝对应的 maven 标签信息，将其添加到 pom .xml 文件中。
+
+### 如何使用 Maven 插件(Plugin)
+
+要添加 Maven 插件，可以在 pom.xml 文件中添加 `&lt;plugin&gt;` 标签。
+
+```xml
+&lt;build&gt;
+  &lt;plugins&gt;
+    &lt;plugin&gt;
+      &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+      &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+      &lt;version&gt;3.3&lt;/version&gt;
+      &lt;configuration&gt;
+        &lt;source&gt;1.7&lt;/source&gt;
+        &lt;target&gt;1.7&lt;/target&gt;
+      &lt;/configuration&gt;
+    &lt;/plugin&gt;
+  &lt;/plugins&gt;
+&lt;/build&gt;
+```
+
+`&lt;configuration&gt;` 标签用来配置插件的一些使用参数。
+
+### 如何一次编译多个工程
+
+假设要创建一个父 maven 工程，它有两个子工程：my-app 和 my-webapp：
+
+```bash
++- pom.xml
++- my-app
+| +- pom.xml
+| +- src
+|   +- main
+|     +- java
++- my-webapp
+| +- pom.xml
+| +- src
+|   +- main
+|     +- webapp
+```
+
+app 工程的 pom.xml 如下，重点在于在 modules 中引入两个子 module：
+
+```xml
+&lt;project xmlns="http://maven.apache.org/POM/4.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                      http://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+  &lt;groupId&gt;com.mycompany.app&lt;/groupId&gt;
+  &lt;artifactId&gt;app&lt;/artifactId&gt;
+  &lt;version&gt;1.0-SNAPSHOT&lt;/version&gt;
+  &lt;packaging&gt;pom&lt;/packaging&gt;
+
+  &lt;modules&gt;
+    &lt;module&gt;my-app&lt;/module&gt;
+    &lt;module&gt;my-webapp&lt;/module&gt;
+  &lt;/modules&gt;
+&lt;/project&gt;
+```
+
+选择编译 XXX 时，会依次对它的所有 Module 执行相同操作。
+
+### 常用 Maven 插件
+
+更多详情请参考：[https://maven.apache.org/plugins/](https://maven.apache.org/plugins/)
+
+#### [maven-antrun-plugin](http://maven.apache.org/plugins/maven-antrun-plugin/)
+
+maven-antrun-plugin 能让用户在 Maven 项目中运行 Ant 任务。用户可以直接在该插件的配置以 Ant 的方式编写 Target， 然后交给该插件的 run 目标去执行。在一些由 Ant 往 Maven 迁移的项目中，该插件尤其有用。此外当你发现需要编写一些自定义程度很高的任务，同时又觉 得 Maven 不够灵活时，也可以以 Ant 的方式实现之。maven-antrun-plugin 的 run 目标通常与生命周期绑定运行。
+
+#### [maven-archetype-plugin](http://maven.apache.org/archetype/maven-archetype-plugin/)
+
+Archtype 指项目的骨架，Maven 初学者最开始执行的 Maven 命令可能就是**mvn archetype:generate**，这实际上就是让 maven-archetype-plugin 生成一个很简单的项目骨架，帮助开发者快速上手。可能也有人看到一些文档写了**mvn archetype:create**， 但实际上 create 目标已经被弃用了，取而代之的是 generate 目标，该目标使用交互式的方式提示用户输入必要的信息以创建项目，体验更好。 maven-archetype-plugin 还有一些其他目标帮助用户自己定义项目原型，例如你由一个产品需要交付给很多客户进行二次开发，你就可以为 他们提供一个 Archtype，帮助他们快速上手。
+
+#### [maven-assembly-plugin](http://maven.apache.org/plugins/maven-assembly-plugin/)
+
+maven-assembly-plugin 的用途是将项目打包，该包可能包含了项目的可执行文件、源代码、readme、平台脚本等等。 maven-assembly-plugin 支持各种主流的格式如 zip、tar.gz、jar 和 war 等，具体打包哪些文件是高度可控的，例如用户可以 按文件级别的粒度、文件集级别的粒度、模块级别的粒度、以及依赖级别的粒度控制打包，此外，包含和排除配置也是支持的。maven-assembly- plugin 要求用户使用一个名为`assembly.xml`的元数据文件来表述打包，它的 single 目标可以直接在命令行调用，也可以被绑定至生命周期。
+
+</pre><nav><a href="c-java.4-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

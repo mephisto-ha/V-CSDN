@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>构建和发布为 Web 应用 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>构建和发布为 Web 应用</h1><p>课号　app.17　<a href="../ai/l/fl-ec1a34.md">原始 Markdown</a>　<a href="../#l-app.17">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 2 / 2 段</small><nav><a href="c-app.17.html">上一段</a></nav><pre class="text">  Release builds enable font icon tree shaking automatically
+  (pass `--no-tree-shake-icons` only when debugging dynamic icon code points).
+  To split large features into on-demand `.wasm` chunks,
+  build with the `--enable-wasm-deferred-loading` flag.
+  Keep in mind that `--enable-wasm-deferred-loading` is incompatible with
+  `--web-content-hash`.
+
+- **Render an HTML loading shell**:
+  Include lightweight HTML and CSS inside `web/index.html`
+  (or update DOM state from the `onEntrypointLoaded` callback in
+  `flutter_bootstrap.js`) so your app's users receive visual feedback while the
+  engine initializes.
+
+### Serve assets from a CDN or self-hosted origin
+
+Customize where engine binaries, compiled modules, and assets load from to
+match the hosting architecture and privacy requirements:
+
+- **Self-host engine binaries and fallback fonts**:
+  Pass `--no-web-resources-cdn` to bundle Flutter's rendering engine files
+  directly into `build/web/canvaskit/` instead of fetching them from
+  `gstatic.com` at runtime.
+  When you build with the `--web-content-hash` flag, bundled files under
+  `canvaskit/**` remain unhashed and require revalidating cache headers.
+
+- **Serve static assets from a dedicated CDN**:
+  Configure the `assetBase` and `entrypointBaseUrl` options in
+  `_flutter.loader.load({ config: ... })` (and `canvasKitBaseUrl` when
+  self-hosting engine binaries on a CDN).
+  To inject a CDN prefix into `web/index.html` at build time, reference the
+  `$FLUTTER_STATIC_ASSETS_URL` placeholder in `web/index.html` and pass
+  `--static-assets-url=https://cdn.example.com/` (including the trailing `/`)
+  to `flutter build web`.
+  When you build with the `--enable-wasm-deferred-loading` flag and custom asset
+  routing, provide a `wasmDeferredModulesLoader` callback to fetch deferred
+  `.wasm` modules from the CDN.
+  For configuration details,
+  refer to [Customize the Flutter loader](https://docs.flutter.cn/platform-integration/web/initialization#customize-the-flutter-loader).
+
+## Deploy to the web
+
+When you are ready to deploy your app,
+upload the release bundle
+to Firebase, the cloud, or a similar service.
+Here are a few possibilities, but there are
+many others:
+
+- [Firebase Hosting](https://firebase.google.cn/docs/hosting)
+
+- [GitHub Pages](https://pages.github.com/)
+
+- [Google Cloud Hosting](https://cloud.google.com/solutions/web-hosting)
+
+## Deploy to Firebase Hosting
+
+You can use the Firebase CLI to deploy your Flutter web app to Firebase Hosting.
+
+### Before you begin
+
+To get started, [install or update](https://firebase.google.cn/docs/cli#install_the_firebase_cli) the Firebase CLI:
+
+```
+npm install -g firebase-tools
+```
+
+### Initialize and deploy
+
+1.
+In the root directory of your Flutter project,
+    run the initialization command:
+
+```
+firebase init hosting
+```
+
+2.
+Follow the CLI prompts:
+
+3. Select an existing Firebase project or create a new project.
+
+4. When asked `What do you want to use as your public directory?`,
+  enter `build/web`.
+
+5. Choose whether to configure the site as a single-page application
+  (rewriting all URLs to `/index.html`).
+
+6. Choose whether to set up automatic builds and deploys with GitHub.
+
+7. If `build/web/index.html` already exists,
+  answer `no` when asked whether to overwrite it.
+
+8.
+Build your web app for release:
+
+```
+flutter build web
+```
+
+:::tip
+To run `flutter build web` automatically whenever you deploy,
+add `"predeploy": ["flutter build web"]` to the `"hosting"` section
+of your `firebase.json` file.
+For recommended `Cache-Control` headers and
+single-page application rewrite rules in `firebase.json`,
+check out the [Web FAQ](https://docs.flutter.cn/platform-integration/web/faq#how-do-i-configure-my-cache-headers).
+:::
+
+9.
+Deploy the release bundle to Firebase Hosting:
+
+```
+firebase deploy
+```
+
+To learn more, visit the official [Firebase Hosting](https://firebase.google.cn/docs/hosting) documentation.
+
+## Handle images on the web
+
+The web supports the standard `Image` widget to display images.
+By design, web browsers run untrusted code without harming the host computer.
+This limits what you can do with images compared to mobile and desktop platforms.
+
+To learn more, refer to [Displaying images on the web](https://docs.flutter.cn/platform-integration/web/web-images).
+
+## Minification
+
+To improve app start-up the compiler reduces the size of the compiled code by
+removing unused code (known as tree shaking), and by renaming code symbols to
+shorter strings (e.g. by renaming `AlignmentGeometryTween` to something like
+`ab`). Which of these two optimizations are applied depends on the build mode:
+
+| Type of web app build | Code minified? | Tree shaking performed? |
+| --- | --- | --- |
+| debug | No | No |
+| profile | No | Yes |
+| release | Yes | Yes |
+
+{:.table .table-striped}
+
+## Mobile browser viewport and SafeArea
+
+Support for `viewport-fit=cover` `SafeArea` insets and URL percent-encoding
+preservation in browser history requires Flutter 3.50 or later.
+
+On mobile browsers (such as iOS Safari and Android Chrome) with display cutouts,
+notches, or home indicators, Flutter web defaults to rendering within the
+browser's safe area (`viewport-fit=contain`).
+
+To render edge-to-edge across the entire screen and populate Flutter's
+[`SafeArea`][] and [`MediaQuery.paddingOf`][] with the browser's CSS
+`env(safe-area-inset-*)` insets, add a `&lt;meta name="viewport"&gt;` tag with
+`viewport-fit=cover` inside the `&lt;head&gt;` of your `web/index.html` file (included
+as a commented-out option in newly created `web/index.html` templates):
+
+```html
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"&gt;
+```
+
+If an existing web app already includes `viewport-fit=cover` in
+`web/index.html`, Flutter 3.50 and later honors it instead of stripping it,
+which causes the app to render behind device cutouts unless UI controls are
+wrapped in a [`SafeArea`][] widget. For migration details, refer to the
+[`viewport-fit=cover` SafeArea breaking change guide](https://docs.flutter.cn/release/breaking-changes/viewport-fit-cover-safe-area).
+
+### URL percent-encoding in browser history
+
+In Flutter 3.50 and later, route strings passed to
+`SystemNavigator.routeInformationUpdated` preserve percent-encoded sequences
+(such as `%2F`, `%26`, `%23`, and `%20`) when written to the browser's URL bar
+and history, rather than decoding them using `Uri.decodeComponent`.
+
+## 将 Flutter 应用内嵌到一个 HTML 页面里
+
+如果要将 Flutter 嵌入到现有的网页中，
+请参阅 [内嵌 Flutter Web](https://docs.flutter.cn/platform-integration/web/embedding-flutter-web)。
+</pre><nav><a href="c-app.17.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Godot 平台游戏的移动与碰撞 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Godot 平台游戏的移动与碰撞</h1><p>课号　game.21　<a href="../ai/projects/game.21.md">原始 Markdown</a>　<a href="../#l-game.21">交互版课程</a></p><p>来源与许可　原件许可见各文件</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># Godot 平台游戏的移动与碰撞
+
+Godot · GDScript · 角色移动与碰撞
+
+在物理帧内分别标记输入、着地判断、速度变化和动画切换。沿着一次按键查清哪一行改变速度，哪一行只改变显示，用落地瞬间的状态复核。
+
+[相关原理](https://mephisto-ha.github.io/V-CSDN/#l-game.4) · [关联课](https://mephisto-ha.github.io/V-CSDN/#l-game.22)
+
+同一次跳跃在什么地方修改运动状态和动画？
+
+[打开课程](https://mephisto-ha.github.io/V-CSDN/#l-game.21)
+
+## 查阅顺序
+
+- **物理帧**　角色控制 · L27 — &lt;code&gt;func _physics_process(delta: float) -&amp;gt; void:&lt;/code&gt;
+- **跳跃条件**　角色控制 · L78 — &lt;code&gt;func try_jump() -&amp;gt; void:&lt;/code&gt;
+- **动画**　角色控制 · L61 — &lt;code&gt;func get_new_animation(is_shooting: bool = false) -&amp;gt; String:&lt;/code&gt;
+- **敌人状态**　敌人状态 · L20 — &lt;code&gt;func _physics_process(delta: float) -&amp;gt; void:&lt;/code&gt;
+
+## 课内文件和对照材料
+
+同一课可能引用不同项目。每项来源独立，不能据此推断它们属于同一套实现。
+
+- 角色控制 · [2d/platformer/player/player.gd](https://github.com/godotengine/godot-demo-projects/blob/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/2d/platformer/player/player.gd#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/642e3eb746.json) · [godotengine/godot-demo-projects](https://github.com/godotengine/godot-demo-projects/tree/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e) 64e8cd6dd1 · MIT
+- 敌人状态 · [2d/platformer/enemy/enemy.gd](https://github.com/godotengine/godot-demo-projects/blob/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/2d/platformer/enemy/enemy.gd#L1) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/31fcee1a1c.json) · [godotengine/godot-demo-projects](https://github.com/godotengine/godot-demo-projects/tree/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e) 64e8cd6dd1 · MIT
+- 示例说明 · [2d/platformer/README.md](https://github.com/godotengine/godot-demo-projects/blob/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/2d/platformer/README.md) · [站内文件数据](https://mephisto-ha.github.io/V-CSDN/web/data/p/c097661cf4.json) · [godotengine/godot-demo-projects](https://github.com/godotengine/godot-demo-projects/tree/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e) 64e8cd6dd1 · MIT
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

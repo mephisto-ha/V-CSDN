@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 6 / 75 段　起始行 L1175</small><nav><a href="s-base.js-p5.html">上一段</a><a href="s-base.js-p7.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          d="M2.105.075v50.653h94.068v-1.206l2.412-2.412V14.548l-2.412-2.413V2.487L93.785.075zm14.443.907a1.505 1.505 0 01.03 0 1.505 1.505 0 011.504 1.505 1.505 1.505 0 01-1.504 1.506 1.505 1.505 0 01-1.506-1.506A1.505 1.505 0 0116.548.982zm71.154 0a1.505 1.505 0 01.03 0 1.505 1.505 0 011.505 1.505 1.505 1.505 0 01-1.505 1.506 1.505 1.505 0 01-1.506-1.506A1.505 1.505 0 0187.702.982zM64.818 15.454a1.505 1.505 0 011.504 1.506 1.505 1.505 0 01-1.504 1.505 1.505 1.505 0 01-1.506-1.505 1.505 1.505 0 011.506-1.506zm0 26.532a1.505 1.505 0 011.504 1.506 1.505 1.505 0 01-1.504 1.505 1.505 1.505 0 01-1.506-1.505 1.505 1.505 0 011.506-1.506zm-49.476 4.825a1.505 1.505 0 01.03 0 1.505 1.505 0 011.505 1.504 1.505 1.505 0 01-1.506 1.506 1.505 1.505 0 01-1.505-1.506 1.505 1.505 0 011.476-1.504zm78.39 0a1.505 1.505 0 01.03 0 1.505 1.505 0 011.504 1.504 1.505 1.505 0 01-1.504 1.506 1.505 1.505 0 01-1.506-1.506 1.505 1.505 0 011.476-1.504z"
+          fill="#2b6b99"
+        /&gt;
+
+        &lt;!-- reset button --&gt;
+        &lt;rect
+          transform="rotate(269.81)"
+          x="-28.046"
+          y="68.977"
+          width="6.2151"
+          height="6.0268"
+          fill="#9b9b9b"
+        /&gt;
+        &lt;g fill="#e6e6e6"&gt;
+          &lt;rect transform="rotate(269.81)" x="-29.725" y="69.518" width="1.695" height=".84994" /&gt;
+          &lt;rect transform="rotate(269.81)" x="-29.741" y="71.4" width="1.695" height=".84994" /&gt;
+          &lt;rect transform="rotate(269.81)" x="-29.764" y="73.425" width="1.695" height=".84994" /&gt;
+          &lt;rect transform="rotate(269.81)" x="-21.831" y="73.59" width="1.695" height=".84994" /&gt;
+          &lt;rect transform="rotate(269.81)" x="-21.854" y="69.517" width="1.695" height=".84994" /&gt;
+        &lt;/g&gt;
+        &lt;circle
+          id="reset-button"
+          transform="rotate(269.81)"
+          cx="-24.9"
+          cy="72.092"
+          r="1.5405"
+          fill="#960000"
+          stroke="#777"
+          stroke-width="0.15"
+          tabindex="0"
+          @mousedown=${() =&gt; this.down()}
+          @touchstart=${() =&gt; this.down()}
+          @mouseup=${() =&gt; this.up()}
+          @mouseleave=${() =&gt; this.leave()}
+          @touchend=${() =&gt; this.leave()}
+          @keydown=${(r) =&gt; Ee.includes(r.key) &amp;&amp; this.down()}
+          @keyup=${(r) =&gt; Ee.includes(r.key) &amp;&amp; this.up()}
+        /&gt;
+
+        &lt;!-- USB Connector --&gt;
+        &lt;g style="fill:#b3b2b2;stroke:#b3b2b2;stroke-width:0.010"&gt;
+          &lt;ellipse cx="3.84" cy="9.56" rx="1.12" ry="1.03" /&gt;
+          &lt;ellipse cx="3.84" cy="21.04" rx="1.12" ry="1.03" /&gt;
+          &lt;g fill="#000"&gt;
+            &lt;rect width="11" height="11.93" x="-0.05" y="9.72" rx="0.2" ry="0.2" opacity="0.24" /&gt;
+          &lt;/g&gt;
+          &lt;rect x="-4" y="9.37" height="11.85" width="14.46" /&gt;
+          &lt;rect x="-4" y="9.61" height="11.37" width="14.05" fill="#706f6f" /&gt;
+          &lt;rect x="-4" y="9.71" height="11.17" width="13.95" fill="#9d9d9c" /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Power jack --&gt;
+        &lt;g stroke-width=".254" fill="black" transform="translate(0 -4)"&gt;
+          &lt;path
+            d="m-2.58 48.53v2.289c0 0.279 0.228 0.508 0.508 0.508h1.722c0.279 0 0.508-0.228 0.508-0.508v-2.289z"
+            fill="#252728"
+            opacity=".3"
+          /&gt;
+          &lt;path
+            d="m11.334 42.946c0-0.558-0.509-1.016-1.132-1.016h-10.043v9.652h10.043c0.622 0 1.132-0.457 1.132-1.016z"
+            opacity=".3"
+          /&gt;
+          &lt;path
+            d="m-2.072 40.914c-0.279 0-0.507 0.204-0.507 0.454v8.435c0 0.279 0.228 0.507 0.507 0.507h1.722c0.279 0 0.507-0.228 0.507-0.507v-8.435c0-0.249-0.228-0.454-0.507-0.454z"
+          /&gt;
+          &lt;path
+            d="m-2.58 48.784v1.019c0 0.279 0.228 0.508 0.508 0.508h1.722c0.279 0 0.508-0.228 0.508-0.508v-1.019z"
+            opacity=".3"
+          /&gt;
+          &lt;path
+            d="m11.334 43.327c0.139 0 0.254 0.114 0.254 0.254v4.064c0 0.139-0.114 0.254-0.254 0.254"
+          /&gt;
+          &lt;path
+            d="m11.334 42.438c0-0.558-0.457-1.016-1.016-1.016h-10.16v8.382h10.16c0.558 0 1.016-0.457 1.016-1.016z"
+          /&gt;
+          &lt;path
+            d="m10.064 49.804h-9.906v-8.382h1.880c-1.107 0-1.363 1.825-1.363 3.826 0 1.765 1.147 3.496 3.014 3.496h6.374z"
+            opacity=".3"
+          /&gt;
+          &lt;rect x="10.064" y="41.422" width=".254" height="8.382" fill="#ffffff" opacity=".2" /&gt;
+          &lt;path
+            d="m10.318 48.744v1.059c0.558 0 1.016-0.457 1.016-1.016v-0.364c0 0.313-1.016 0.320-1.016 0.320z"
+            opacity=".3"
+          /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Pin Headers --&gt;
+        &lt;g transform="translate(18.4 1.07)"&gt;
+          &lt;rect width="${0.38 + 2.54 * 10}" height="2.54" fill="url(#pins-female)"&gt;&lt;/rect&gt;
+        &lt;/g&gt;
+        &lt;g transform="translate(44.81 1.07)"&gt;
+          &lt;rect width="${0.38 + 2.54 * 8}" height="2.54" fill="url(#pins-female)"&gt;&lt;/rect&gt;
+        &lt;/g&gt;
+        &lt;g transform="translate(66 1.07)"&gt;
+          &lt;rect width="${0.38 + 2.54 * 8}" height="2.54" fill="url(#pins-female)"&gt;&lt;/rect&gt;
+        &lt;/g&gt;
+        &lt;g transform="translate(27.93 47.5)"&gt;
+          &lt;rect width="${0.38 + 2.54 * 8}" height="2.54" fill="url(#pins-female)"&gt;&lt;/rect&gt;
+        &lt;/g&gt;
+        &lt;g transform="translate(49.63 47.5)"&gt;
+          &lt;rect width="${0.38 + 2.54 * 8}" height="2.54" fill="url(#pins-female)"&gt;&lt;/rect&gt;
+        &lt;/g&gt;
+        &lt;g transform="translate(71.34 47.5)"&gt;
+          &lt;rect width="${0.38 + 2.54 * 8}" height="2.54" fill="url(#pins-female)"&gt;&lt;/rect&gt;
+        &lt;/g&gt;
+        &lt;g transform="translate(90.1 0.8)"&gt;
+          &lt;rect width="${0.38 + 2.54 * 2}" height="${2.54 * 18}" fill="url(#pins-female)"&gt;&lt;/rect&gt;
+        &lt;/g&gt;
+
+        &lt;!-- MCU --&gt;
+        &lt;rect x="43" y="17.55" fill="#000" width="13.5" height="13.5" rx="0.5" /&gt;
+
+        &lt;!-- Programming Headers --&gt;
+        &lt;g transform="translate(61.5 21.09)"&gt;
+          &lt;rect width="4.80" height="7" fill="url(#pin-male)" /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- LEDs --&gt;
+        &lt;g transform="translate(72.20 15.58)"&gt;
+          &lt;use xlink:href="#led-body" /&gt;
+          ${t &amp;&amp; q`&lt;circle cx="1.3" cy="0.55" r="1.3" fill="#80ff80" filter="url(#ledFilter)" /&gt;`}
+        &lt;/g&gt;
+
+        &lt;text fill="#fff"&gt;
+          &lt;tspan x="68" y="16.75"&gt;PWR&lt;/tspan&gt;
+        &lt;/text&gt;
+
+        &lt;g transform="translate(26 13.86)"&gt;
+          &lt;use xlink:href="#led-body" /&gt;
+          ${s &amp;&amp; q`&lt;circle cx="1.3" cy="0.55" r="1.3" fill="#ff8080" filter="url(#ledFilter)" /&gt;`}
+        &lt;/g&gt;
+
+        &lt;g transform="translate(26 18.52)"&gt;
+          &lt;use xlink:href="#led-body" /&gt;
+          ${o &amp;&amp; q`&lt;circle cx="0.975" cy="0.55" r="1.3" fill="yellow" filter="url(#ledFilter)" /&gt;`}
+        &lt;/g&gt;
+
+        &lt;g transform="translate(26 20.75)"&gt;
+          &lt;use xlink:href="#led-body" /&gt;
+          ${i &amp;&amp; q`&lt;circle cx="0.975" cy="0.55" r="1.3" fill="yellow" filter="url(#ledFilter)" /&gt;`}
+        &lt;/g&gt;
+
+        &lt;text fill="#fff"&gt;
+          &lt;tspan x="29.4" y="15"&gt;L&lt;/tspan&gt;
+          &lt;tspan x="29.4" y="19.8"&gt;TX&lt;/tspan&gt;
+          &lt;tspan x="29.4" y="22"&gt;RX&lt;/tspan&gt;
+          &lt;tspan x="26.5" y="20"&gt;&lt;/tspan&gt;
+        &lt;/text&gt;
+
+        &lt;!-- Pin Labels --&gt;
+        &lt;rect x="28.27" y="7.6" width="31.5" height="0.16" fill="#fff"&gt;&lt;/rect&gt;
+        &lt;text fill="#fff" style="font-weight: 900"&gt;
+          &lt;tspan x="40.84" y="9.8"&gt;PWM&lt;/tspan&gt;
+        &lt;/text&gt;
+
+        &lt;rect x="60.5" y="11.8" width="25.4" height="0.16" fill="#fff"&gt;&lt;/rect&gt;
+        &lt;text fill="#fff" style="font-weight: 900"&gt;
+          &lt;tspan x="65" y="14.2"&gt;COMMUNICATION&lt;/tspan&gt;
+        &lt;/text&gt;
+
+        &lt;text
+          transform="translate(22.6 3.4) rotate(270 0 0)"
+          fill="#fff"
+          style="font-size: 2px; text-anchor: end; font-family: monospace"
+        &gt;
+          &lt;tspan x="0" dy="2.54"&gt;AREF&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;GND&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;13&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;12&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;11&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;10&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;9&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;8&lt;/tspan&gt;
+          &lt;tspan x="0" dy="4.08"&gt;7&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;6&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;5&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;4&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;3&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;2&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;TX→ 1&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;RX← 0&lt;/tspan&gt;
+          &lt;tspan x="0" dy="3.34"&gt;TX3 14&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;RX3 15&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;TX2 16&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;RX2 17&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;TX1 18&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;RX1 19&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;SDA 20&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;SCL 21&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;&amp;#160;&lt;/tspan&gt;
+        &lt;/text&gt;
+
+        &lt;rect x="36" y="41.46" width="12.44" height="0.16" fill="#fff"&gt;&lt;/rect&gt;
+        &lt;rect x="50" y="41.46" width="39" height="0.16" fill="#fff"&gt;&lt;/rect&gt;
+        &lt;text fill="#fff" style="font-weight: 900"&gt;
+          &lt;tspan x="39" y="40.96"&gt;POWER&lt;/tspan&gt;
+          &lt;tspan x="65" y="40.96"&gt;ANALOG IN&lt;/tspan&gt;
+        &lt;/text&gt;
+        &lt;text transform="translate(30.19 47) rotate(270 0 0)" fill="#fff" style="font-weight: 700"&gt;
+          &lt;tspan x="0" dy="2.54"&gt;IOREF&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;RESET&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;3.3V&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;5V&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;GND&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;GND&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;Vin&lt;/tspan&gt;
+          &lt;tspan x="0" dy="3.74"&gt;A0&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A1&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A2&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A3&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A4&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A5&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A6&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A7&lt;/tspan&gt;
+          &lt;tspan x="0" dy="3.74"&gt;A8&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A9&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A10&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A11&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A12&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;A13&lt;/tspan&gt;
+          &lt;tspan x="0" dy="1.84"&gt;A14&lt;/tspan&gt;
+          &lt;tspan x="0" dy="1.84"&gt;A15&lt;/tspan&gt;
+          &lt;tspan x="0" dy="2.54"&gt;&lt;/tspan&gt;
+        &lt;/text&gt;
+
+        &lt;!-- Logo --&gt;
+        &lt;text x="51.85" y="36" style="font-size:4px;font-weight:bold;line-height:1.25;fill:#fff"&gt;
+          Arduino MEGA
+        &lt;/text&gt;
+      &lt;/svg&gt;
+    `;
+        }
+        down() {
+          this.resetPressed || (this.resetPressed = true, this.resetButton.style.stroke = "#333", this.dispatchEvent(new CustomEvent("button-press", { detail: "reset" })));
+        }
+        up() {
+          this.resetPressed &amp;&amp; (this.resetPressed = false, this.resetButton.style.stroke = "", this.dispatchEvent(new CustomEvent("button-release", { detail: "reset" })));
+        }
+        leave() {
+          this.resetButton.blur(), this.up();
+        }
+      };
+      b0([N()], vt.prototype, "led13", void 0);
+      b0([N()], vt.prototype, "ledRX", void 0);
+      b0([N()], vt.prototype, "ledTX", void 0);
+      b0([N()], vt.prototype, "ledPower", void 0);
+      b0([N()], vt.prototype, "resetPressed", void 0);
+      b0([xt("#reset-button")], vt.prototype, "resetButton", void 0);
+      vt = b0([I("wokwi-arduino-mega")], vt);
+</pre><nav><a href="s-base.js-p5.html">上一段</a><a href="s-base.js-p7.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

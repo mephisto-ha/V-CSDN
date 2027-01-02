@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 12 / 75 段　起始行 L2422</small><nav><a href="s-base.js-p11.html">上一段</a><a href="s-base.js-p13.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          d="m129 6.29c0.621 0 1.22-0.247 1.66-0.687 0.439-0.439 0.686-1.04 0.686-1.66v-1e-3c0-0.621-0.247-1.22-0.686-1.66-0.44-0.439-1.04-0.686-1.66-0.686h-3.03c-0.621 0-1.22 0.247-1.66 0.686-0.44 0.44-0.687 1.04-0.687 1.66v1e-3c0 0.621 0.247 1.22 0.687 1.66 0.439 0.44 1.04 0.687 1.66 0.687z"
+          fill="#f8f3e9"
+        /&gt;
+        &lt;path
+          d="m128 3.95c0 0.631-0.513 1.14-1.14 1.14s-1.14-0.512-1.14-1.14c0-0.632 0.512-1.14 1.14-1.14s1.14 0.512 1.14 1.14z"
+          fill="#3b3838"
+        /&gt;
+        &lt;path
+          d="m117 41.4c0.621 0 1.22-0.247 1.66-0.686 0.439-0.44 0.686-1.04 0.686-1.66s-0.247-1.22-0.686-1.66c-0.44-0.44-1.04-0.687-1.66-0.687h-3.03c-0.621 0-1.22 0.247-1.66 0.687-0.44 0.439-0.687 1.04-0.687 1.66s0.247 1.22 0.687 1.66c0.439 0.439 1.04 0.686 1.66 0.686z"
+          fill="#f8f3e9"
+        /&gt;
+        &lt;path
+          d="m114 39.1c0 0.631-0.512 1.14-1.14 1.14-0.631 0-1.14-0.513-1.14-1.14s0.512-1.14 1.14-1.14c0.632 0 1.14 0.512 1.14 1.14z"
+          fill="#3b3838"
+        /&gt;
+        &lt;path
+          d="m117 9.6c0.621 0 1.22 0.247 1.66 0.686 0.439 0.44 0.686 1.04 0.686 1.66 0 0.621-0.247 1.22-0.686 1.66-0.44 0.44-1.04 0.687-1.66 0.687h-3.03c-0.621 0-1.22-0.247-1.66-0.687-0.44-0.439-0.687-1.04-0.687-1.66 0-0.622 0.247-1.22 0.687-1.66 0.439-0.439 1.04-0.686 1.66-0.686z"
+          fill="#f8f3e9"
+        /&gt;
+        &lt;path
+          d="m114 11.9c0-0.631-0.512-1.14-1.14-1.14-0.631 0-1.14 0.513-1.14 1.14s0.512 1.14 1.14 1.14c0.632 0 1.14-0.512 1.14-1.14z"
+          fill="#3b3838"
+        /&gt;
+        &lt;path
+          d="m118 19.2c0-0.621-0.247-1.22-0.686-1.66-0.44-0.44-1.04-0.687-1.66-0.687-0.621 0-1.22 0.247-1.66 0.687-0.44 0.439-0.687 1.04-0.687 1.66v3.03c0 0.621 0.247 1.22 0.687 1.66 0.439 0.439 1.04 0.686 1.66 0.686 0.622 0 1.22-0.247 1.66-0.686 0.439-0.44 0.686-1.04 0.686-1.66z"
+          fill="#f8f3e9"
+        /&gt;
+        &lt;circle cx="115" cy="20.7" r="1.14" fill="#3b3838" /&gt;
+        &lt;path
+          d="m139 9.6h-16.2c-0.391 0-0.766 0.155-1.04 0.431-0.277 0.277-0.432 0.652-0.432 1.04v28.8c0 0.391 0.155 0.766 0.432 1.04 0.276 0.277 0.651 0.432 1.04 0.432h16.2z"
+          fill="#e1e0da"
+        /&gt;
+        &lt;rect x="139" y="9.6" width="1.55" height="31.8" fill="#3b3838" /&gt;
+        &lt;path
+          d="m121 29.3 17.7-3.26v-16.5h-16.2c-0.391 0-0.766 0.155-1.04 0.431-0.277 0.277-0.432 0.652-0.432 1.04z"
+          fill="#f3f0f4"
+        /&gt;
+        &lt;path
+          d="m121 28.5h-4.93c-0.21 0-0.411 0.083-0.56 0.232-0.148 0.148-0.231 0.349-0.231 0.559v0.022c0 0.21 0.083 0.411 0.231 0.559 0.149 0.149 0.35 0.232 0.56 0.232h4.93z"
+          fill="#afafaf"
+        /&gt;
+        &lt;path
+          d="m121 20h-4.93c-0.21 0-0.411 0.084-0.56 0.232-0.148 0.148-0.231 0.35-0.231 0.559v0.022c0 0.21 0.083 0.411 0.231 0.559 0.149 0.149 0.35 0.232 0.56 0.232h4.93z"
+          fill="#afafaf"
+        /&gt;
+        &lt;path
+          d="m115 6.29c1.29 0 2.34-1.05 2.34-2.34v-1e-3c0-1.29-1.05-2.34-2.34-2.34h-0.99c-1.29 0-2.34 1.05-2.34 2.34v1e-3c0 1.29 1.05 2.34 2.34 2.34h0.99z"
+          fill="#f8f3e9"
+        /&gt;
+        &lt;path
+          d="m116 3.95c0 0.631-0.513 1.14-1.14 1.14s-1.14-0.512-1.14-1.14c0-0.632 0.512-1.14 1.14-1.14s1.14 0.512 1.14 1.14z"
+          fill="#3b3838"
+        /&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      ir([N()], Y0.prototype, "led1", void 0);
+      ir([N()], Y0.prototype, "led2", void 0);
+      Y0 = ir([I("wokwi-big-sound-sensor")], Y0);
+    });
+    var Bl, Jn, jl = F(() =&gt; {
+      g();
+      R();
+      ee();
+      Bl = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, Jn = class extends T {
+        constructor() {
+          super(...arguments), this.hasSignal = false, this.pinInfo = [{ name: "1", x: 27, y: 84, signals: [] }, { name: "2", x: 37, y: 84, signals: [] }];
+        }
+        static get styles() {
+          return re`
+      :host {
+        display: inline-block;
+      }
+
+      .buzzer-container {
+        display: flex;
+        flex-direction: column;
+        width: 75px;
+      }
+
+      .music-note {
+        position: relative;
+        left: 40px;
+        animation-duration: 1.5s;
+        animation-name: animate-note;
+        animation-iteration-count: infinite;
+        animation-timing-function: linear;
+        transform: scale(1.5);
+        fill: blue;
+        offset-path: path(
+          'm0 0c-0.9-0.92-1.8-1.8-2.4-2.8-0.56-0.92-0.78-1.8-0.58-2.8 0.2-0.92 0.82-1.8 1.6-2.8 0.81-0.92 1.8-1.8 2.6-2.8 0.81-0.92 1.4-1.8 1.6-2.8 0.2-0.92-0.02-1.8-0.58-2.8-0.56-0.92-1.5-1.8-2.4-2.8'
+        );
+        offset-rotate: 0deg;
+      }
+
+      @keyframes animate-note {
+        0% {
+          offset-distance: 0%;
+          opacity: 0;
+        }
+        10% {
+          offset-distance: 10%;
+          opacity: 1;
+        }
+        75% {
+          offset-distance: 75%;
+          opacity: 1;
+        }
+        100% {
+          offset-distance: 100%;
+          opacity: 0;
+        }
+      }
+    `;
+        }
+        renderSVG() {
+          return O`&lt;svg
+      width="17mm"
+      height="20mm"
+      version="1.1"
+      viewBox="0 0 17 20"
+      xmlns="http://www.w3.org/2000/svg"
+    &gt;
+      &lt;path d="m7.23 16.5v3.5" fill="none" stroke="#000" stroke-width=".5" /&gt;
+      &lt;path d="m9.77 16.5v3.5" fill="#f00" stroke="#f00" stroke-width=".5" /&gt;
+      &lt;g stroke="#000"&gt;
+        &lt;g&gt;
+          &lt;ellipse cx="8.5" cy="8.5" rx="8.15" ry="8.15" fill="#1a1a1a" stroke-width=".7" /&gt;
+          &lt;circle
+            cx="8.5"
+            cy="8.5"
+            r="6.3472"
+            fill="none"
+            stroke-width=".3"
+            style="paint-order:normal"
+          /&gt;
+          &lt;circle
+            cx="8.5"
+            cy="8.5"
+            r="4.3488"
+            fill="none"
+            stroke-width=".3"
+            style="paint-order:normal"
+          /&gt;
+        &lt;/g&gt;
+        &lt;circle cx="8.5" cy="8.5" r="1.3744" fill="#ccc" stroke-width=".25" /&gt;
+      &lt;/g&gt;
+    &lt;/svg&gt;`;
+        }
+        render() {
+          let t = this.hasSignal;
+          return O`
+      &lt;div class="buzzer-container"&gt;
+        &lt;svg
+          class="music-note"
+          style="visibility: ${t ? "" : "hidden"}"
+          xmlns="http://www.w3.org/2000/svg"
+          width="8"
+          height="8"
+          viewBox="0 0 8 8"
+        &gt;
+          &lt;path
+            d="M8 0c-5 0-6 1-6 1v4.09c-.15-.05-.33-.09-.5-.09-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5v-3.97c.73-.23 1.99-.44 4-.5v2.06c-.15-.05-.33-.09-.5-.09-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5v-5.5z"
+          /&gt;
+        &lt;/svg&gt;
+        ${this.renderSVG()}
+      &lt;/div&gt;
+    `;
+        }
+      };
+      Bl([N()], Jn.prototype, "hasSignal", void 0);
+      Jn = Bl([I("wokwi-buzzer")], Jn);
+    });
+    var S3, Z1, Fl = F(() =&gt; {
+      g();
+      R();
+      ee();
+      S3 = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, Z1 = class extends T {
+        constructor() {
+          super(...arguments), this.pinInfo = [{ name: "VCC", x: 15, y: 114.9, signals: [{ type: "power", signal: "VCC" }], number: 1 }, { name: "SDA", x: 24.5, y: 114.9, signals: [], number: 2 }, { name: "NC", x: 34.1, y: 114.9, signals: [], number: 3 }, { name: "GND", x: 43.8, y: 114.9, signals: [{ type: "power", signal: "GND" }], number: 4 }];
+        }
+        render() {
+          return O`
+      &lt;svg
+        width="15.1mm"
+        height="30.885mm"
+        version="1.1"
+        viewBox="0 0 15.1 30.885"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;g fill="#ccc" stroke-linecap="round" stroke-width=".21"&gt;
+          &lt;rect x="3.57" y="23.885" width=".75" height="7" rx=".2" /&gt;
+          &lt;rect x="6.11" y="23.885" width=".75" height="7" rx=".2" /&gt;
+          &lt;rect x="8.65" y="23.885" width=".75" height="7" rx=".2" /&gt;
+          &lt;rect x="11.19" y="23.885" width=".75" height="7" rx=".2" /&gt;
+        &lt;/g&gt;
+        &lt;path
+</pre><nav><a href="s-base.js-p11.html">上一段</a><a href="s-base.js-p13.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

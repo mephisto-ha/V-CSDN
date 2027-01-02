@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>深入理解 Java 泛型 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>深入理解 Java 泛型</h1><p>课号　java.14　<a href="../ai/l/jc-6ef183.md">原始 Markdown</a>　<a href="../#l-java.14">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 2 / 2 段</small><nav><a href="c-java.14.html">上一段</a></nav><pre class="text">        List&lt;String&gt; ls = Arrays.asList("one", "two", "three");
+        printList(li);
+        printList(ls);
+    }
+}
+// Output:
+// 1 2 3
+// one two three
+```
+
+### 通配符和向上转型
+
+前面，我们提到：**泛型不能直接向上转型；但是，我们可以通过使用通配符来间接向上转型**。
+
+```java
+public class GenericsWildcardDemo {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; intList = new ArrayList&lt;&gt;();
+        List&lt;Number&gt; numList = intList;  // Error
+
+        List&lt;? extends Integer&gt; intList2 = new ArrayList&lt;&gt;();
+        List&lt;? extends Number&gt; numList2 = intList2;  // OK
+    }
+}
+```
+
+扩展阅读：[Oracle 泛型文档](https://docs.oracle.com/javase/tutorial/java/generics/index.html)
+
+## 泛型的约束
+
+- [泛型类型的类型参数不能是值类型](https://docs.oracle.com/javase/tutorial/java/generics/restrictions.html#instantiate)
+
+```java
+Pair&lt;int, char&gt; p = new Pair&lt;&gt;(8, 'a');  // 编译错误
+```
+
+- [不能创建类型参数的实例](https://docs.oracle.com/javase/tutorial/java/generics/restrictions.html#createObjects)
+
+```java
+public static &lt;E&gt; void append(List&lt;E&gt; list) {
+    E elem = new E();  // 编译错误
+    list.add(elem);
+}
+```
+
+- [不能声明类型为类型参数的静态成员](https://docs.oracle.com/javase/tutorial/java/generics/restrictions.html#createStatic)
+
+```java
+public class MobileDevice&lt;T&gt; {
+    private static T os; // error
+
+    // ...
+}
+```
+
+- [类型参数不能使用类型转换或 `instanceof`](https://docs.oracle.com/javase/tutorial/java/generics/restrictions.html#cannotCast)
+
+```java
+public static &lt;E&gt; void rtti(List&lt;E&gt; list) {
+    if (list instanceof ArrayList&lt;Integer&gt;) {  // 编译错误
+        // ...
+    }
+}
+```
+
+```java
+List&lt;Integer&gt; li = new ArrayList&lt;&gt;();
+List&lt;Number&gt;  ln = (List&lt;Number&gt;) li;  // 编译错误
+```
+
+- [不能创建类型参数的数组](https://docs.oracle.com/javase/tutorial/java/generics/restrictions.html#createArrays)
+
+```java
+List&lt;Integer&gt;[] arrayOfLists = new List&lt;Integer&gt;[2];  // 编译错误
+```
+
+- [不能创建、catch 或 throw 参数化类型对象](https://docs.oracle.com/javase/tutorial/java/generics/restrictions.html#cannotCatch)
+
+```java
+// Extends Throwable indirectly
+class MathException&lt;T&gt; extends Exception { /* ... */ }    // 编译错误
+
+// Extends Throwable directly
+class QueueFullException&lt;T&gt; extends Throwable { /* ... */ // 编译错误
+```
+
+```java
+public static &lt;T extends Exception, J&gt; void execute(List&lt;J&gt; jobs) {
+    try {
+        for (J job : jobs)
+            // ...
+    } catch (T e) {   // compile-time error
+        // ...
+    }
+}
+```
+
+- [仅仅是泛型类相同，而类型参数不同的方法不能重载](https://docs.oracle.com/javase/tutorial/java/generics/restrictions.html#cannotOverload)
+
+```java
+public class Example {
+    public void print(Set&lt;String&gt; strSet) { }
+    public void print(Set&lt;Integer&gt; intSet) { } // 编译错误
+}
+```
+
+## 典型应用场景
+
+### 场景一：通用容器类
+
+使用泛型实现类型安全的通用容器：
+
+```java
+// 通用响应包装器
+public class Result&lt;T&gt; {
+    private int code;
+    private String message;
+    private T data;
+
+    public static &lt;T&gt; Result&lt;T&gt; success(T data) {
+        Result&lt;T&gt; result = new Result&lt;&gt;();
+        result.code = 0;
+        result.message = "success";
+        result.data = data;
+        return result;
+    }
+
+    public static &lt;T&gt; Result&lt;T&gt; fail(String message) {
+        Result&lt;T&gt; result = new Result&lt;&gt;();
+        result.code = -1;
+        result.message = message;
+        return result;
+    }
+}
+```
+
+### 场景二：通用工具方法
+
+使用泛型方法实现通用的比较、转换等操作：
+
+```java
+// 通用比较方法
+public static &lt;T extends Comparable&lt;T&gt;&gt; T max(T a, T b) {
+    return a.compareTo(b) &gt;= 0 ? a : b;
+}
+
+// 通用集合转换
+public static &lt;T, R&gt; List&lt;R&gt; map(List&lt;T&gt; list, Function&lt;T, R&gt; mapper) {
+    List&lt;R&gt; result = new ArrayList&lt;&gt;(list.size());
+    for (T item : list) {
+        result.add(mapper.apply(item));
+    }
+    return result;
+}
+```
+
+### 场景三：类型安全的 Builder 模式
+
+结合泛型实现类型安全的 Builder 模式：
+
+```java
+public class QueryBuilder&lt;T&gt; {
+    private Class&lt;T&gt; entityType;
+    private List&lt;Condition&gt; conditions = new ArrayList&lt;&gt;();
+
+    public QueryBuilder(Class&lt;T&gt; entityType) {
+        this.entityType = entityType;
+    }
+
+    public QueryBuilder&lt;T&gt; where(String field, Object value) {
+        conditions.add(new Condition(field, value));
+        return this;
+    }
+
+    public List&lt;T&gt; execute() {
+        // 根据条件查询并返回类型安全的结果
+    }
+}
+
+// 使用
+List&lt;User&gt; users = new QueryBuilder&lt;&gt;(User.class)
+    .where("age", 25)
+    .where("status", "ACTIVE")
+    .execute();
+```
+
+## 常见问题
+
+### Q1：为什么泛型不能用于基本类型？
+
+因为 Java 泛型通过类型擦除实现，在运行时泛型参数都被替换为 Object。而基本类型不是 Object 的子类，所以不能直接用于泛型。Java 提供了包装类（如 Integer、Double）作为解决方案。Valhalla 项目（未来 Java 版本）可能会解决这个问题。
+
+### Q2：List&lt;?&gt; 和 List\&lt;Object&gt; 有什么区别？
+
+- `List&lt;?&gt;`（无界通配符）：表示“任意类型的 List”，是只读的，不能向其中添加元素（除了 null）。它是所有 `List&lt;T&gt;` 的父类型。
+
+- `List&lt;Object&gt;`：表示“元素类型是 Object 的 List”，可以向其中添加任何对象。但 `List&lt;String&gt;` 不是 `List&lt;Object&gt;` 的子类型。
+
+### Q3：什么是 PECS 原则？
+
+PECS 是 "Producer Extends, Consumer Super" 的缩写，是泛型通配符使用的指导原则：
+- 如果参数是“生产者”（只读取），使用 `&lt;? extends T&gt;`
+- 如果参数是“消费者”（只写入），使用 `&lt;? super T&gt;`
+- 如果既读又写，不使用通配符
+
+## 泛型最佳实践
+
+### 泛型命名
+
+Java 泛型有一些约定俗成的命名：
+
+- `E` - Element
+
+- `K` - Key
+
+- `N` - Number
+
+- `T` - Type
+
+- `V` - Value
+
+- `S`、`U`、`V` - 2nd, 3rd, 4th types
+
+### 使用泛型的建议
+
+- 消除类型检查告警
+
+- List 优先于数组
+
+- 优先考虑使用泛型来提高代码通用性
+
+- 优先考虑泛型方法来限定泛型的范围
+
+- 利用有限制通配符来提升 API 的灵活性
+
+- 优先考虑类型安全的异构容器
+
+## 参考资料
+
+- [Java 编程思想](https://book.douban.com/subject/2130190/)
+
+- [Java 核心技术（卷 1）](https://book.douban.com/subject/3146174/)
+
+- [Effective java](https://book.douban.com/subject/3360807/)
+
+- [Oracle 泛型文档](https://docs.oracle.com/javase/tutorial/java/generics/index.html)
+
+- [Java 泛型详解](https://juejin.im/post/584d36f161ff4b006cccdb82)
+</pre><nav><a href="c-java.14.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

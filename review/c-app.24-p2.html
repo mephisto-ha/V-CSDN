@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>app.json5配置文件 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>app.json5配置文件</h1><p>课号　app.24　<a href="../ai/l/oh-dda45d.md">原始 Markdown</a>　<a href="../#l-app.24">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 2 / 2 段</small><nav><a href="c-app.24.html">上一段</a></nav><pre class="text">该标签对应一个profile文件资源，对应文件用于配置应用字体大小是否跟随系统变更。
+
+configuration标签示例：
+
+```json5
+{
+  "app": {
+    // ...
+    "configuration": "$profile:configuration",
+    // ...
+  }
+}
+```
+
+在开发视图的AppScope/resources/base/profile下面定义配置文件configuration.json，其中文件名"configuration"可自定义，需要和configuration标签指定的文件资源对应。配置文件中列举了设置当前应用字体大小跟随系统变化所需要的属性。
+
+**表4** configuration标签说明
+
+| 属性名称 | 含义 | 数据类型 | 是否可缺省 |
+| --- | --- | --- | --- |
+| fontSizeScale | 应用字体大小是否跟随系统，支持的取值如下： - followSystem：跟随系统。 - nonFollowSystem：不跟随系统。 | 字符串 | 该标签可缺省，缺省值为nonFollowSystem。 |
+| fontSizeMaxScale | 应用字体大小选择跟随系统后，配置的应用字体最大放大倍数，支持的取值为：1、1.15、1.3、1.45、1.75、2、3.2。 例如配置应用字体最大放大倍数为1.75，系统字体标准大小为10fp。 （1）如果设置中调整系统字体放大倍数为1.5倍，应用会跟随系统一起调整为15fp。 （2）如果设置中调整系统字体放大倍数为2倍，此时系统的字体大小为20fp，但由于应用配置的最大放大倍数为1.75，所以此时应用的字体大小为17.5fp。 说明 fontSizeScale为nonFollowSystem时，该项不生效。 | 字符串 | 该标签可缺省，缺省值为3.2。 |
+
+configuration标签示例：
+
+```json
+{
+  "configuration": {
+    "fontSizeScale": "followSystem",
+    "fontSizeMaxScale": "3.2"
+  }
+}
+```
+
+## alternateIcons标签
+
+该标签用于配置应用的备选图标列表，支持应用在运行时动态切换图标。开发者可以预先配置多个备选图标，应用可根据用户偏好、节日主题、品牌活动等场景动态更换应用图标。
+
+从API版本26.0.0开始，支持该标签。
+
+**表5** alternateIcons标签说明
+
+| 属性名称 | 含义 | 数据类型 | 是否可缺省 |
+| --- | --- | --- | --- |
+| name | 标识备选图标的名称，用于标识和区分不同的备选图标。取值为长度不超过255字节的字符串。 | 字符串 | 该标签不可缺省。 |
+| icon | 标识备选图标的图标资源文件索引，取值为图标资源文件的索引，格式为"$media:icon_name"。支持配置单层图标和分层图标，配置规则请参考配置应用图标和名称。 | 字符串 | 该标签不可缺省。 |
+
+alternateIcons标签示例：
+
+```json5
+{
+  "app": {
+    // ...
+    "alternateIcons": [
+      {
+        "name": "summer_theme",
+        "icon": "$media:layered-image"
+      },
+      {
+        "name": "winter_theme",
+        "icon": "$media:background"
+      }
+    ],
+    // ...
+  }
+}
+```
+</pre><nav><a href="c-app.24.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

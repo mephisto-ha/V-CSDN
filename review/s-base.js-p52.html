@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 52 / 75 段　起始行 L10271</small><nav><a href="s-base.js-p51.html">上一段</a><a href="s-base.js-p53.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      let d = [["前进", [true, false, false, true]], ["后退", [false, true, true, false]], ["滑行", [false, false, false, false]], ["刹车", [false, true, false, true]]], u = { forward: "M300 20V95H500V170", back: "M500 20V95H300V170", brake: "M300 95H500V150H300V95", short: n[0] &amp;&amp; n[1] ? "M300 20V170" : "M500 20V170", coast: "" }[r], c = { forward: "左上和右下导通，电流从左往右流过电机，正转。", back: "右上和左下导通，电流反过来，反转。", coast: "全部断开，电机靠惯性慢慢停。", brake: "电机两端接在一起，自己发的电又拖住自己，停得很快。", short: "同一侧上下同时导通，电源直接接地！几毫秒内就会烧坏。驱动芯片内部有保护，自己搭的电路必须避免。" }[r];
+      return e.createElement(e.Fragment, null, e.createElement("div", { className: "ctl" }, e.createElement("span", null, "常用状态"), e.createElement("div", { className: "seg" }, d.map(([m, p]) =&gt; e.createElement("button", { key: m, "aria-pressed": p.join() === n.join(), onClick: () =&gt; t(p) }, m)))), e.createElement("div", { className: "ctl" }, e.createElement("span", null, "单独控制开关"), ["左上", "左下", "右上", "右下"].map((m, p) =&gt; e.createElement("label", { key: m, className: "inl" }, e.createElement("input", { type: "checkbox", checked: n[p], onChange: () =&gt; t(n.map((f, y) =&gt; y === p ? !f : f)) }), m))), e.createElement("svg", { className: "sch", viewBox: "0 0 800 195", role: "img", "aria-label": "H 桥，" + c }, e.createElement("path", { className: "w", d: "M240 20H560M240 170H560M300 20V40M300 80V110M300 150V170M500 20V40M500 80V110M500 150V170M300 95H370M430 95H500" }), e.createElement("text", { x: "215", y: "25" }, "电源"), e.createElement("text", { x: "215", y: "175" }, "地"), [[300, 40, 0], [300, 110, 1], [500, 40, 2], [500, 110, 3]].map(([m, p, f]) =&gt; e.createElement("path", { key: f, className: "sw" + (n[f] ? " on" : ""), d: n[f] ? `M${m} ${p}V${p + 40}` : `M${m} ${p}V${p + 6}L${m + 18} ${p + 34}M${m} ${p + 36}V${p + 40}` })), u &amp;&amp; e.createElement("path", { className: "flow" + (r === "short" ? " bad" : ""), d: u, style: { strokeDashoffset: -(o / 22) % 24 } }), e.createElement("circle", { className: "chip", cx: "400", cy: "95", r: "30" }), e.createElement("path", { className: "arm", d: "M400 95L400 72", transform: `rotate(${a.current % 360} 400 95)` })), e.createElement(ht, { bad: r === "short" }, c, " ", e.createElement(wn, { on: s, set: i })));
+    }
+    function z2() {
+      let [n, t] = (0, he.useState)(1.6), [s, i] = (0, he.useState)(0.15), [o, r] = (0, he.useState)(true), [l, a] = (0, he.useState)(true), h = j0(l), d = Math.floor(h / 120), u = (0, he.useRef)([]), c = (0, he.useRef)(-1);
+      if (c.current !== d) {
+        c.current = d;
+        let f = (y) =&gt; {
+          let b = Math.sin(y * 127.1) * 43758.5453;
+          return b - Math.floor(b);
+        };
+        u.current = [...u.current, Math.max(0, Math.min(3.3, n + (f(d) - 0.5) * 2 * s + (o &amp;&amp; d % 17 === 9 ? 1.4 : 0)))].slice(-80);
+      }
+      let m = u.current, p = (f) =&gt; m.map((y, b) =&gt; [b, f(m.slice(Math.max(0, b - 4), b + 1))]);
+      return e.createElement(e.Fragment, null, e.createElement(He, { name: "真实电压", value: n, set: t, min: 0.2, max: 3, step: 0.05, show: n.toFixed(2) + " V" }), e.createElement(He, { name: "噪声", value: s, set: i, min: 0, max: 0.6, step: 0.05, show: "±" + s.toFixed(2) + " V" }), e.createElement("div", { className: "ctl" }, e.createElement("label", { className: "inl" }, e.createElement("input", { type: "checkbox", checked: o, onChange: (f) =&gt; r(f.target.checked) }), "偶尔出现毛刺"), e.createElement(wn, { on: l, set: a })), e.createElement(ft, { label: "原始读数与两种滤波", unit: "第几次", end: 80, traces: [{ n: "原始", max: 3.3, pts: m.map((f, y) =&gt; [y, f]) }, { n: "5 次平均", max: 3.3, pts: p(ao), c: "cb" }, { n: "5 次中位数", max: 3.3, pts: p(lo), c: "cc" }] }), e.createElement(ht, null, "突然拖动“真实电压”，看三条线谁跟得快。平均能压低细碎的噪声，但一个毛刺会拖累后面好几次；中位数会把毛刺整个丢掉。实际常常先取中位数，再做平均。"));
+    }
+    function M2() {
+      let [n, t] = (0, he.useState)(26), [s, i] = (0, he.useState)(true), [o, r] = (0, he.useState)(true), l = j0(o), a = Math.floor(l / 200), h = (0, he.useRef)({ s: { state: "ok", since: 0 }, seen: -1, box: 0, hist: [] }), d = h.current;
+      d.seen !== a &amp;&amp; (d.seen = a, d.s = mo(d.s, n, a, 30, 28, 10), d.hist = [...d.hist, [a, n]].slice(-60), a % 2 === 0 &amp;&amp; d.box++, s &amp;&amp; a % 6 === 0 &amp;&amp; (d.box = 0));
+      let u = d.hist[0]?.[0] ?? 0, c = (m, p, f) =&gt; e.createElement("g", { className: "fs" + (d.s.state === p ? " on " + p : "") }, e.createElement("rect", { x: m, y: "52", width: "130", height: "50", rx: "25" }), e.createElement("text", { x: m + 65, y: "83" }, f));
+      return e.createElement(e.Fragment, null, e.createElement(He, { name: "温度", value: n, set: t, min: 20, max: 38, step: 0.5, show: n.toFixed(1) + " °C" }), e.createElement("div", { className: "ctl" }, e.createElement("label", { className: "inl" }, e.createElement("input", { type: "checkbox", checked: s, onChange: (m) =&gt; i(m.target.checked) }), "网络正常"), e.createElement("b", null, "待发送：", d.box, " 条"), e.createElement(wn, { on: o, set: r })), e.createElement("svg", { className: "sch", viewBox: "0 0 800 150", role: "img", "aria-label": "报警状态机，当前 " + d.s.state }, c(60, "ok", "正常"), c(335, "pending", "待确认"), c(610, "alarm", "报警"), ["M190 66H335", "M465 77H610", "M335 90H190", "M675 102C675 152 125 152 125 104"].map((m) =&gt; e.createElement("path", { key: m, className: "ar", d: m, markerEnd: "url(#sa)" })), e.createElement("defs", null, e.createElement("marker", { id: "sa", viewBox: "0 0 8 8", refX: "7", refY: "4", markerWidth: "8", markerHeight: "8", orient: "auto" }, e.createElement("path", { d: "M0 0L8 4 0 8z" }))), e.createElement("text", { className: "s", x: "262", y: "58" }, "到 30°"), e.createElement("text", { className: "s", x: "262", y: "108" }, "回落"), e.createElement("text", { className: "s", x: "537", y: "69" }, "持续 10 秒"), e.createElement("text", { className: "s", x: "400", y: "128" }, "降到 28°"), d.s.state === "pending" &amp;&amp; e.createElement("text", { className: "s", x: "400", y: "44" }, "已经 ", a - d.s.since, " 秒")), e.createElement(ft, { label: "最近一分钟的温度", unit: "秒", end: 60, traces: [{ n: "温度", max: 20, pts: d.hist.map(([m, p]) =&gt; [m - u, p - 20]), at: [{ v: 10, t: "30° 触发" }, { v: 8, t: "28° 解除" }] }] }), e.createElement(ht, { bad: d.s.state === "alarm" }, d.s.state === "alarm" ? "正在报警。把温度降到 29 度，它不会停，要到 28 度。这段差距叫回差，防止在临界点反复响。" : d.s.state === "pending" ? "超过 30 度了，先等 10 秒确认，避免一阵热风就误报。" : "把温度拖到 30 度以上试试。", !s &amp;&amp; "断网时读数先存在本机，恢复后一次补发。"));
+    }
+    function A2() {
+      let [n, t] = (0, he.useState)(10), [s, i] = (0, he.useState)(1), o = n * s, r = 1e3 / (2 * Math.PI * o), l = o * 6;
+      return e.createElement(e.Fragment, null, e.createElement(He, { name: "电阻", value: n, set: t, min: 1, max: 100, show: n + " kΩ" }), e.createElement(qt, { name: "电容", value: s, set: i, items: [[0.1, "0.1 μF"], [1, "1 μF"], [10, "10 μF"], [100, "100 μF"]] }), e.createElement(ft, { label: "电容充电曲线", unit: "毫秒", end: l, traces: [{ n: "电容电压", max: 3.3, pts: Array.from({ length: 61 }, (a, h) =&gt; [l * h / 60, 3.3 * (1 - Math.exp(-h / 10))]), at: [{ v: 3.3 * 0.632, t: "63.2%，用时 1τ" }, { v: 3.3 * 0.95, t: "95%，用时 3τ" }] }] }), e.createElement(ht, null, "τ = ", n, " kΩ × ", s, " μF = ", +o.toFixed(2), " 毫秒，大约 ", +(o * 5).toFixed(1), " 毫秒充满。用作低通滤波时，截止频率约 ", r &gt;= 10 ? r.toFixed(0) : r.toFixed(2), " 赫兹，比它快的变化会被削弱。"));
+    }
+    var D2 = [["A", 90, "电源脚"], ["B", 235, "引脚"], ["C", 360, "电阻前"], ["D", 505, "灯正极"], ["E", 640, "灯负极"]];
+    function Ys() {
+      let n = (f) =&gt; {
+        let y = N1.filter((b) =&gt; b.id !== f);
+        return y[Math.floor(Math.random() * y.length)].id;
+      }, [t, s] = (0, he.useState)("wire"), [i, o] = (0, he.useState)([]), [r, l] = (0, he.useState)(""), [a, h] = (0, he.useState)({ n: 0, ok: 0 });
+      (0, he.useEffect)(() =&gt; {
+        s(n());
+      }, []);
+      let d = N1.find((f) =&gt; f.id === t), u = i[i.length - 1], c = u ? Xs(t, u) : null, m = r === t, p = () =&gt; {
+        s(n(t)), o([]), l("");
+      };
+      return e.createElement("div", null, e.createElement("svg", { className: "sch", viewBox: "0 0 800 210", role: "group", "aria-label": "不亮的指示灯电路，有五个测量点" }, e.createElement("rect", { className: "chip", x: "60", y: "40", width: "150", height: "80", rx: "4" }), e.createElement("text", { x: "135", y: "75" }, "单片机"), e.createElement("text", { className: "s", x: "135", y: "97" }, "程序让引脚输出高"), e.createElement("path", { className: "w", d: "M210 80H385M475 80H545M595 80H690V120" }), e.createElement("rect", { className: "part", x: "385", y: "65", width: "90", height: "30", rx: "2" }), e.createElement("text", { x: "430", y: "85" }, "330 Ω"), e.createElement("path", { className: "led off", d: "M550 62V98L590 80zM590 62V98" }), e.createElement("path", { className: "w", d: "M670 120H710M677 127H703M684 134H696" }), D2.map(([f, y, b]) =&gt; {
+        let x = f === "A" ? 40 : 80;
+        return e.createElement("g", { key: f, className: "pt" + (u === f ? " on" : ""), role: "button", tabIndex: 0, "aria-label": `量 ${f}，${b}`, onClick: () =&gt; o((v) =&gt; [...v, f]), onKeyDown: (v) =&gt; {
+          (v.key === "Enter" || v.key === " ") &amp;&amp; (v.preventDefault(), o((E) =&gt; [...E, f]));
+        } }, e.createElement("circle", { cx: y, cy: x, r: "13" }), e.createElement("text", { x: y, y: x + 5 }, f), e.createElement("text", { className: "s", x: y, y: x + (f === "A" ? -20 : 34) }, b));
+      }), e.createElement("g", { className: "dmm" }, e.createElement("rect", { x: "300", y: "140", width: "200", height: "60", rx: "6" }), e.createElement("text", { x: "400", y: "180" }, c === null ? "----" : c.toFixed(2) + " V"))), e.createElement("p", { className: "hint" }, "灯应该亮，但是没亮。黑表笔已经接地，点 A 到 E 测电压。已测 ", i.length, " 次", i.length &gt; 0 &amp;&amp; "：" + [...new Set(i)].map((f) =&gt; `${f}=${Xs(t, f).toFixed(2)}`).join("，")), e.createElement("fieldset", { className: "guess", disabled: !!r }, e.createElement("legend", null, "故障是什么？"), N1.map((f) =&gt; e.createElement("button", { key: f.id, className: "btn" + (r &amp;&amp; f.id === t ? " yes" : r === f.id ? " no" : ""), onClick: () =&gt; {
+        l(f.id), h((y) =&gt; ({ n: y.n + 1, ok: y.ok + +(f.id === t) }));
+      } }, f.n))), r &amp;&amp; e.createElement(ht, { bad: !m }, m ? `对了，用了 ${i.length} 次测量。` : `不对，是“${d.n}”。`, d.fix, "。", m &amp;&amp; i.length &gt; 4 &amp;&amp; "试试先量中间的 C 点，一次就能排除一半。", " ", e.createElement("button", { className: "btn main", onClick: p }, "换一个故障")), a.n &gt; 0 &amp;&amp; e.createElement("p", { className: "hint" }, "做了 ", a.n, " 题，对 ", a.ok, " 题。"));
+    }
+    var S1 = [{ id: "pwm", n: "PWM 调光", one: "用开和关的比例控制亮度", C: w2, link: "hw-modules", code: `from machine import Pin, PWM
+
+led = PWM(Pin(2), freq=1000)
+led.duty_u16(65535 * 40 // 100)   # 占空比 40%` }, { id: "button", n: "按键消抖", one: "为什么按一次会触发好几次", C: k2, link: "hw-modules", code: `# 电平一变就重新计时，稳定超过 25 毫秒才承认
+if v != self.last:
+    self.last, self.at = v, now
+elif v != self.stable and time.ticks_diff(now, self.at) &gt; 25:
+    self.stable = v
+    return v == 0` }, { id: "uart", n: "串口", one: "波特率不一致为什么会乱码", C: $2, link: "exam-mcu", code: `from machine import UART
+
+u = UART(1, baudrate=9600, tx=17, rx=16)   # 两边 TX 和 RX 要交叉接
+u.write("Hi")` }, { id: "i2c", n: "I2C 总线", one: "看清地址、应答和上拉电阻", C: N2, link: "hw-modules", code: `from machine import I2C, Pin
+
+i2c = I2C(0, scl=Pin(22), sda=Pin(21), freq=100_000)
+print([hex(a) for a in i2c.scan()])          # 第一步永远是扫地址
+print(i2c.readfrom_mem(0x76, 0xD0, 1))   # BMP280 的编号寄存器，应读到 0x58` }, { id: "sonar", n: "超声波测距", one: "声音的来回时间变成距离", C: C2, link: "arduino-car", code: `us = time_pulse_us(echo, 1, 30000)      # 必须给超时
+</pre><nav><a href="s-base.js-p51.html">上一段</a><a href="s-base.js-p53.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

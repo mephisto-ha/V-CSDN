@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>cloud/src/relations.mjs · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>cloud/src/relations.mjs</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/cloud/src/relations.mjs">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/cloud/src/relations.mjs">原始文件</a></p><small>SHA-256　68758d51c97328e290b658d184997180973c75629cc0c6a0d3fc4c08df163c5f</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">// Keep private and team relationships strictly scoped to the readable space.
+const norm=v=&gt;String(v||'').normalize('NFKC').trim().toLowerCase().replace(/\.md$/i,'')
+export function extract(body=''){
+ const seen=new Set(),out=[]
+ function add(kind,v){
+  try{v=decodeURIComponent(v)}catch{}
+  const term=norm(v);if(!term||term.length&gt;180||seen.has(kind+':'+term)||out.length&gt;=96)return
+  seen.add(kind+':'+term);out.push({kind,term})
+ }
+ const md=body.replace(/^\s*(```|~~~)[^\n]*\n[\s\S]*?^\s*\1\s*$/gm,' ').replace(/\x60[^\x60\n]+\x60/g,' ')
+ for(const m of md.matchAll(/\[\[([^\]|#\n]+)(?:[|#][^\]\n]*)?\]\]/g))add('link',m[1])
+ for(const m of md.matchAll(/\]\(\s*&lt;?(?![a-z]+:|\/|#)([^)\n#&gt;]+?)(?:#[^)\n&gt;]*)?&gt;?\s*\)/gi)){
+  const val=m[1].trim();if(!/\.[a-z0-9]{1,9}$/i.test(val)||/\.md$/i.test(val))add('link',val)
+ }
+ for(const m of md.matchAll(/(?:^|\s)#([\p{L}\p{N}][\p{L}\p{N}_/-]{0,60})/gu))add('tag',m[1])
+ for(const m of md.matchAll(/(?:#l-|\b(?:course|lesson):|课号[：:\s]+)([a-z]{1,18}\.\d{1,3})\b/gi))add('course',m[1])
+ return out
+}
+export function network(rows,{focus,pageIds}={}){
+ const names=new Map(),tags=new Map(),edges=[],unresolved=[],used=new Set(),primary=pageIds&amp;&amp;new Set(pageIds)
+ const visible=id=&gt;!primary||primary.has(id)||focus===id
+ function alias(x,d){if(!x)return;let ids=names.get(x)||new Set();ids.add(d.id);names.set(x,ids)}
+ for(const d of rows){
+  const path=norm(d.path||d.source?.path)
+  alias(norm(d.title),d);if(path){alias(path,d);alias(path.split('/').pop(),d)}
+ }
+ function edge(from,to,type,label){
+  if(from===to||!visible(from)&amp;&amp;!visible(to))return
+  const k=JSON.stringify([from,to,type,label])
+  if(!used.has(k)){edges.push({from,to,type,label});used.add(k)}
+ }
+ function group(kind,term,id){
+  const k=kind+':'+term
+  if(!tags.has(k))tags.set(k,{kind,label:term,ids:new Set()})
+  tags.get(k).ids.add(id)
+ }
+ for(const d of rows){
+  if(d.source?.at)group('course',norm(d.source.at),d.id)
+  for(const {kind,term} of d.terms||extract(d.body)){
+   if(kind==='tag'||kind==='course'){group(kind,term,d.id);continue}
+   if(kind!=='link')continue
+   const stack=norm(d.path||d.source?.path).split('/').slice(0,-1)
+   for(const a of term.split('/'))if(a==='..')stack.pop();else if(a!=='.')stack.push(a)
+   const ids=names.get(stack.join('/'))||names.get(term)||(!term.includes('/')&amp;&amp;names.get(term.split('/').pop()))
+   if(ids?.size===1)edge(d.id,[...ids][0],'link',term)
+   else if(visible(d.id))unresolved.push({from:d.id,target:term,reason:ids?'同名':'未匹配'})
+  }
+ }
+ const groups=[]
+ for(const {kind,label,ids} of tags.values()){
+  if(ids.size&lt;2)continue
+  const list=[...ids]
+  if(!list.some(visible))continue
+  if(list.length&lt;=12){
+   list.forEach((a,i)=&gt;list.slice(i+1).forEach(b=&gt;edge(a,b,kind,label)))
+  }else groups.push({kind,label,ids:list})
+ }
+ const keep=new Set(primary||[])
+ if(focus)keep.add(focus)
+ for(const x of edges){keep.add(x.from);keep.add(x.to)}
+ for(const x of groups)for(const id of x.ids)keep.add(id)
+ return {nodes:rows.filter(d=&gt;!primary||keep.has(d.id)).map(d=&gt;({id:d.id,title:d.title,version:d.version||1,at:d.source?.at||undefined})),edges,groups,unresolved}
+}
+export async function graph(db,spaces,sid,page=0,focus=''){
+ if(!spaces.some(s=&gt;s.id===sid))return null
+ const n=300
+ const rows=(await db.prepare("SELECT d.id,d.title,d.version,json_extract(d.source,'$.path') path,json_extract(d.source,'$.at') at,(SELECT json_group_array(json_object('kind',g.kind,'term',g.term)) FROM graph_terms g WHERE g.doc=d.id) terms FROM docs d WHERE d.space_id=? AND d.version&gt;0 AND d.deleted IS NULL ORDER BY d.updated DESC,d.id").bind(sid).all()).results
+ const pageIds=rows.slice(page*n,page*n+n).map(d=&gt;d.id)
+ const active=focus&amp;&amp;rows.some(r=&gt;r.id===focus)?focus:null
+ return {...network(rows.map(d=&gt;({...d,source:{at:d.at},terms:JSON.parse(d.terms||'[]')})),{pageIds,focus:active}),page,more:rows.length&gt;(page+1)*n,total:rows.length,pageIds}
+}
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

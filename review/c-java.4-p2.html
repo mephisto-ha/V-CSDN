@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Maven 快速入门 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Maven 快速入门</h1><p>课号　java.4　<a href="../ai/l/jt-9f8089.md">原始 Markdown</a>　<a href="../#l-java.4">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 2 / 2 段</small><nav><a href="c-java.4.html">上一段</a></nav><pre class="text">#### [maven-dependency-plugin](http://maven.apache.org/plugins/maven-dependency-plugin/)
+
+maven-dependency-plugin 最大的用途是帮助分析项目依赖，**dependency:list**能够列出项目最终解析到的依赖列表，**dependency:tree**能进一步的描绘项目依赖树，**dependency:analyze**可以告诉你项目依赖潜在的问题，如果你有直接使用到的却未声明的依赖，该目标就会发出警告。maven-dependency-plugin 还有很多目标帮助你操作依赖文件，例如**dependency:copy-dependencies**能将项目依赖从本地 Maven 仓库复制到某个特定的文件夹下面。
+
+#### [maven-enforcer-plugin](http://maven.apache.org/plugins/maven-enforcer-plugin/)
+
+在一个稍大一点的组织或团队中，你无法保证所有成员都熟悉 Maven，那他们做一些比较愚蠢的事情就会变得很正常，例如给项目引入了外部的 SNAPSHOT 依赖而导致构建不稳定，使用了一个与大家不一致的 Maven 版本而经常抱怨构建出现诡异问题。maven-enforcer- plugin 能够帮助你避免之类问题，它允许你创建一系列规则强制大家遵守，包括设定 Java 版本、设定 Maven 版本、禁止某些依赖、禁止 SNAPSHOT 依赖。只要在一个父 POM 配置规则，然后让大家继承，当规则遭到破坏的时候，Maven 就会报错。除了标准的规则之外，你还可以扩展该插 件，编写自己的规则。maven-enforcer-plugin 的 enforce 目标负责检查规则，它默认绑定到生命周期的 validate 阶段。
+
+#### [maven-help-plugin](http://maven.apache.org/plugins/maven-help-plugin/)
+
+maven-help-plugin 是一个小巧的辅助工具，最简单的**help:system**可以打印所有可用的环境变量和 Java 系统属性。**help:effective-pom**和**help:effective-settings**最 为有用，它们分别打印项目的有效 POM 和有效 settings，有效 POM 是指合并了所有父 POM（包括 Super POM）后的 XML，当你不确定 POM 的某些信息从何而来时，就可以查看有效 POM。有效 settings 同理，特别是当你发现自己配置的 settings.xml 没有生效时，就可以用**help:effective-settings**来验证。此外，maven-help-plugin 的 describe 目标可以帮助你描述任何一个 Maven 插件的信息，还有 all-profiles 目标和 active-profiles 目标帮助查看项目的 Profile。
+
+#### [maven-release-plugin](http://maven.apache.org/plugins/maven-release-plugin/)
+
+maven-release-plugin 的用途是帮助自动化项目版本发布，它依赖于 POM 中的 SCM 信息。**release:prepare**用来准备版本发布，具体的工作包括检查是否有未提交代码、检查是否有 SNAPSHOT 依赖、升级项目的 SNAPSHOT 版本至 RELEASE 版本、为项目打标签等等。**release:perform**则 是签出标签中的 RELEASE 源码，构建并发布。版本发布是非常琐碎的工作，它涉及了各种检查，而且由于该工作仅仅是偶尔需要，因此手动操作很容易遗漏一 些细节，maven-release-plugin 让该工作变得非常快速简便，不易出错。maven-release-plugin 的各种目标通常直接在 命令行调用，因为版本发布显然不是日常构建生命周期的一部分。
+
+#### [maven-resources-plugin](http://maven.apache.org/plugins/maven-resources-plugin/)
+
+为了使项目结构更为清晰，Maven 区别对待 Java 代码文件和资源文件，maven-compiler-plugin 用来编译 Java 代码，maven-resources-plugin 则用来处理资源文件。默认的主资源文件目录是`src/main/resources`，很多用户会需要添加额外的资源文件目录，这个时候就可以通过配置 maven-resources-plugin 来实现。此外，资源文件过滤也是 Maven 的一大特性，你可以在资源文件中使用\${propertyName}形式的 Maven 属性，然后配置 maven-resources-plugin 开启对资源文件的过滤，之后就可以针对不同环境通过命令行或者 Profile 传入属性的值，以实现更为灵活的构建。
+
+#### [maven-surefire-plugin](http://maven.apache.org/plugins/maven-surefire-plugin/)
+
+可能是由于历史的原因，Maven 2.3 中用于执行测试的插件不是 maven-test-plugin，而是 maven-surefire-plugin。其实大部分时间内，只要你的测试 类遵循通用的命令约定（以 Test 结尾、以 TestCase 结尾、或者以 Test 开头），就几乎不用知晓该插件的存在。然而在当你想要跳过测试、排除某些 测试类、或者使用一些 TestNG 特性的时候，了解 maven-surefire-plugin 的一些配置选项就很有用了。例如 **mvn test -Dtest=FooTest** 这样一条命令的效果是仅运行 FooTest 测试类，这是通过控制 maven-surefire-plugin 的 test 参数实现的。
+
+#### [build-helper-maven-plugin](http://mojo.codehaus.org/build-helper-maven-plugin/)
+
+Maven 默认只允许指定一个主 Java 代码目录和一个测试 Java 代码目录，虽然这其实是个应当尽量遵守的约定，但偶尔你还是会希望能够指定多个 源码目录（例如为了应对遗留项目），build-helper-maven-plugin 的 add-source 目标就是服务于这个目的，通常它被绑定到 默认生命周期的 generate-sources 阶段以添加额外的源码目录。需要强调的是，这种做法还是不推荐的，因为它破坏了 Maven 的约定，而且可能会遇到其他严格遵守约定的插件工具无法正确识别额外的源码目录。
+
+build-helper-maven-plugin 的另一个非常有用的目标是 attach-artifact，使用该目标你可以以 classifier 的形式选取部分项目文件生成附属构件，并同时 install 到本地仓库，也可以 deploy 到远程仓库。
+
+#### [exec-maven-plugin](http://mojo.codehaus.org/exec-maven-plugin/)
+
+exec-maven-plugin 很好理解，顾名思义，它能让你运行任何本地的系统程序，在某些特定情况下，运行一个 Maven 外部的程序可能就是最简单的问题解决方案，这就是**exec:exec**的 用途，当然，该插件还允许你配置相关的程序运行参数。除了 exec 目标之外，exec-maven-plugin 还提供了一个 java 目标，该目标要求你 提供一个 mainClass 参数，然后它能够利用当前项目的依赖作为 classpath，在同一个 JVM 中运行该 mainClass。有时候，为了简单的 演示一个命令行 Java 程序，你可以在 POM 中配置好 exec-maven-plugin 的相关运行参数，然后直接在命令运行**mvn exec:java** 以查看运行效果。
+
+#### [jetty-maven-plugin](http://wiki.eclipse.org/Jetty/Feature/Jetty_Maven_Plugin)
+
+在进行 Web 开发的时候，打开浏览器对应用进行手动的测试几乎是无法避免的，这种测试方法通常就是将项目打包成 war 文件，然后部署到 Web 容器 中，再启动容器进行验证，这显然十分耗时。为了帮助开发者节省时间，jetty-maven-plugin 应运而生，它完全兼容 Maven 项目的目录结构，能够周期性地检查源文件，一旦发现变更后自动更新到内置的 Jetty Web 容器中。做一些基本配置后（例如 Web 应用的 contextPath 和自动扫描变更的时间间隔），你只要执行 **mvn jetty:run** ，然后在 IDE 中修改代码，代码经 IDE 自动编译后产生变更，再由 jetty-maven-plugin 侦测到后更新至 Jetty 容器，这时你就可以直接 测试 Web 页面了。需要注意的是，jetty-maven-plugin 并不是宿主于 Apache 或 Codehaus 的官方插件，因此使用的时候需要额外 的配置`settings.xml`的 pluginGroups 元素，将 org.mortbay.jetty 这个 pluginGroup 加入。
+
+#### [versions-maven-plugin](http://mojo.codehaus.org/versions-maven-plugin/)
+
+很多 Maven 用户遇到过这样一个问题，当项目包含大量模块的时候，为他们集体更新版本就变成一件烦人的事情，到底有没有自动化工具能帮助完成这件 事情呢？（当然你可以使用 sed 之类的文本操作工具，不过不在本文讨论范围）答案是肯定的，versions-maven- plugin 提供了很多目标帮助你管理 Maven 项目的各种版本信息。例如最常用的，命令 **mvn versions:set -DnewVersion=1.1-SNAPSHOT** 就能帮助你把所有模块的版本更新到 1.1-SNAPSHOT。该插件还提供了其他一些很有用的目标，display-dependency- updates 能告诉你项目依赖有哪些可用的更新；类似的 display-plugin-updates 能告诉你可用的插件更新；然后 use- latest-versions 能自动帮你将所有依赖升级到最新版本。最后，如果你对所做的更改满意，则可以使用 **mvn versions:commit** 提交，不满意的话也可以使用 **mvn versions:revert** 进行撤销。
+
+### Maven 命令
+
+常用 maven 命令清单：
+
+| 生命周期 | 阶段描述 |
+| --- | --- |
+| mvn validate | 验证项目是否正确，以及所有为了完整构建必要的信息是否可用 |
+| mvn generate-sources | 生成所有需要包含在编译过程中的源代码 |
+| mvn process-sources | 处理源代码，比如过滤一些值 |
+| mvn generate-resources | 生成所有需要包含在打包过程中的资源文件 |
+| mvn process-resources | 复制并处理资源文件至目标目录，准备打包 |
+| mvn compile | 编译项目的源代码 |
+| mvn process-classes | 后处理编译生成的文件，例如对 Java 类进行字节码增强（bytecode enhancement） |
+| mvn generate-test-sources | 生成所有包含在测试编译过程中的测试源码 |
+| mvn process-test-sources | 处理测试源码，比如过滤一些值 |
+| mvn generate-test-resources | 生成测试需要的资源文件 |
+| mvn process-test-resources | 复制并处理测试资源文件至测试目标目录 |
+| mvn test-compile | 编译测试源码至测试目标目录 |
+| mvn test | 使用合适的单元测试框架运行测试。这些测试应该不需要代码被打包或发布 |
+| mvn prepare-package | 在真正的打包之前，执行一些准备打包必要的操作。这通常会产生一个包的展开的处理过的版本（将会在 Maven 2.1+中实现） |
+| mvn package | 将编译好的代码打包成可分发的格式，如 JAR，WAR，或者 EAR |
+| mvn pre-integration-test | 执行一些在集成测试运行之前需要的动作。如建立集成测试需要的环境 |
+| mvn integration-test | 如果有必要的话，处理包并发布至集成测试可以运行的环境 |
+| mvn post-integration-test | 执行一些在集成测试运行之后需要的动作。如清理集成测试环境。 |
+| mvn verify | 执行所有检查，验证包是有效的，符合质量规范 |
+| mvn install | 安装包至本地仓库，以备本地的其它项目作为依赖使用 |
+| mvn deploy | 复制最终的包至远程仓库，共享给其它开发人员和项目（通常和一次正式的发布相关） |
+
+示例：最常用的 maven 构建命令
+
+```bash
+mvn clean install -Dmaven.test.skip=true -B -U
+```
+
+清理本地输出物，并构建 maven 项目，最后将输出物归档在本地仓库。
+
+:bulb: 想了解更多 maven 命令行细节可以参考官方文档：
+
+- [Maven 构建生命周期说明](https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html)
+
+- [Maven 命令行参数说明](https://maven.apache.org/ref/3.6.3/maven-embedder/cli.html)
+
+## 参考资料
+
+- [Maven Github](https://github.com/apache/maven)
+
+- [Maven 官方文档](https://maven.apache.org/ref/current)
+
+- [Maven in 5 Minutes](https://maven.apache.org/guides/getting-started/maven-in-five-minutes.html)
+
+- [Maven Getting Started Guide](https://maven.apache.org/guides/getting-started/index.html)
+
+- [maven 常见问题问答](http://www.oschina.net/question/158170_29368)
+
+- [常用 Maven 插件介绍](https://www.cnblogs.com/crazy-fox/archive/2012/02/09/2343722.html)
+</pre><nav><a href="c-java.4.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

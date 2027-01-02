@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>网络安全功能 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>网络安全功能</h1><p>课号　sec.12　<a href="../ai/l/s101-4d4e2b.md">原始 Markdown</a>　<a href="../#l-sec.12">交互版课程</a></p><p>来源与许可　CC0 1.0</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 网络安全功能
+
+- 课号：sec.12
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-sec.12
+- 来源：Security-101（微软） https://github.com/microsoft/Security-101/blob/main/translations/zh/3.3%20Network%20security%20capabilities.md
+- 许可：CC0 1.0
+- 说明：中文由上游机器翻译
+
+---
+
+**站内导读**　不同网络区域之间的访问策略由谁执行？
+
+[（图：观看视频）](https://learn-video.azurefd.net/vod/player?id=b2a4a548-d129-4add-ba68-eca416ec65bc)
+
+在本课中，我们将学习以下用于保护网络的功能：
+
+- 传统防火墙
+
+- Web应用防火墙
+
+- 云安全组
+
+- CDN
+
+- 负载均衡器
+
+- 堡垒主机
+
+- VPN
+
+- DDoS防护
+
+## 传统防火墙
+
+传统防火墙是一种安全设备，用于根据预定义的安全规则控制和监控网络的入站和出站流量。它们充当可信内部网络与不可信外部网络之间的屏障，通过过滤流量来防止未经授权的访问和潜在威胁。
+
+## Web应用防火墙
+
+Web应用防火墙（WAF）是一种专门设计用于保护Web应用免受各种攻击的防火墙，例如SQL注入、跨站脚本攻击以及其他漏洞。它们通过分析HTTP请求和响应来识别并阻止针对Web应用的恶意流量。
+
+## 云安全组
+
+安全组是云服务提供商提供的一项基本网络安全功能。它们充当虚拟防火墙，控制云资源（如虚拟机和实例）的入站和出站流量。安全组允许组织定义规则，决定允许和拒绝哪些类型的流量，为云部署增加额外的防护层。
+
+## 内容分发网络 (CDN)
+
+内容分发网络是一种分布式服务器网络，位于不同的地理位置。CDN通过缓存内容并从距离用户更近的服务器提供服务，帮助提高网站的性能和可用性。它们还通过将流量分布到多个服务器位置，提供一定程度的DDoS攻击防护。
+
+## 负载均衡器
+
+负载均衡器将入站网络流量分配到多个服务器，以优化资源利用率、确保高可用性并提高应用性能。它们帮助防止服务器过载，维持高效的响应时间，从而增强网络的弹性。
+
+## 堡垒主机
+
+堡垒主机是高度安全且隔离的服务器，提供从外部不可信网络（如互联网）到内部网络的受控访问。它们充当管理员安全访问内部系统的入口点。堡垒主机通常配置了强大的安全措施，以尽量减少攻击面。
+
+## 虚拟专用网络 (VPN)
+
+VPN通过在用户设备和远程服务器之间创建加密隧道，确保在可能不安全的网络（如互联网）上的安全和私密通信。VPN通常用于提供对内部网络的远程访问，使用户能够像在同一网络中一样访问资源。
+
+## DDoS防护工具
+
+DDoS（分布式拒绝服务）防护工具和服务旨在减轻DDoS攻击的影响，这种攻击通过多个受感染设备向网络或服务发送大量流量以使其超载。DDoS防护解决方案能够识别并过滤恶意流量，确保合法流量仍能到达其目标。
+
+## 延伸阅读
+
+- [什么是防火墙？ - Cisco](https://www.cisco.com/c/en/us/products/security/firewalls/what-is-a-firewall.html#~types-of-firewalls)
+
+- [防火墙的实际作用是什么？(howtogeek.com)](https://www.howtogeek.com/144269/htg-explains-what-firewalls-actually-do/)
+
+- [什么是防火墙？防火墙的工作原理及类型 (kaspersky.com)](https://www.kaspersky.com/resource-center/definitions/firewall)
+
+- [网络安全组 - 工作原理 | Microsoft Learn](https://learn.microsoft.com/azure/virtual-network/network-security-group-how-it-works)
+
+- [Azure内容分发网络 (CDN) 简介 - 培训 | Microsoft Learn](https://learn.microsoft.com/training/modules/intro-to-azure-content-delivery-network/?WT.mc_id=academic-96948-sayoung)
+
+- [什么是内容分发网络 (CDN)? - Azure | Microsoft Learn](https://learn.microsoft.com/azure/cdn/cdn-overview?WT.mc_id=academic-96948-sayoung)
+
+- [什么是负载均衡？负载均衡器的工作原理 (nginx.com)](https://www.nginx.com/resources/glossary/load-balancing/)
+
+- [堡垒主机与VPN的比较 · Tailscale](https://tailscale.com/learn/bastion-hosts-vs-vpns/)
+
+- [什么是VPN？工作原理及类型 (kaspersky.com)](https://www.kaspersky.com/resource-center/definitions/what-is-a-vpn)
+
+- [Azure DDoS防护简介 - 培训 | Microsoft Learn](https://learn.microsoft.com/training/modules/introduction-azure-ddos-protection/?WT.mc_id=academic-96948-sayoung)
+
+- [什么是DDoS攻击？| Microsoft Security](https://www.microsoft.com/security/business/security-101/what-is-a-ddos-attack?WT.mc_id=academic-96948-sayoung)
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

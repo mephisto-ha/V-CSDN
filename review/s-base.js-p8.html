@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 8 / 75 段　起始行 L1629</small><nav><a href="s-base.js-p7.html">上一段</a><a href="s-base.js-p9.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          &lt;use xlink:href="#led-body" /&gt;
+          ${t &amp;&amp; q`&lt;circle cx="1.3" cy=".55" r="1.3" fill="#80ff80" filter="url(#ledFilter)" /&gt;`}
+        &lt;/g&gt;
+        &lt;g transform="translate(27.7 11)"&gt;
+          &lt;use xlink:href="#led-body" /&gt;
+          ${s &amp;&amp; q`&lt;circle cx="1.3" cy=".55" r="1.3" fill="#ffff80" filter="url(#ledFilter)" /&gt;`}
+        &lt;/g&gt;
+
+        &lt;!-- reset button --&gt;
+        &lt;g stroke-width=".1" paint-order="fill stroke"&gt;
+          &lt;rect x="24.3" y="6.3" width="1" height="4.8" filter="url(#solderPlate)" fill="#333" /&gt;
+          &lt;rect x="23.54" y="6.8" width="2.54" height="3.8" fill="#ccc" stroke="#888" /&gt;
+          &lt;circle
+            id="reset-button"
+            cx="24.8"
+            cy="8.7"
+            r="1"
+            fill="#eeb"
+            stroke="#777"
+            tabindex="0"
+            @mousedown=${() =&gt; this.down()}
+            @touchstart=${() =&gt; this.down()}
+            @mouseup=${() =&gt; this.up()}
+            @mouseleave=${() =&gt; this.leave()}
+            @touchend=${() =&gt; this.leave()}
+            @keydown=${(r) =&gt; Ee.includes(r.key) &amp;&amp; this.down()}
+            @keyup=${(r) =&gt; Ee.includes(r.key) &amp;&amp; this.up()}
+          /&gt;
+        &lt;/g&gt;
+      &lt;/svg&gt;
+    `;
+        }
+        down() {
+          this.resetPressed || (this.resetPressed = true, this.resetButton.style.stroke = "#333", this.dispatchEvent(new CustomEvent("button-press", { detail: "reset" })));
+        }
+        up() {
+          this.resetPressed &amp;&amp; (this.resetPressed = false, this.resetButton.style.stroke = "", this.dispatchEvent(new CustomEvent("button-release", { detail: "reset" })));
+        }
+        leave() {
+          this.resetButton.blur(), this.up();
+        }
+      };
+      v0([N()], wt.prototype, "led13", void 0);
+      v0([N()], wt.prototype, "ledRX", void 0);
+      v0([N()], wt.prototype, "ledTX", void 0);
+      v0([N()], wt.prototype, "ledPower", void 0);
+      v0([N()], wt.prototype, "resetPressed", void 0);
+      v0([xt("#reset-button")], wt.prototype, "resetButton", void 0);
+      wt = v0([I("wokwi-arduino-nano")], wt);
+    });
+    var w0, kt, _l = F(() =&gt; {
+      g();
+      R();
+      ee();
+      Yn();
+      we();
+      bt();
+      w0 = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, kt = class extends T {
+        constructor() {
+          super(...arguments), this.led13 = false, this.ledRX = false, this.ledTX = false, this.ledPower = false, this.resetPressed = false, this.pinInfo = [{ name: "A5.2", x: 87, y: 9, signals: [Y(5), ve("SCL")] }, { name: "A4.2", x: 97, y: 9, signals: [Y(4), ve("SDA")] }, { name: "AREF", x: 106, y: 9, signals: [] }, { name: "GND.1", x: 115.5, y: 9, signals: [{ type: "power", signal: "GND" }] }, { name: "13", x: 125, y: 9, signals: [ce("SCK")] }, { name: "12", x: 134.5, y: 9, signals: [ce("MISO")] }, { name: "11", x: 144, y: 9, signals: [ce("MOSI"), { type: "pwm" }] }, { name: "10", x: 153.5, y: 9, signals: [ce("SS"), { type: "pwm" }] }, { name: "9", x: 163, y: 9, signals: [{ type: "pwm" }] }, { name: "8", x: 173, y: 9, signals: [] }, { name: "7", x: 189, y: 9, signals: [] }, { name: "6", x: 198.5, y: 9, signals: [{ type: "pwm" }] }, { name: "5", x: 208, y: 9, signals: [{ type: "pwm" }] }, { name: "4", x: 217.5, y: 9, signals: [] }, { name: "3", x: 227, y: 9, signals: [{ type: "pwm" }] }, { name: "2", x: 236.5, y: 9, signals: [] }, { name: "1", x: 246, y: 9, signals: [Te("TX")] }, { name: "0", x: 255.5, y: 9, signals: [Te("RX")] }, { name: "IOREF", x: 131, y: 191.5, signals: [] }, { name: "RESET", x: 140.5, y: 191.5, signals: [] }, { name: "3.3V", x: 150, y: 191.5, signals: [{ type: "power", signal: "VCC", voltage: 3.3 }] }, { name: "5V", x: 160, y: 191.5, signals: [{ type: "power", signal: "VCC", voltage: 5 }] }, { name: "GND.2", x: 169.5, y: 191.5, signals: [{ type: "power", signal: "GND" }] }, { name: "GND.3", x: 179, y: 191.5, signals: [{ type: "power", signal: "GND" }] }, { name: "VIN", x: 188.5, y: 191.5, signals: [{ type: "power", signal: "VCC" }] }, { name: "A0", x: 208, y: 191.5, signals: [Y(0)] }, { name: "A1", x: 217.5, y: 191.5, signals: [Y(1)] }, { name: "A2", x: 227, y: 191.5, signals: [Y(2)] }, { name: "A3", x: 236.5, y: 191.5, signals: [Y(3)] }, { name: "A4", x: 246, y: 191.5, signals: [Y(4), ve("SDA")] }, { name: "A5", x: 255.5, y: 191.5, signals: [Y(5), ve("SCL")] }];
+        }
+        static get styles() {
+          return re`
+      text {
+        font-size: 2px;
+        font-family: monospace;
+        user-select: none;
+      }
+
+      circle[tabindex]:hover,
+      circle[tabindex]:focus {
+        stroke: white;
+        outline: none;
+      }
+    `;
+        }
+        render() {
+          let { ledPower: t, led13: s, ledRX: i, ledTX: o } = this;
+          return O`
+      &lt;svg
+        width="72.58mm"
+        height="53.34mm"
+        version="1.1"
+        viewBox="-4 0 72.58 53.34"
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+      &gt;
+        &lt;defs&gt;
+          &lt;g id="led-body" fill="#eee"&gt;
+            &lt;rect x="0" y="0" height="1.2" width="2.6" fill="#c6c6c6" /&gt;
+            &lt;rect x="0.6" y="-0.1" width="1.35" height="1.4" stroke="#aaa" stroke-width="0.05" /&gt;
+          &lt;/g&gt;
+        &lt;/defs&gt;
+
+        &lt;filter id="ledFilter" x="-0.8" y="-0.8" height="2.2" width="2.8"&gt;
+          &lt;feGaussianBlur stdDeviation="0.5" /&gt;
+        &lt;/filter&gt;
+
+        ${n0}
+
+        &lt;pattern id="pin-male" width="2.54" height="4.80" patternUnits="userSpaceOnUse"&gt;
+          &lt;rect ry="0.3" rx="0.3" width="2.12" height="4.80" fill="#565656" /&gt;
+          &lt;ellipse cx="1" cy="1.13" rx="0.5" ry="0.5" fill="#aaa"&gt;&lt;/ellipse&gt;
+          &lt;ellipse cx="1" cy="3.67" rx="0.5" ry="0.5" fill="#aaa"&gt;&lt;/ellipse&gt;
+        &lt;/pattern&gt;
+
+        &lt;pattern id="mcu-leads" width="2.54" height="0.508" patternUnits="userSpaceOnUse"&gt;
+          &lt;path
+            d="M 0.254,0 C 0.114,0 0,0.114 0,0.254 v 0 c 0,0.139 0,0.253 0,0.253 h 1.523 c 0,0 0,-0.114 0,-0.253 v 0 C 1.523,0.114 1.409,0 1.269,0 Z"
+            fill="#ddd"
+          /&gt;
+        &lt;/pattern&gt;
+
+        &lt;!-- PCB --&gt;
+        &lt;path
+          d="m0.999 0a1 1 0 0 0-0.999 0.999v51.34a1 1 0 0 0 0.999 0.999h64.04a1 1 0 0 0 0.999-0.999v-1.54l2.539-2.539v-32.766l-2.539-2.539v-11.43l-1.524-1.523zm14.078 0.835h0.325l0.212 0.041h0l0.105 0.021 0.300 0.124 0.270 0.180 0.229 0.229 0.180 0.270 0.017 0.042 0.097 0.234 0.01 0.023 0.050 0.252 0.013 0.066v0.325l-0.063 0.318-0.040 0.097-0.083 0.202-0 0.001-0.180 0.270-0.229 0.229-0.270 0.180-0.300 0.124-0.106 0.020-0.212 0.042h-0.325l-0.212-0.042-0.106-0.020-0.300-0.124-0.270-0.180-0.229-0.229-0.180-0.270-0 -0.001-0.083-0.202-0.040-0.097-0.063-0.318v-0.325l0.013-0.066 0.050-0.252 0.01-0.023 0.097-0.234 0.017-0.042 0.180-0.270 0.229-0.229 0.270-0.180 0.300-0.124 0.105-0.021zm50.799 15.239h0.325l0.212 0.042 0.105 0.021 0.300 0.124 0.270 0.180 0.229 0.229 0.180 0.270 0.014 0.035 0.110 0.264 0.01 0.051 0.053 0.267v0.325l-0.03 0.152-0.033 0.166-0.037 0.089-0.079 0.191-0 0.020-0.180 0.270-0.229 0.229-0.270 0.180-0.071 0.029-0.228 0.094-0.106 0.021-0.212 0.042h-0.325l-0.212-0.042-0.106-0.021-0.228-0.094-0.071-0.029-0.270-0.180-0.229-0.229-0.180-0.270-0 -0.020-0.079-0.191-0.036-0.089-0.033-0.166-0.030-0.152v-0.325l0.053-0.267 0.010-0.051 0.109-0.264 0.014-0.035 0.180-0.270 0.229-0.229 0.270-0.180 0.300-0.124 0.105-0.021zm0 27.94h0.325l0.180 0.036 0.138 0.027 0.212 0.087 0.058 0.024 0.029 0.012 0.270 0.180 0.229 0.229 0.180 0.270 0.124 0.300 0.063 0.319v0.325l-0.063 0.318-0.124 0.300-0.180 0.270-0.229 0.229-0.270 0.180-0.300 0.124-0.106 0.021-0.212 0.042h-0.325l-0.212-0.042-0.105-0.021-0.300-0.124-0.270-0.180-0.229-0.229-0.180-0.270-0.124-0.300-0.063-0.318v-0.325l0.063-0.319 0.124-0.300 0.180-0.270 0.229-0.229 0.270-0.180 0.029-0.012 0.058-0.024 0.212-0.087 0.137-0.027zm-52.07 5.080h0.325l0.212 0.041 0.106 0.021 0.300 0.124 0.270 0.180 0.229 0.229 0.121 0.182 0.058 0.087h0l0.114 0.275 0.01 0.023 0.063 0.318v0.325l-0.035 0.179-0.027 0.139-0.01 0.023-0.114 0.275h-0l-0.180 0.270-0.229 0.229-0.270 0.180-0.300 0.124-0.106 0.020-0.212 0.042h-0.325l-0.212-0.042-0.105-0.020-0.300-0.124-0.270-0.180-0.229-0.229-0.180-0.270-0.114-0.275-0.01-0.023-0.027-0.139-0.036-0.179v-0.325l0.063-0.318 0.01-0.023 0.114-0.275 0.058-0.087 0.121-0.182 0.229-0.229 0.270-0.180 0.300-0.124 0.105-0.021z"
+          fill="#2b6b99"
+        /&gt;
+
+        &lt;!-- reset button --&gt;
+        &lt;rect x="3.816" y="1.4125" width="6.2151" height="6.0268" fill="#9b9b9b" /&gt;
+        &lt;g fill="#e6e6e6"&gt;
+          &lt;rect x="2.1368" y="1.954" width="1.695" height=".84994" /&gt;
+          &lt;rect x="2.121" y="3.8362" width="1.695" height=".84994" /&gt;
+          &lt;rect x="2.0974" y="5.8608" width="1.695" height=".84994" /&gt;
+          &lt;rect x="10.031" y="6.0256" width="1.695" height=".84994" /&gt;
+          &lt;rect x="10.008" y="1.9528" width="1.695" height=".84994" /&gt;
+        &lt;/g&gt;
+        &lt;circle
+          id="reset-button"
+          cx="6.9619"
+          cy="4.5279"
+          r="1.5405"
+          fill="#960000"
+          stroke="#777"
+          stroke-width="0.15"
+          tabindex="0"
+          @mousedown=${() =&gt; this.down()}
+          @touchstart=${() =&gt; this.down()}
+          @mouseup=${() =&gt; this.up()}
+          @mouseleave=${() =&gt; this.leave()}
+          @touchend=${() =&gt; this.leave()}
+          @keydown=${(r) =&gt; Ee.includes(r.key) &amp;&amp; this.down()}
+          @keyup=${(r) =&gt; Ee.includes(r.key) &amp;&amp; this.up()}
+        /&gt;
+
+        &lt;!-- USB Connector --&gt;
+        &lt;g style="fill:#b3b2b2;stroke:#b3b2b2;stroke-width:0.010"&gt;
+          &lt;ellipse cx="3.84" cy="9.56" rx="1.12" ry="1.03" /&gt;
+          &lt;ellipse cx="3.84" cy="21.04" rx="1.12" ry="1.03" /&gt;
+          &lt;g fill="#000"&gt;
+            &lt;rect width="11" height="11.93" x="-0.05" y="9.72" rx="0.2" ry="0.2" opacity="0.24" /&gt;
+          &lt;/g&gt;
+          &lt;rect x="-4" y="9.37" height="11.85" width="14.46" /&gt;
+          &lt;rect x="-4" y="9.61" height="11.37" width="14.05" fill="#706f6f" /&gt;
+          &lt;rect x="-4" y="9.71" height="11.17" width="13.95" fill="#9d9d9c" /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Power jack --&gt;
+        &lt;g stroke-width=".254" fill="black"&gt;
+          &lt;path
+            d="m-2.58 48.53v2.289c0 0.279 0.228 0.508 0.508 0.508h1.722c0.279 0 0.508-0.228 0.508-0.508v-2.289z"
+            fill="#252728"
+            opacity=".3"
+          /&gt;
+          &lt;path
+            d="m11.334 42.946c0-0.558-0.509-1.016-1.132-1.016h-10.043v9.652h10.043c0.622 0 1.132-0.457 1.132-1.016z"
+            opacity=".3"
+          /&gt;
+          &lt;path
+            d="m-2.072 40.914c-0.279 0-0.507 0.204-0.507 0.454v8.435c0 0.279 0.228 0.507 0.507 0.507h1.722c0.279 0 0.507-0.228 0.507-0.507v-8.435c0-0.249-0.228-0.454-0.507-0.454z"
+          /&gt;
+          &lt;path
+            d="m-2.58 48.784v1.019c0 0.279 0.228 0.508 0.508 0.508h1.722c0.279 0 0.508-0.228 0.508-0.508v-1.019z"
+            opacity=".3"
+          /&gt;
+          &lt;path
+            d="m11.334 43.327c0.139 0 0.254 0.114 0.254 0.254v4.064c0 0.139-0.114 0.254-0.254 0.254"
+          /&gt;
+          &lt;path
+</pre><nav><a href="s-base.js-p7.html">上一段</a><a href="s-base.js-p9.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

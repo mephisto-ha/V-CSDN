@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Socket HTTP 服务器 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Socket HTTP 服务器</h1><p>课号　csbase.7　<a href="../ai/a/net-http.md">原始 Markdown</a>　<a href="../#l-csbase.7">交互版课程</a></p><p>来源与许可　站内示例源码，外部出处未列</p><small>第 1 / 2 段</small><nav><a href="c-csbase.7-p2.html">下一段</a></nav><pre class="text"># Socket HTTP 服务器
+
+- 课号：csbase.7
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-csbase.7
+- 来源：V-CSDN 整理
+- 许可：站内示例源码，外部出处未列
+
+---
+
+**站内导读**　同一次请求分成几个数据包到达时服务端如何继续读取？
+
+从把一次请求拆开发送的测试开始，跟到 connection.py 中保留未消费字节的位置。对照同一连接连续处理两次请求的用例。
+
+- [对照文档 · Python 的 Socket 编程指南](https://docs.python.org/3/howto/sockets.html)
+
+不用任何框架，处理粘包、长连接、超大请求和各种错误，顺便看清 Flask 和 FastAPI 底下在做什么。
+
+## 一、怎么运行
+
+```bash
+python main.py
+curl -v http://127.0.0.1:8080/notes
+python -m pytest -q
+```
+
+验证情况：11 项测试通过，包括请求被拆成多段和两个请求粘在一起。
+
+## 二、项目架构
+
+三个文件正好对应三层，**每层只和相邻的打交道**：
+
+| 文件 | 知道什么 | 不知道什么 |
+| --- | --- | --- |
+| `app.py` | 地址、处理函数 | 字节怎么来的 |
+| `connection.py` | 字节流、请求的边界 | 请求是什么意思 |
+| `message.py` | HTTP 格式 | socket 的存在 |
+
+```
+浏览器 ──TCP 字节流──&gt; Connection ──Request──&gt; App.handle ──&gt; 处理函数
+       &lt;──字节────────            &lt;──Response──
+```
+
+这就是计算机网络课讲的分层。`message.py` 不碰 socket，所以测试它不需要联网。
+
+## 三、每个文件负责什么
+
+建议按这个顺序读。
+
+| 文件 | 作用 |
+| --- | --- |
+| `minihttp/__init__.py` | 对外只公开三个名字 |
+| `minihttp/message.py` | 应用层，报文的解析与生成 |
+| `minihttp/connection.py` | 从字节流里切出完整请求 |
+| `minihttp/app.py` | 路由、错误处理、监听循环 |
+| `main.py` | 示例应用，写法和常见框架一样 |
+| `subnet.py` | 子网划分和最长前缀匹配 |
+| `test_net.py` | 直接发原始字节的测试 |
+
+## 四、为什么这样分
+
+- 一切错误在 `handle` 里变成响应，一个请求出错不会拖垮整个服务器
+
+- 头部和正文都有长度上限，否则一个恶意请求就能耗尽内存
+
+- 每个连接一个线程，最容易理解。连接数上万时要换成异步模型，这是真实服务器的做法
+
+## 五、常见报错怎么查
+
+| 报错或现象 | 原因 | 先查什么 |
+| --- | --- | --- |
+| Address already in use | 端口被占用，或刚关闭的连接还在 TIME_WAIT | 有没有设置 SO_REUSEADDR，旧程序是否还在运行 |
+| 浏览器一直转圈 | Content-Length 比实际内容长，浏览器还在等 | 是不是用字符数代替了字节数 |
+| Connection reset by peer | 对方还在发数据，这边就关了连接 | 有没有把请求读完再关闭 |
+| curl 正常但浏览器中文乱码 | 没有声明编码 | Content-Type 里的 charset |
+
+## 六、扩展设计
+
+每做完一条就跑一遍测试。
+
+1. 加上静态文件服务，注意防止用 ../ 读到目录以外的文件
+
+2. 把一个线程一个连接改成 asyncio，对比代码
+
+3. 用 Wireshark 抓一次请求，找出三次握手和四次挥手的报文
+
+## 七、交给 AI 的提示词
+
+```
+我运行 main.py 后用 curl -v 访问，把完整输出贴给你。请逐行对应到代码里是哪个文件的哪一行产生的。
+```
+
+## minihttp/__init__.py
+
+对外只公开三个名字
+
+````
+"""minihttp：只用标准库 socket 写成的 HTTP 服务器，用来看清框架底下发生了什么。"""
+from .app import App
+from .message import Request, Response
+
+__all__ = ["App", "Request", "Response"]
+````
+
+## minihttp/message.py
+
+应用层，报文的解析与生成
+
+````
+"""应用层：HTTP 报文的解析和生成。这一层完全不知道 socket 的存在，所以很好测试。"""
+import json
+from dataclasses import dataclass, field
+from urllib.parse import parse_qsl, unquote, urlsplit
+
+REASONS = {200: "OK", 201: "Created", 400: "Bad Request", 404: "Not Found", 405: "Method Not Allowed",
+           413: "Content Too Large", 500: "Internal Server Error"}
+
+ 
+class BadRequest(ValueError):
+    """报文不合法。单独定义一个类型，外层才能准确地返回 400，而不是一律 500。"""
+
+ 
+@dataclass
+class Request:
+    method: str
+    path: str
+    query: dict[str, str] = field(default_factory=dict)
+    headers: dict[str, str] = field(default_factory=dict)
+    body: bytes = b""
+
+    def json(self):
+        try:
+            return json.loads(self.body)
+        except ValueError as e:
+            raise BadRequest("请求体不是合法的 JSON") from e
+
+ 
+@dataclass
+class Response:
+    body: bytes | str | dict | list = b""
+    status: int = 200
+    type: str = ""
+
+    def encode(self, keep_alive: bool) -&gt; bytes:
+        """按 HTTP/1.1 的格式拼成字节：状态行、头部、空行、正文。"""
+        body, kind = self.body, self.type
+        if isinstance(body, (dict, list)):
+            body, kind = json.dumps(body, ensure_ascii=False).encode(), kind or "application/json"
+        elif isinstance(body, str):
+            body, kind = body.encode(), kind or "text/plain; charset=utf-8"
+        head = [f"HTTP/1.1 {self.status} {REASONS.get(self.status, 'Unknown')}",
+                f"Content-Length: {len(body)}",            # 按字节算，不是字符数。中文一个字占三个字节
+                f"Content-Type: {kind or 'application/octet-stream'}",
+                f"Connection: {'keep-alive' if keep_alive else 'close'}"]
+        return "\r\n".join(head).encode() + b"\r\n\r\n" + body
+
+ 
+def parse_head(raw: bytes) -&gt; Request:
+    """解析请求行和头部，不含正文。"""
+    try:
+        line, *rows = raw.decode("latin-1").split("\r\n")
+        method, target, version = line.split(" ")
+    except ValueError as e:
+        raise BadRequest("请求行格式不对") from e
+    if version not in ("HTTP/1.1", "HTTP/1.0"):
+        raise BadRequest("不支持的协议版本")
+    headers = {}
+    for row in rows:
+        name, sep, value = row.partition(":")
+        if not sep or name != name.strip():
+            raise BadRequest("头部格式不对")
+        headers[name.lower()] = value.strip()              # 头部名称不区分大小写，统一转小写
+    url = urlsplit(target)
+    return Request(method, unquote(url.path), dict(parse_qsl(url.query)), headers)
+````
+
+## minihttp/connection.py
+
+从字节流里切出完整请求
+
+````
+"""传输层之上的一层：从字节流里切出一个个完整的请求。
+
+TCP 只保证字节按顺序到达，不保证一次 recv 就是一个完整请求。
+可能只到一半，也可能一次到两个，这就是常说的“粘包”。
+解决办法是自己找边界：头部以空行结束，正文长度看 Content-Length。
+"""
+import socket
+
+from .message import BadRequest, Request, parse_head
+
+MAX_HEAD, MAX_BODY = 16 * 1024, 1024 * 1024                # 不设上限，别人就能用超大请求耗尽内存
+
+ 
+class TooLarge(ValueError):
+    pass
+
+ 
+class Connection:
+    def __init__(self, sock: socket.socket, timeout: float = 5):
+        self.sock = sock
+        self.sock.settimeout(timeout)                      # 防止对方连上以后一直不说话
+        self.buf = b""                                     # 已收到但还没处理的字节
+
+    def _more(self) -&gt; bool:
+        """再收一批。对方关闭连接时 recv 返回空字节。"""
+        data = self.sock.recv(4096)
+        self.buf += data
+        return bool(data)
+
+    def read_request(self) -&gt; Request | None:
+        """读出一个完整请求；对方正常关闭则返回 None。"""
+        while b"\r\n\r\n" not in self.buf:
+            if len(self.buf) &gt; MAX_HEAD:
+                raise TooLarge("头部太长")
+            if not self._more():
+                if self.buf:
+                    raise BadRequest("请求没有发完就断开了")
+                return None
+        head, _, self.buf = self.buf.partition(b"\r\n\r\n")
+        req = parse_head(head)
+        length = req.headers.get("content-length", "0")
+        if not length.isdigit():
+            raise BadRequest("Content-Length 不是数字")
+        n = int(length)
+        if n &gt; MAX_BODY:
+            raise TooLarge("正文太大")
+        while len(self.buf) &lt; n:
+            if not self._more():
+                raise BadRequest("正文没有发完就断开了")
+        req.body, self.buf = self.buf[:n], self.buf[n:]    # 多出来的留给下一个请求
+        return req
+
+    def send(self, data: bytes) -&gt; None:
+        self.sock.sendall(data)                            # send 可能只发出一部分，sendall 会发完
+````
+
+## minihttp/app.py
+
+路由、错误处理、监听循环
+
+````
+"""路由和服务器循环。写法有意接近 Flask 和 FastAPI，对照着看就明白框架做了什么。"""
+import re
+import socket
+import threading
+import traceback
+from collections.abc import Callable
+
+from .connection import Connection, TooLarge
+from .message import BadRequest, Request, Response
+
+ 
+class App:
+    def __init__(self):
+        self.routes: list[tuple[str, re.Pattern, Callable]] = []
+
+    def route(self, method: str, path: str):
+        """装饰器：登记一条路由。路径里的 {id} 会变成正则的命名分组。"""
+        pattern = re.compile("^" + re.sub(r"\{(\w+)\}", r"(?P&lt;\1&gt;[^/]+)", path) + "$")
+
+        def add(fn):
+            self.routes.append((method, pattern, fn))
+            return fn
+        return add
+
+    def handle(self, req: Request) -&gt; Response:
+        """找到处理函数并调用。任何错误都变成响应，不会让服务器崩掉。"""
+        allowed = []
+        try:
+            for method, pattern, fn in self.routes:
+                if m := pattern.match(req.path):
+                    if method == req.method:
+                        out = fn(req, **m.groupdict())
+                        return out if isinstance(out, Response) else Response(out)
+                    allowed.append(method)
+            if allowed:                                    # 路径对、方法不对是 405，不是 404
+                return Response({"error": f"只支持 {'、'.join(allowed)}"}, 405)
+            return Response({"error": "没有这个地址"}, 404)
+        except BadRequest as e:
+            return Response({"error": str(e)}, 400)
+        except Exception:
+            traceback.print_exc()                          # 细节只写进日志，不返回给用户
+            return Response({"error": "服务器内部错误"}, 500)
+
+    def _serve(self, sock: socket.socket) -&gt; None:
+        """一个连接可以连续处理多个请求，这就是长连接。"""
+        with sock:
+            conn = Connection(sock)
+            try:
+                while (req := conn.read_request()) is not None:
+                    keep = req.headers.get("connection", "keep-alive").lower() != "close"
+                    conn.send(self.handle(req).encode(keep))
+                    if not keep:
+                        return
+            except TooLarge as e:
+                conn.send(Response({"error": str(e)}, 413).encode(False))
+            except BadRequest as e:
+                conn.send(Response({"error": str(e)}, 400).encode(False))
+            except (TimeoutError, ConnectionError):
+                pass                                       # 对方超时或断开，结束这个连接即可
+
+    def listen(self, host: str = "127.0.0.1", port: int = 8080) -&gt; socket.socket:
+        """socket、bind、listen 三步。拆成单独的函数，测试时可以用 0 号端口让系统随便分配。"""
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)   # 重启时不必等 TIME_WAIT 结束
+        s.bind((host, port))
+        s.listen(128)                                      # 还没来得及 accept 的连接最多排 128 个
+        return s
+
+    def run(self, server: socket.socket) -&gt; None:
+        """每来一个连接开一个线程。简单，但连接上万时会撑不住，那时要换成异步模型。"""
+        with server:
+            while True:
+                try:
+                    sock, _ = server.accept()              # 三次握手完成后，accept 才返回
+                except OSError:
+                    return                                 # 监听的 socket 被关闭，正常退出
+                threading.Thread(target=self._serve, args=(sock,), daemon=True).start()
+````
+
+## main.py
+
+示例应用，写法和常见框架一样
+
+````
+"""示例应用。运行 python main.py，再打开 http://127.0.0.1:8080/ ，或者用 curl -v 看完整报文。"""
+from minihttp import App, Request, Response
+
+app = App()
+notes: dict[int, str] = {}
+
+ 
+@app.route("GET", "/")
+def index(req: Request):
+    return Response("&lt;h1&gt;minihttp&lt;/h1&gt;&lt;p&gt;试试 POST /notes&lt;/p&gt;", type="text/html; charset=utf-8")
+
+ 
+@app.route("GET", "/notes")
+def listing(req: Request):
+    word = req.query.get("q", "")
+    return [{"id": i, "text": t} for i, t in notes.items() if word in t]
+
+ 
+@app.route("POST", "/notes")
+def create(req: Request):
+    text = str(req.json().get("text", "")).strip()
+    if not text:
+        return Response({"error": "text 不能为空"}, 400)
+    nid = max(notes, default=0) + 1
+    notes[nid] = text
+    return Response({"id": nid, "text": text}, 201)
+
+ 
+@app.route("GET", "/notes/{nid}")
+def detail(req: Request, nid: str):
+    note = notes.get(int(nid)) if nid.isdigit() else None
+    return {"id": int(nid), "text": note} if note else Response({"error": "没有这条笔记"}, 404)
+
+ 
+if __name__ == "__main__":
+    server = app.listen(port=8080)
+    print("http://127.0.0.1:8080/")
+    app.run(server)
+````
+
+## subnet.py
+
+子网划分和最长前缀匹配
+
+````
+"""子网计算：用位运算写出笔试的手算过程。"""
+
+ 
+def to_int(ip: str) -&gt; int:
+    parts = [int(x) for x in ip.split(".")]
+    if len(parts) != 4 or not all(0 &lt;= x &lt;= 255 for x in parts):
+        raise ValueError(f"不是合法的 IPv4 地址：{ip}")
+    a, b, c, d = parts
+    return a &lt;&lt; 24 | b &lt;&lt; 16 | c &lt;&lt; 8 | d
+
+ 
+def to_ip(n: int) -&gt; str:
+    return ".".join(str(n &gt;&gt; s &amp; 255) for s in (24, 16, 8, 0))
+
+ 
+def describe(cidr: str) -&gt; dict:
+    """例：describe("192.168.10.75/26")"""
+    ip, prefix = cidr.split("/")
+    p = int(prefix)
+    mask = (0xFFFFFFFF &lt;&lt; (32 - p)) &amp; 0xFFFFFFFF           # 前 p 位是 1，其余是 0
+    net = to_int(ip) &amp; mask                                # 与掩码相与，主机位清零，得到网络地址
+    cast = net | (~mask &amp; 0xFFFFFFFF)                      # 主机位全部置 1，得到广播地址
+    return {"掩码": to_ip(mask), "网络地址": to_ip(net), "广播地址": to_ip(cast),
+</pre><nav><a href="c-csbase.7-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 57 / 75 段　起始行 L10796</small><nav><a href="s-base.js-p56.html">上一段</a><a href="s-base.js-p58.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          for (l(c.name, a, a + m), a += m, i.set(c.name, i.get(c.name) - m); u.length &amp;&amp; u[0].at &lt;= a; ) d.push(u.shift());
+          i.get(c.name) &amp;&amp; d.push(c);
+        }
+      } else for (; [...i.values()].some(Boolean); ) {
+        let d = r.filter((p) =&gt; p.at &lt;= a &amp;&amp; i.get(p.name));
+        if (!d.length) {
+          a++;
+          continue;
+        }
+        let u = (p) =&gt; t === "fcfs" ? p.at : i.get(p.name), c = d.reduce((p, f) =&gt; u(f) &lt; u(p) ? f : p), m = t === "srtf" ? 1 : c.run;
+        l(c.name, a, a + m), a += m, i.set(c.name, i.get(c.name) - m);
+      }
+      let h = n.map((d) =&gt; {
+        let u = Math.max(...o.filter((c) =&gt; c[0] === d.name).map((c) =&gt; c[2]));
+        return { ...d, end: u, turn: u - d.at, wait: u - d.at - d.run };
+      });
+      return { gantt: o, rows: h, turn: h.reduce((d, u) =&gt; d + u.turn, 0) / n.length, wait: h.reduce((d, u) =&gt; d + u.wait, 0) / n.length };
+    }
+    function Cn(n, t, s) {
+      let i = [], o = 0, r = [];
+      return n.forEach((l, a) =&gt; {
+        let h = i.indexOf(l);
+        if (h &gt;= 0) {
+          s === "lru" &amp;&amp; (i.splice(h, 1), i.push(l)), r.push(`${l} 命中`);
+          return;
+        }
+        if (o++, i.length === t) {
+          let d = 0;
+          if (s === "opt") {
+            let u = (c) =&gt; {
+              let m = n.indexOf(c, a + 1);
+              return m &lt; 0 ? 1 / 0 : m;
+            };
+            i.forEach((c, m) =&gt; {
+              u(c) &gt; u(i[d]) &amp;&amp; (d = m);
+            });
+          }
+          r.push(`${l} 换出 ${i.splice(d, 1)[0]}`);
+        } else r.push(`${l} 装入`);
+        i.push(l);
+      }), { n: o, steps: r };
+    }
+    function Y2(n, t, s) {
+      let i = Array(n).fill(1 / 0), o = /* @__PURE__ */ new Set(), r = [];
+      for (i[s] = 0; ; ) {
+        let l = -1;
+        for (let a = 0; a &lt; n; a++) !o.has(a) &amp;&amp; i[a] &lt; 1 / 0 &amp;&amp; (l &lt; 0 || i[a] &lt; i[l]) &amp;&amp; (l = a);
+        if (l &lt; 0) return { d: i, rows: r };
+        o.add(l);
+        for (let [a, h, d] of t) a === l &amp;&amp; i[l] + d &lt; i[h] &amp;&amp; (i[h] = i[l] + d);
+        r.push({ u: l, d: [...i] });
+      }
+    }
+    function J2(n) {
+      let t = [...n], s = [], i = 0;
+      for (; t.length &gt; 1; ) {
+        t.sort((l, a) =&gt; l - a);
+        let o = t.shift(), r = t.shift();
+        s.push(`${o}+${r}=${o + r}`), i += o + r, t.push(o + r);
+      }
+      return { sum: i, steps: s };
+    }
+    var So = (n, t, s, i) =&gt; {
+      let o = /* @__PURE__ */ new Set();
+      for (; o.size &lt; t; ) o.add(n.int(s, i));
+      return [...o];
+    }, F0 = { "exam-ds": [(n) =&gt; {
+      let t = So(n, 5, 2, 20), s = J2(t);
+      return { k: "树", q: `用权值 ${t.join("、")} 构造哈夫曼树，带权路径长度是`, ...Ye(n, s.sum, [s.sum - t.reduce((i, o) =&gt; i + o, 0), s.sum + Math.min(...t), t.reduce((i, o) =&gt; i + o, 0) * 2]), w: `每次合并最小的两个：${s.steps.join("，")}，把和相加。` };
+    }, (n) =&gt; {
+      let t = n.int(10, 40), s = n.int(0, t - 1), i = n.int(1, t - 2), o = (s + i) % t;
+      return { k: "栈与队列", q: `循环队列用数组 A[0..${t - 1}] 存放，front 指向队头元素，rear 指向队尾的下一个位置。当 front=${s}，rear=${o} 时，元素个数是`, ...Ye(n, i, [Math.abs(o - s), i + 1, t - i]), w: `(rear − front + ${t}) % ${t} = ${i}。` };
+    }, (n) =&gt; {
+      let t = n.int(5, 40), s = n.int(1, 30);
+      return { k: "树", q: `一棵二叉树度为 2 的结点有 ${t} 个，度为 1 的结点有 ${s} 个，结点总数是`, ...Ye(n, 2 * t + 1 + s, [2 * t + s, t + s, 2 * t + s + 2]), w: `叶子数 = ${t}+1，总数 = ${t + 1}+${t}+${s}。` };
+    }, (n) =&gt; {
+      let t = n.int(20, 1200), s = Math.floor(Math.log2(t)) + 1;
+      return { k: "树", q: `有 ${t} 个结点的完全二叉树，高度是（根为第 1 层）`, ...Ye(n, s, [s - 1, s + 1, s + 2]), w: `⌊log₂${t}⌋ + 1 = ${s}。` };
+    }], "exam-co": [(n) =&gt; {
+      let t = n.pick([28, 30, 32]), s = n.pick([5, 6, 7]), i = n.pick([4, 5, 6]), o = n.pick([1, 2, 3]), r = 10 + i - s - o, l = t - r - s;
+      return { k: "Cache", q: `主存地址 ${t} 位，按字节编址。Cache 数据区 ${2 ** i} KB，块大小 ${2 ** s} B，${2 ** o} 路组相联，标记字段的位数是`, ...Ye(n, l, [l - o, l + o, r]), w: `块内 ${s} 位；共 2^${10 + i - s} 块，分成 2^${r} 组，组号 ${r} 位；标记 ${t}−${r}−${s}=${l}。` };
+    }, (n) =&gt; {
+      let t = n.int(4, 7), s = n.int(1, 5), i = n.pick([20, 50, 100, 200]);
+      return { k: "流水线", q: `${t} 段流水线，每段 ${s} ns，连续执行 ${i} 条指令，没有停顿，总时间是`, ...Ye(n, (t + i - 1) * s, [i * s, t * i * s, (t + i) * s], " ns"), w: `(${t}+${i}−1)×${s} = ${(t + i - 1) * s} ns。` };
+    }, (n) =&gt; {
+      let t = n.pick([90, 92, 95, 98]), s = n.int(1, 5), i = n.pick([50, 80, 100]), o = Math.round((s + (100 - t) * i / 100) * 100) / 100;
+      return { k: "Cache", q: `Cache 命中率 ${t}%，访问 Cache 需 ${s} ns，访问主存需 ${i} ns，先访问 Cache、不命中再访问主存，平均访问时间是`, ...Ye(n, o, [(t * s + (100 - t) * i) / 100, t * i / 100, s + i], " ns"), w: `${s} + ${100 - t}% × ${i} = ${o} ns。` };
+    }, (n) =&gt; {
+      let t = -n.int(2, 127), s = (l) =&gt; l.toString(16).toUpperCase().padStart(2, "0") + "H", i = s(256 + t), o = [.../* @__PURE__ */ new Set([s(-t), s(255 + t), s(128 - t), s((257 + t) % 256)])].filter((l) =&gt; l !== i);
+      for (; o.length &lt; 3; ) o.push(s(n.int(1, 254)));
+      let r = n.shuffle([i, ...new Set(o.filter((l) =&gt; l !== i))].slice(0, 4));
+      return r.length === 4 &amp;&amp; new Set(r).size === 4 ? { k: "数据表示", q: `8 位机器中，${t} 的补码是`, o: r, a: r.indexOf(i), w: `256 − ${-t} = ${256 + t}，即 ${i}。` } : F0["exam-co"][1](n);
+    }], "exam-os": [(n) =&gt; {
+      let t = n.pick([1, 2, 4]), s = n.int(1, 7), i = n.int(1, t * 1024 - 1), o = n.int(8, 30), r = s * t * 1024 + i, l = o * t * 1024 + i;
+      return { k: "内存", q: `页大小 ${t} KB，逻辑地址 ${r}（十进制），页表中第 ${s} 页对应页框 ${o}，物理地址是`, ...Ye(n, l, [o * t * 1024, r + o, (o + 1) * t * 1024 + i]), w: `${r} ÷ ${t * 1024} = ${s} 余 ${i}，${o}×${t * 1024}+${i} = ${l}。` };
+    }, (n) =&gt; {
+      let t = n.int(3, 6), s = n.int(2, 5);
+      return { k: "死锁", q: `${t} 个进程共享同类资源，每个进程最多需要 ${s} 个，要保证不死锁，资源总数至少为`, ...Ye(n, t * (s - 1) + 1, [t * (s - 1), t * s, t * s - 1]), w: `${t}×(${s}−1)+1 = ${t * (s - 1) + 1}。` };
+    }, (n) =&gt; {
+      let t = Array.from({ length: 10 }, () =&gt; n.int(1, 5)), s = 3, i = n.pick(["lru", "fifo"]), o = Cn(t, s, i);
+      return { k: "内存", q: `页面访问序列 ${t.join(" ")}，分配 ${s} 个页框（开始为空），采用 ${i === "lru" ? "LRU" : "FIFO"}，缺页次数是`, ...Ye(n, o.n, [Cn(t, s, i === "lru" ? "fifo" : "lru").n, Cn(t, s, "opt").n, o.n + 1]), w: o.steps.join("，") + "。" };
+    }, (n) =&gt; {
+      let t = n.pick([5400, 6e3, 7200, 1e4, 15e3]), s = Math.round(3e4 / t * 100) / 100;
+      return { k: "文件与磁盘", q: `磁盘转速 ${t} 转/分，平均旋转延迟约为`, ...Ye(n, s, [s * 2, 6e4 / t / 4, s + 1], " ms"), w: `一圈 60000÷${t} ms，平均等半圈。` };
+    }], "exam-net": [(n) =&gt; {
+      let t = n.int(25, 29), s = 2 ** (32 - t), i = n.int(1, 254), o = (192 &lt;&lt; 24 | 168 &lt;&lt; 16 | n.int(0, 200) &lt;&lt; 8) &gt;&gt;&gt; 0, r = o + Math.floor(i / s) * s, l = Ut(r + s - 1), a = n.shuffle([l, Ut(r), Ut(r + s), Ut(o + 255) === l ? Ut(r + s - 2) : Ut(o + 255)]);
+      return new Set(a).size === 4 ? { k: "网络层", q: `主机地址 ${Ut(o + i)}/${t}，它所在子网的广播地址是`, o: a, a: a.indexOf(l), w: `每个子网 ${s} 个地址，网络地址 ${Ut(r)}，最后一个是广播地址。` } : F0["exam-net"][1](n);
+    }, (n) =&gt; {
+      let t = n.int(1, 90) * 100, s = n.int(2, 14) * 100, i = n.int(2, 14) * 100;
+      return { k: "传输层", q: `主机甲向乙连续发送两个 TCP 段，序号分别为 ${t} 和 ${t + s}，第二段携带 ${i} 字节数据。乙正确收到两段后，返回的确认号是`, ...Ye(n, t + s + i, [t + s, t + s + i - 1, t + i]), w: `${t + s}+${i} = ${t + s + i}，表示期望收到的下一个字节。` };
+    }, (n) =&gt; {
+      let t = n.pick([1, 2, 5]), s = n.pick([10, 100]), i = 2 * (t * 1e3) / 2e8 * s * 1e6;
+      return { k: "链路层", q: `长 ${t} km 的电缆，传播速度 2×10⁸ m/s，速率 ${s} Mbps，采用 CSMA/CD，最短帧长为`, ...Ye(n, i, [i / 2, i * 2, i / 8], " 比特"), w: `2 × ${t * 5} μs × ${s} Mbps = ${i} 比特。` };
+    }, (n) =&gt; {
+      let t = n.pick([1e3, 2e3, 4e3]), s = n.pick([10, 20, 50]), i = n.pick([50, 100, 200]), o = t / s, r = Math.ceil((o + 2 * i) / o);
+      return { k: "链路层", q: `数据帧长 ${t} 比特，信道速率 ${s} kbps，单向传播时延 ${i} ms，忽略确认帧长度。要使信道利用率达到 100%，发送窗口至少为`, ...Ye(n, r, [r - 1, Math.ceil((o + i) / o), r * 2]), w: `发送一帧 ${o} ms，往返共 ${o + 2 * i} ms，⌈${o + 2 * i}÷${o}⌉ = ${r}。` };
+    }] }, Co = (n) =&gt; n.map(([t, s, i]) =&gt; `${t}[${s}–${i}]`).join(" "), qe = (n) =&gt; String(Math.round(n * 100) / 100), Eo = { "exam-ds": [(n) =&gt; {
+      let t = [];
+      for (let o = 0; o &lt; 5; o++) t.push([o, o + 1, n.int(1, 9)]), o &lt; 4 &amp;&amp; t.push([o, o + 2, n.int(2, 12)]);
+      t.push([0, 3, n.int(8, 18)]);
+      let s = Y2(6, t, 0), i = (o) =&gt; o === 1 / 0 ? "∞" : o;
+      return { k: "图", q: `带权有向图有顶点 0 到 5，边（起点→终点:权值）为：
+${t.map(([o, r, l]) =&gt; `${o}→${r}:${l}`).join("，")}。
+用 Dijkstra 算法求从顶点 0 到其余各顶点的最短路径。`, parts: [{ q: "列表写出每一轮选中的顶点和更新后的距离", p: 6, a: s.rows.map((o) =&gt; `选 ${o.u}：` + o.d.map((r, l) =&gt; `${l}=${i(r)}`).slice(1).join("  ")).join(`
+`) }, { q: "写出到各顶点的最短距离", p: 2, a: s.d.map((o, r) =&gt; `到 ${r}：${i(o)}`).slice(1).join("，") }, { q: "说明该算法为什么不能用于有负权边的图", p: 2, a: "每轮选中距离最小的顶点后就不再修改。有负权边时，之后可能出现更短的路径，已经确定的结果就错了。" }] };
+    }, (n) =&gt; {
+      let t = n.pick([11, 13]), s = So(n, 8, 10, 99), i = Array(t).fill(null), o = [], r = [];
+      for (let d of s) {
+        let u = d % t, c = 1;
+        for (; i[u] !== null; ) u = (u + 1) % t, c++;
+        i[u] = d, o.push(c), r.push(`${d}：${d}%${t}=${d % t}，放在 ${u}，比较 ${c} 次`);
+      }
+      let l = Array.from({ length: t }, (d, u) =&gt; {
+        let c = 1, m = u;
+        for (; i[m] !== null; ) m = (m + 1) % t, c++;
+        return c;
+      }), a = o.reduce((d, u) =&gt; d + u, 0), h = l.reduce((d, u) =&gt; d + u, 0);
+      return { k: "查找", q: `散列表长度 ${t}，散列函数 H(key)=key mod ${t}，用线性探测法处理冲突，依次插入 ${s.join("、")}。`, parts: [{ q: "画出散列表，写出每个关键字的比较次数", p: 5, a: r.join(`
+`) + `
+表：` + i.map((d, u) =&gt; `[${u}]${d ?? "空"}`).join(" ") }, { q: "求等概率下查找成功的平均查找长度", p: 2, a: `${a}/8 = ${qe(a / 8)}` }, { q: "求等概率下查找失败的平均查找长度", p: 3, a: `从地址 0 到 ${t - 1} 依次为 ${l.join("、")}，共 ${h}，${h}/${t} = ${qe(h / t)}` }] };
+    }], "exam-co": [(n) =&gt; {
+      let t = n.pick([5, 6]), s = n.pick([3, 4, 5]), i = n.pick([1, 2]), o = n.pick([20, 24]), r = 10 + s - t - i, l = o - r - t, a = n.int(2 ** (o - 2), 2 ** o - 1), h = 2 ** t, d = n.pick([64, 128]), u = h / 4;
+      return { k: "Cache", q: `某计算机主存地址 ${o} 位，按字节编址。Cache 数据区 ${2 ** s} KB，块大小 ${h} B，采用 ${2 ** i} 路组相联，LRU 替换，回写方式。int 型占 4 B，数组 a[${d}][${d}] 按行优先存放，起始地址按块对齐，Cache 初始为空。`, parts: [{ q: "主存地址中标记、组号、块内地址各占几位", p: 3, a: `块内 ${t} 位；共 ${2 ** (10 + s - t)} 块、${2 ** r} 组，组号 ${r} 位；标记 ${o}−${r}−${t} = ${l} 位` }, { q: `主存地址 ${a.toString(16).toUpperCase()}H 映射到哪一组，标记是多少（十六进制）`, p: 3, a: `组号 = 地址右移 ${t} 位后取低 ${r} 位 = ${a &gt;&gt; t &amp; 2 ** r - 1}；标记 = ${(a &gt;&gt; t + r).toString(16).toUpperCase()}H` }, { q: "按行依次读取整个数组一遍，命中率是多少", p: 3, a: `每块 ${u} 个元素，只有第一个不命中，命中率 = ${u - 1}/${u} = ${qe((u - 1) / u * 100)}%` }, { q: "每行 Cache 除数据外还要保存哪些信息，总容量至少增加多少位", p: 4, a: `有效位 1、脏位 1、LRU ${i} 位、标记 ${l} 位，共 ${2 + i + l} 位；${2 ** (10 + s - t)} 行 × ${2 + i + l} = ${2 ** (10 + s - t) * (2 + i + l)} 位` }] };
+    }, (n) =&gt; {
+      let t = n.pick([1, 2, 4]), s = n.pick([[50, 20, 10, 20], [40, 30, 10, 20], [45, 25, 15, 15]]), i = [1, n.int(4, 6), n.int(3, 4), n.int(2, 3)], o = s.reduce((a, h, d) =&gt; a + h * i[d] / 100, 0), r = i[1] - n.int(1, 2), l = o - s[1] * (i[1] - r) / 100;
+      return { k: "性能", q: `某处理器主频 ${t} GHz，程序共执行 10⁹ 条指令，各类指令的比例和 CPI 如下：
+</pre><nav><a href="s-base.js-p56.html">上一段</a><a href="s-base.js-p58.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

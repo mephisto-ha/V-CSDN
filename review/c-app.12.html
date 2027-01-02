@@ -1,0 +1,416 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>构建和发布为 Android 应用 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>构建和发布为 Android 应用</h1><p>课号　app.12　<a href="../ai/l/fl-8362a4.md">原始 Markdown</a>　<a href="../#l-app.12">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 1 / 3 段</small><nav><a href="c-app.12-p2.html">下一段</a><a href="c-app.12.html">回到开头</a></nav><pre class="text"># 构建和发布为 Android 应用
+
+- 课号：app.12
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-app.12
+- 来源：Flutter 官方文档（中文） https://github.com/cfug/flutter.cn/blob/main/sites/docs/src/content/deployment/android.md
+- 许可：CC BY 4.0
+
+---
+
+**站内导读**　Android 发布包在哪里配置签名？
+
+在一般的开发过程中，我们可以使用 `flutter run` 命令，
+或者 IntelliJ 工具栏中的 **Run** 和 **Debug** 来测试 app。
+
+当想要发布 app 时，比如 [发布到 Google Play Store](https://github.com/distribute)，
+可以按照以下步骤来准备 Android 平台的 **发布** 版本。
+本指南将介绍如何执行以下步骤的内容：
+
+- Add a launcher icon
+
+添加启动图标
+
+- Enable Material Components
+
+启用 Material 组件
+
+- Sign the app
+
+为 app 签名
+
+- Shrink your code with R8
+
+使用 R8 缩小你的代码体积
+
+- Enable multidex support
+
+启用 MultiDex
+
+- Review the app manifest
+
+检查 app manifest 文件
+
+- Review the build configuration
+
+检查构建配置
+
+- Build the app for release
+
+为发布构建应用
+
+- Publish to the Google Play Store
+
+发布到 Google Play Store
+
+- Update the app's version number
+
+更新应用版本号
+
+- Android release FAQ
+
+Android 发布常见问题
+
+在本篇中，`[project]` 是指你的应用所处的目录。
+在按照这些说明操作时，请替换 `[project]` 为
+你的应用的目录。
+
+## 添加启动图标
+
+当我们创建一个新的 Flutter app 的时候，它会有一个默认的启动图标。
+要自定义这个图标，可以参考使用 [flutter_launcher_icons](https://pub-web.flutter-io.cn/packages/flutter_launcher_icons) 这个 package。
+
+或者，如果我们想手动操作，可以参考以下方法：
+
+1. Review the Android [adaptive icon guidelines](https://developer.android.google.cn/develop/ui/views/launch/icon_design_adaptive)
+   for icon design and sizing specifications.
+
+查看 Android [adaptive icon guidelines](https://developer.android.google.cn/develop/ui/views/launch/icon_design_adaptive)，
+   了解图标设计和尺寸规范。
+
+1. In the `[project]/android/app/src/main/res/` directory,
+   place your icon files in folders named using
+   [configuration qualifiers](https://developer.android.google.cn/guide/topics/resources/providing-resources#AlternativeResources).
+   The default `mipmap-` folders demonstrate the correct
+   naming convention.
+
+在 `&lt;app dir&gt;/android/app/src/main/res/` 目录下，
+   把我们的图标文件放在以 [配置限定符](https://developer.android.google.cn/guide/topics/resources/providing-resources#AlternativeResources) 命名的文件夹中。
+   类似默认的 `mipmap-` 文件夹这样的命名方式。
+
+1. In `AndroidManifest.xml`, update the
+   [`application`](https://developer.android.google.cn/guide/topics/manifest/application-element) tag's `android:icon`
+   attribute to reference icons from the previous
+   step (for example,
+   `&lt;application android:icon="@mipmap/ic_launcher" ...`).
+
+在 `AndroidManifest.xml` 中，更新 [`application`](https://developer.android.google.cn/guide/topics/manifest/application-element) 标签中的
+   `android:icon` 属性来引用上一步骤中我们自己的图标文件
+   (例如，`&lt;application android:icon="@mipmap/ic_launcher" ...`)。
+
+1. To verify that the icon has been replaced,
+   run your app and inspect the app icon in the Launcher.
+
+用 `flutter run` 运行 app，检查启动程序中的 app 图标
+   是否已经替换成我们自己的图标文件。
+
+## 启用 Material 组件
+
+如果你的应用使用了 [平台视图 (Platform View)](https://docs.flutter.cn/platform-integration/android/platform-views)，
+你可能要通过 [Android 平台的入门指南文档](https://m3.material.io/develop/android/mdc-android)
+中的步骤使用 Material 组件：
+
+举个例子：
+
+1. Add the dependency on Android's Material in `&lt;my-app&gt;/android/app/build.gradle.kts`:
+
+在 `&lt;my-app&gt;/android/app/build.gradle.kts` 文件中添加
+   Android Material 组件依赖：
+
+```kotlin
+dependencies {
+    // ...
+    implementation("com.google.android.material:material:&lt;version&gt;")
+    // ...
+}
+```
+
+```groovy
+dependencies {
+    // ...
+    implementation 'com.google.android.material:material:&lt;version&gt;'
+    // ...
+}
+```
+
+查看最新的版本，请访问 [Google Maven 仓库](https://maven.google.com/web/index.html#com.google.android.material:material)。
+
+1. Set the light theme in `&lt;my-app&gt;/android/app/src/main/res/values/styles.xml`:
+
+在 `&lt;my-app&gt;/android/app/src/main/res/values/styles.xml` 文件中设置亮色主题：
+
+```xml
+- &lt;style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar"&gt;
++ &lt;style name="NormalTheme" parent="Theme.MaterialComponents.Light.NoActionBar"&gt;
+```
+
+1. Set the dark theme in `&lt;my-app&gt;/android/app/src/main/res/values-night/styles.xml`:
+
+在 `&lt;my-app&gt;/android/app/src/main/res/values-night/styles.xml` 文件中设置深色主题：
+
+```xml
+- &lt;style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar"&gt;
++ &lt;style name="NormalTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar"&gt;
+```
+
+## 为 app 签名
+
+为了将你的应用发布到 Play 商店，
+你必须给你的应用进行数字签名。
+
+Android 应用需要两个签名：**上传签名** 和 **应用签名**。
+
+- Developers upload an `.aab` or `.apk` file signed with
+  an upload key to the Play Store.
+
+开发者上传到 Play Store 的 `.aab` 或 `.apk` 需要有上传签名。
+
+- The end-users download the `.apk` file signed with an app signing key.
+
+终端用户下载的 `.apk` 文件需要有 **应用签名**。
+
+请参考 [Play Store 的官方文档](https://support.google.com/googleplay/android-developer/answer/7384423?hl=en)
+来创建你的应用签名。
+
+参考以下步骤对你的应用进行签名。
+
+### 创建一个用于上传的密钥库
+
+如果你已经有一个密钥库了，可以直接跳到下一步，
+如果还没有，需要参考下面的方式创建一个：
+
+1. Follow the [Android Studio key generation steps](https://developer.android.google.cn/studio/publish/app-signing#generate-key).
+
+参考文档：[在 Android Studio 上为你的应用签名](https://developer.android.google.cn/studio/publish/app-signing#generate-key)。
+
+1. Run the following command at the command line:
+
+在命令行窗口运行如下的命令：
+
+在 macOS 或者 Linux 系统上，执行下面的代码：
+
+```
+keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA \
+        -storetype JKS -keysize 2048 -validity 10000 -alias upload
+```
+
+在 Windows 系统上，在 PoweShell 内执行以下代码：
+
+```
+keytool -genkey -v -keystore $env:USERPROFILE\upload-keystore.jks `
+        -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 `
+        -alias upload
+```
+
+该命令将会把 `upload-keystore.jks` 文件储存在你的主文件夹中。
+   如果你想要储存在其他地方，请通过指定 `-keystore` 传入参数。
+   **注意，请保证这个文件的私有性，不要将它提交到公共的代码管理空间**。
+
+:::note
+
+-
+The `keytool` command might not be in your path&amp;mdash;it's
+     part of Java, which is installed as part of Android Studio.
+     For the concrete path, run `flutter doctor -v` and
+     locate the path printed after 'Java binary at:'.
+     Then use that fully qualified path
+     replacing `java` (at the end) with `keytool`.
+     If your path includes space-separated names, such as `Program Files`,
+     use platform-appropriate notation for the names.
+     For example, on macOS and Linux use `Program\ Files`, and
+     on Windows use `"Program Files"`.
+
+`keytool` 可能不在我们的系统路径中。
+ 它是 Java 的一部分，在安装 Android Studio 的时候会被一起安装。
+ 运行 `flutter doctor -v`，'Java binary at:' 之后打印出来的就是它的路径，
+ 然后用 `java` 来替换以上命令中的 `keytool`，并加上 `keytool` 的完整路径即可。
+ 如果文件路径包含空格，类似 `Program Files` 这样的，请使用平台允许的命名规则。
+ 例如，在 Mac/Linux 上使用 `Program\ Files`，而在 Windows 上可以使用
+ `"Program Files"`。
+
+-
+The `-storetype JKS` flag specifies the `JKS` keystore format
+     instead of the default `PKCS12` format used since Java 9
+     (such as JDK 17 and JDK 21).
+
+`-storetype JKS` 标签指定使用 `JKS` 密钥格式，
+ 而非自 Java 9 以来（例如 JDK 17 和 JDK 21）
+ 使用默认的 `PKCS12` 格式。
+
+:::
+
+### 从 app 中引用密钥库
+
+创建一个名为 `[project]/android/key.properties` 的文件，
+它包含了密钥库位置的定义。
+在替换内容时请去除 `&lt; &gt;` 括号，
+这些符号表示该文本是你要填写内容的占位符：
+
+```properties
+storePassword=&lt;password-from-previous-step&gt;
+keyPassword=&lt;password-from-previous-step&gt;
+keyAlias=upload
+storeFile=&lt;keystore-file-location&gt;
+```
+
+`storeFile` 密钥路径在 macOS 上类似于 `/Users/&lt;user name&gt;/upload-keystore.jks`，
+在 Windows 上类似于 `C:\\Users\\&lt;user name&gt;\\upload-keystore.jks`。
+
+`keystore.jks` 的 Windows 路径必须使用双反斜杠：`\\`。
+
+请确保 `key.properties` 文件的私有性，
+不要将它提交到公共的代码管理空间。
+
+### 在 Gradle 中配置签名
+
+在 release 模式下构建你的应用时，
+可以通过配置 Gradle 来使用你的上传密钥。
+请编辑 `&lt;project&gt;/android/app/build.gradle` 文件来配置 gradle。
+
+1. Define and load the keystore properties file before the `android`
+   property block.
+
+在 `android` 属性块之前定义并加载 keystore properties 文件：
+
+1. Set the `keystoreProperties` object to load the `key.properties` file:
+
+设置 `keystoreProperties` 对象，来加载 `key.properties` 文件：
+
+```kotlin
++ import java.util.Properties
++ import java.io.FileInputStream
++
+  plugins {
+     ...
+  }
++
++ val keystoreProperties = Properties()
++ val keystorePropertiesFile = rootProject.file("key.properties")
++ if (keystorePropertiesFile.exists()) {
++     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
++ }
++
+  android {
+     ...
+  }
+```
+
+```groovy
++ import java.util.Properties
++ import java.io.FileInputStream
++
+  plugins {
+     ...
+  }
++
++ def keystoreProperties = new Properties()
++ def keystorePropertiesFile = rootProject.file('key.properties')
++ if (keystorePropertiesFile.exists()) {
++     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
++ }
++
+  android {
+     ...
+  }
+```
+
+1. Add the signing configuration before the `buildTypes` property block
+   inside the `android` property block:
+
+在 `android` 属性块内的 `buildTypes` 属性块前面添加签名配置：
+
+```kotlin
+  android {
+      // ...
+
++     signingConfigs {
++         create("release") {
++             keyAlias = keystoreProperties.getProperty("keyAlias")
++             keyPassword = keystoreProperties.getProperty("keyPassword")
++             storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
++             storePassword = keystoreProperties.getProperty("storePassword")
++         }
++     }
+      buildTypes {
+          release {
+              // TODO: Add your own signing config for the release build.
+              // Signing with the debug keys for now,
+              // so `flutter run --release` works.
+-             signingConfig = signingConfigs.getByName("debug")
++             signingConfig = signingConfigs.getByName("release")
+          }
+      }
+  ...
+  }
+```
+
+```groovy
+  android {
+      // ...
+
++     signingConfigs {
++         release {
++             keyAlias = keystoreProperties['keyAlias']
++             keyPassword = keystoreProperties['keyPassword']
++             storeFile = keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
++             storePassword = keystoreProperties['storePassword']
++         }
++     }
+      buildTypes {
+          release {
+              // TODO: Add your own signing config for the release build.
+              // Signing with the debug keys for now,
+              // so `flutter run --release` works.
+-             signingConfig = signingConfigs.debug
++             signingConfig = signingConfigs.release
+          }
+      }
+  ...
+  }
+```
+
+现在，Flutter 会在所有 release 版本上签名。
+
+当你更改 Gradle 文件后，也许需要运行一下 `flutter clean`。
+这将防止缓存的版本影响签名过程。
+
+有关应用签名的更多信息，请查看 Android 开发者文档的
+[为你的应用设置签名](https://developer.android.google.cn/studio/publish/app-signing.html#generate-key)。
+
+### Post-quantum cryptography (PQC) hybrid signing (Android 17+)
+
+Android 17 introduces the v3.2 APK Signature Scheme.
+This scheme combines classical signatures (such as RSA or EC)
+with ML-DSA signatures to enable post-quantum cryptography (PQC) hybrid signing.
+This future-proofs your app's signing identity against the potential threat of
+attacks that make use of quantum computing.
+
+- **Apps using Play App Signing**:
+  If you use Play App Signing,
+  you can wait for Google Play to give you the option to upgrade to a hybrid
+  signature using a PQC key generated by Google Play.
+
+- **Apps using self-managed keys**:
+  If you manage your own signing keys,
+  you can use updated Android build tools (such as `apksigner`)
+  to rotate to a hybrid identity,
+  combining a PQC key with a new classical key.
+  Note that you must create a new classical key;
+  you cannot reuse the older one.
+
+For details, consult the
+[Android documentation on PQC APK signing](https://developer.android.google.cn/about/versions/17/features#pqc-apk-signing).
+
+## 使用 R8 压缩你的代码
+
+[R8](https://developer.android.google.cn/studio/build/shrink-code) is the new code shrinker from Google.
+It's enabled by default when you build a release APK or AAB.
+To disable R8, pass the `--no-shrink` flag to
+`flutter build apk` or `flutter build appbundle`.
+
+</pre><nav><a href="c-app.12-p2.html">下一段</a><a href="c-app.12.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

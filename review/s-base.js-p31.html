@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 31 / 75 段　起始行 L6103</small><nav><a href="s-base.js-p30.html">上一段</a><a href="s-base.js-p32.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          height="1.97"
+          rx=".3"
+          ry=".3"
+          fill="#262626"
+          stroke="#ebebeb"
+          stroke-width=".08"
+        /&gt;
+        &lt;path
+          d="m4.08 1.21s2.37 0.327 5.27 0.327c2.9 0 5.42-0.327 5.42-0.327v0.57s-0.949 0.331-5.42 0.327c-4.47-0.0037-5.27-0.327-5.27-0.327z"
+          fill="#020202"
+          stroke="#000"
+          stroke-width=".027"
+        /&gt;
+        &lt;g fill="#fcfff9"&gt;
+          &lt;rect x="1.19" y="10.9" width=".275" height="6.95" /&gt;
+          &lt;rect x="1.19" y="4.36" width=".275" height=".945" /&gt;
+          &lt;rect x="1.84" y="2.52" width=".33" height="1.38" /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Pins &amp; labels --&gt;
+        &lt;text font-family="sans-serif" fill="#ffffff" font-size="1.6px" stroke-width=".0327"&gt;
+          &lt;tspan x="16.61" y="2.90"&gt;CD&lt;/tspan&gt;
+          &lt;tspan x="16.45" y="5.45"&gt;DO&lt;/tspan&gt;
+          &lt;tspan x="15.39" y="7.98"&gt;GND&lt;/tspan&gt;
+          &lt;tspan x="15.65" y="10.62"&gt;SCK&lt;/tspan&gt;
+          &lt;tspan x="15.68" y="13.06"&gt;VCC&lt;/tspan&gt;
+          &lt;tspan x="16.88" y="15.57"&gt;DI&lt;/tspan&gt;
+          &lt;tspan x="16.67" y="18.24"&gt;CS&lt;/tspan&gt;
+        &lt;/text&gt;
+        &lt;g fill="#fff" stroke="#d9cb97" stroke-width=".381"&gt;
+          &lt;ellipse cx="20.3" cy="2.48" rx=".814" ry=".814" /&gt;
+          &lt;ellipse cx="20.3" cy="4.99" rx=".814" ry=".814" /&gt;
+          &lt;ellipse cx="20.3" cy="7.53" rx=".814" ry=".814" /&gt;
+          &lt;ellipse cx="20.3" cy="10.1" rx=".814" ry=".814" /&gt;
+          &lt;ellipse cx="20.3" cy="12.6" rx=".814" ry=".814" /&gt;
+          &lt;ellipse cx="20.3" cy="15.2" rx=".814" ry=".814" /&gt;
+          &lt;ellipse cx="20.3" cy="17.7" rx=".814" ry=".814" /&gt;
+        &lt;/g&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      us = H3([I("wokwi-microsd-card")], us);
+    });
+    var ya, n1, xa = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      ya = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, n1 = class extends T {
+        constructor() {
+          super(...arguments), this.led1 = false, this.pinInfo = [{ name: "INT", x: 7.28, y: 5.78, signals: [] }, { name: "AD0", x: 16.9, y: 5.78, signals: [] }, { name: "XCL", x: 26.4, y: 5.78, signals: [] }, { name: "XDA", x: 36, y: 5.78, signals: [] }, { name: "SDA", x: 45.6, y: 5.78, signals: [ve("SDA")] }, { name: "SCL", x: 55.2, y: 5.78, signals: [ve("SCL")] }, { name: "GND", x: 64.8, y: 5.78, signals: [ge()] }, { name: "VCC", x: 74.4, y: 5.78, signals: [xe()] }];
+        }
+        render() {
+          let { led1: t } = this;
+          return O`
+      &lt;svg
+        width="21.6mm"
+        height="16.2mm"
+        clip-rule="evenodd"
+        fill-rule="evenodd"
+        version="1.1"
+        viewBox="0 0 81.6 61.2"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;defs&gt;
+          &lt;pattern id="pin-pattern" height="2.1" width="14" patternUnits="userSpaceOnUse"&gt;
+            &lt;path
+              d=" m2.09 1.32c0.124 0 0.243-0.049 0.331-0.137 0.086-0.086 0.137-0.206 0.137-0.33v-0.387c0-0.124-0.050-0.242-0.137-0.33-0.087-0.087-0.207-0.137-0.331-0.137h-1.62v1.32z"
+              fill="#f5f9f0"
+            /&gt;
+          &lt;/pattern&gt;
+        &lt;/defs&gt;
+
+        &lt;!-- Board --&gt;
+        &lt;path
+          d="m81.6 0h-81.6v61.2h81.6zm-10 44.9c3.8 0 6.88 3.08 6.88 6.88 0 3.8-3.08 6.89-6.88 6.89-3.8 0-6.89-3.09-6.89-6.89 0-3.8 3.09-6.88 6.89-6.88zm-61.6 0c3.8 0 6.89 3.08 6.89 6.88 0 3.8-3.09 6.89-6.89 6.89-3.8 0-6.88-3.09-6.88-6.89 0-3.8 3.08-6.88 6.88-6.88zm-2.74-41.9c1.55 0 2.81 1.26 2.81 2.81s-1.26 2.8-2.81 2.8-2.8-1.26-2.8-2.8 1.26-2.81 2.8-2.81zm19.2 0c1.55 0 2.81 1.26 2.81 2.81s-1.26 2.8-2.81 2.8c-1.55 0-2.8-1.26-2.8-2.8s1.26-2.81 2.8-2.81zm-9.58 0c1.55 0 2.81 1.26 2.81 2.81s-1.26 2.8-2.81 2.8c-1.55 0-2.8-1.26-2.8-2.8s1.26-2.81 2.8-2.81zm19.2 0c1.55 0 2.81 1.26 2.81 2.81s-1.26 2.8-2.81 2.8c-1.55 0-2.8-1.26-2.8-2.8s1.26-2.81 2.8-2.81zm9.58 0c1.55 0 2.8 1.26 2.8 2.81s-1.26 2.8-2.8 2.8c-1.55 0-2.81-1.26-2.81-2.8s1.26-2.81 2.81-2.81zm19.2 0c1.55 0 2.8 1.26 2.8 2.81s-1.26 2.8-2.8 2.8-2.81-1.26-2.81-2.8 1.26-2.81 2.81-2.81zm-9.58 0c1.55 0 2.8 1.26 2.8 2.81s-1.26 2.8-2.8 2.8c-1.55 0-2.81-1.26-2.81-2.8s1.26-2.81 2.81-2.81zm19.2 0c1.55 0 2.8 1.26 2.8 2.81s-1.26 2.8-2.8 2.8c-1.55 0-2.81-1.26-2.81-2.8s1.26-2.81 2.81-2.81z"
+          fill="#16619d"
+        /&gt;
+
+        &lt;!-- Right Chip --&gt;
+        &lt;g fill="#fefdf4"&gt;
+          &lt;rect x="74.5" y="23.1" width="2.01" height="4.81" /&gt;
+          &lt;rect x="67.8" y="33" width="2.01" height="4.81" /&gt;
+          &lt;rect x="71.2" y="23.1" width="2.01" height="4.81" /&gt;
+          &lt;rect x="67.8" y="23.1" width="2.01" height="4.81" /&gt;
+          &lt;rect x="74.5" y="33" width="2.01" height="4.81" /&gt;
+        &lt;/g&gt;
+        &lt;g fill="#31322e"&gt;
+          &lt;rect x="74.5" y="25.5" width="2.01" height="2.4" /&gt;
+          &lt;rect x="67.8" y="33" width="2.01" height="2.4" /&gt;
+          &lt;rect x="71.2" y="25.5" width="2.01" height="2.4" /&gt;
+          &lt;rect x="67.8" y="25.5" width="2.01" height="2.4" /&gt;
+          &lt;rect x="74.5" y="33" width="2.01" height="2.4" /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Resistors --&gt;
+        &lt;g fill="#e5e5e5"&gt;
+          &lt;rect x="12" y="21.3" width="3.83" height="9.3" /&gt;
+          &lt;rect x="17.7" y="21.3" width="3.83" height="9.3" /&gt;
+          &lt;rect x="56.5" y="21.3" width="3.83" height="9.3" /&gt;
+          &lt;rect x="51.2" y="21.3" width="3.83" height="9.3" /&gt;
+          &lt;rect x="17.7" y="35.6" width="3.83" height="9.3" /&gt;
+          &lt;rect x="23.3" y="21.3" width="3.83" height="9.3" /&gt;
+          &lt;rect x="62.2" y="21.3" width="3.83" height="9.3" /&gt;
+          &lt;rect x="51.2" y="35.8" width="3.83" height="9.3" /&gt;
+          &lt;rect x="56.9" y="35.8" width="3.83" height="9.3" /&gt;
+        &lt;/g&gt;
+        &lt;path d="m76 42.6v-3.13h-7.59v3.13z" fill="#fefdf4" /&gt;
+        &lt;rect x="23.1" y="35.6" width="3.83" height="9.3" fill="#e5e5e5" /&gt;
+
+        &lt;g fill="#26232b"&gt;
+          &lt;rect x="17.7" y="23.4" width="3.83" height="5.31" /&gt;
+          &lt;rect x="56.5" y="23.4" width="3.83" height="5.31" /&gt;
+          &lt;rect x="51.2" y="23.4" width="3.83" height="5.31" /&gt;
+          &lt;rect x="17.7" y="37.7" width="3.83" height="5.31" /&gt;
+        &lt;/g&gt;
+        &lt;g fill="#d8c18d"&gt;
+          &lt;rect x="23.3" y="23.4" width="3.83" height="5.31" /&gt;
+          &lt;rect x="62.2" y="23.4" width="3.83" height="5.31" /&gt;
+          &lt;rect x="51.2" y="37.8" width="3.83" height="5.31" /&gt;
+          &lt;rect x="56.9" y="37.8" width="3.83" height="5.31" /&gt;
+          &lt;path d="m74.3 42.6v-3.13h-4.33v3.13z" /&gt;
+        &lt;/g&gt;
+        &lt;g&gt;
+          &lt;rect x="23.1" y="37.7" width="3.83" height="5.31" fill="#a06352" /&gt;
+          &lt;rect x="31.8" y="47.1" width="15.6" height="6.03" fill="#f3c338" /&gt;
+          &lt;rect x="67.3" y="27.9" width="9.76" height="5.28" fill="#010303" /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- MPU6050 Chip --&gt;
+        &lt;rect transform="translate(47,26)" width="5" height="14.5" fill="url(#pin-pattern)" /&gt;
+        &lt;rect
+          transform="translate(32.3,40) rotate(180)"
+          width="5"
+          height="14.5"
+          fill="url(#pin-pattern)"
+        /&gt;
+        &lt;rect
+          transform="translate(46.5,40.7) rotate(90)"
+          width="5"
+          height="14.5"
+          fill="url(#pin-pattern)"
+        /&gt;
+        &lt;rect
+          transform="translate(32.3,26) rotate(270)"
+          width="5"
+          height="14.5"
+          fill="url(#pin-pattern)"
+        /&gt;
+        &lt;rect x="31.8" y="25.4" width="15.6" height="15.6" /&gt;
+
+        &lt;!-- LED --&gt;
+        &lt;rect x="12" y="23.4" width="3.83" height="5.31" fill="#f5ecde" /&gt;
+        &lt;filter id="ledFilter" x="-0.8" y="-0.8" height="5.2" width="5.8"&gt;
+          &lt;feGaussianBlur stdDeviation="2" /&gt;
+        &lt;/filter&gt;
+        ${t &amp;&amp; q`&lt;circle cx="13.9" cy="25.5" r="3.5" fill="#80ff80" filter="url(#ledFilter)" /&gt;`}
+
+        &lt;!-- PCB Pins--&gt;
+        &lt;g fill="none" stroke="#d0ae88" stroke-width=".648px"&gt;
+          &lt;circle cx="64.8" cy="5.78" r="2.81" /&gt;
+          &lt;circle cx="55.2" cy="5.78" r="2.81" /&gt;
+          &lt;circle cx="45.6" cy="5.78" r="2.81" /&gt;
+          &lt;circle cx="36" cy="5.78" r="2.81" /&gt;
+          &lt;circle cx="26.4" cy="5.78" r="2.81" /&gt;
+          &lt;circle cx="16.9" cy="5.78" r="2.81" /&gt;
+          &lt;circle cx="7.28" cy="5.78" r="2.81" /&gt;
+          &lt;circle cx="74.4" cy="5.78" r="2.81" /&gt;
+        &lt;/g&gt;
+
+        &lt;!-- Text --&gt;
+        &lt;text
+          transform="rotate(90)"
+          fill="#ffffff"
+          font-family="sans-serif"
+          font-size="3.6px"
+          x="10.056"
+        &gt;
+          &lt;tspan x="10.056" y="-6"&gt;INT&lt;/tspan&gt;
+          &lt;tspan x="10.056" y="-15.5"&gt;AD0&lt;/tspan&gt;
+          &lt;tspan x="10.056" y="-25.157"&gt;XCL&lt;/tspan&gt;
+          &lt;tspan x="10.056" y="-34.5"&gt;XDA&lt;/tspan&gt;
+          &lt;tspan x="10.056" y="-44.38"&gt;SDA&lt;/tspan&gt;
+          &lt;tspan x="9.911" y="-54"&gt;SCL&lt;/tspan&gt;
+          &lt;tspan x="10.057" y="-63.54"&gt;GND&lt;/tspan&gt;
+          &lt;tspan x="10.057" y="-73"&gt;VCC&lt;/tspan&gt;
+        &lt;/text&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      ya([N()], n1.prototype, "led1", void 0);
+      n1 = ya([I("wokwi-mpu6050")], n1);
+    });
+    var tn, Lt, ba = F(() =&gt; {
+      g();
+      R();
+      ee();
+      we();
+      tn = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, Lt = class extends T {
+        constructor() {
+</pre><nav><a href="s-base.js-p30.html">上一段</a><a href="s-base.js-p32.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

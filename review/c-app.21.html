@@ -1,0 +1,709 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>ArkTS语言介绍 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>ArkTS语言介绍</h1><p>课号　app.21　<a href="../ai/l/oh-6d6adf.md">原始 Markdown</a>　<a href="../#l-app.21">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 1 / 4 段</small><nav><a href="c-app.21-p2.html">下一段</a><a href="c-app.21.html">回到开头</a></nav><pre class="text"># ArkTS语言介绍
+
+- 课号：app.21
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-app.21
+- 来源：OpenHarmony 官方文档 https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/quick-start/introduction-to-arkts.md
+- 许可：CC BY 4.0
+
+---
+
+**站内导读**　ArkTS 的变量和类型怎样声明？
+
+ArkTS是一种设计用于构建高性能应用的编程语言。它在继承TypeScript语法的基础上进行了优化，以提供更高的性能和开发效率。
+
+许多编程语言在设计之初未考虑移动设备，导致应用运行缓慢、低效且功耗大。随着移动设备在日常生活中越来越普遍，针对移动环境的编程语言优化需求日益增加。ArkTS专为解决这些问题而设计，聚焦提高运行效率。
+
+TypeScript是在JavaScript基础上通过添加类型定义扩展而来的，ArkTS则是TypeScript的进一步扩展。TypeScript提供了一种更结构化的JavaScript编码方法，深受开发者喜爱。ArkTS保持了TypeScript的大部分语法，旨在为现有的TypeScript开发者提供高度兼容的体验，帮助移动开发者快速上手。
+
+ArkTS的一大特性是它专注于低运行时开销。ArkTS对TypeScript的动态类型特性施加了更严格的限制，以减少运行时开销，提高执行效率。通过取消动态类型特性，ArkTS代码能更有效地被运行前编译和优化，从而实现更快的应用启动和更低的功耗。
+
+ArkTS语言设计中考虑了与TypeScript和JavaScript的互通性。许多移动应用开发者希望重用TypeScript和JavaScript代码及库，因此ArkTS提供与TypeScript和JavaScript的无缝互通，使开发者可以轻松集成TypeScript和JavaScript代码到应用中，充分利用现有代码和库进行ArkTS开发。
+
+本教程将指导开发者了解ArkTS的核心功能、语法和最佳实践，助力开发者使用ArkTS高效构建高性能的移动应用。
+
+如需详细了解ArkTS语言，请参阅[ArkTS具体指南](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/arkts-utils/arkts-overview.md)。
+
+## 基本知识
+
+### 声明
+
+ArkTS通过声明引入变量、常量、类型和函数。
+
+**变量声明**
+
+使用关键字`let`声明的变量可以在程序执行期间具有不同的值。
+
+```typescript
+let hi: string = 'hello';
+hi = 'hello, world';
+```
+
+**常量声明**
+
+使用关键字`const`声明的常量为只读类型，只能被赋值一次。
+
+```typescript
+const hello: string = 'hello';
+```
+
+对常量重新赋值会造成编译时错误。
+
+**自动类型推断**
+
+如果变量或常量的声明包含初始值，开发者无需显式指定类型，因为ArkTS规范已列举了所有允许自动推断类型的场景。
+
+以下示例中，两条声明语句都是有效的，两个变量都是`string`类型：
+
+```typescript
+let hi1: string = 'hello';
+let hi2 = 'hello, world';
+```
+
+### 类型
+
+**基本类型和引用类型**
+
+基本数据类型包括`number`、`string`等简单类型，它们可以准确地表示单一的数据类型。对基本类型的存储和访问都是直接的，比较时直接比较其值。
+
+引用类型包括对象、数组和函数等复杂数据结构。这些类型通过引用访问数据，对象和数组可以包含多个值或键值对，函数则可以封装可执行的代码逻辑。引用类型在内存中通过指针访问数据，修改引用会影响原始数据。
+
+**`number`类型**
+
+ArkTS提供`number`类型，任何整数和浮点数都可以被赋给此类型的变量。
+
+数字字面量包括整数字面量和十进制浮点数字面量。
+
+整数字面量包括以下类别：
+
+- 十进制整数，由数字序列组成。例如：`0`、`117`、`-345`。
+
+- 十六进制整数，以0x（或0X）开头，包含数字（0-9）和字母a-f或A-F。例如：`0x1123`、`0x00111`、`-0xF1A7`。
+
+- 八进制整数，以0o（或0O）开头，只能包含数字（0-7）。例如：`0o777`。
+
+- 二进制整数，以0b（或0B）开头，只能包含数字0和1。例如：`0b11`、`0b0011`、`-0b11`。
+
+浮点数字面量包括以下部分：
+
+- 十进制整数，可为有符号数（前缀为“+”或“-”）。
+
+- 小数点（“.”）。
+
+- 小数部分（由十进制数字字符串表示）。
+
+- 指数部分，以“e”或“E”开头，后跟有符号（前缀为“+”或“-”）或无符号整数。
+
+示例：
+
+```typescript
+let n1 = 3.14;
+let n2 = 3.141592;
+let n3 = 0.5;
+let n4 = 1e2;
+
+function factorial(n: number): number {
+  if (n &lt;= 1) {
+    return 1;
+  }
+  return n * (n - 1);
+}
+  // ...
+  factorial(n1) // 6.719600000000001
+  factorial(n2) // 6.728008294464001
+  factorial(n3) // 1
+  factorial(n4) // 9900
+```
+
+`number`类型在表示大整数（即超过-9007199254740991~9007199254740991）时会造成精度丢失。在开发时可以按需使用`bigint`类型来确保精度：
+
+```typescript
+let bigInt: bigint = 999999999999999999999999999999999999999999999999999999999999n;
+console.info('bigInt:' + bigInt.toString());
+```
+
+**`boolean`类型**
+
+`boolean`类型由`true`和`false`两个逻辑值组成。
+
+通常在条件语句中使用`boolean`类型的变量：
+
+```typescript
+let isDone: boolean = false;
+
+// ...
+
+if (isDone) {
+  console.info('Done!');
+}
+```
+
+**`string`类型**
+
+`string`类型代表字符序列，可以使用转义字符来表示字符。
+
+字符串字面量由单引号（'）或双引号（"）之间括起来的零个或多个字符组成。字符串字面量还有一特殊形式，是用反向单引号（`）括起来的模板字面量。
+
+```typescript
+let s1 = 'Hello, world!\n';
+let s2 = 'this is a string';
+let a = 'Success';
+let s3 = `The result is ${a}`;
+```
+
+**`void`类型**
+
+`void`类型用于指定函数没有返回值。
+
+此类型只有一个值，同样是`void`。由于`void`是引用类型，因此它可以用于泛型类型参数。
+
+```typescript
+class Class&lt;T&gt; {
+  // ...
+}
+let instance: Class&lt;void&gt;;
+```
+
+**`Object`类型**
+
+`Object`类型是所有引用类型的基类型。任何值，包括基本类型的值，都可以直接被赋给`Object`类型的变量（基本类型值会被自动装箱）。
+
+`object`类型用于表示除基本类型外的类型。
+
+```typescript
+let o1: Object = 'Alice';
+let o2: Object = ['a', 'b'];
+let o3: Object = 1;
+let o4: object = [1, 2, 3];
+```
+
+**`array`类型**
+
+`array`类型，即数组，是由可赋值给数组声明中指定的元素类型的数据组成的对象。
+
+数组可由数组复合字面量赋值。数组复合字面量是用方括号括起来的零个或多个表达式列表，每个表达式为数组中的一个元素。数组的长度由数组中元素的个数确定。数组中第一个元素的索引为0。
+
+以下示例将创建包含三个元素的数组：
+
+```typescript
+let names: string[] = ['Alice', 'Bob', 'Carol'];
+```
+
+**`enum`类型**
+
+`enum`类型，即枚举类型，是预先定义的一组命名值的值类型，其中命名值又称为枚举常量。
+
+使用枚举常量时必须以枚举类型名称为前缀。
+
+```typescript
+enum ColorSet { Red, Green, Blue }
+let c: ColorSet = ColorSet.Red;
+```
+
+常量表达式用于显式设置枚举常量的值。
+
+```typescript
+enum ColorSet { White = 0xFF, Grey = 0x7F, Black = 0x00 }
+let c: ColorSet = ColorSet.Black;
+```
+
+**`Union`类型**
+
+`Union`类型，即联合类型，是由多个类型组合成的引用类型。联合类型包含了变量可能的所有类型。
+
+```typescript
+class Cat {
+  public name: string = 'cat';
+  // ...
+}
+
+class Dog {
+  public name: string = 'dog';
+  // ...
+}
+
+class Frog {
+  public name: string = 'frog';
+  // ...
+}
+
+type Animal = Cat | Dog | Frog | number | string | null | undefined;
+// Cat、Dog、Frog是一些类型（类或接口）
+
+let animal: Animal = new Cat();
+animal = new Frog();
+animal = 42;
+animal = 'dog';
+animal = undefined;
+// 可以将类型为联合类型的变量赋值为任何组成类型的有效值
+```
+
+可以使用不同机制获取联合类型中的特定类型值。
+
+示例：
+
+```typescript
+class Cat { sleep () {}; meow () {} }
+class Dog { sleep () {}; bark () {} }
+class Frog { sleep () {}; leap () {} }
+
+type Animal = Cat | Dog | Frog;
+
+function foo(animal: Animal) {
+  if (animal instanceof Frog) {  // 判断animal是否是Frog类型
+    animal.leap();  // animal在这里是Frog类型
+  }
+  animal.sleep(); // Animal具有sleep方法
+}
+```
+
+**`Aliases`类型**
+
+`Aliases`类型为匿名类型（如数组、函数、对象字面量或联合类型）提供名称，或为已定义的类型提供替代名称。
+
+```typescript
+// 二维数组类型
+type Matrix = number[][];
+const gameBoard: Matrix = [
+  [1, 0],
+  [0, 1]
+];
+
+// 函数类型
+type Handler = (s: string, no: number) =&gt; string;
+const repeatString: Handler = (str, times) =&gt; {
+  return str.repeat(times);
+};
+console.info(repeatString('abc', 3)); // 'abcabcabc'
+// ...
+// 泛型函数类型
+type Predicate&lt;T&gt; = (x: T) =&gt; boolean;
+const isEven: Predicate&lt;number&gt; = (num) =&gt; num % 2 === 0;
+
+// 可为空的对象类型
+type NullableObject = Object | null;
+
+class Cat {
+}
+
+let animalData: NullableObject = new Cat();
+let emptyData: NullableObject = null;
+```
+
+### 运算符
+
+**赋值运算符**
+
+赋值运算符`=`，使用方式如`x=y`。
+
+复合赋值运算符将赋值与运算符组合在一起，例如：`a += b` 等价于 `a = a + b`，
+
+其中的 `+=` 即为复合赋值运算符
+
+复合赋值运算符包括：`+=`、`-=`、`*=`、`/=`、`%=`、`&lt;&lt;=`、`&gt;&gt;=`、`&gt;&gt;&gt;=`、`&amp;=`、`|=`、`^=`。
+
+**比较运算符**
+
+| 运算符 | 说明 |
+| --- | --- |
+| `===` | 如果两个操作数严格相等（对于不同类型的操作数认为是不相等的），则返回true。 |
+| `!==` | 如果两个操作数严格不相等（对于不同类型的操作数认为是不相等的），则返回true。 |
+| `==` | 如果两个操作数相等，则返回true。 |
+| `!=` | 如果两个操作数不相等，则返回true。 |
+| `&gt;` | 如果左操作数大于右操作数，则返回true。 |
+| `&gt;=` | 如果左操作数大于或等于右操作数，则返回true。 |
+| `&lt;` | 如果左操作数小于右操作数，则返回true。 |
+| `&lt;=` | 如果左操作数小于或等于右操作数，则返回true。 |
+
+`===`与`==`的区别：
+
+```typescript
+// ==只比较目标的值相等
+console.info(String(null == undefined)); // true
+// ===比较目标的值和类型都相等
+console.info(String(null === undefined)); // false
+```
+
+**算术运算符**
+
+一元运算符包括：`-`、`+`、`--`、`++`。
+
+二元运算符列举如下：
+
+| 运算符 | 说明 |
+| --- | --- |
+| `+` | 加法 |
+| `-` | 减法 |
+| `*` | 乘法 |
+| `/` | 除法 |
+| `%` | 除法后余数 |
+
+**位运算符**
+
+| 运算符 | 说明 |
+| --- | --- |
+| `a &amp; b` | 按位与：如果两个操作数的对应位都为1，则将这个位设置为1，否则设置为0。 |
+| `a \| b` | 按位或：如果两个操作数的相应位中至少有一个为1，则将这个位设置为1，否则设置为0。 |
+| `a ^ b` | 按位异或：如果两个操作数的对应位不同，则将这个位设置为1，否则设置为0。 |
+| `~ a` | 按位非：反转操作数的位。 |
+| `a &lt;&lt; b` | 左移：将a的二进制表示向左移b位。 |
+| `a &gt;&gt; b` | 算术右移：将a的二进制表示向右移b位，带符号扩展。 |
+| `a &gt;&gt;&gt; b` | 逻辑右移：将a的二进制表示向右移b位，左边补0。 |
+
+**逻辑运算符**
+
+| 运算符 | 说明 |
+| --- | --- |
+| `a &amp;&amp; b` | 逻辑与 |
+| `a \|\| b` | 逻辑或 |
+| `! a` | 逻辑非 |
+
+**`instanceof`运算符**
+
+`instanceof`运算符用于在运行时检查一个对象是否是指定类或其子类的实例。
+
+示例如下：
+
+```typescript
+obj instanceof className
+```
+
+返回值类型为`boolean`。
+
+如果`obj`是`className`类或其子类的实例，则返回值为`true`；否则，返回值为`false`。
+
+示例：
+
+```typescript
+class Person {}
+const person = new Person();
+if ((person instanceof Person)) {
+  console.info('true'); // true
+}
+
+class Animal {}
+class Bird extends Animal {}
+const bird = new Bird();
+if (bird instanceof Animal) {
+  console.info('true'); // true
+}
+```
+
+### 语句
+
+**`if`语句**
+
+`if`语句用于需要根据逻辑条件执行不同语句的场景。当逻辑条件为真时，执行对应的一组语句，否则执行另一组语句（如果有的话）。
+
+`else`部分也可以包含`if`语句。
+
+`if`语句如下所示：
+
+```typescript
+if (condition1) {
+  // 语句1
+} else if (condition2) {
+  // 语句2
+} else {
+  // else语句
+}
+```
+
+条件表达式可以是任何类型，非`boolean`类型会进行隐式类型转换：
+
+```typescript
+let s1 = 'Hello';
+if (s1) {
+  console.info(s1); // 打印"Hello"
+}
+
+let s2 = 'World';
+if (s2.length != 0) {
+  console.info(s2); // 打印"World"
+}
+```
+
+**`switch`语句**
+
+使用`switch`语句执行与`switch`表达式值匹配的代码块。
+
+`switch`语句如下所示：
+
+```typescript
+switch (expression) {
+  case label1: // 如果label1匹配,则执行
+    // ...
+    // 语句1
+    // ...
+    break; // 可省略
+  case label2:
+  case label3: // 如果label2或label3匹配,则执行
+    // ...
+    // 语句23
+    // ...
+    break; // 可省略
+  default:
+  // 默认语句
+}
+```
+
+如果`switch`表达式的值等于某个label的值，则执行相应的语句。
+
+如果没有任何一个label值与表达式值相匹配，并且`switch`具有`default`子句，那么程序会执行`default`子句对应的代码块。
+
+`break`语句（可选的）允许跳出`switch`语句并继续执行`switch`语句之后的语句。
+
+如果没有`break`语句，则执行`switch`中的下一个label对应的代码块。
+
+**条件表达式**
+
+条件表达式根据第一个表达式的布尔值来返回其他两个表达式之一的结果。
+
+示例如下：
+
+```typescript
+condition ? expression1 : expression2
+```
+
+如果`condition`的值为真值（转换后为`true`的值），则使用`expression1`作为该表达式的结果；否则，使用`expression2`作为该表达式的结果。
+
+示例：
+
+```typescript
+let message = Math.random() &gt; 0.5 ? 'Valid' : 'Failed';
+```
+
+`condition`如果是非bool值则会进行隐式转换。
+
+示例：
+
+```typescript
+console.info('a' ? 'true' : 'false'); // true
+console.info('' ? 'true' : 'false'); // false
+console.info(1 ? 'true' : 'false'); // true
+console.info(0 ? 'true' : 'false'); // false
+console.info(null ? 'true' : 'false'); // false
+console.info(undefined ? 'true' : 'false'); // false
+```
+
+**`for`语句**
+
+`for`语句会被重复执行，直到循环退出语句值为`false`。
+
+`for`语句如下所示：
+
+```typescript
+for ([init]; [condition]; [update]) {
+  statements
+}
+```
+
+`for`语句的执行流程如下：
+
+1、 执行`init`表达式（如有）。此表达式通常初始化一个或多个循环计数器。
+
+2、 计算`condition`。如果它为真值（转换后为`true`的值），则执行循环主体的语句。如果它为假值（转换后为`false`的值），则`for`循环终止。
+
+3、 执行循环主体的语句。
+
+4、 如果有`update`表达式，则执行该表达式。
+
+5、 返回步骤2。
+
+示例：
+
+```typescript
+let sum = 0;
+for (let i = 0; i &lt; 10; i += 2) {
+  sum += i;
+}
+```
+
+**`for-of`语句**
+
+使用`for-of`语句可遍历数组、Set、Map、字符串等可迭代的类型。示例如下：
+
+```typescript
+for (forVar of IterableExpression) {
+  // process forVar
+}
+```
+
+示例：
+
+```typescript
+for (let ch of 'a string object') {
+  console.info(ch);
+  // ...
+}
+```
+
+**`while`语句**
+
+只要`condition`为真值（转换后为`true`的值），`while`语句就会执行`statements`语句。示例如下：
+
+```typescript
+while (condition) {
+  statements
+}
+```
+
+示例：
+
+```typescript
+let n = 0;
+let x = 0;
+while (n &lt; 3) {
+  n++;
+  x += n;
+}
+```
+
+**`do-while`语句**
+
+如果`condition`的值为真值（转换后为`true`的值），那么`statements`语句会重复执行。示例如下：
+
+```typescript
+do {
+  statements
+} while (condition)
+```
+
+示例：
+
+```typescript
+let i = 0;
+do {
+  i += 1;
+} while (i &lt; 10)
+```
+
+**`break`语句**
+
+使用`break`语句可以终止循环语句或`switch`。
+
+示例：
+
+```typescript
+let x = 0;
+while (true) {
+  x++;
+  if (x &gt; 5) {
+    break;
+  }
+}
+```
+
+如果`break`语句后带有标识符，则将控制流转移到该标识符所包含的语句块之外。
+
+示例：
+
+```typescript
+let x = 1;
+label: while (true) {
+  switch (x) {
+    case 1:
+      // statements
+      break label; // 中断while语句
+  }
+}
+```
+
+**`continue`语句**
+
+`continue`语句会停止当前循环迭代的执行，并将控制传递给下一次迭代。
+
+示例：
+
+```typescript
+let sum = 0;
+for (let x = 0; x &lt; 100; x++) {
+  if (x % 2 == 0) {
+    continue;
+  }
+  sum += x;
+}
+```
+
+**`throw`和`try`语句**
+
+`throw`语句用于抛出异常或错误：
+
+```typescript
+throw new Error('this error')
+```
+
+`try`语句用于捕获和处理异常或错误：
+
+```typescript
+try {
+  // ...
+} catch (e) {
+  // 异常处理
+  // ...
+}
+```
+
+下面的示例中`throw`和`try`语句用于处理除数为0的错误：
+
+```typescript
+class ZeroDivisor extends Error {}
+
+function divide (a: number, b: number): number {
+  if (b == 0) {
+    throw new ZeroDivisor();
+  }
+  return a / b;
+}
+
+function process(a: number, b: number) {
+  try {
+    let res = divide(a, b);
+    console.info('result: ' + res);
+  } catch (x) {
+    console.error('some error');
+  }
+}
+```
+
+支持`finally`语句：
+
+```typescript
+function processData(s: string) {
+  let error: Error | null = null;
+
+  try {
+    console.info('Data processed: ' + s);
+    // ...
+    // 可能发生异常的语句
+    // ...
+  } catch (e) {
+    error = e as Error;
+    // ...
+    // 异常处理
+    // ...
+  } finally {
+    // 无论是否发生异常都会执行的代码
+    if (error != null) {
+      console.error(`Error caught: input='${s}', message='${error.message}'`);
+    }
+  }
+}
+```
+
+## 函数
+
+### 函数声明
+
+函数声明引入一个函数，包含其名称、参数列表、返回类型和函数体。
+
+以下示例是一个简单的函数和它的语法语义说明：
+
+1.参数类型标注：x: string, y: string 显式声明参数类型为字符串类型。
+
+</pre><nav><a href="c-app.21-p2.html">下一段</a><a href="c-app.21.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

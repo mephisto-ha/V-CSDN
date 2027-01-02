@@ -1,0 +1,704 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>ArkTS语言介绍 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>ArkTS语言介绍</h1><p>课号　app.21　<a href="../ai/l/oh-6d6adf.md">原始 Markdown</a>　<a href="../#l-app.21">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 3 / 4 段</small><nav><a href="c-app.21-p2.html">上一段</a><a href="c-app.21-p4.html">下一段</a><a href="c-app.21.html">回到开头</a></nav><pre class="text">```typescript
+abstract class X {
+  field: number;
+  constructor(p: number) {
+    this.field = p; 
+  }
+}
+
+let x = new X(666)  // 编译时错误：不能创建抽象类的具体实例
+```
+
+抽象类的子类可以是抽象类也可以是非抽象类。抽象父类的非抽象子类可以实例化。因此，执行抽象类的构造函数和该类非静态字段的字段初始化器：
+
+```typescript
+abstract class Base {
+  private field: number;
+  constructor(p: number) {
+    this.field = p;
+  }
+}
+
+class Derived extends Base {
+  constructor(p: number) {
+    super(p);
+  }
+}
+
+let x = new Derived(666);
+```
+
+**抽象方法**
+
+带有`abstract`修饰符的方法称为抽象方法，抽象方法可以被声明但不能被实现。
+
+只有抽象类内才能有抽象方法，如果非抽象类具有抽象方法，则会发生编译时错误：
+
+```typescript
+class Y {
+  abstract method(p: string)  // 编译时错误：抽象方法只能在抽象类内。
+}
+```
+
+## 接口
+
+接口声明引入新类型。接口是定义代码协定的常见方式。
+
+任何类的实例，只要实现了特定接口，即可通过该接口实现多态。
+
+接口通常包含属性和方法的声明。
+
+示例：
+
+```typescript
+interface Style {
+  color: string; // 属性
+}
+interface AreaSize {
+  calculateAreaSize(): number; // 方法的声明
+  someMethod(): void;     // 方法的声明
+}
+```
+
+实现接口的类示例：
+
+```typescript
+// 接口：
+interface AreaSize {
+  calculateAreaSize(): number; // 方法的声明
+  someMethod(): void;     // 方法的声明
+}
+
+// 实现：
+class RectangleSize implements AreaSize {
+  private width: number = 0;
+  private height: number = 0;
+  someMethod(): void {
+    console.info('someMethod called');
+  }
+  calculateAreaSize(): number {
+    this.someMethod(); // 调用另一个方法并返回结果
+    return this.width * this.height;
+  }
+}
+```
+
+### 接口属性
+
+接口属性可以是字段、getter、setter或getter和setter组合的形式。
+
+属性字段只是getter/setter对的便捷写法。以下表达方式是等价的：
+
+```typescript
+interface Style {
+  color: string;
+}
+```
+
+```typescript
+interface Style {
+  get color(): string;
+  set color(x: string);
+}
+```
+
+实现接口的类也可以使用以下两种方式：
+
+```typescript
+interface Style {
+  color: string;
+}
+
+class StyledRectangle implements Style {
+  public color: string = '';
+}
+```
+
+```typescript
+interface Style {
+  color: string;
+}
+
+class StyledRectangle implements Style {
+  private _color: string = '';
+  get color(): string { return this._color; }
+  set color(x: string) { this._color = x; }
+}
+```
+
+### 接口继承
+
+接口可以继承其他接口，示例如下：
+
+```typescript
+interface Style {
+  color: string;
+}
+
+interface ExtendedStyle extends Style {
+  width: number;
+}
+```
+
+继承接口包含被继承接口的所有属性和方法，还可以添加自己的属性和方法。
+
+### 抽象类和接口
+
+抽象类与接口都无法实例化。抽象类是类的抽象，抽象类用来捕捉子类的通用特性，接口是行为的抽象。在ArkTS语法中抽象类与接口的区别如下：
+
+- 一个类只能继承一个抽象类，而一个类可以实现一个或多个接口；
+
+```typescript
+// Bird类继承Animal抽象类并实现多个接口CanFly、CanSwim
+class Bird extends Animal implements CanFly, CanSwim {
+  // ...  
+}
+```
+
+- 接口中不能含有静态代码块以及静态方法，而抽象类可以有静态代码块和静态方法；
+
+```typescript
+interface MyInterface {
+    // 错误：接口中不能包含静态成员
+    static staticMethod(): void;
+
+    // 错误：接口中不能包含静态代码块
+    static { console.info('static'); };
+}
+
+abstract class MyAbstractClass {
+    // 正确：抽象类可以有静态方法
+    static staticMethod(): void { console.info('static'); }
+
+    // 正确：抽象类可以有静态代码块
+    static { console.info('static initialization block'); }
+}
+```
+
+- 抽象类里面可以有方法的实现，但是接口没有方法的实现，是完全抽象的；
+
+```typescript
+abstract class MyAbstractClass {
+   // 正确：抽象类里面可以有方法的实现
+   func(): void { console.info('func'); }
+}
+interface MyInterface {
+   // 错误：接口没有方法的实现，是完全抽象的
+   func(): void { console.info('func'); }
+}
+```
+
+- 抽象类可以有构造函数，而接口不能有构造函数。
+
+```typescript
+abstract class MyAbstractClass {
+  constructor(){}  // 正确：抽象类可以有构造函数
+}
+interface MyInterface {
+  constructor(); // 错误：接口中不能有构造函数
+}
+```
+
+## 泛型类型和函数
+
+泛型类型和函数使代码能够以类型安全的方式操作多种数据类型，而无需为每种类型编写重复的逻辑。
+
+### 泛型类和接口
+
+类和接口可以定义为泛型，将参数添加到类型定义中。如以下示例中的类型参数`Element`：
+
+```typescript
+class CustomStack&lt;Element&gt; {
+  public push(e: Element):void {
+    // ...
+  }
+}
+```
+
+要使用类型CustomStack，必须为每个类型参数指定类型实参：
+
+```typescript
+let s = new CustomStack&lt;string&gt;();
+s.push('hello');
+```
+
+编译器在使用泛型类型和函数时会确保类型安全。参见以下示例：
+
+```typescript
+let s = new CustomStack&lt;string&gt;();
+s.push(55); // 将会产生编译时错误
+```
+
+### 泛型约束
+
+泛型类型的类型参数可以被限制只能取某些特定的值。例如，`MyHashMap&lt;Key, Value&gt;`这个类中的`Key`类型参数必须具有`hash`方法。
+
+```typescript
+interface Hashable {
+  hash(): number;
+}
+class MyHashMap&lt;Key extends Hashable, Value&gt; {
+  public set(k: Key, v: Value) {
+    let h = k.hash();
+    // ...其他代码...
+  }
+}
+```
+
+在上面的例子中，`Key`类型扩展了`Hashable`，`Hashable`接口的所有方法都可以为key调用。
+
+### 泛型函数
+
+使用泛型函数可编写更通用的代码。比如返回数组最后一个元素的函数：
+
+```typescript
+function last(x: number[]): number {
+  return x[x.length - 1];
+}
+  // ...
+  last([1, 2, 3]); // 3
+```
+
+如果需要为任何数组定义相同的函数，使用类型参数将该函数定义为泛型：
+
+```typescript
+function last1&lt;T&gt;(x: T[]): T {
+  return x[x.length - 1];
+}
+```
+
+现在，该函数可以与任何数组一起使用。
+
+在函数调用中，类型实参可以显式或隐式设置：
+
+```typescript
+// 显式设置的类型实参
+let res1: string = last&lt;string&gt;(['aa', 'bb']);
+let res2: number = last&lt;number&gt;([1, 2, 3]);
+
+// 隐式设置的类型实参
+// 编译器根据调用参数的类型来确定类型实参
+let res3: number = last([1, 2, 3]);
+```
+
+### 泛型默认值
+
+泛型类型的类型参数可以设置默认值，这样无需指定实际类型实参，直接使用泛型类型名称即可。以下示例展示了类和函数的这一特性。
+
+```typescript
+class SomeType {}
+interface Interface &lt;T1 = SomeType&gt; { }
+class Base &lt;T2 = SomeType&gt; { }
+class Derived1 extends Base implements Interface { }
+// Derived1在语义上等价于Derived2
+class Derived2 extends Base&lt;SomeType&gt; implements Interface&lt;SomeType&gt; { }
+
+function foo&lt;T = number&gt;(): void {
+  // ...
+}
+foo();
+// 此函数在语义上等价于下面的调用
+foo&lt;number&gt;();
+```
+
+## 空安全
+
+默认情况下，ArkTS中的所有类型都不允许为空，这类似于TypeScript的(`strictNullChecks`)模式，但规则更严格。
+
+在下面的示例中，所有行都会导致编译时错误：
+
+```typescript
+let x: number = null;    // 编译时错误
+let y: string = null;    // 编译时错误
+let z: number[] = null;  // 编译时错误
+```
+
+可以为空值的变量定义为联合类型`T | null`。
+
+```typescript
+let x: number | null = null;
+x = 1;    // ok
+x = null; // ok
+if (x != null) { /* do something */ }
+```
+
+### 非空断言运算符
+
+后缀运算符`!`可用于断言其操作数为非空。
+
+当应用于可空类型的值时，编译时类型会变为非空类型。例如，类型从`T | null`变为`T`：
+
+```typescript
+class A {
+  value: number = 0;
+}
+
+function foo(a: A | null) {
+  a.value;   // 编译时错误：无法访问可空值的属性
+  a!.value;  // 编译通过，如果运行时a的值非空，可以访问到a的属性；如果运行时a的值为空，则发生运行时异常
+}
+```
+
+### 空值合并运算符
+
+空值合并二元运算符`??`用于检查左侧表达式的求值是否等于`null`或者`undefined`。如果是，则表达式的结果为右侧表达式；否则，结果为左侧表达式。
+
+换句话说，`a ?? b`等价于三元运算符`(a != null &amp;&amp; a != undefined) ? a : b`。
+
+在以下示例中，`getNick`方法返回已设置的昵称。如果未设置，则返回空字符串。
+
+```typescript
+class Person {
+  // ...
+  public nick: string | null = null;
+  getNick(): string {
+    return this.nick ?? '';
+  }
+}
+```
+
+### 可选链
+
+访问对象属性时，如果属性是`undefined`或`null`，可选链运算符返回`undefined`。
+
+```typescript
+class Person {
+  public nick: string | null = null;
+  public spouse?: Person
+
+  setSpouse(spouse: Person): void {
+    this.spouse = spouse;
+  }
+
+  getSpouseNick(): string | null | undefined {
+    return this.spouse?.nick;
+  }
+
+  constructor(nick: string) {
+    this.nick = nick;
+    this.spouse = undefined;
+  }
+}
+```
+
+**说明**：
+
+`getSpouseNick`的返回类型必须为`string | null | undefined`，因为该方法在某些情况下会返回`null`或`undefined`。
+
+可选链可以任意长，可以包含任意数量的`?.`运算符。
+
+在以下示例中，如果`Person`实例的`spouse`属性不为空，并且`spouse`的`nick`属性也不为空时，输出`spouse.nick`。否则，输出`undefined`。
+
+```typescript
+class Person {
+  public nick: string | null = null;
+  public spouse?: Person;
+
+  constructor(nick: string) {
+    this.nick = nick;
+    this.spouse = undefined;
+  }
+}
+
+let p: Person = new Person('Alice');
+p.spouse?.nick; // undefined
+```
+
+## 模块
+
+程序可划分为多组编译单元或模块。
+
+每个模块都有其自己的作用域，即在模块中创建的任何声明（变量、函数、类等）在该模块之外都不可见，除非它们被显式导出。
+
+与此相对，必须首先将另一个模块导出的变量、函数、类、接口等导入到当前模块中。
+
+### 导出
+
+可以使用关键字`export`导出顶层的声明。
+
+未导出的声明名称被视为私有名称，只能在声明该名称的模块中使用。
+
+```typescript
+export class Point {
+  public x: number = 0;
+  public y: number = 0;
+  constructor(x: number, y: number) {
+    this.x = x;
+    this.y = y;
+  }
+}
+export let origin = new Point(0, 0);
+export function Distance(p1: Point, p2: Point): number {
+  return Math.sqrt((p2.x - p1.x) * (p2.x - p1.x) + (p2.y - p1.y) * (p2.y - p1.y));
+}
+```
+
+**导出默认导出的对象**
+
+```typescript
+class Demo{
+  constructor(){
+  }
+}
+export default new Demo();
+```
+
+### 导入
+
+**静态导入**
+
+导入声明用于导入从其他模块导出的实体，并在当前模块中提供其绑定。导入声明由两部分组成：
+
+- 导入路径，用于指定导入的模块；
+
+- 导入绑定，用于定义导入的模块中的可用实体集和使用形式（限定或不限定使用）。
+
+导入绑定可以有几种形式。
+
+假设模块的路径为“./utils”，并且导出了实体“X”和“Y”。
+
+导入绑定`* as A`表示绑定名称“A”，通过`A.name`可访问从导入路径指定的模块导出的所有实体：
+
+```typescript
+import * as Utils from './utils';
+// ...
+Utils.X // 表示来自Utils的X
+Utils.Y // 表示来自Utils的Y
+```
+
+导入绑定`{ ident1, ..., identN }`表示将导出的实体与指定名称绑定，该名称可以用作简单名称：
+
+```typescript
+import { X, Y } from './utils';
+// ...
+X // 表示来自utils的X
+Y // 表示来自utils的Y
+```
+
+如果标识符列表定义了`ident as alias`，则实体`ident`将绑定在名称`alias`下：
+
+```typescript
+import { X as Z, Y } from './utils';
+Z // 表示来自Utils的X
+Y // 表示来自Utils的Y
+X // 编译时错误：'X'不可见
+```
+
+**动态导入**
+
+在应用开发的有些场景中，如果希望根据条件导入模块或者按需导入模块，可以使用动态导入代替静态导入。
+
+import()语法被称为动态导入（dynamic import），是一种类似函数的表达式，用于动态导入模块。调用这种方式，会返回一个promise。
+
+如下例所示，import(modulePath)可以加载模块并返回一个promise，该promise resolve为一个包含其所有导出的模块对象。该表达式可以在代码中的任意位置调用。
+
+```typescript
+// Calc.ets
+export function add(a: number, b: number): number {
+  let c = a + b;
+  console.info('Dynamic import, %d + %d = %d', a, b, c);
+  return c;
+}
+```
+
+```typescript
+// Index.ets
+// ESObject是ArkTS跨语言调用场景中用于标注JS/TS对象的类型
+import('./Calc').then((obj: ESObject) =&gt; {
+  console.info(obj.add(3, 5));
+}).catch((err: Error) =&gt; {
+  console.error('Module dynamic import error: ', err);
+});
+```
+
+如果在异步函数中，可以使用let module = await import(modulePath)。
+
+```typescript
+// Say.ets
+export function hi() {
+  console.info('Hello');
+}
+export function bye() {
+  console.info('Bye');
+}
+```
+
+那么，可以像下面这样进行动态导入：
+
+```typescript
+async function test() {
+  let ns = await import('./say');
+  let hi = ns.hi;
+  let bye = ns.bye;
+  hi();
+  bye();
+}
+```
+
+更多的使用动态import的业务场景和使用实例见[动态import](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/arkts-utils/arkts-dynamic-import.md)。
+
+### 顶层语句
+
+顶层语句是指在模块最外层编写的语句，不被任何函数、类或块级作用域包裹。这些语句包括变量声明、函数声明和表达式。
+
+## 关键字
+
+### this
+
+关键字`this`只能在类的实例方法中使用。
+
+**示例**
+
+```typescript
+class A {
+  private count: string = 'a';
+  m(i: string): void {
+    this.count = i;
+  }
+}
+```
+
+使用限制：
+
+- 不支持`this`类型
+
+- 不支持在函数和类的静态方法中使用`this`
+
+**示例**
+
+```typescript
+class A {
+  n: number = 0;
+  f1(arg1: this) {} // 编译时错误，不支持this类型
+  static f2(arg1: number) {
+    this.n = arg1;  // 编译时错误，不支持在类的静态方法中使用this
+  }
+}
+
+function foo(arg1: number) {
+  this.n = i;       // 编译时错误，不支持在函数中使用this
+}
+```
+
+关键字`this`的指向:
+
+- 调用实例方法的对象
+
+- 正在构造的对象
+
+## 注解
+
+注解（Annotation）是一种语言特性，它通过添加元数据来改变应用声明的语义。
+
+注解的声明和使用如下所示：
+
+**示例：**
+
+```typescript
+// 注解的声明：
+@interface ClassAuthor {
+  authorName: string
+}
+
+// 注解的使用：
+@ClassAuthor({authorName: "Bob"})
+class MyClass {
+  // ...
+}
+```
+
+- 使用@interface声明注解。
+
+- 注解`ClassAuthor`需要将元信息添加到类声明中。
+
+- 注解必须放置在声明之前。
+
+- 注解可以包含上述示例中所示的参数。
+
+对于要使用的注解，其名称必须以符号`@`（例如：@MyAnno）为前缀。符号`@`和名称之间不允许有空格和行分隔符。
+
+```typescript
+ClassAuthor({authorName: "Bob"}) // 编译错误：注解需要'@'为前缀
+@ ClassAuthor({authorName: "Bob"}) // 编译错误：符号`@`和名称之间不允许有空格和行分隔符
+```
+
+如果在使用位置无法访问注解名称，则会发生编译错误。
+
+注解声明可以导出并在其他文件中使用。
+
+多个注解可以应用于同一个声明（注解间的先后顺序不影响使用）。
+
+```typescript
+@MyAnno()
+@ClassAuthor({authorName: "John Smith"})
+class MyClass1 {
+  // ...
+}
+```
+
+注解不是Typescript中的特性，只能在`.ets/.d.ets`文件中使用。
+
+**注意**
+
+应用开发中，在[release模式下构建](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/ide-hvigor-build-har#section19788284410)源码HAR，并同时[开启混淆](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/arkts-utils/source-obfuscation.md)时，由于编译产物为JS文件，而在JS中没有注解的实现机制，因此会在编译过程中被移除，导致无法通过注解实现AOP插桩。
+
+为避免因此引起的功能异常，禁止在JS HAR(编译产物中存在JS的HAR包)中使用注解。
+
+如果需要在release模式并且开启混淆的情况下构建含有注解的HAR包，可以构建[字节码HAR](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/ide-hvigor-build-har#section16598338112415)。
+
+### 用户自定义注解
+
+**从API version 20及之后版本，支持用户自定义注解。**
+
+**用户自定义注解的声明**
+`用户自定义注解`的定义与`interface`的定义类似，其中的`interface`关键字以符号`@`为前缀。
+
+注解字段仅限于下面列举的类型：
+* number
+* boolean
+* string
+* 枚举
+* 以上类型的数组
+
+**说明：**
+
+- 如果使用其他类型用作注解字段的类型，则会发生编译错误。
+
+- 注解字段类型不支持bigint。
+
+注解字段的默认值必须使用常量表达式来指定。
+常量表达式的场景如下所示：
+* 数字字面量
+* 布尔字面量
+* 字符串字面量
+* 枚举值（需要在编译时确定值）
+* 以上常量组成的数组
+
+**说明：**
+
+如果枚举值不能在编译时确定，会编译报错。
+
+```typescript
+// a.ts
+export enum X {
+  x = foo(); // x不是编译时能确定的常量
+}
+
+// b.ets
+import {X} from './a';
+
+@interface Position {
+  data: number = X.x; // 编译错误：注解字段的默认值必须使用常量表达式
+}
+```
+
+注解必须定义在顶层作用域（top-level），否则会出现编译报错。
+
+注解的名称不能与注解定义所在作用域内可见的其他实体名称相同，否则会出现编译报错。
+</pre><nav><a href="c-app.21-p2.html">上一段</a><a href="c-app.21-p4.html">下一段</a><a href="c-app.21.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

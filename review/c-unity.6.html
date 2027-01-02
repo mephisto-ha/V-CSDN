@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Variables and Data Types · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Variables and Data Types</h1><p>课号　unity.6　<a href="../ai/l/xr-772c7e.md">原始 Markdown</a>　<a href="../#l-unity.6">交互版课程</a></p><p>来源与许可　MIT</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># Variables and Data Types
+
+- 课号：unity.6
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-unity.6
+- 来源：XR Development for Beginners（微软，英文） https://github.com/microsoft/xr-development-for-beginners/tree/main/5-c-sharp-foundations/2-variables-and-data-types/README.md
+- 许可：MIT
+- 说明：英文原文
+
+---
+
+**站内导读**　变量的类型怎样限制赋值？
+
+## Objectives
+
+- Declare a variable.
+
+- Select the appropriate data type for a variable.
+
+- Recognize the function of the assignment operator.
+
+## Introduction
+
+Programming languages make use of the computer's memory to 'remember' previous information to be used throughout a program's execution, such as specific values, names and inputs. These are stored in allocations of the computer's memory called **variables**.
+
+（图：Three buckets of different sizes, with the words integer, string and double printed on them.）
+
+Variables work like a bucket, where once it has been declared (created in programming terms) we can put, retrieve or modify the things in it. However as with a real bucket, its size is important depending on the contents we intend to put in, so variables come in different sizes depending on the type of data we want to store. These data types have their own label and help us declare the appropriate size variable for our uses.
+
+### Declaring a variable
+
+**Declaring** a variable in C# means to tell the computer to allocate space in its memory large enough to hold the specific type of data by the label. The way this is done is by first writing the label (or type of data) that the variable will store, followed by the name we wish to give to the variable.
+
+Here we declare two variables to store numbers:
+
+```csharp
+int x;
+int y;
+```
+
+At this time, these variables are just two empty spaces. We can assign (store) values to this allocated space in memory using the `=` sign. In C# and most programming languages, the equal sign is known as the assignment operator. This means it does not work the same way it works in regular math, and what it does is store a value inside a variable.
+
+```csharp
+//Storing the number 4 in variable x
+int x = 4;
+
+//We can also store a value resulting from a mathematical operation, let's try storing the value of x + 2 in y
+int y = x + 2;
+
+Console.WriteLine(y);
+```
+
+What our program is doing here is storing the number 4 in our variable `x`, and storing the value of `x + 2 (4+2)` in our variable `y`.
+
+Once the variables have been declared, the data type label is no longer necessary.
+
+### Common Data Types in C
+
+However, we may not always want to deal with numbers. In fact, we have just touched upon integer numbers (that is, no decimals). C# has other variable types that we can use, depending on what we need our program to do.
+
+The following list shows the most common data types in C#, and how to declare them.
+
+```csharp
+int var = 10;
+double dvar = 2.78;
+bool bvar = true;
+char cvar = 'M';
+string svar = "Hello World";
+```
+
+- The first variable is the type we declared previously, **Integer**. This data type is used when working with whole numbers.
+
+- The second variable is another number related type, **Double**. This is used for numbers that contain decimal values, such as rational numbers.
+
+- The third variable is called a boolean variable, **Bool**. Bool holds one of two possible values: True or False, and it's used as a condition marker.
+
+- The fourth variable holds a single character, such as a number, a letter or a symbol. It's called **Char**.
+
+- The last variable is called a **String Literal**. This data type is used to store words or sentences.
+
+## Post-Lecture Quiz
+
+[Quiz](https://ashy-plant-023e6671e.1.azurestaticapps.net/quiz/12)
+
+## Review and Self Study
+
+We've identified the following resources to provide additional context and learning for the content reviewed in this lesson. We encourage you to review the material below and explore additional related topics.
+
+- [C# Data Types and Variables with Examples](https://www.softwaretestinghelp.com/c-sharp/csharp-data-types-and-variables)
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

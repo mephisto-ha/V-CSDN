@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 47 / 75 段　起始行 L9705</small><nav><a href="s-base.js-p46.html">上一段</a><a href="s-base.js-p48.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">}`, why: "排不满 n 个就说明有环。软件构建、课程先修、本站的排期工具都用它。" }, { id: "fix-page", bug: true, lv: "入门", t: "修缺陷：最后一页总是少数据", d: "返回第 page 页（从 1 开始）的内容和总页数。用户反馈：25 条数据、每页 10 条时，看不到第 3 页。", fn: "paginate", start: `function paginate(rows, page, size) {
+  const pages = Math.floor(rows.length / size);
+  const start = page * size;
+  return { pages, rows: rows.slice(start, start + size) };
+}`, tests: [[[[1, 2, 3, 4, 5], 1, 2], { pages: 3, rows: [1, 2] }], [[[1, 2, 3, 4, 5], 3, 2], { pages: 3, rows: [5] }], [[[], 1, 10], { pages: 0, rows: [] }], [[[1, 2], 1, 2], { pages: 1, rows: [1, 2] }]], hint: "两处：页数该向上还是向下取整？第 1 页应该从下标几开始？", sol: `function paginate(rows, page, size) {
+  const pages = Math.ceil(rows.length / size);
+  const start = (page - 1) * size;
+  return { pages, rows: rows.slice(start, start + size) };
+}`, why: "从 0 开始还是从 1 开始，是最常见的缺陷来源。接口文档里要写明。" }, { id: "fix-sort", bug: true, lv: "入门", t: "修缺陷：价格排序乱了", d: "按价格从低到高排序，不要改动传进来的数组。用户反馈：100 元排在 9 元前面，而且刷新后原列表也乱了。", fn: "byPrice", start: `function byPrice(list) {
+  return list.sort();
+}`, tests: [[[[9, 100, 25]], [9, 25, 100]], [[[3]], [3]], [[[10, 9, 2, 33]], [2, 9, 10, 33]]], hint: "sort 默认按文字比较。另外它会直接改原数组。", sol: `function byPrice(list) {
+  return [...list].sort((a, b) =&gt; a - b);
+}`, why: '默认按字符串排，"100" 小于 "9"。直接改传进来的数据，会在别处引发很难查的问题。' }, { id: "fix-stock", bug: true, lv: "进阶", t: "修缺陷：退款金额不对", d: "订单由多件商品组成，用了一张满减券。退其中一件时，按比例分摊优惠，返回该退多少分（四舍五入）。用户反馈：退款退多了。", fn: "refund", start: `function refund(items, coupon, i) {
+  // items: [{ price: 单价(分), n: 数量 }]，coupon: 优惠(分)，i: 退第几种(全部数量)
+  return items[i].price - coupon;
+}`, tests: [[[[{ price: 1e3, n: 1 }, { price: 3e3, n: 1 }], 400, 0], 900], [[[{ price: 1e3, n: 2 }], 500, 0], 1500], [[[{ price: 999, n: 1 }, { price: 1, n: 1 }], 0, 1], 1], [[[{ price: 500, n: 3 }, { price: 500, n: 1 }], 200, 1], 450]], hint: "先算这种商品的小计（单价乘数量），再按它占总价的比例分摊优惠。", sol: `function refund(items, coupon, i) {
+  const total = items.reduce((s, x) =&gt; s + x.price * x.n, 0);
+  const part = items[i].price * items[i].n;
+  return Math.round(part - (coupon * part) / total);
+}`, why: "漏了数量，也漏了分摊。涉及钱的代码，先用两三个手算的例子当测试。" }, { id: "fix-async", bug: true, lv: "进阶", t: "修缺陷：缓存返回了别人的数据", d: '给函数加缓存：同样的参数只算一次。返回 [结果列表, 实际计算次数]。用户反馈：("1","23") 和 ("12","3") 得到了同一个结果。', fn: "cached", start: `function cached(calls) {
+  let n = 0;
+  const slow = (a, b) =&gt; { n++; return a + '-' + b; };
+  const memo = {};
+  const f = (a, b) =&gt; {
+    const key = a + b;
+    if (!memo[key]) memo[key] = slow(a, b);
+    return memo[key];
+  };
+  return [calls.map(([a, b]) =&gt; f(a, b)), n];
+}`, tests: [[[[["1", "23"], ["12", "3"]]], [["1-23", "12-3"], 2]], [[[["a", "b"], ["a", "b"]]], [["a-b", "a-b"], 1]], [[[["", "x"], ["x", ""]]], [["-x", "x-"], 2]]], hint: "两组不同的参数拼成了同一个键。", sol: `function cached(calls) {
+  let n = 0;
+  const slow = (a, b) =&gt; { n++; return a + '-' + b; };
+  const memo = new Map();
+  const f = (a, b) =&gt; {
+    const key = JSON.stringify([a, b]);
+    if (!memo.has(key)) memo.set(key, slow(a, b));
+    return memo.get(key);
+  };
+  return [calls.map(([a, b]) =&gt; f(a, b)), n];
+}`, why: "缓存键必须能唯一代表参数。真实系统里漏了用户编号，就会把甲的数据给乙看。" }, { id: "fix-date", bug: true, lv: "进阶", t: "修缺陷：会员到期日算错", d: "从 [年, 月, 日] 加 n 个月，月份从 1 开始。如果那个月没有这一天，就取月底。用户反馈：1 月 31 日开通一个月，到期日变成了 3 月 3 日。", fn: "addMonths", start: `function addMonths([y, m, d], n) {
+  const t = new Date(Date.UTC(y, m - 1 + n, d));
+  return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()];
+}`, tests: [[[[2026, 1, 31], 1], [2026, 2, 28]], [[[2028, 1, 31], 1], [2028, 2, 29]], [[[2026, 11, 15], 3], [2027, 2, 15]], [[[2026, 3, 31], 1], [2026, 4, 30]]], hint: "先算出目标月有多少天：下个月的第 0 天就是这个月的最后一天。", sol: `function addMonths([y, m, d], n) {
+  const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate();
+  const t = new Date(Date.UTC(y, m - 1 + n, Math.min(d, last)));
+  return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()];
+}`, why: "日期里藏着闰年、月底、时区。能用成熟的库就不要自己写，但要知道坑在哪。" }, { id: "merge", lv: "进阶", t: "合并时间段", d: "输入若干 [开始, 结束]，把有重叠或首尾相接的合并，按开始时间排序。", fn: "merge", start: `function merge(list) {
+
+}`, tests: [[[[[1, 3], [2, 6], [8, 10]]], [[1, 6], [8, 10]]], [[[[5, 6], [1, 5]]], [[1, 6]]], [[[]], []], [[[[1, 10], [2, 3]]], [[1, 10]]]], hint: "先按开始排序，再和结果里最后一段比较。结束时间要取较大的那个。", sol: `function merge(list) {
+  const out = [];
+  for (const [a, b] of [...list].sort((x, y) =&gt; x[0] - y[0])) {
+    const t = out[out.length - 1];
+    if (t &amp;&amp; a &lt;= t[1]) t[1] = Math.max(t[1], b);
+    else out.push([a, b]);
+  }
+  return out;
+}`, why: "最常漏的是后一段被前一段完全包住。会议室预定、日志去重都用得上。" }, { id: "window", lv: "进阶", t: "最长不重复子串", d: "返回字符串里最长的、没有重复字符的一段有多长。", fn: "longest", start: `function longest(s) {
+
+}`, tests: [[["abcabcbb"], 3], [["bbbb"], 1], [[""], 0], [["abba"], 2], [["pwwkew"], 3]], hint: "用左右两个位置围成窗口。遇到重复字符时，左边只能往右走，不能往回退。", sol: `function longest(s) {
+  const at = new Map(); let l = 0, best = 0;
+  for (let r = 0; r &lt; s.length; r++) {
+    if (at.has(s[r])) l = Math.max(l, at.get(s[r]) + 1);
+    at.set(s[r], r);
+    best = Math.max(best, r - l + 1);
+  }
+  return best;
+}`, why: '"abba" 专门抓左边界往回退的错误。' }, { id: "debounce", lv: "进阶", t: "限流：每个用户每分钟最多几次", d: "输入上限 max 和按时间排好的请求 [[用户, 秒], ...]，返回每个请求是否放行。窗口是最近 60 秒（不含整 60 秒之前的那次），被拒绝的不计数。", fn: "limit", start: `function limit(max, reqs) {
+
+}`, tests: [[[2, [["a", 0], ["a", 10], ["a", 20], ["b", 20], ["a", 60], ["a", 61]]], [true, true, false, true, true, false]], [[1, []], []], [[1, [["a", 0], ["a", 59], ["a", 60]]], [true, false, true]]], hint: "每个用户存一个放行时间的列表，先去掉 60 秒之前的，再看还剩几个。", sol: `function limit(max, reqs) {
+  const seen = new Map();
+  return reqs.map(([u, t]) =&gt; {
+    const q = (seen.get(u) ?? []).filter((x) =&gt; x &gt; t - 60);
+    const ok = q.length &lt; max;
+    if (ok) q.push(t);
+    seen.set(u, q);
+    return ok;
+  });
+}`, why: "固定按整分钟清零的写法，会在分钟交界处放过两倍的请求。" }, { id: "path", lv: "进阶", t: "整理路径", d: "把含有 . 和 .. 的绝对路径化简。不能跳出根目录。", fn: "clean", start: `function clean(path) {
+  // clean("/a/./b/../c") → "/a/c"
+}`, tests: [[["/a/./b/../c"], "/a/c"], [["/../../x"], "/x"], [["/"], "/"], [["/a//b/"], "/a/b"], [["/a/.."], "/"]], hint: "按 / 切开，用栈：普通名字入栈，.. 出栈，空和 . 跳过。", sol: `function clean(path) {
+  const s = [];
+  for (const x of path.split('/')) {
+    if (x === '..') s.pop();
+    else if (x &amp;&amp; x !== '.') s.push(x);
+  }
+  return '/' + s.join('/');
+}`, why: "文件下载接口不做这一步，就可能被人用 ../../ 读到系统文件。" }, { id: "diff", lv: "深入", t: "找出两份列表的差别", d: "比较旧、新两个对象数组，按 id 返回 { added, removed, changed }，都只放 id，按各自在数组里的顺序。内容用 JSON 比较。", fn: "compare", start: `function compare(before, after) {
+
+}`, tests: [[[[{ id: 1, v: "a" }, { id: 2, v: "b" }], [{ id: 2, v: "B" }, { id: 3, v: "c" }]], { added: [3], removed: [1], changed: [2] }], [[[], []], { added: [], removed: [], changed: [] }], [[[{ id: 1, v: 1 }], [{ id: 1, v: 1 }]], { added: [], removed: [], changed: [] }]], hint: "把旧列表放进 Map。遍历新列表时能判断新增和修改，剩下的就是删除。", sol: `function compare(before, after) {
+  const old = new Map(before.map((x) =&gt; [x.id, x])), now = new Set(after.map((x) =&gt; x.id)), added = [], changed = [];
+  for (const x of after) {
+    if (!old.has(x.id)) added.push(x.id);
+    else if (JSON.stringify(old.get(x.id)) !== JSON.stringify(x)) changed.push(x.id);
+  }
+  return { added, removed: before.filter((x) =&gt; !now.has(x.id)).map((x) =&gt; x.id), changed };
+}`, why: "界面更新、数据同步、配置下发，核心都是这一步。" }, { id: "schedule", lv: "深入", t: "最少需要几间会议室", d: "输入若干会议 [开始, 结束]，返回同一时刻最多有几场。一场结束的时刻可以立刻开始下一场。", fn: "rooms", start: `function rooms(list) {
+
+}`, tests: [[[[[0, 30], [5, 10], [15, 20]]], 2], [[[[1, 2], [2, 3]]], 1], [[[]], 0], [[[[1, 5], [1, 5], [1, 5]]], 3]], hint: "把开始记作 +1，结束记作 −1，按时间排。时间相同时，结束要排在前面。", sol: `function rooms(list) {
+  const ev = list.flatMap(([a, b]) =&gt; [[a, 1], [b, -1]]).sort((x, y) =&gt; x[0] - y[0] || x[1] - y[1]);
+  let now = 0, best = 0;
+  for (const [, d] of ev) { now += d; best = Math.max(best, now); }
+  return best;
+}`, why: "同一时刻先处理结束还是开始，答案会差一。这就是要先写边界测试的原因。" }, { id: "template", lv: "深入", t: "安全地填充模板", d: '把 "你好 {name}" 里的占位符换成数据，并对 &amp; &lt; &gt; " 转义。数据里没有的保留原样。', fn: "render", start: `function render(tpl, data) {
+
+}`, tests: [[["你好 {name}", { name: "小林" }], "你好 小林"], [["{x}", { x: '&lt;b&gt;&amp;"' }], "&amp;lt;b&amp;gt;&amp;amp;&amp;quot;"], [["{a}{b}", { a: 0 }], "0{b}"], [["{a}", { a: "{b}", b: 1 }], "{b}"], [["{toString}", {}], "{toString}"]], hint: "用一次 replace 加函数处理，不要循环替换，否则数据里的占位符会被再次替换。判断有没有这个键要用 Object.hasOwn。", sol: `function render(tpl, data) {
+  const map = { '&amp;': '&amp;amp;', '&lt;': '&amp;lt;', '&gt;': '&amp;gt;', '"': '&amp;quot;' };
+  return tpl.replace(/\\{(\\w+)\\}/g, (m, k) =&gt; Object.hasOwn(data, k) ? String(data[k]).replace(/[&amp;&lt;&gt;"]/g, (c) =&gt; map[c]) : m);
+}`, why: "五个测试对应五个真实漏洞：不转义会被注入脚本，二次替换和 toString 会泄露不该出现的东西。" }, { id: "graph", lv: "深入", t: "改了这个文件，要重新测试哪些", d: "输入依赖 { 文件: [它用到的文件] } 和改动的文件，返回所有受影响的文件（含自己），按字母排序。依赖可能有环。", fn: "affected", start: `function affected(deps, changed) {
+
+}`, tests: [[[{ app: ["ui", "api"], ui: ["core"], api: ["core"], core: [] }, "core"], ["api", "app", "core", "ui"]], [[{ a: ["b"], b: ["a"] }, "a"], ["a", "b"]], [[{ a: [], b: [] }, "a"], ["a"]]], hint: "先把箭头反过来：谁用到了我。再从改动的文件出发广度优先，记住走过的。", sol: `function affected(deps, changed) {
+  const used = {};
+  for (const [f, l] of Object.entries(deps)) for (const d of l) (used[d] ??= []).push(f);
+  const seen = new Set([changed]), q = [changed];
+  while (q.length) for (const f of used[q.shift()] ?? []) if (!seen.has(f)) { seen.add(f); q.push(f); }
+  return [...seen].sort();
+}`, why: "大公司的自动测试靠它省下九成时间。不记住走过的点，遇到环就停不下来。" }, { id: "csv", lv: "深入", t: "解析一行 CSV", d: "按逗号切开一行，支持双引号包住的字段，里面可以有逗号，两个双引号表示一个双引号。", fn: "csv", start: `function csv(line) {
+  // 1,"a,b","他说""好""" → ["1", "a,b", "他说\\"好\\""]
+}`, tests: [[["a,b,c"], ["a", "b", "c"]], [['1,"a,b",2'], ["1", "a,b", "2"]], [['"他说""好"""'], ['他说"好"']], [["a,,"], ["a", "", ""]], [[""], [""]]], hint: "逐个字符走，用一个变量记住现在是不是在引号里。引号里遇到两个连着的双引号，当成一个。", sol: `function csv(line) {
+  const out = ['']; let q = false;
+  for (let i = 0; i &lt; line.length; i++) {
+    const c = line[i];
+    if (q) { if (c !== '"') out[out.length - 1] += c; else if (line[i + 1] === '"') { out[out.length - 1] += '"'; i++; } else q = false; }
+    else if (c === '"') q = true;
+    else if (c === ',') out.push('');
+    else out[out.length - 1] += c;
+  }
+  return out;
+}`, why: '直接 split(",") 是数据导入出错的头号原因。' }], g1 = (n) =&gt; n.replace(/(\bfor\s*\((?:[^()]|\([^()]*\))*\)|\bwhile\s*\((?:[^()]|\([^()]*\))*\)|\bdo)\s*\{/g, "$1{__tick();"), Xr = (n, t) =&gt; JSON.stringify(n) === JSON.stringify(t);
+    g();
+    function Gt({ id: n, onTerm: t, net: s = true }) {
+      let i = a0.get(n), { shot: o } = ae();
+</pre><nav><a href="s-base.js-p46.html">上一段</a><a href="s-base.js-p48.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

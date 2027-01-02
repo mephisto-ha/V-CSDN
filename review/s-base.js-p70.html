@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 70 / 75 段　起始行 L12516</small><nav><a href="s-base.js-p69.html">上一段</a><a href="s-base.js-p71.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">        return i !== null ? +(i &gt; this.b.v / 2) : s.mode === 2 ? 1 : s.mode === 4 ? 0 : +(this.rnd() &gt; 0.5);
+      }
+      rnd() {
+        return this.seed = this.seed * 48271 % 2147483647, this.seed / 2147483647;
+      }
+      set(t, s, i) {
+        let o = this.pin(t);
+        o.pwm === null &amp;&amp; o.out &amp;&amp; (o.hi += this.t - o.since), o.since = this.t, (o.out !== s || o.pwm !== i) &amp;&amp; (this.log.push({ t: this.t, p: t, v: i ?? s }), this.log.length &gt; 400 &amp;&amp; this.log.shift()), o.out = s, o.pwm = i;
+      }
+      level(t, s) {
+        let i = this.pin(t);
+        if (i.pwm !== null) return i.pwm;
+        let o = i.hi + (i.out ? this.t - i.since : 0);
+        return i.hi = 0, i.since = this.t, s &gt; 0 ? Math.min(1, o / s) : i.out;
+      }
+      run(t, s = 4e4) {
+        let i = this.t, o = i + t, r = 0;
+        try {
+          for (; this.t &lt; o &amp;&amp; r &lt; s &amp;&amp; !this.err; ) {
+            if (this.wait &gt; 0) {
+              let a = Math.min(this.wait, o - this.t, this.irq.size ? 1e3 : 1 / 0);
+              this.t += a, this.wait -= a, this.irq.size &amp;&amp; this.poll();
+              continue;
+            }
+            let l = this.gen.next();
+            r++, this.steps++, typeof l.value == "number" ? (l.value &amp;&amp; (this.line = l.value), this.t += this.b.avr ? 4 : 1) : l.value &amp;&amp; (this.wait = l.value.us), this.irq.size &amp;&amp; r % 16 === 0 &amp;&amp; this.poll();
+          }
+        } catch (l) {
+          this.err = l instanceof fe ? `第 ${l.line} 行：${l.message}` : l instanceof RangeError ? "函数互相调用太深，可能是无限递归" : `第 ${this.line} 行：${l.message}`;
+        }
+        return this.t - i;
+      }
+      poll() {
+        for (let [t, s] of this.irq) {
+          let i = this.read(t), o = this.lastLv.get(t) ?? i;
+          if (this.lastLv.set(t, i), i !== o &amp;&amp; (s.m === 1 || s.m === 2 &amp;&amp; !i || s.m === 3 &amp;&amp; i)) {
+            let r = s.f(), l = 0;
+            for (; !r.next().done &amp;&amp; l++ &lt; 5e3; ) ;
+          }
+        }
+      }
+      api() {
+        let t = this, s = (c) =&gt; o3(t.kind, c), i = (c, m, p) =&gt; m === "str" ? String(c) : m === "char" ? String.fromCharCode(c) : m === "float" ? Number.isNaN(c) ? "nan" : c.toFixed(p ?? 2) : p &amp;&amp; p !== 10 ? Math.trunc(c).toString(p).toUpperCase() : String(Math.trunc(Number(c))), o = (c) =&gt; {
+          t.serial = (t.serial + c).slice(-6e3), t.t += c.length * (t.b.avr ? 12 : 3);
+        }, r = { $: "Serial", begin: (c) =&gt; (t.bauds = c, 1), print: (c = "") =&gt; o(c), println: (c = "") =&gt; o(c + `
+`), available: () =&gt; t.rx.length, read: () =&gt; t.rx.shift() ?? -1, peek: () =&gt; t.rx[0] ?? -1, flush: () =&gt; 0, setTimeout: () =&gt; 0, write: (c) =&gt; o(String.fromCharCode(c)), readString: () =&gt; {
+          let c = String.fromCharCode(...t.rx);
+          return t.rx = [], c;
+        }, readStringUntil: (c) =&gt; {
+          let m = "";
+          for (; t.rx.length; ) {
+            let p = t.rx.shift();
+            if (p === c) break;
+            m += String.fromCharCode(p);
+          }
+          return m;
+        }, parseInt: () =&gt; {
+          let c = "";
+          for (; t.rx.length &amp;&amp; /[\s,]/.test(String.fromCharCode(t.rx[0])); ) t.rx.shift();
+          for (; t.rx.length &amp;&amp; /[-\d]/.test(String.fromCharCode(t.rx[0])); ) c += String.fromCharCode(t.rx.shift());
+          return parseInt(c) || 0;
+        } }, l = { pinMode: (c, m) =&gt; {
+          t.pin(s(c)).mode = m;
+        }, digitalWrite: (c, m) =&gt; t.set(s(c), +!!m, null), digitalRead: (c) =&gt; t.read(s(c)), analogReadResolution: (c) =&gt; {
+          t.res = c;
+        }, analogWriteResolution: () =&gt; 0, analogRead: (c) =&gt; {
+          let m = t.kind === "uno" &amp;&amp; c &lt; 6 ? "A" + c : s(c), p = t.ext(m), f = t.res || (t.kind === "bluepill" ? 10 : t.b.adc), y = 2 ** f - 1;
+          return t.t += t.b.avr ? 112 : 10, p === null ? Math.floor(y * (0.3 + t.rnd() * 0.3)) : Math.max(0, Math.min(y, Math.round(p / t.b.v * y + (t.rnd() - 0.5) * (f &gt; 10 ? 6 : 1.4))));
+        }, analogWrite: (c, m) =&gt; t.set(s(c), +(m &gt; 0), Math.max(0, Math.min(1, m / 255))), ledcAttach: () =&gt; 1, ledcWrite: (c, m) =&gt; t.set(s(c), +(m &gt; 0), Math.max(0, Math.min(1, m / 255))), millis: () =&gt; Math.floor(t.t / 1e3), micros: () =&gt; Math.floor(t.t), map: (c, m, p, f, y) =&gt; Math.trunc((c - m) * (y - f) / (p - m) + f), random: (c, m) =&gt; m === void 0 ? Math.floor(t.rnd() * c) : c + Math.floor(t.rnd() * (m - c)), randomSeed: (c) =&gt; {
+          t.seed = Math.abs(c) + 1;
+        }, tone: (c, m) =&gt; {
+          t.tone.set(s(c), m);
+        }, noTone: (c) =&gt; {
+          t.tone.delete(s(c));
+        }, digitalPinToInterrupt: (c) =&gt; c, isnan: (c) =&gt; +Number.isNaN(c), sqrt: Math.sqrt, pow: Math.pow, sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log, exp: Math.exp, fabs: Math.abs, floor: Math.floor, ceil: Math.ceil, round: Math.round, bitRead: (c, m) =&gt; c &gt;&gt; m &amp; 1, bit: (c) =&gt; 1 &lt;&lt; c, isDigit: (c) =&gt; +(c &gt; 47 &amp;&amp; c &lt; 58), noInterrupts: () =&gt; 0, interrupts: () =&gt; 0 }, a = { delay: (c) =&gt; ({ us: Math.max(0, c) * 1e3 }), delayMicroseconds: (c) =&gt; ({ us: Math.max(0, c) }), pulseIn: (c, m, p = 1e6) =&gt; {
+          let f = t.parts.find((x) =&gt; x.type === "hc-sr04" &amp;&amp; x.pins.ECHO === s(c));
+          if (!f) return { us: p, r: 0 };
+          let y = t.input[f.id], b = Math.round(y * 58.2);
+          return y &gt; 400 || b &gt; p ? { us: Math.min(p, 38e3), r: 0 } : { us: b + 450, r: b };
+        } }, h = function* (c, m) {
+          let p = a[c](...m);
+          return yield { us: p.us }, p.r ?? 0;
+        }, d = (c, m) =&gt; {
+          if (c === "Servo") {
+            let A = "";
+            return { $: c, attach: (w) =&gt; {
+              A = s(w), t.servo.set(A, 90);
+            }, write: (w) =&gt; {
+              if (!A) throw new Error("舵机还没有 attach 到引脚");
+              t.servo.set(A, Math.max(0, Math.min(180, w)));
+            }, read: () =&gt; t.servo.get(A) ?? 0, detach: () =&gt; {
+              A = "";
+            }, writeMicroseconds: (w) =&gt; t.servo.set(A, Math.max(0, Math.min(180, (w - 544) / 1856 * 180))) };
+          }
+          if (c === "LiquidCrystal_I2C") {
+            let A = m[1] ?? 16, w = m[2] ?? 2, _ = 0, G = 0, z = () =&gt; t.lcd ?? (t.lcd = { rows: Array(w).fill(" ".repeat(A)), light: false }), X = (P) =&gt; {
+              let H = z();
+              for (let K of P) _ &lt; A &amp;&amp; G &lt; w &amp;&amp; (H.rows[G] = H.rows[G].slice(0, _) + K + H.rows[G].slice(_ + 1)), _++;
+            };
+            return { $: c, init: () =&gt; z(), begin: () =&gt; (z(), 1), backlight: () =&gt; {
+              z().light = true;
+            }, noBacklight: () =&gt; {
+              z().light = false;
+            }, clear: () =&gt; {
+              z().rows = Array(w).fill(" ".repeat(A)), _ = G = 0;
+            }, home: () =&gt; {
+              _ = G = 0;
+            }, setCursor: (P, H) =&gt; {
+              _ = P, G = H;
+            }, print: X, write: (P) =&gt; X(String.fromCharCode(P)) };
+          }
+          if (c === "DHT") {
+            let A = () =&gt; t.parts.find((_) =&gt; _.type === "dht22" &amp;&amp; _.pins.SDA === s(m[0])), w = false;
+            return { $: c, begin: () =&gt; (w = true, 1), readTemperature: () =&gt; w &amp;&amp; A() ? t.input[A().id + ".t"] : NaN, readHumidity: () =&gt; w &amp;&amp; A() ? t.input[A().id + ".h"] : NaN };
+          }
+          if (c === "Adafruit_NeoPixel") {
+            let A = m[0], w = 255, _ = Array(A).fill(0), G = (z, X, P) =&gt; (z &amp; 255) &lt;&lt; 16 | (X &amp; 255) &lt;&lt; 8 | P &amp; 255;
+            return { $: c, begin: () =&gt; 1, show: () =&gt; {
+              t.pix = _.map((z) =&gt; G((z &gt;&gt; 16) * w / 255, (z &gt;&gt; 8 &amp; 255) * w / 255, (z &amp; 255) * w / 255)), t.t += A * 30;
+            }, clear: () =&gt; {
+              _ = Array(A).fill(0);
+            }, setBrightness: (z) =&gt; {
+              w = z;
+            }, numPixels: () =&gt; A, Color: G, setPixelColor: (z, X, P, H) =&gt; {
+              z &gt;= 0 &amp;&amp; z &lt; A &amp;&amp; (_[z] = P === void 0 ? X : G(X, P, H));
+            }, ColorHSV: (z, X = 255, P = 255) =&gt; {
+              let H = (z % 65536 + 65536) % 65536 / 65536 * 6, K = (Pe) =&gt; {
+                let me = (Pe + H) % 6;
+                return Math.round(P - P * X / 255 * Math.max(0, Math.min(me, 4 - me, 1)));
+              };
+              return G(K(5), K(3), K(1));
+            } };
+          }
+          let p = m[0] ?? 128, f = m[1] ?? 64, y = new Uint8Array(p * f), b = 0, x = 0, v = 1, E = (A, w, _ = 1) =&gt; {
+            A = Math.round(A), w = Math.round(w), A &gt;= 0 &amp;&amp; w &gt;= 0 &amp;&amp; A &lt; p &amp;&amp; w &lt; f &amp;&amp; (y[w * p + A] = _);
+          }, $ = (A) =&gt; {
+            for (let w of A) {
+              if (w === `
+`) {
+                b = 0, x += 8 * v;
+                continue;
+              }
+              let _ = el[w] ?? el["?"];
+              for (let G = 0; G &lt; 5; G++) for (let z = 0; z &lt; 7; z++) if (_[G] &gt;&gt; z &amp; 1) for (let X = 0; X &lt; v; X++) for (let P = 0; P &lt; v; P++) E(b + G * v + X, x + z * v + P);
+              b += 6 * v;
+            }
+          }, S = (A, w, _, G, z = 1) =&gt; {
+            let X = Math.max(Math.abs(_ - A), Math.abs(G - w), 1);
+            for (let P = 0; P &lt;= X; P++) E(A + (_ - A) * P / X, w + (G - w) * P / X, z);
+          };
+          return { $: c, begin: () =&gt; 1, clearDisplay: () =&gt; {
+            y = new Uint8Array(p * f);
+          }, display: () =&gt; {
+            t.oled = y.slice(), t.t += 2e4;
+          }, setTextSize: (A) =&gt; {
+            v = A;
+          }, setTextColor: () =&gt; 0, setCursor: (A, w) =&gt; {
+            b = A, x = w;
+          }, print: $, println: (A = "") =&gt; $(A + `
+`), drawPixel: E, drawLine: S, drawRect: (A, w, _, G, z = 1) =&gt; {
+            S(A, w, A + _ - 1, w, z), S(A, w + G - 1, A + _ - 1, w + G - 1, z), S(A, w, A, w + G - 1, z), S(A + _ - 1, w, A + _ - 1, w + G - 1, z);
+          }, fillRect: (A, w, _, G, z = 1) =&gt; {
+            for (let X = 0; X &lt; G; X++) S(A, w + X, A + _ - 1, w + X, z);
+          }, drawCircle: (A, w, _, G = 1) =&gt; {
+            for (let z = 0; z &lt; 90; z++) E(A + _ * Math.cos(z / 14.3), w + _ * Math.sin(z / 14.3), G);
+          } };
+        }, u = (c, m) =&gt; c.length &gt; 1 ? Array.from({ length: c[0] }, () =&gt; u(c.slice(1), m)) : Array(c[0]).fill(m);
+        return { get: (c, m) =&gt; {
+          if (c in Ro) return Ro[c];
+          if (c === "Serial") return r;
+          if (c === "Wire") return { $: "Wire", begin: () =&gt; 1, setClock: () =&gt; 0 };
+          if (c === "LED_BUILTIN") return t.kind === "uno" ? 13 : t.kind === "esp32" ? 2 : 45;
+          let p = c.match(/^A(\d)$/);
+          if (p &amp;&amp; t.kind === "uno") return 14 + +p[1];
+          let f = c.match(/^P([ABC])(\d+)$/);
+          if (f &amp;&amp; t.kind === "bluepill") return "ABC".indexOf(f[1]) * 16 + +f[2];
+          throw new fe(`没有定义过 ${c}`, m);
+        }, call: (c, m, p) =&gt; {
+          if (c in a) return h(c, p);
+          let f = l[c];
+          if (!f) throw new fe(`仿真器不认识函数 ${c}`, m);
+          return f(...p);
+        }, on: (c, m, p) =&gt; {
+          let f = c?.[m];
+          if (typeof f != "function") throw new fe(`${c?.$ ?? "它"} 没有 ${m} 这个方法，或仿真器还不支持`, p);
+          return f;
+        }, make: d, str: i, zeros: u, pad: (c, m) =&gt; Array.isArray(c) ? [...c, ...Array(Math.max(0, m - c.length)).fill(0)] : c, size: (c) =&gt; Array.isArray(c) ? c.length : 1, idx: (c, m, p) =&gt; {
+          if (m &lt; 0 || m &gt;= c.length) throw new fe(`数组越界：下标 ${m}，但只有 ${c.length} 个元素。真实的板子不会提醒你，会读到乱七八糟的内容`, p);
+          return m;
+        }, i16: (c) =&gt; Math.trunc(c) &lt;&lt; 16 &gt;&gt; 16, div: (c, m, p) =&gt; {
+          if (!m) throw new fe("除数是 0", p);
+          return Math.trunc(c / m);
+</pre><nav><a href="s-base.js-p69.html">上一段</a><a href="s-base.js-p71.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

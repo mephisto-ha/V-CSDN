@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/cc.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/cc.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/cc.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/cc.js">原始文件</a></p><small>SHA-256　9d62cbc7899d0da35f5ae1412f905e86eee019676340b3ae108959105f985000</small><small>第 2 / 4 段　起始行 L200</small><nav><a href="s-cc.js.html">上一段</a><a href="s-cc.js-p3.html">下一段</a><a href="s-cc.js.html">回到开头</a></nav><pre class="">    if (q.y &lt;= 63 &amp;&amp; q.y &gt;= 0) E("adiw", 24, q.y); else { E("subi", 24, lo(-q.y)); E("sbci", 25, hi(-q.y)); }
+  };
+  const fix = (t, w) =&gt; {
+    const n = Math.max(2, t.size);
+    if (t.size === 1 &amp;&amp; w &gt; 1) ext(t, 24, 1, 2);
+    fixN(prom(t), n, w);
+  };
+  /* A 里现在是 n 字节，消费者要 w 字节 */
+  const fixN = (t, n, w) =&gt; {
+    if (w === 4 &amp;&amp; n &lt; 4) { E("movw", 22, 24); ext(prom(t), 22, 2, 4); }
+    if (w &lt; 4 &amp;&amp; n === 4) E("movw", 24, 22);
+  };
+  function pair(a, b, n) {
+    /* a → A，b → B(r18..) */
+    if (simple(b)) { gen(a, n); into(b, 18, n); return; }
+    gen(a, n);
+    const r = regA(n);
+    for (let i = 0; i &lt; n; i++) E("push", r + i);
+    gen(b, n);
+    if (n === 4) { E("movw", 18, 22); E("movw", 20, 24); } else if (n === 2) E("movw", 18, 24); else E("mov", 18, 24);
+    for (let i = n - 1; i &gt;= 0; i--) E("pop", r + i);
+  }
+  function binop(op, a, b, n, ct) {
+    const r = regA(n), c = cv(b);
+    if (op === "&lt;&lt;" || op === "&gt;&gt;") return shift(op, a, b, n, ct);
+    if (c !== null &amp;&amp; op !== "*" &amp;&amp; op !== "/" &amp;&amp; op !== "%") {
+      gen(a, n);
+      const k = (i) =&gt; Number((BigInt(c) &gt;&gt; BigInt(8 * i)) &amp; 255n);
+      if (op === "+" || op === "-") {
+        const v = op === "+" ? c : -c;
+        if (n === 2 &amp;&amp; v &gt;= 0 &amp;&amp; v &lt;= 63) return v ? E("adiw", 24, v) : 0;
+        if (n === 2 &amp;&amp; v &lt; 0 &amp;&amp; v &gt;= -63) return E("sbiw", 24, -v);
+        for (let i = 0; i &lt; n; i++) E(i ? "sbci" : "subi", r + i, Number((BigInt(-v) &gt;&gt; BigInt(8 * i)) &amp; 255n));
+        return;
+      }
+      for (let i = 0; i &lt; n; i++) {
+        const x = k(i);
+        if (op === "&amp;") x === 255 ? 0 : E(x ? "andi" : "ldi", r + i, x);
+        else if (op === "|") x &amp;&amp; E("ori", r + i, x);
+        else if (x) { E("ldi", 18, x); E("eor", r + i, 18); }
+      }
+      return;
+    }
+    if ((op === "*" || op === "/" || op === "%") &amp;&amp; c &gt; 1 &amp;&amp; ct.u &amp;&amp; Number.isInteger(Math.log2(c))) {
+      const s = Math.log2(c);
+      if (op === "%") return binop("&amp;", a, { k: "num", v: c - 1, t: ct }, n, ct);
+      return shift(op === "*" ? "&lt;&lt;" : "&gt;&gt;", a, { k: "num", v: s, t: I16 }, n, ct);
+    }
+    if (op === "*" &amp;&amp; c &gt; 1 &amp;&amp; Number.isInteger(Math.log2(c)) &amp;&amp; Math.log2(c) &lt; 4) return shift("&lt;&lt;", a, { k: "num", v: Math.log2(c), t: I16 }, n, ct);
+    pair(a, b, n);
+    const two = { "+": ["add", "adc"], "-": ["sub", "sbc"], "&amp;": ["and", "and"], "|": ["or", "or"], "^": ["eor", "eor"] }[op];
+    if (two) { for (let i = 0; i &lt; n; i++) E(two[i ? 1 : 0], r + i, 18 + i); return; }
+    if (op === "*") {
+      if (n === 1) { E("mul", 24, 18); E("mov", 24, 0); E("clr", 1); return; }
+      if (n === 4) return call("__mulsi3");
+      E("mul", 24, 18); E("movw", 20, 0); E("mul", 24, 19); E("add", 21, 0); E("mul", 25, 18); E("add", 21, 0); E("clr", 1); E("movw", 24, 20);
+      return;
+    }
+    if (n === 4) { call(ct.u ? "__udivmodsi4" : "__divmodsi4"); if (op === "%") { E("movw", 22, 26); E("movw", 24, 30); } }
+    else { call(ct.u ? "__udivmodhi4" : "__divmodhi4"); if (op === "%") E("movw", 24, 20); }
+  }
+  function shift(op, a, b, n, ct) {
+    const r = regA(n), left = op === "&lt;&lt;", c = cv(b), top = r + n - 1;
+    const one = () =&gt; {
+      if (left) for (let i = 0; i &lt; n; i++) E(i ? "rol" : "lsl", r + i);
+      else for (let i = n - 1; i &gt;= 0; i--) E(i === n - 1 ? (ct.u ? "lsr" : "asr") : "ror", r + i);
+    };
+    if (c !== null) {
+      gen(a, n);
+      let k = Math.min(c, n * 8);
+      while (k &gt;= 8) {
+        if (left) { for (let i = n - 1; i &gt; 0; i--) E("mov", r + i, r + i - 1); E("ldi", r, 0); }
+        else {
+          for (let i = 0; i &lt; n - 1; i++) E("mov", r + i, r + i + 1);
+          if (ct.u) E("ldi", top, 0); else { E("lsl", top); E("sbc", top, top); }
+        }
+        k -= 8;
+      }
+      while (k-- &gt; 0) one();
+      return;
+    }
+    if (simple(b)) { gen(a, n); into(b, 18, 1); }
+    else { gen(a, n); for (let i = 0; i &lt; n; i++) E("push", r + i); gen(b, 1); E("mov", 18, 24); for (let i = n - 1; i &gt;= 0; i--) E("pop", r + i); }
+    const l = lab(), t = lab();
+    E("rjmp", t); L(l); one(); L(t); E("dec", 18); E("brpl", l);
+  }
+  /* 条件跳转：e 的真假等于 when 时跳到 to */
+  function br(e, to, when) {
+    if (e.ln) ln = e.ln;
+    const c = cv(e);
+    if (c !== null) { if (!!c === when) E("rjmp", to); return; }
+    if (e.k === "un" &amp;&amp; e.op === "!") return br(e.e, to, !when);
+    if (e.k === "log") {
+      const and = e.op === "&amp;&amp;";
+      if (and === when) { const s = lab(); br(e.a, s, !when); br(e.b, to, when); L(s); }
+      else { br(e.a, to, when); br(e.b, to, when); }
+      return;
+    }
+    /* 测试寄存器里的一位 */
+    let t = e, w = when;
+    if (e.k === "bin" &amp;&amp; (e.op === "==" || e.op === "!=") &amp;&amp; cv(e.b) === 0 &amp;&amp; e.a.k === "bin" &amp;&amp; e.a.op === "&amp;") { t = e.a; w = e.op === "==" ? !when : when; }
+    if (t.k === "bin" &amp;&amp; t.op === "&amp;") {
+      const [x, m] = cv(t.b) !== null ? [t.a, cv(t.b)] : [t.b, cv(t.a)];
+      if (m !== null &amp;&amp; m &gt; 0 &amp;&amp; m &lt; 256 &amp;&amp; !(m &amp; (m - 1)) &amp;&amp; x.t.size === 1) {
+        const b = Math.log2(m);
+        if (x.k === "reg" &amp;&amp; x.a &lt; 0x40) E(w ? "sbic" : "sbis", x.a - 0x20, b);
+        else { gen(x, 1); E(w ? "sbrc" : "sbrs", 24, b); }
+        E("rjmp", to);
+        return;
+      }
+      if (m !== null &amp;&amp; m &gt;= 0 &amp;&amp; m &lt; 256 &amp;&amp; x.t.size &lt;= 2) { gen(t, 1); E("tst", 24); E(w ? "brne" : "breq", to); return; }
+    }
+    if (e.k === "bin" &amp;&amp; CMP[e.op]) {
+      let { op, a, b, ct } = e;
+      const swap = { "&lt;": "&gt;", "&gt;": "&lt;", "&lt;=": "&gt;=", "&gt;=": "&lt;=", "==": "==", "!=": "!=" };
+      if (cv(a) !== null &amp;&amp; cv(b) === null) { [a, b] = [b, a]; op = swap[op]; }
+      let k = cv(b);
+      const small = k !== null &amp;&amp; a.t.k === "int" &amp;&amp; a.t.size === 1 &amp;&amp; a.t.u &amp;&amp; k &gt;= 0 &amp;&amp; k &lt;= 255;
+      let n = small ? 1 : ct.size, u = small || ct.u;
+      if (k !== null) k = small ? k : wrap(k, ct);
+      const max = small ? 255 : ct.u ? 2 ** (8 * n) - 1 : 2 ** (8 * n - 1) - 1;
+      if (k !== null &amp;&amp; (op === "&gt;" || op === "&lt;=") &amp;&amp; k &lt; max) { k++; op = op === "&gt;" ? "&gt;=" : "&lt;"; }
+      if (op === "&gt;" || op === "&lt;=") {
+        /* 反过来比：b &lt; a */
+        pair(a, k !== null ? { k: "num", v: k, t: ct } : b, n);
+        const r = regA(n);
+        for (let i = 0; i &lt; n; i++) E(i ? "cpc" : "cp", 18 + i, r + i);
+        const lt = op === "&gt;";
+        return E(lt === when ? (u ? "brlo" : "brlt") : u ? "brsh" : "brge", to);
+      }
+      const r = regA(n);
+      if (k !== null) {
+        gen(a, n);
+        const by = (i) =&gt; Number((BigInt(k) &gt;&gt; BigInt(8 * i)) &amp; 255n);
+        if (n === 2 &amp;&amp; k === 0 &amp;&amp; (op === "==" || op === "!=")) E("or", 24, 25);
+        else {
+          E("cpi", r, by(0));
+          for (let i = 1; i &lt; n; i++) if (by(i)) { E("ldi", 18, by(i)); E("cpc", r + i, 18); } else E("cpc", r + i, 1);
+        }
+      } else { pair(a, b, n); for (let i = 0; i &lt; n; i++) E(i ? "cpc" : "cp", r + i, 18 + i); }
+      const j = { "==": ["breq", "brne"], "!=": ["brne", "breq"], "&lt;": u ? ["brlo", "brsh"] : ["brlt", "brge"], "&gt;=": u ? ["brsh", "brlo"] : ["brge", "brlt"] }[op];
+      return E(j[when ? 0 : 1], to);
+    }
+    const n = e.t.size === 1 &amp;&amp; ["var", "reg", "deref", "cast"].includes(e.k) ? 1 : e.t.size === 4 ? 4 : 2;
+    gen(e, n);
+    if (n === 1) E("tst", 24);
+    else { E("or", regA(n), regA(n) + 1); if (n === 4) { E("or", 22, 24); E("or", 22, 25); } }
+    E(when ? "brne" : "breq", to);
+  }
+  /* 写回。先写高字节，定时器的 16 位寄存器要求这样 */
+  const store = (q, t, r) =&gt; { for (let i = t.size - 1; i &gt;= 0; i--) st(r + i, q, i); };
+  function assign(e, w, need) {
+    const { l, r, op } = e, t = l.t, n = t.size, m = n === 4 ? 4 : n;
+    const q = place(l), c = cv(r);
+    if (op &amp;&amp; l.k === "reg" &amp;&amp; l.a &lt; 0x40 &amp;&amp; c !== null &amp;&amp; !need) {
+      const v = c &amp; 255, z = ~c &amp; 255;
+      if (op === "|" &amp;&amp; v &amp;&amp; !(v &amp; (v - 1))) return E("sbi", l.a - 0x20, Math.log2(v));
+      if (op === "&amp;" &amp;&amp; z &amp;&amp; !(z &amp; (z - 1))) return E("cbi", l.a - 0x20, Math.log2(z));
+    }
+    if (!op) {
+      if (q &amp;&amp; !far(q, n)) { gen(r, m); store(q, t, regA(m)); }
+      else if (simple(l.k === "deref" ? l.e : { k: "?", t: U16 })) { gen(r, m); into(l.e, 30, 2); store({ z: true }, t, regA(m)); }
+      else if (simple(r)) { zaddr(l); if (r.k === "deref" &amp;&amp; place(r)?.z) gen(r, m); else into(r, regA(m), m); store({ z: true }, t, regA(m)); }
+      else {
+        gen(r, m);
+        const a = regA(m);
+        for (let i = 0; i &lt; m; i++) E("push", a + i);
+        zaddr(l);
+        for (let i = m - 1; i &gt;= 0; i--) E("pop", a + i);
+        store({ z: true }, t, a);
+      }
+      if (need) need_(t, m, w);
+      return;
+    }
+    const ct = isPtr(t) ? U16 : op === "&lt;&lt;" || op === "&gt;&gt;" ? prom(t) : arith(t, r.t);
+    const rr = isPtr(t) ? scale(t, r) : r;
+    if (q &amp;&amp; !far(q, n)) {
+      const a = { k: "bin", op, a: l, b: rr, t: ct, ct, ln: e.ln };
+      gen(a, m); store(q, t, regA(m));
+    } else {
+      zaddr(l);
+      E("push", 30); E("push", 31);
+      const cs = ct.size;
+      held = () =&gt; load({ z: true }, t, regA(cs), cs);
+      genHeld(op, rr, cs, ct);
+      if (cs === 4 &amp;&amp; m &lt; 4) E("movw", 24, 22);
+      E("pop", 31); E("pop", 30);
+      store({ z: true }, t, cs === 4 &amp;&amp; m === 4 ? 22 : 24);
+    }
+    if (need) need_(t, m, w);
+  }
+  let held = null;
+  /* 左边已经在 Z 指向处：先取值进 A，再和右边运算 */
+  function genHeld(op, r, n, ct) {
+    held();
+    const a = regA(n);
+    if (op === "&lt;&lt;" || op === "&gt;&gt;" || !simple(r)) {
+      for (let i = 0; i &lt; n; i++) E("push", a + i);
+      gen(r, op === "&lt;&lt;" || op === "&gt;&gt;" ? 1 : n);
+      if (n === 4 &amp;&amp; op !== "&lt;&lt;" &amp;&amp; op !== "&gt;&gt;") { E("movw", 18, 22); E("movw", 20, 24); } else E("movw", 18, 24);
+      for (let i = n - 1; i &gt;= 0; i--) E("pop", a + i);
+    } else into(r, 18, n);
+    if (op === "&lt;&lt;" || op === "&gt;&gt;") {
+      const l = lab(), t = lab();
+      E("rjmp", t); L(l);
+      if (op === "&lt;&lt;") for (let i = 0; i &lt; n; i++) E(i ? "rol" : "lsl", a + i);
+      else for (let i = n - 1; i &gt;= 0; i--) E(i === n - 1 ? (ct.u ? "lsr" : "asr") : "ror", a + i);
+      L(t); E("dec", 18); E("brpl", l);
+      return;
+    }
+    const two = { "+": ["add", "adc"], "-": ["sub", "sbc"], "&amp;": ["and", "and"], "|": ["or", "or"], "^": ["eor", "eor"] }[op];
+    if (two) { for (let i = 0; i &lt; n; i++) E(two[i ? 1 : 0], a + i, 18 + i); return; }
+    if (op === "*") {
+      if (n === 4) return call("__mulsi3");
+      E("mul", 24, 18); E("movw", 20, 0); E("mul", 24, 19); E("add", 21, 0); E("mul", 25, 18); E("add", 21, 0); E("clr", 1); E("movw", 24, 20);
+      return;
+    }
+    if (n === 4) { call(ct.u ? "__udivmodsi4" : "__divmodsi4"); if (op === "%") { E("movw", 22, 26); E("movw", 24, 30); } }
+    else { call(ct.u ? "__udivmodhi4" : "__divmodhi4"); if (op === "%") E("movw", 24, 20); }
+  }
+  const need_ = (t, m, w) =&gt; { if (m === 1 &amp;&amp; w &gt; 1) ext(t, 24, 1, 2); fixN(prom(t), Math.max(2, m), w); };
+  const scale = (t, r) =&gt; {
+    const s = (t.to ?? t.of).size;
+    return s === 1 ? r : cv(r) !== null ? { k: "num", v: cv(r) * s, t: I16 } : { k: "bin", op: "*", a: r, b: { k: "num", v: s, t: I16 }, t: I16, ct: I16, ln: r.ln };
+  };
+  function incdec(e, w, need) {
+    const t = e.l.t, n = t.size, by = isPtr(t) ? (t.to ?? t.of).size : 1, d = e.op === "+" ? by : -by;
+    const q0 = place(e.l), q = q0 &amp;&amp; !far(q0, n) ? q0 : (zaddr(e.l), { z: true }), a = regA(n);
+    load(q, t, a, n);
+    const add = () =&gt; {
+      if (n === 2 &amp;&amp; Math.abs(d) &lt; 64) E(d &gt; 0 ? "adiw" : "sbiw", 24, Math.abs(d));
+      else for (let i = 0; i &lt; n; i++) E(i ? "sbci" : "subi", a + i, Number((BigInt(-d) &gt;&gt; BigInt(8 * i)) &amp; 255n));
+    };
+    if (need &amp;&amp; !e.pre) {
+      const b = 18;
+      if (n === 4) { E("movw", 18, 22); E("movw", 20, 24); } else if (n === 2) E("movw", b, 24); else E("mov", b, 24);
+</pre><nav><a href="s-cc.js.html">上一段</a><a href="s-cc.js-p3.html">下一段</a><a href="s-cc.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

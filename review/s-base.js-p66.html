@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 66 / 75 段　起始行 L11650</small><nav><a href="s-base.js-p65.html">上一段</a><a href="s-base.js-p67.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      return e.createElement("div", { className: "narrow" }, e.createElement(Oe, { title: "开源资源", lead: `${J4} 个工具、素材库和科研平台。星标和许可证取自 ${j.synced} 的 GitHub 数据，使用前请再看一眼原页面。` }), e.createElement("div", { className: "card pad" }, e.createElement("div", { className: "filter" }, e.createElement("div", { className: "chips", role: "group", "aria-label": "分类" }, e.createElement("button", { "aria-pressed": !n, onClick: () =&gt; t("") }, "全部"), j.resources.map((r) =&gt; e.createElement("button", { key: r.id, "aria-pressed": n === r.id, onClick: () =&gt; t(r.id) }, r.name))), e.createElement("input", { value: s, onChange: (r) =&gt; i(r.target.value), placeholder: "按名称或用途筛选", "aria-label": "筛选资源" })), !o.length &amp;&amp; e.createElement("p", { className: "hint" }, "没有符合条件的资源，换个词试试。"), o.map((r) =&gt; e.createElement("section", { key: r.id, className: "res" }, e.createElement("h2", null, r.name), e.createElement("div", { className: "tb" }, e.createElement("table", null, e.createElement("thead", null, e.createElement("tr", null, e.createElement("th", null, "名称"), e.createElement("th", null, "用途"), e.createElement("th", null, "许可证"), e.createElement("th", null, "星标"))), e.createElement("tbody", null, r.items.map((l) =&gt; e.createElement("tr", { key: l.url }, e.createElement("td", null, e.createElement("a", { href: l.url, target: "_blank", rel: "noreferrer" }, l.name)), e.createElement("td", null, l.d), e.createElement("td", null, l.lic), e.createElement("td", null, l.stars ? Y4(l.stars) : "")))))))), e.createElement("p", { className: "hint" }, "标着“逐件不同”的素材库，每次下载都要看那一件的授权。")));
+    }
+    g();
+    var Xe = ie(le());
+    g();
+    var u0 = ie(le());
+    var Xo = (n) =&gt; `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
+    function Ko() {
+      let { path: n } = Se();
+      jo(n);
+      let [t] = Z("time", G0), [s, i] = Z("goal", 60), [o, r] = (0, u0.useState)(false), l = (0, u0.useRef)(null), { p: a, left: h, over: d, start: u, stop: c } = Fo(), m = Jt(t.days?.[Dt()]);
+      return (0, u0.useEffect)(() =&gt; r(false), [n]), (0, u0.useEffect)(() =&gt; {
+        if (!o) return;
+        let p = (y) =&gt; {
+          l.current?.contains(y.target) || r(false);
+        }, f = (y) =&gt; {
+          y.key === "Escape" &amp;&amp; r(false);
+        };
+        return addEventListener("pointerdown", p), addEventListener("keydown", f), () =&gt; {
+          removeEventListener("pointerdown", p), removeEventListener("keydown", f);
+        };
+      }, [o]), e.createElement("div", { className: "chip-w", ref: l }, e.createElement("button", { className: "clock-chip" + (d ? " over" : ""), "aria-expanded": o, "aria-label": "学习计时", onClick: () =&gt; r(!o) }, e.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, e.createElement("circle", { cx: "12", cy: "13", r: "8" }), e.createElement("path", { d: "M12 9v4l3 2M9 2h6" })), a.end ? d ? a.k === "work" ? "休息一下" : "继续学" : Xo(h) : Math.floor(m / 60) + " 分"), o &amp;&amp; e.createElement("div", { className: "chip-pop", role: "dialog", "aria-label": "学习计时" }, e.createElement("p", null, e.createElement("b", null, "今天学了 ", Zt(m))), e.createElement("div", { className: "bar" }, e.createElement("i", { style: { width: Math.min(100, m / 60 / s * 100) + "%" } })), e.createElement("label", null, "每日目标 ", e.createElement("input", { type: "number", min: 5, max: 600, step: 5, value: s, onChange: (p) =&gt; i(Math.max(5, Math.min(600, +p.target.value || 60))) }), " 分钟"), e.createElement("div", { className: "acts" }, a.end ? e.createElement(e.Fragment, null, e.createElement("b", { className: "clock" }, d ? "到时间了" : Xo(h)), d ? e.createElement("button", { className: "btn main", onClick: () =&gt; {
+        c(true), a.k === "work" &amp;&amp; u("rest", 5);
+      } }, a.k === "work" ? "休息 5 分钟" : "好") : e.createElement("button", { className: "btn", onClick: () =&gt; c() }, "停止")) : e.createElement(e.Fragment, null, e.createElement("button", { className: "btn main", onClick: () =&gt; u("work", 25) }, "专注 25 分钟"), e.createElement("button", { className: "btn", onClick: () =&gt; u("work", 50) }, "50 分钟"))), e.createElement("p", { className: "hint" }, "专注了 ", a.n, " 次。离开页面或两分钟没操作，不计时。"), e.createElement(D, { to: "/me", className: "all" }, "查看学习记录")));
+    }
+    var Z4 = [{ n: "首页", to: "/" }, { n: "课程", to: "/learn" }, { n: "仿真台", to: "/sim" }, { n: "刷一刷", to: "/feed" }, { n: "项目", sub: [["/x", "范例工程", "14 个多文件示例与源码"], ["/top", "学生论文", "本科生与研究生的会议论文"], ["/oss", "开源项目", "40 个项目的代码阅读线索"], ["/c/cases", "开源拆解", "架构、参数与源码注释"], ["/design", "商业设计案例", "品牌、海报与数字产品"], ["/art", "商业视觉与产品设计", "界面插画、素材交付与视觉规范"]] }, { n: "硬件", sub: [["/hw", "实物图册", "标注过的板子和接线步骤"], ["/sim/lab", "信号实验", "串口、I2C、滤波的波形"]] }, { n: "图谱", sub: [["/mind","思维导图","按技术栈查看知识点"],["/graph","概念网络","概念、课程与工程之间的联系"],["/atlas","工程选型图","比较技术方案与依赖"]]}, { n: "练习", sub: [["/exam","模拟试题","408 与单科试题"]] }, {n:"工作流",to:"/now"}, {n:"工具",sub:[["/kb","知识库","按技术栈、问题、文件检索"],["/kb/ai","Agent 接入","课程索引与本机 CLI"],["/job","岗位参考","岗位要求和对应工程"],["/me","记录与备份","本机学习数据与恢复"]]}];
+    function Q4() {
+      return (0, Xe.useMemo)(() =&gt; {
+        let n = j.articles.map((t) =&gt; ({ title: t.title, sub: t.summary, tag: `${c0[t.kind]}，${ut.get(t.column).name}`, to: Ve(t), hay: [t.title, t.summary, ...t.tags, ...t.heads].join(" ").toLowerCase(), w: t.kind === "tutorial" ? 2 : t.kind === "example" ? 1 : 0 }));
+        return j.course.tracks.forEach((t) =&gt; {
+          n.push({ title: t.n + " 课程", sub: t.d, tag: "课程", to: "/learn/" + t.id, hay: (t.n + t.d + "课程").toLowerCase(), w: 5 });
+          let s = 0;
+          t.stages.forEach((i) =&gt; i.l.forEach((o) =&gt; {
+            s++;
+            let r = j.course.meta[o];
+            r &amp;&amp; n.push({ title: r.t, sub: `${t.n}，${i.n}`, tag: "课", to: `/l/${t.id}.${s}`, hay: (r.t + " " + t.n).toLowerCase(), w: 2 });
+          }));
+        }), n.push(...Editorial.index()), j.roles.forEach((t) =&gt; n.push({ title: t.n, tag: "岗位", to: "/job", sub: "岗位与工程参考", hay: (t.n + "岗位").toLowerCase(), w: 3 })), j.photos.forEach((t) =&gt; n.push({ title: t.t, sub: t.read, tag: "实物图", to: "/hw/" + t.id, hay: [t.t, t.read, ...(t.spots ?? []).map((s) =&gt; s[2])].join(" ").toLowerCase(), w: 1 })), n;
+      }, []);
+    }
+    function R4() {
+      let n = Q4(), { go: t } = Se(), [s, i] = (0, Xe.useState)(""), [o, r] = (0, Xe.useState)(false), [l, a] = (0, Xe.useState)(0), h = (0, Xe.useRef)(null), d = (0, Xe.useMemo)(() =&gt; {
+        let m = s.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        return m.length ? n.filter((p) =&gt; m.every((f) =&gt; p.hay.includes(f))).map((p) =&gt; ({ h: p, s: p.w + m.reduce((f, y) =&gt; f + (p.title.toLowerCase().includes(y) ? 6 : 0) + (p.sub.toLowerCase().includes(y) ? 2 : 0), 0) })).sort((p, f) =&gt; f.s - p.s).slice(0, 8).map((p) =&gt; p.h) : [];
+      }, [s, n]);
+      (0, Xe.useEffect)(() =&gt; {
+        let m = (p) =&gt; {
+          h.current?.contains(p.target) || r(false);
+        };
+        return addEventListener("pointerdown", m), () =&gt; removeEventListener("pointerdown", m);
+      }, []);
+      let u = (m) =&gt; {
+        m &amp;&amp; (r(false), i(""), m.to ? t(m.to) : window.open(m.url, "_blank", "noopener"));
+      }, c = o &amp;&amp; !!s.trim();
+      return e.createElement("div", { className: "search", ref: h, role: "search", onBlur: (m) =&gt; {
+        m.currentTarget.contains(m.relatedTarget) || r(false);
+      } }, e.createElement("input", { value: s, placeholder: "搜索教程、知识点、工具", "aria-label": "搜索", role: "combobox", "aria-expanded": c, "aria-controls": "hits", "aria-activedescendant": c &amp;&amp; d[l] ? "hit" + l : void 0, autoComplete: "off", onFocus: () =&gt; r(true), onChange: (m) =&gt; {
+        i(m.target.value), a(0), r(true);
+      }, onKeyDown: (m) =&gt; {
+        m.nativeEvent.isComposing || (m.key === "ArrowDown" &amp;&amp; (m.preventDefault(), a((p) =&gt; Math.min(d.length - 1, p + 1))), m.key === "ArrowUp" &amp;&amp; (m.preventDefault(), a((p) =&gt; Math.max(0, p - 1))), m.key === "Enter" &amp;&amp; u(d[l]), m.key === "Escape" &amp;&amp; r(false));
+      } }), e.createElement("button", { type: "button", className: "search-go", onClick: () =&gt; u(d[l]) }, "搜索"), c &amp;&amp; e.createElement("ul", { className: "hits", id: "hits", role: "listbox" }, d.map((m, p) =&gt; e.createElement("li", { key: p, id: "hit" + p, role: "option", "aria-selected": p === l, onPointerEnter: () =&gt; a(p), onClick: () =&gt; u(m) }, e.createElement("b", null, m.title), e.createElement("em", null, m.tag), e.createElement("span", null, m.sub))), !d.length &amp;&amp; e.createElement("li", { className: "none" }, "没有找到“", s.trim(), "”，换个词试试")));
+    }
+    function e3() {
+      let { shot: n } = ae();
+      return e.createElement("img", { className: "face", src: n("avatar"), alt: "" });
+    }
+    function t3({ n, sub: t, on: s }) {
+      let [i, o] = (0, Xe.useState)(false), r = (0, Xe.useRef)(null), { path: l } = Se();
+      return (0, Xe.useEffect)(() =&gt; o(false), [l]), (0, Xe.useEffect)(() =&gt; {
+        if (!i) return;
+        let a = (d) =&gt; {
+          r.current?.contains(d.target) || o(false);
+        }, h = (d) =&gt; {
+          d.key === "Escape" &amp;&amp; o(false);
+        };
+        return addEventListener("pointerdown", a), addEventListener("keydown", h), () =&gt; {
+          removeEventListener("pointerdown", a), removeEventListener("keydown", h);
+        };
+      }, [i]), e.createElement("div", { className: "menu", ref: r }, e.createElement("button", { "aria-expanded": i, "aria-current": s ? "page" : void 0, onClick: () =&gt; o(!i) }, n), i &amp;&amp; e.createElement("ul", null, t.map(([a, h, d]) =&gt; e.createElement("li", { key: a }, e.createElement(D, { to: a }, e.createElement("b", null, h), e.createElement("span", null, d))))));
+    }
+    function qi({ children: n }) {
+      let { path: t } = Se(), s = t.split("/")[1], i = (o) =&gt; o === "/c" ? false : t === o || o === "/learn" &amp;&amp; s === "l" || o !== "/" &amp;&amp; t.startsWith(o + "/") &amp;&amp; !(o === "/sim" &amp;&amp; t === "/sim/lab");
+      return e.createElement("div", { className: t === "/" ? "on-land" : "" }, e.createElement("a", { className: "skip", href: "#main", onClick: (o) =&gt; {
+        o.preventDefault(), document.getElementById("main")?.focus();
+      } }, "跳到正文"), e.createElement("header", { className: "top" }, e.createElement("div", { className: "top-in" }, e.createElement(D, { to: "/", className: "logo" }, e.createElement(e3, null), "V-CSDN"), e.createElement("nav", { "aria-label": "主导航" }, Z4.map((o) =&gt; o.to ? e.createElement(D, { key: o.n, to: o.to, "aria-current": i(o.to) ? "page" : void 0 }, o.n) : e.createElement(t3, { key: o.n, n: o.n, sub: o.sub, on: o.sub.some(([r]) =&gt; t === r || t.startsWith(r + "/")) }))), e.createElement(R4, null), e.createElement(Editorial.AccountChip, { D }))), e.createElement("main", { id: "main", tabIndex: -1, className: "main" }, n), e.createElement("footer", { className: "foot" }, e.createElement("p", null, "V-CSDN 是个人学习项目，与 CSDN、OpenAI 无关。头像由站主提供，来自小红书用户 9449095784 的水印图片。教程根据开源资料归纳改写，来源和许可证写在每篇文末。开源项目数据更新于 ", j.synced, "。", window.__WEB &amp;&amp; e.createElement("a", { href: Editorial.offlineUrl, download: "V-CSDN.html" }, "下载离线版"), e.createElement(D, { to: "/kb" }, "知识库"), e.createElement(D, { to: "/graph" }, "知识网络"))));
+    }
+    g();
+    var Me = ie(le());
+    g();
+</pre><nav><a href="s-base.js-p65.html">上一段</a><a href="s-base.js-p67.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

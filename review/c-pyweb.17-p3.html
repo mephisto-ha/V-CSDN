@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Docker Cheat Sheet · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Docker Cheat Sheet</h1><p>课号　pyweb.17　<a href="../ai/l/dk-45ef58.md">原始 Markdown</a>　<a href="../#l-pyweb.17">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 3 / 3 段</small><nav><a href="c-pyweb.17-p2.html">上一段</a><a href="c-pyweb.17.html">回到开头</a></nav><pre class="text">docker -d --icc=false --iptables
+```
+
+设置容器为只读：
+
+```
+docker run --read-only
+```
+
+通过 hashsum 来验证卷标：
+
+```
+docker pull debian@sha256:a25306f3850e1bd44541976aa7b5fd0a29be
+```
+
+设置卷标为只读：
+
+```
+docker run -v $(pwd)/secrets:/secrets:ro debian
+```
+
+在 Dockerfile 中定义用户并以该用户运行，避免在容器中以 ROOT 身份操作：
+
+```
+RUN groupadd -r user &amp;&amp; useradd -r -g user user
+USER user
+```
+
+### 用户命名空间(User Namespaces)
+
+还可以通过使用 [用户命名空间](https://s3hh.wordpress.com/2013/07/19/creating-and-using-containers-without-privilege/) -- 自 1.10 版本起已内置，但默认并未启用。
+
+要在 Ubuntu 15.10 中启用用户命名空间 (remap the userns)，请 [跟着这篇博客的例子](https://raesene.github.io/blog/2016/02/04/Docker-User-Namespaces/) 来做。
+
+### 安全相关视频
+
+- [Using Docker Safely](https://youtu.be/04LOuMgNj9U)
+
+- [Securing your applications using Docker](https://youtu.be/KmxOXmPhZbk)
+
+- [Container security: Do containers actually contain?](https://youtu.be/a9lE9Urr6AQ)
+
+- [Linux Containers: Future or Fantasy?](https://www.youtube.com/watch?v=iN6QbszB1R8)
+
+### 安全路线图
+
+Docker 的路线图提到关于 [seccomp 的支持](https://github.com/docker/docker/blob/master/ROADMAP.md#11-security)。 一个名为 [bane](https://github.com/jfrazelle/bane) 的 AppArmor 策略生成器正在实现 [安全配置文件](https://github.com/docker/docker/issues/17142)。
+
+## 小贴士
+
+链接：
+
+- [15 Docker Tips in 5 minutes](http://sssslide.com/speakerdeck.com/bmorearty/15-docker-tips-in-5-minutes)
+
+- [CodeFresh Everyday Hacks Docker](https://codefresh.io/blog/everyday-hacks-docker/)
+
+### 清理
+
+最新的 [数据管理命令](https://github.com/docker/docker/pull/26108) 已在 Docker 1.13 实现：
+
+- `docker system prune`
+
+- `docker volume prune`
+
+- `docker network prune`
+
+- `docker container prune`
+
+- `docker image prune`
+
+### df 命令
+
+`docker system df` 将显示当前 Docker 各部分占用的磁盘空间。
+
+### Heredoc 声明 Docker 容器
+
+```
+docker build -t htop - &lt;&lt; EOF
+FROM alpine
+RUN apk --no-cache add htop
+EOF
+```
+
+### 最近一次的容器 ID
+
+```
+alias dl='docker ps -l -q'
+docker run ubuntu echo hello world
+docker commit $(dl) helloworld
+```
+
+### 带命令的提交（需要 Dockerfile）
+
+```
+docker commit -run='{"Cmd":["postgres", "-too -many -opts"]}' $(dl) postgres
+```
+
+### 获取 IP 地址
+
+```
+docker inspect $(dl) | grep -wm1 IPAddress | cut -d '"' -f 4
+```
+
+或使用 [jq](https://stedolan.github.io/jq/):
+
+```
+docker inspect $(dl) | jq -r '.[0].NetworkSettings.IPAddress'
+```
+
+或使用 [go 模板](https://docs.docker.com/engine/reference/commandline/inspect)：
+
+```
+docker inspect -f '{{ .NetworkSettings.IPAddress }}' &lt;container_name&gt;
+```
+
+或在通过 Dockerfile 构建镜像时，通过构建参数 (build argument) 传入：
+
+```
+DOCKER_HOST_IP=`ifconfig | grep -E "([0-9]{1,3}\.){3}[0-9]{1,3}" | grep -v 127.0.0.1 | awk '{ print $2 }' | cut -f2 -d: | head -n1`
+echo DOCKER_HOST_IP = $DOCKER_HOST_IP
+docker build \
+  --build-arg ARTIFACTORY_ADDRESS=$DOCKER_HOST_IP
+  -t sometag \
+  some-directory/
+```
+
+### 获取端口映射
+
+```
+docker inspect -f '{{range $p, $conf := .NetworkSettings.Ports}} {{$p}} -&gt; {{(index $conf 0).HostPort}} {{end}}' &lt;containername&gt;
+```
+
+### 通过正则匹配容器
+
+```
+for i in $(docker ps -a | grep "REGEXP_PATTERN" | cut -f1 -d" "); do echo $i; done`
+```
+
+### 获取环境变量配置
+
+```
+docker run --rm ubuntu env
+```
+
+### 强行终止运行中的容器
+
+```
+docker kill $(docker ps -q)
+```
+
+### 删除所有容器（强行删除！无论容器运行或停止）
+
+```
+docker rm -f $(docker ps -qa)
+```
+
+### 删除旧容器
+
+```
+docker ps -a | grep 'weeks ago' | awk '{print $1}' | xargs docker rm
+```
+
+### 删除已停止的容器
+
+```
+docker rm -v `docker ps -a -q -f status=exited`
+```
+
+### 停止并删除容器
+
+```
+docker stop $(docker ps -aq) &amp;&amp; docker rm -v $(docker ps -aq)
+```
+
+### 删除无用 (dangling) 的镜像
+
+```
+docker rmi $(docker images -q -f dangling=true)
+```
+
+### 删除所有镜像
+
+```
+docker rmi $(docker images -q)
+```
+
+### 删除无用 (dangling) 的卷标
+
+Docker 1.9 版本起：
+
+```
+docker volume rm $(docker volume ls -q -f dangling=true)
+```
+
+1.9.0 中，参数 `dangling=false` 居然 没 用 - 它会被忽略然后列出所有的卷标。
+
+### 查看镜像依赖
+
+```
+docker images -viz | dot -Tpng -o docker.png
+```
+
+### Docker 容器瘦身
+
+- 在某层 (RUN layer) 清理 APT
+
+这应当和其他 apt 命令在同一层中完成。 否则，前面的层将会保持原有信息，而你的镜像则依旧臃肿。
+
+```
+RUN {apt commands} \
+  &amp;&amp; apt-get clean \
+  &amp;&amp; rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+```
+
+- 压缩镜像
+
+```
+ID=$(docker run -d image-name /bin/bash)
+docker export $ID | docker import – flat-image-name
+```
+
+- 备份
+
+```
+ID=$(docker run -d image-name /bin/bash)
+(docker export $ID | gzip -c &gt; image.tgz)
+gzip -dc image.tgz | docker import - flat-image-name
+```
+
+### 监视运行中容器的系统资源利用率
+
+检查某个容器的 CPU、内存以及网络 I/O 使用情况，你可以：
+
+```
+docker stats &lt;container&gt;
+```
+
+按 ID 列出所有容器：
+
+```
+docker stats $(docker ps -q)
+```
+
+按名称列出所有容器：
+
+```
+docker stats $(docker ps --format '{{.Names}}')
+```
+
+按指定镜像名称列出所有容器：
+
+```
+docker ps -a -f ancestor=ubuntu
+```
+
+删除所有未标签命名 (untagged) 的容器：
+
+```
+docker rmi $(docker images | grep “^” | awk '{split($0,a," "); print a[3]}')
+```
+
+通过正则匹配删除指定容器：
+
+```
+docker ps -a | grep wildfly | awk '{print $1}' | xargs docker rm -f
+```
+
+删除所有已退出 (exited) 的容器：
+
+```
+docker rm -f $(docker ps -a | grep Exit | awk '{ print $1 }')
+```
+
+### 将文件挂载为卷标
+
+文件也可以被挂载为卷标。例如你可以仅仅注入单个配置文件：
+
+```bash
+# 从容器复制文件
+docker run --rm httpd cat /usr/local/apache2/conf/httpd.conf &gt; httpd.conf
+
+# 编辑文件
+vim httpd.conf
+
+# 挂载修改后的配置启动容器
+docker run --rm -ti -v "$PWD/httpd.conf:/usr/local/apache2/conf/httpd.conf:ro" -p "80:80" httpd
+```
+
+## 参考资料
+
+- [Docker Cheat Sheet](https://github.com/wsargent/docker-cheat-sheet/tree/master/zh-cn)
+</pre><nav><a href="c-pyweb.17-p2.html">上一段</a><a href="c-pyweb.17.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>UE4 项目命名规范与版本差异 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>UE4 项目命名规范与版本差异</h1><p>课号　ue.8　<a href="../ai/l/ues-04c6e9.md">原始 Markdown</a>　<a href="../#l-ue.8">交互版课程</a></p><p>来源与许可　MIT</p><small>第 1 / 6 段</small><nav><a href="c-ue.8-p2.html">下一段</a><a href="c-ue.8.html">回到开头</a></nav><pre class="text"># UE4 项目命名规范与版本差异
+
+- 课号：ue.8
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-ue.8
+- 来源：UE5 风格指南（英文） https://github.com/Allar/ue5-style-guide/blob/main/README.md
+- 许可：MIT
+- 说明：英文原文
+
+---
+
+**站内导读**　哪些命名规则需要先核对引擎版本？
+
+本地快照注明适用于 UE4。对照 Epic 的 UE5 建议，检查资产的类型前缀、名称、描述和可选变体。
+
+- [Epic Games · UE5 资产命名建议](https://dev.epicgames.com/documentation/en-us/unreal-engine/recommended-asset-naming-conventions-in-unreal-engine-projects)
+- [Allar 规范 · 本地快照为 UE4](https://github.com/Allar/ue5-style-guide/blob/main/README.md)
+
+A mostly reasonable approach to Unreal Engine 4
+
+Heavily inspired by the [Airbnb Javascript Style Guide](https://github.com/airbnb/javascript).
+
+## Repo Notice
+
+This repo is now located at https://github.com/Allar/ue5-style-guide. The default branch of this repository has been renamed `main`.
+
+## This is currently for UE4. For UE5/v2, see the v2 branch
+
+## Linter and Style Guide Documentation
+
+More technical documentation regarding Linter and the Style Guide can be found at our [ReadTheDocs](https://ue4-style-guide.readthedocs.io/en/latest/) page.
+
+## Discuss This Style Guide
+
+Gamemakin LLC has a public Discord channel at http://discord.gamemak.in with a #linter channel if you'd like to discuss all things style guide and Linter plugin.
+
+## Linking To This Document
+
+Every section of this style guide is numbered for both easy reference and easy linking. You can link to any section directly by simply append a hash tag and the section number to the end of http://ue4.style
+For example, if you want to send someone to the first principle of this style guide you would append `#0.1`, resulting in http://ue4.style#0.1.
+
+## Forks And Translations
+
+If you have made a notable fork or translation that is not suitable for a pull request into this repo, please submit a pull request to add the fork or translation here.
+
+- [Korean Translation](https://github.com/ymkim50/ue4-style-guide/blob/master/README_Kor.md) by ymkim50
+
+- [Russian Translation](https://github.com/CosmoMyzrailGorynych/ue4-style-guide-rus/blob/master/README.md) by CosmoMyzrailGorynych
+
+- [Japanese Translation](https://github.com/akenatsu/ue4-style-guide/blob/master/README.jp.md) by akenatsu
+
+- [Chinese Translation](https://github.com/skylens-inc/ue4-style-guide/blob/master/README.md) by Beijing Skylens Tech.
+
+- Brazilian Portuguese Translation（原链接已失效） by danlvr.
+
+- [French Translation](https://github.com/Arnaud58/ue5-style-guide/blob/main/README.md) by Arnaud58
+
+## Table of contents
+
+- Important Terminology
+
+- Levels/Maps
+
+- Identifiers
+
+- Cases
+
+- Variables / Properties
+
+- Property
+
+- Variable
+
+- 0. Principles
+
+- 0.1 If your UE4 project already has a style guide, you should follow it
+
+- 0.2 All structure, assets, and code in any Unreal Engine 4 project should look like a single person created it, no matter how many people contributed
+
+- 0.3 Friends do not let friends have bad style
+
+- 0.4 A team without a style guide is no team of mine
+
+- 0.5 Don't Break The Law
+
+- 00. Globally Enforced Opinions
+
+- 00.1 Forbidden Characters
+
+- Identifiers
+
+- 1. Asset Naming Conventions
+
+- 1.1 Base Asset Name - `Prefix_BaseAssetName_Variant_Suffix`
+
+- 1.1 Examples
+
+- 1.2 Asset Name Modifiers
+
+- 1.2.1 Most Common
+
+- 1.2.2 Animations
+
+- 1.2.3 Artificial Intelligence
+
+- 1.2.4 Blueprints
+
+- 1.2.5 Materials
+
+- 1.2.6 Textures
+
+- 1.2.6.1 Texture Packing
+
+- 1.2.7 Miscellaneous
+
+- 1.2.8 Paper 2D
+
+- 1.2.9 Physics
+
+- 1.2.10 Sounds
+
+- 1.2.11 User Interface
+
+- 1.2.12 Effects
+
+- 2. Content Directory Structure
+
+- 2e1 Example Project Content Structure
+
+- 2.1 Folder Names
+
+- 2.1.1 Always Use PascalCase
+
+- 2.1.2 Never Use Spaces
+
+- 2.1.3 Never Use Unicode Characters And Other Symbols
+
+- 2.2 Use A Top Level Folder For Project Specific Assets
+
+- 2.2.1 No Global Assets
+
+- 2.2.2 Reduce Migration Conflicts
+
+- 2.2.2e1 Master Material Example
+
+- 2.2.3 Samples, Templates, and Marketplace Content Are Risk-Free
+
+- 2.2.4 DLC, Sub-Projects, and Patches Are Easily Maintained
+
+- 2.3 Use Developers Folder For Local Testing
+
+- 2.4 All Map* Files Belong In A Folder Called Maps
+
+- 2.5 Use A `Core` Folder For Critical Blueprints And Other Assets
+
+- 2.6 Do Not Create Folders Called `Assets` or `AssetTypes`
+
+- 2.6.1 Creating a folder named `Assets` is redundant
+
+- 2.6.2 Creating a folder named `Meshes`, `Textures`, or `Materials` is redundant
+
+- 2.7 Very Large Asset Sets Get Their Own Folder Layout
+
+- 2.8 `MaterialLibrary`
+
+- 2.9 No Empty Folders
+
+- 3. Blueprints
+
+- 3.1 Compiling
+
+- 3.2 Variables
+
+- 3.2.1 Naming
+
+- 3.2.1.1 Nouns
+
+- 3.2.1.2 PascalCase
+
+- 3.2.1.2e Examples
+
+- 3.2.1.3 Boolean `b` Prefix
+
+- 3.2.1.4 Boolean Names
+
+- 3.2.1.4.1 General And Independent State Information
+
+- 3.2.1.4.2 Complex States
+
+- 3.2.1.5 Considered Context
+
+- 3.2.1.5e Examples
+
+- 3.2.1.6 Do Not Include Atomic Type Names
+
+- 3.2.1.7 Do Include Non-Atomic Type Names
+
+- 3.2.1.8 Arrays
+
+- 3.2.2 Editable Variables
+
+- 3.2.2.1 Tooltips
+
+- 3.2.2.2 Slider And Value Ranges
+
+- 3.2.3 Categories
+
+- 3.2.4 Variable Access Level
+
+- 3.2.4.1 Private Variables
+
+- 3.2.5 Advanced Display
+
+- 3.2.6 Transient Variables
+
+- 3.2.8 Config Variables
+
+- 3.3 Functions, Events, and Event Dispatchers
+
+- 3.3.1 Function Naming
+
+- 3.3.1.1 All Functions Should Be Verbs
+
+- 3.3.1.2 Property RepNotify Functions Always `OnRep_Variable`
+
+- 3.3.1.3 Info Functions Returning Bool Should Ask Questions
+
+- 3.3.1.4 Event Handlers and Dispatchers Should Start With `On`
+
+- 3.3.1.5 Remote Procedure Calls Should Be Prefixed With Target
+
+- 3.3.2 All Functions Must Have Return Nodes
+
+- 3.3.3 No Function Should Have More Than 50 Nodes
+
+- 3.3.4 All Public Functions Should Have A Description
+
+- 3.3.5 All Custom Static Plugin `BlueprintCallable` Functions Must Be Categorized By Plugin Name
+
+- 3.4 Blueprint Graphs
+
+- 3.4.1 No Spaghetti
+
+- 3.4.2 Align Wires Not Nodes
+
+- 3.4.3 White Exec Lines Are Top Priority
+
+- 3.4.4 Graphs Should Be Reasonably Commented
+
+- 3.4.5 Graphs Should Handle Casting Errors Where Appropriate
+
+- 3.4.6 Graphs Should Not Have Any Dangling / Loose / Dead Nodes
+
+- 4. Static Meshes
+
+- 4.1 Static Mesh UVs
+
+- 4.1.1 All Meshes Must Have UVs
+
+- 4.1.2 All Meshes Must Not Have Overlapping UVs for Lightmaps
+
+- 4.2 LODs Should Be Set Up Correctly
+
+- 4.3 Modular Socketless Assets Should Snap To The Grid Cleanly
+
+- 4.4 All Meshes Must Have Collision
+
+- 4.5 All Meshes Should Be Scaled Correctly
+
+- 5. Niagara
+
+- 5.1 No Spaces, Ever
+
+- 6. Levels / Maps
+
+- 6.1 No Errors Or Warnings
+
+- 6.2 Lighting Should Be Built
+
+- 6.3 No Player Visible Z Fighting
+
+- 6.4 Marketplace Specific Rules
+
+- 6.4.1 Overview Level
+
+- 6.4.2 Demo Level
+
+- 7. Textures
+
+- 7.1 Dimensions Are Powers of 2
+
+- 7.2 Texture Density Should Be Uniform
+
+- 7.3 Textures Should Be No Bigger than 8192
+
+- 7.4 Textures Should Be Grouped Correctly
+
+## Important Terminology
+
+##### Levels/Maps
+
+The word 'map' generally refers to what the average person calls a 'level' and may be used interchangeably. See this term's history [here](https://en.wikipedia.org/wiki/Level_(video_gaming)).
+
+##### Identifiers
+
+An `Identifier` is anything that resembles or serves as a "name". For example, the name of an asset, or the name of a material later, or a blueprint property, a variable, or a folder name, or for a data table row name, etc...
+
+##### Cases
+
+There are a few different ways you can `CaseWordsWhenNaming`. Here are some common casing types:
+
+###### PascalCase
+
+Capitalize every word and remove all spaces, e.g. `DesertEagle`, `StyleGuide`, `ASeriesOfWords`.
+
+###### camelCase
+
+The first letter is always lowercase but every following word starts with uppercase, e.g. `desertEagle`, `styleGuide`, `aSeriesOfWords`.
+
+###### Snake_case
+
+Words can arbitrarily start upper or lowercase but words are separated by an underscore, e.g. `desert_Eagle`, `Style_Guide`, `a_Series_of_Words`.
+
+##### Variables / Properties
+
+The words 'variable' and 'property' in most contexts are interchangable. If they are both used together in the same context however:
+
+###### Property
+
+Usually refers to a variable defined in a class. For example, if `BP_Barrel` had a variable `bExploded`, `bExploded` may be referred to as a property of `BP_Barrel`.
+
+When in the context of a class, it is often used to imply accessing previously defined data.
+
+###### Variable
+
+Usually refers to a variable defined as a function argument or a local variable inside a function.
+
+When in the context of a class, it is often used to convey discussion about its definition and what it will hold.
+
+## 0. Principles
+
+These principles have been adapted from [idomatic.js style guide](https://github.com/rwaldron/idiomatic.js/).
+
+### 0.1 If your UE4 project already has a style guide, you should follow it
+
+If you are working on a project or with a team that has a pre-existing style guide, it should be respected.  Any inconsistency between an existing style guide and this guide should defer to the existing.
+
+Style guides should be living documents. You should propose style guide changes to an existing style guide as well as this guide if you feel the change benefits all usages.
+
+#### "Arguments over style are pointless. There should be a style guide, and you should follow it."
+
+[Rebecca Murphey](https://rmurphey.com)
+
+### 0.2 All structure, assets, and code in any Unreal Engine 4 project should look like a single person created it, no matter how many people contributed
+
+Moving from one project to another should not cause a re-learning of style and structure. Conforming to a style guide removes unneeded guesswork and ambiguities.
+
+It also allows for more productive creation and maintenance as one does not need to think about style. Simply follow the instructions. This style guide is written with best practices in mind, meaning that by following this style guide you will also minimize hard to track issues.
+
+### 0.3 Friends do not let friends have bad style
+
+If you see someone working either against a style guide or no style guide, try to correct them.
+
+When working within a team or discussing within a community such as [Unreal Slackers](http://join.unrealslackers.org/), it is far easier to help and to ask for help when people are consistent. Nobody likes to help untangle someone's Blueprint spaghetti or deal with assets that have names they can't understand.
+
+If you are helping someone whose work conforms to a different but consistent and sane style guide, you should be able to adapt to it. If they do not conform to any style guide, please direct them here.
+
+### 0.4 A team without a style guide is no team of mine
+
+When joining an Unreal Engine 4 team, one of your first questions should be "Do you have a style guide?". If the answer is no, you should be skeptical about their ability to work as a team.
+
+### 0.5 Don't Break The Law
+
+Gamemakin LLC is not a lawyer, but please don't introduce illegal actions and behavior to a project, including but not limited to:
+
+- Don't distribute content you don't have the rights to distribute
+
+- Don't infringe on someone else's copyrighted or trademark material
+
+- Don't steal content
+
+- Follow licensing restrictions on content, e.g. attribute when attributions are needed
+
+## 00. Globally Enforced Opinions
+
+@TODO: Make this section 1 and update this document accordingly. Or maybe we don't?
+
+### 00.1 Forbidden Characters
+
+#### Identifiers
+
+In any `Identifier` of any kind, **never** use the following unless absolutely forced to:
+
+- White space of any kind
+
+- Backward slashes `\`
+
+- Symbols i.e. `#!@$%`
+
+- Any Unicode character
+
+</pre><nav><a href="c-ue.8-p2.html">下一段</a><a href="c-ue.8.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

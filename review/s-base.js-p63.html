@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 63 / 75 段　起始行 L11469</small><nav><a href="s-base.js-p62.html">上一段</a><a href="s-base.js-p64.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      let $ = j.roles.find((P) =&gt; P.id === i.role), S = $ &amp;&amp; V1($, s, i, o), A = Object.values(s).filter(Boolean).length, w = Object.entries(n.refs ?? {}).slice(-6).reverse().map(([P, H]) =&gt; ({ s: Xt(P), v: H, k: P })).filter((P) =&gt; P.s), _ = () =&gt; {
+        let P = Object.fromEntries(Vo.map((H) =&gt; [H, localStorage.getItem("vckb:" + H)]).filter(([, H]) =&gt; H));
+        return JSON.stringify({ v: 1, at: Dt(), data: P });
+      }, G = (P) =&gt; {
+        try {
+          let H = JSON.parse(P);
+          if (H.v !== 1 || typeof H.data != "object") throw 0;
+          for (let K of Vo) typeof H.data[K] == "string" &amp;&amp; (JSON.parse(H.data[K]), localStorage.setItem("vckb:" + K, H.data[K]));
+          a("已恢复，正在刷新……"), setTimeout(() =&gt; location.reload(), 600);
+        } catch {
+          a("这段文字不是本站导出的记录，没有做任何改动");
+        }
+      }, [z, X] = (0, Ii.useState)("");
+      return e.createElement("div", { className: "narrow me" }, e.createElement("header", { className: "lrn-h" }, e.createElement("h1", null, "学习记录"), e.createElement("p", null, "学习时间、进度、课内修改稿和项目笔记保存在当前浏览器，没有上传。")), e.createElement("section", { className: "card pad nums" }, e.createElement("p", null, e.createElement("b", null, Zt(Jt(h[Dt()]))), "今天，目标 ", r, " 分钟"), e.createElement("p", null, e.createElement("b", null, Zt(f)), "本周"), e.createElement("p", null, e.createElement("b", null, Zt(p)), "一共"), e.createElement("p", null, e.createElement("b", null, E, " 天"), "连续学习（每天 5 分钟以上）"), e.createElement("p", null, e.createElement("b", null, A), "学完的课和文章")), e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "最近 ", c, " 周"), e.createElement("div", { className: "heat", role: "img", "aria-label": `最近 ${c} 周的学习热力图` }, m.map((P) =&gt; {
+        let H = Jt(h[P.k]) / 60;
+        return e.createElement("i", { key: P.k, title: `${P.k}：${Math.round(H)} 分钟`, className: P.f ? "f" : "h" + (H &lt; 1 ? 0 : H &lt; r * 0.34 ? 1 : H &lt; r * 0.67 ? 2 : H &lt; r ? 3 : 4) });
+      })), e.createElement("p", { className: "hint" }, "一列是一周，从周一到周日。颜色越深学得越久，最深表示达到了每日目标。")), b.length &gt; 0 &amp;&amp; e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "时间花在哪里"), e.createElement("ul", { className: "spent" }, b.map(([P, H]) =&gt; e.createElement("li", { key: P }, e.createElement("span", null, v(P)), e.createElement("i", { style: { width: H / x * 100 + "%" } }), e.createElement("b", null, Zt(H)))))), w.length &gt; 0 &amp;&amp; e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "最近学的课"), e.createElement("ul", { className: "req" }, w.map((P) =&gt; e.createElement("li", { key: P.k }, e.createElement(D, { to: "/l/" + P.k }, e.createElement("b", null, Re(P.s.id).title), e.createElement("span", null, P.s.t.n)), e.createElement("em", null, Zt(P.v)))))), e.createElement(Editorial.Backup, { clearTime: () =&gt; t(G0) }));
+    }
+    g();
+    var Ge = ie(le());
+    var I4 = { pick: {}, text: {}, got: {}, flag: {} }, ji = "ABCD", B4 = (n) =&gt; [Math.floor(n / 3600), Math.floor(n / 60) % 60, Math.floor(n) % 60].map((t) =&gt; String(t).padStart(2, "0")).join(":");
+    function Fi() {
+      let { exam: n } = ae(), [t, s] = (0, Ge.useState)(null), [i, o] = (0, Ge.useState)(false), [r, l] = Z("exam:run", null), [a, h] = Z("exam:log", []), [d, u] = Z("exam:wrong", {});
+      (0, Ge.useEffect)(() =&gt; {
+        n().then(s, () =&gt; o(true));
+      }, [n]);
+      let c = (0, Ge.useMemo)(() =&gt; t &amp;&amp; r ? ai(t, r.id, r.seed) : null, [t, r?.id, r?.seed]);
+      if (i) return e.createElement("div", { className: "narrow card pad" }, e.createElement("h1", null, "题库没有加载出来"), e.createElement("p", null, "请刷新页面再试。"));
+      if (!t) return e.createElement("div", { className: "narrow card pad" }, e.createElement("p", null, "正在读取题库……"));
+      let m = (f, y = Math.floor(Math.random() * 9e5) + 1e5) =&gt; {
+        let b = ai(t, f, y);
+        l({ id: f, seed: y, left: b.minutes * 60, at: Date.now(), ans: I4, done: false }), scrollTo(0, 0);
+      };
+      if (!r || !c) return e.createElement(j4, { start: m, log: a, wrong: d });
+      if (r.done) return e.createElement(V4, { p: c, run: r, setRun: l, log: a, setLog: h, again: () =&gt; m(r.id) });
+      let p = (f) =&gt; {
+        l((y) =&gt; ({ ...y, left: f, at: null, done: true })), u((y) =&gt; {
+          let b = { ...y };
+          return c.choices.forEach((x, v) =&gt; {
+            let E = `${x.s}|${x.k}`;
+            r.ans.pick[v] !== x.a ? b[E] = (b[E] ?? 0) + 1 : b[E] &amp;&amp; b[E]--;
+          }), Object.fromEntries(Object.entries(b).filter(([, x]) =&gt; x &gt; 0));
+        }), scrollTo(0, 0);
+      };
+      return e.createElement(F4, { key: r.seed, p: c, run: r, setRun: l, submit: p });
+    }
+    function j4({ start: n, log: t, wrong: s }) {
+      let [i, o] = (0, Ge.useState)(""), [r, l] = (0, Ge.useState)("408"), a = Object.entries(s).sort((h, d) =&gt; d[1] - h[1]).slice(0, 6);
+      return e.createElement("div", { className: "narrow exam-home" }, e.createElement(Oe, { title: "模拟考试", lead: "限时试卷包含单项选择题和综合题。交卷后可查阅逐题解析和给分依据。" }), e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "408 全真模拟"), e.createElement("p", null, "题量、分值和时间与考研大纲相同：单选 40 道共 80 分，综合题 7 道共 70 分，限时 180 分钟。题目由本站编写，不是历年真题。"), e.createElement("button", { className: "btn main", onClick: () =&gt; n("408") }, "开始 408 模拟")), e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "单科卷"), e.createElement("ul", { className: "subj" }, Object.entries(Je).map(([h, d], u) =&gt; e.createElement("li", { key: h }, e.createElement("button", { onClick: () =&gt; n(h) }, e.createElement("b", null, d), e.createElement("span", null, u &lt; 4 ? "15 道单选加综合题，60 分钟" : "8 道单选，15 分钟")))))), a.length &gt; 0 &amp;&amp; e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "你常错的章节"), e.createElement("ul", { className: "weak" }, a.map(([h, d]) =&gt; {
+        let [u, c] = h.split("|");
+        return e.createElement("li", { key: h }, e.createElement(D, { to: "/a/" + u }, Je[u], "：", c), e.createElement("span", null, "累计错 ", d, " 道"));
+      }))), t.length &gt; 0 &amp;&amp; e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "考试记录"), e.createElement("div", { className: "tb" }, e.createElement("table", null, e.createElement("thead", null, e.createElement("tr", null, e.createElement("th", null, "时间"), e.createElement("th", null, "试卷"), e.createElement("th", null, "得分"), e.createElement("th", null, "用时"), e.createElement("th", null, "试卷编号"))), e.createElement("tbody", null, t.slice(0, 10).map((h, d) =&gt; e.createElement("tr", { key: d }, e.createElement("td", null, h.when), e.createElement("td", null, h.id === "408" ? "408 全真模拟" : Je[h.id]), e.createElement("td", null, h.got, " / ", h.full), e.createElement("td", null, h.mins, " 分钟"), e.createElement("td", null, e.createElement("button", { className: "link", onClick: () =&gt; n(h.id, h.seed) }, h.seed, "，重做")))))))), e.createElement("section", { className: "card pad" }, e.createElement("h2", null, "和同学考同一份"), e.createElement("p", null, "试卷编号相同，题目就完全相同。"), e.createElement("div", { className: "ctl" }, e.createElement("select", { "aria-label": "试卷", value: r, onChange: (h) =&gt; l(h.target.value) }, e.createElement("option", { value: "408" }, "408 全真模拟"), Object.entries(Je).map(([h, d]) =&gt; e.createElement("option", { key: h, value: h }, d))), e.createElement("input", { "aria-label": "试卷编号", inputMode: "numeric", placeholder: "例如 520131", value: i, onChange: (h) =&gt; o(h.target.value.replace(/\D/g, "").slice(0, 6)) }), e.createElement("button", { className: "btn", disabled: !i, onClick: () =&gt; n(r, +i) }, "按编号开始"))));
+    }
+    function F4({ p: n, run: t, setRun: s, submit: i }) {
+      let [, o] = (0, Ge.useState)(0), [r, l] = (0, Ge.useState)(false), a = Math.max(0, t.left - (t.at ? (Date.now() - t.at) / 1e3 : 0)), h = (0, Ge.useRef)(false), d = t.ans, u = !t.at;
+      (0, Ge.useEffect)(() =&gt; {
+        let b = setInterval(() =&gt; o((x) =&gt; x + 1), 1e3);
+        return () =&gt; clearInterval(b);
+      }, []), (0, Ge.useEffect)(() =&gt; {
+        a &lt;= 0 &amp;&amp; !h.current &amp;&amp; (h.current = true, i(0));
+      });
+      let c = (b) =&gt; s((x) =&gt; x &amp;&amp; { ...x, ans: b(x.ans) }), m = Object.keys(d.pick).length, p = new Set(Object.entries(d.text).filter(([, b]) =&gt; b.trim()).map(([b]) =&gt; b.split("-")[0])).size, f = (b) =&gt; {
+        let x = document.getElementById(b);
+        x?.scrollIntoView(), x?.focus({ preventScroll: true });
+      }, y = "";
+      return e.createElement("div", { className: "cols exam" }, e.createElement("div", { className: "card post" }, e.createElement("h1", null, n.name), e.createElement("p", { className: "hint" }, "试卷编号 ", n.seed, "，满分 ", ci(n), " 分，限时 ", n.minutes, " 分钟。答案自动保存，刷新或关闭页面后可以继续。"), u ? e.createElement("div", { className: "paused" }, e.createElement("p", null, "考试已暂停，题目先收起来了。"), e.createElement("button", { className: "btn main", onClick: () =&gt; s((b) =&gt; b &amp;&amp; { ...b, at: Date.now() }) }, "继续考试")) : e.createElement(e.Fragment, null, e.createElement("h2", null, "一、单项选择题（每题 2 分）"), e.createElement("ol", { className: "qs" }, n.choices.map((b, x) =&gt; {
+        let v = b.s !== y &amp;&amp; n.id === "408" ? e.createElement("h3", null, Je[y = b.s]) : null;
+        return e.createElement("li", { key: x, id: "q" + x, tabIndex: -1 }, v, e.createElement("fieldset", null, e.createElement("legend", null, x + 1, ". ", b.q), b.o.map((E, $) =&gt; e.createElement("label", { key: $, className: d.pick[x] === $ ? "on" : "" }, e.createElement("input", { type: "radio", name: "q" + x, checked: d.pick[x] === $, onChange: () =&gt; c((S) =&gt; ({ ...S, pick: { ...S.pick, [x]: $ } })) }), e.createElement("span", null, ji[$], ". ", E)))), e.createElement("label", { className: "inl" }, e.createElement("input", { type: "checkbox", checked: !!d.flag[x], onChange: (E) =&gt; c(($) =&gt; ({ ...$, flag: { ...$.flag, [x]: E.target.checked } })) }), "标记，稍后再看"));
+      })), n.bigs.length &gt; 0 &amp;&amp; e.createElement(e.Fragment, null, e.createElement("h2", null, "二、综合应用题"), e.createElement("p", { className: "hint" }, "像考场上一样写出步骤。也可以写在纸上，交卷后对照给分点自己打分。"), e.createElement("ol", { className: "qs" }, n.bigs.map((b, x) =&gt; e.createElement("li", { key: x, id: "b" + x, tabIndex: -1 }, e.createElement("p", { className: "stem" }, e.createElement("b", null, n.choices.length + x + 1, ". （", L1(b), " 分，", Je[b.s], "）"), b.q.trim()), b.parts.map((v, E) =&gt; e.createElement("label", { key: E, className: "field" }, "（", E + 1, "）", v.q, "（", v.p, " 分）", e.createElement("textarea", { rows: v.p &gt; 6 ? 9 : 4, value: d.text[`${x}-${E}`] ?? "", onChange: ($) =&gt; {
+        let S = $.target.value;
+        c((A) =&gt; ({ ...A, text: { ...A.text, [`${x}-${E}`]: S } }));
+      } }))))))), e.createElement("div", { className: "end" }, e.createElement("button", { className: "btn main", onClick: () =&gt; {
+        l(true), f("sheet");
+</pre><nav><a href="s-base.js-p62.html">上一段</a><a href="s-base.js-p64.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

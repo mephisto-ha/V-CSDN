@@ -1,0 +1,486 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>用户输入 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>用户输入</h1><p>课号　app.6　<a href="../ai/l/fl-e3e297.md">原始 Markdown</a>　<a href="../#l-app.6">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 1 / 2 段</small><nav><a href="c-app.6-p2.html">下一段</a></nav><pre class="text"># 用户输入
+
+- 课号：app.6
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-app.6
+- 来源：Flutter 官方文档（中文） https://github.com/cfug/flutter.cn/blob/main/sites/docs/src/content/learn/pathway/tutorial/user-input.md
+- 许可：CC BY 4.0
+
+---
+
+**站内导读**　用户输入怎样触发应用回调？
+
+学习构建文本输入、使用 controller 管理文本，以及使用按钮处理用户操作。
+
+---
+
+### 介绍
+
+应用会在 `Tile` widget 中显示用户的猜测，
+但还需要让用户输入这些猜测的方式。
+在本课中，使用两个交互 widget 构建该功能：
+[`TextField`][] 和 [`IconButton`][]。
+
+### 实现回调函数
+
+为了让用户输入猜测，
+你将创建一个名为 `GuessInput` 的专用 widget。
+首先，为 `GuessInput` widget 创建基本结构，该结构
+需要一个回调函数作为参数。
+将回调函数命名为 `onSubmitGuess`。
+
+将以下代码添加到你的 `main.dart` 文件中。
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  @override
+  Widget build(BuildContext context) {
+    // You'll build the UI in the next steps.
+    return Container(); // Placeholder
+  }
+}
+```
+
+`final void Function(String) onSubmitGuess;` 这一行
+声明了类中名为 `onSubmitGuess` 的 `final` 成员，
+其类型为 `void Function(String)`。
+该函数接受单个 `String` 参数（用户的猜测），
+且不返回任何值（由 `void` 表示）。
+
+此回调表明，实际处理
+用户猜测的逻辑将在别处编写。
+对于交互 widget，使用回调函数是良好实践，可保持处理交互的 widget 可复用且
+与任何具体功能解耦。
+
+到本课结束时，当用户输入猜测时会调用传入的 `onSubmitGuess` 函数。
+首先，你需要构建此 widget 的视觉部分。
+widget 将如下所示。
+
+### TextField widget
+
+由于文本字段和按钮并排显示，
+将它们创建为 `Row` widget。
+将 `build` 方法中的 `Container` 占位符替换为
+包含 `Expanded` `TextField` 的 `Row`：
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              maxLength: 5,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(35)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+```
+
+你在之前的课程中见过其中一些 widget：
+`Row` 和 `Padding`。不过，[`Expanded`][] widget 是新的。
+当 `Row`（或 `Column`）的子 widget 被 `Expanded` 包裹时，
+它会告诉该子 widget 沿主轴填满所有可用空间
+（`Row` 为水平方向，`Column` 为垂直方向），
+前提是其他子 widget 尚未占用。
+这使 `TextField` 拉伸以占据行中 **除** 其他 widget 占用空间外的所有空间。
+
+`Expanded` 通常是解决 "[unbounded width/height](https://www.youtube.com/watch?v=jckqXR5CrPI)" 异常的方案。
+
+`TextField` widget 在本课中也是新的，并且是重头戏。
+这是 Flutter 用于文本输入的基本 widget。
+
+到目前为止，`TextField` 具有以下配置。
+
+- It's decorated with a rounded border.
+  Notice that the decoration configuration is
+  very similar to how a `Container` and boxes are decorated.
+
+它使用圆角边框装饰。
+  请注意，装饰配置与 `Container` 和盒子的装饰方式非常相似。
+
+- Its `maxLength` property is set to 5 because the game
+  only allows guesses of 5-letter words.
+
+其 `maxLength` 属性设置为 5，
+  因为游戏仅允许 5 个字母的单词猜测。
+
+### 使用 TextEditingController 处理文本
+
+接下来，你需要一种方式来管理用户输入到输入框中的文本。
+为此，请使用 [`TextEditingController`][]。
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  // NEW
+  final TextEditingController _textEditingController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              maxLength: 5,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(35)),
+                ),
+              ),
+            ),
+          ),
+        ),
+        //
+      ],
+    );
+  }
+}
+```
+
+`TextEditingController` 用于读取、清除和修改 `TextField` 中的文本。
+使用时，将其传入 `TextField`。
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  final TextEditingController _textEditingController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              maxLength: 5,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(35)),
+                ),
+              ),
+              controller: _textEditingController, // NEW
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+```
+
+现在，当用户输入文本时，
+你可以通过 `_textEditingController` 捕获它，
+但你需要知道 **何时** 捕获。
+响应输入的最简单方式是使用 `TextField.onSubmitted` 参数。
+该参数接受回调，每当文本字段获得焦点时用户在键盘上按下「Enter」键，
+就会触发该回调。
+
+目前，通过将以下回调添加到 `TextField.onSubmitted` 来确保其正常工作：
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  final TextEditingController _textEditingController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              maxLength: 5,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(35)),
+                ),
+              ),
+              controller: _textEditingController,
+              onSubmitted: (input) {
+                // NEW
+                print(_textEditingController.text); // Temporary
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+```
+
+在这种情况下，
+你可以直接打印传给 `onSubmitted` 回调的 `input`，
+但更好的用户体验是在每次猜测后清除文本：
+你需要 `TextEditingController` 来实现这一点。按如下方式更新代码：
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  final TextEditingController _textEditingController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              maxLength: 5,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(35)),
+                ),
+              ),
+              controller: _textEditingController,
+              onSubmitted: (_) {
+                // UPDATED
+                print(_textEditingController.text); // Temporary
+                _textEditingController.clear(); // NEW
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+```
+
+在 Dart 中，对永远不会使用的函数输入使用 `_` [wildcard](https://dart.cn/language/variables#wildcard-variables) 是良好实践。
+前面的示例正是这样做的。
+
+### 获取输入焦点
+
+通常，你希望特定输入或 widget 在用户无需操作的情况下自动获得焦点。
+例如，在本应用中，用户唯一能做的就是输入猜测，
+因此应用启动时 `TextField` 应自动获得焦点。
+用户输入猜测后，焦点应保持在 `TextField` 中，以便输入下一次猜测。
+
+要解决第一个焦点问题，
+请在 `TextField` 上设置 `autofocus` 属性。
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  final TextEditingController _textEditingController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              maxLength: 5,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(35)),
+                ),
+              ),
+              controller: _textEditingController,
+              autofocus: true, // NEW
+              onSubmitted: (input) {
+                print(input); // Temporary
+                _textEditingController.clear();
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+```
+
+第二个问题需要你使用 [`FocusNode`][] 管理键盘焦点。
+你可以使用 `FocusNode` 请求 `TextField` 获得焦点
+（在移动端使键盘出现），或了解字段何时具有焦点。
+
+首先，在 `GuessInput` 类中创建 `FocusNode`：
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  final TextEditingController _textEditingController = TextEditingController();
+
+  final FocusNode _focusNode = FocusNode(); // NEW
+
+  @override
+  Widget build(BuildContext context) {
+    // ...
+    return Container();
+  }
+}
+```
+
+然后，在 controller 清除后提交 `TextField` 时，
+使用 `FocusNode` 请求焦点：
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  final TextEditingController _textEditingController = TextEditingController();
+
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              maxLength: 5,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(35)),
+                ),
+              ),
+              controller: _textEditingController,
+              autofocus: true,
+              focusNode: _focusNode, // NEW
+              onSubmitted: (input) {
+                print(input); // Temporary
+                _textEditingController.clear();
+                _focusNode.requestFocus(); // NEW
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+```
+
+现在，输入文本后按 Enter，
+你可以继续输入。
+
+### 使用输入
+
+最后，你需要处理用户输入的文本。
+回想一下，`GuessInput` 的构造函数需要一个名为 `onSubmitGuess` 的回调。
+在 `GuessInput` 中，你需要使用该回调。
+将 `print` 语句替换为对该函数的调用。
+
+```dart
+class GuessInput extends StatelessWidget {
+  GuessInput({super.key, required this.onSubmitGuess});
+
+  final void Function(String) onSubmitGuess;
+
+  final TextEditingController _textEditingController = TextEditingController();
+
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              maxLength: 5,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(35)),
+                ),
+              ),
+              controller: _textEditingController,
+              autofocus: true,
+              focusNode: _focusNode,
+              onSubmitted: (input) {
+                onSubmitGuess(_textEditingController.text.trim());
+                _textEditingController.clear();
+                _focusNode.requestFocus();
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+```
+
+`trim` 函数可防止输入空白字符；
+否则，用户可能输入四个字母的单词加一个空格字符。
+
+其余功能由父 widget `GamePage` 处理。
+在该类的 `build` 方法中，
+在 `Column` widget 的 children 中 `Row` widget 下方，
+添加 `GuessInput` widget：
+
+```dart
+class GamePage extends StatelessWidget {
+  GamePage({super.key});
+
+  final Game _game = Game();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Column(
+        spacing: 5.0,
+        children: [
+          for (final guess in _game.guesses)
+            Row(
+              spacing: 5.0,
+              children: [
+</pre><nav><a href="c-app.6-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

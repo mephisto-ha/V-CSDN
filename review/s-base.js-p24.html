@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 24 / 75 段　起始行 L4818</small><nav><a href="s-base.js-p23.html">上一段</a><a href="s-base.js-p25.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          &lt;rect x="17.9" y="23.7" width="3.93" height="3.23" fill="#8e7147" /&gt;
+          &lt;rect x="34.8" y="24.1" width="4.88" height="2.44" fill="#171514" /&gt;
+          &lt;rect x="34.8" y="34.1" width="4.88" height="2.44" fill="#171514" /&gt;
+          &lt;text fill="#ffffff" font-size="2.2px" stroke-width=".987"&gt;
+            &lt;tspan x="35.267719 36.591557 37.915394" y="26.1"&gt;103&lt;/tspan&gt;
+            &lt;tspan x="35.267719 36.591557 37.915394" y="36.12"&gt;102&lt;/tspan&gt;
+          &lt;/text&gt;
+          &lt;rect x="17.9" y="33.7" width="3.93" height="3.23" fill="#ccf9f9" /&gt;
+        &lt;/g&gt;
+      &lt;/svg&gt;
+    `;
+        }
+      };
+      ts = A3([I("wokwi-ir-receiver")], ts);
+    });
+    var D3, P3, _3, ns, ea = F(() =&gt; {
+      g();
+      R();
+      ee();
+      bt();
+      D3 = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, P3 = { power: 162, menu: 226, test: 34, plus: 2, back: 194, prev: 224, play: 168, next: 144, 0: 104, minus: 152, c: 176, 1: 48, 2: 24, 3: 122, 4: 16, 5: 56, 6: 90, 7: 66, 8: 74, 9: 82 }, _3 = { o: "power", m: "menu", t: "test", "+": "plus", b: "back", arrowleft: "prev", p: "play", arrowright: "next", 0: "0", "-": "minus", c: "c", 1: "1", 2: "2", 3: "3", 4: "4", 5: "5", 6: "6", 7: "7", 8: "8", 9: "9" }, ns = class extends T {
+        static get styles() {
+          return re`
+      use {
+        fill: #fff;
+      }
+
+      use.red {
+        fill: #e6252e;
+      }
+
+      use.black {
+        fill: #121115;
+      }
+
+      use[tabindex] {
+        cursor: pointer;
+      }
+
+      use.active {
+        fill: #8c8;
+      }
+
+      use.red.active,
+      use.black.active {
+        fill: green;
+      }
+
+      use:focus {
+        --circle-stroke-color: cyan;
+        outline: none;
+      }
+    `;
+        }
+        eventHandler(t, s, i) {
+          t.focus();
+          let o = P3[s];
+          switch (i) {
+            case "up":
+              t.classList.remove("active"), this.dispatchEvent(new CustomEvent("button-release", { detail: { key: s, irCode: o } }));
+              break;
+            case "down":
+              t.classList.add("active"), this.dispatchEvent(new CustomEvent("button-press", { detail: { key: s, irCode: o } }));
+              break;
+          }
+        }
+        buttonEvent(t, s) {
+          let i = t.target;
+          if (!(i instanceof SVGElement)) return null;
+          let o = i.dataset.btn ?? "";
+          o != null &amp;&amp; (t.preventDefault(), this.eventHandler(i, o, s));
+        }
+        keyboardEvent(t, s) {
+          Ee.includes(t.key) &amp;&amp; this.buttonEvent(t, s);
+          let i = t.target, o = _3[t.key.toLowerCase()];
+          if (!(i instanceof SVGElement) || o == null) return;
+          let r = this.shadowRoot?.querySelector(`use[data-btn="${o}"]`);
+          r &amp;&amp; r instanceof SVGElement &amp;&amp; this.eventHandler(r, o, s);
+        }
+        render() {
+          return O`
+      &lt;svg
+        version="1.1"
+        viewBox="0 0 151 316"
+        width="40mm"
+        height="83.653mm"
+        font-family="sans-serif"
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+        @mousedown=${(t) =&gt; this.buttonEvent(t, "down")}
+        @mouseup=${(t) =&gt; this.buttonEvent(t, "up")}
+        @touchstart=${(t) =&gt; this.buttonEvent(t, "down")}
+        @touchend=${(t) =&gt; this.buttonEvent(t, "up")}
+        @keydown=${(t) =&gt; this.keyboardEvent(t, "down")}
+        @keyup=${(t) =&gt; this.keyboardEvent(t, "up")}
+      &gt;
+        &lt;defs&gt;
+          &lt;g id="button" stroke-width="1.29"&gt;
+            &lt;path
+              fill="#272726"
+              d="m0 -17.5c-9.73 0-17.6 7.9-17.6 17.6 0 9.73 7.9 17.6 17.6 17.6 9.73 0 17.6-7.9 17.6-17.6 0-9.73-7.9-17.6-17.6-17.6zm0 1.29c9.01 0 16.3 7.32 16.3 16.3 0 9.01-7.32 16.3-16.3 16.3-9.02 0-16.3-7.32-16.3-16.3 0-9.02 7.32-16.3 16.3-16.3z"
+            /&gt;
+            &lt;circle r="16.3" style="stroke: var(--circle-stroke-color)" /&gt;
+          &lt;/g&gt;
+          &lt;circle id="button2" r="16.3" style="stroke: var(--circle-stroke-color)" /&gt;
+        &lt;/defs&gt;
+        &lt;path
+          d="m149 21.3c0-10.5-8.52-19-19-19h-109c-10.5 0-19 8.52-19 19v274c0 10.5 8.52 19 19 19h109c10.5 0 19-8.52 19-19z"
+          fill="#fff"
+          stroke="#272726"
+          stroke-width="4.53px"
+        /&gt;
+        &lt;use xlink:href="#button2" x="29.6" y="37.9" data-btn="power" class="red" tabindex="0" /&gt;
+        &lt;use xlink:href="#button" x="121.4" y="37.9" data-btn="menu" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button" x="29.6" y="75.2" data-btn="test" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button2" x="75.5" y="75.2" data-btn="plus" class="black" tabindex="0" /&gt;
+        &lt;use xlink:href="#button" x="121.4" y="75.2" data-btn="back" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button2" x="29.6" y="113" data-btn="prev" class="black" tabindex="0" /&gt;
+        &lt;use xlink:href="#button" x="75.5" y="113" data-btn="play" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button2" x="121.4" y="113" data-btn="next" class="black" tabindex="0" /&gt;
+        &lt;use xlink:href="#button" x="29.6" y="152" data-btn="0" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button2" x="75.5" y="152" data-btn="minus" class="black" tabindex="0" /&gt;
+        &lt;use xlink:href="#button" x="121.4" y="152" data-btn="c" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button" x="29.6" y="190" data-btn="1" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button" x="75.5" y="190" data-btn="2" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button" x="121.4" y="190" data-btn="3" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button" x="29.6" y="228" data-btn="4" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button" x="75.5" y="228" data-btn="5" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button" x="121.4" y="228" data-btn="6" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button" x="29.6" y="266" data-btn="7" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button" x="75.5" y="266" data-btn="8" tabindex="0" fill="#fff" /&gt;
+        &lt;use xlink:href="#button" x="121.4" y="266" data-btn="9" tabindex="0" fill="#fff" /&gt;
+        &lt;g style="pointer-events: none"&gt;
+          &lt;g fill="none" stroke="#fff" stroke-width="1.94px"&gt;
+            &lt;path
+              d="m33.5 33c2.05 1.28 3.42 3.56 3.42 6.16 0 4.01-3.26 7.26-7.26 7.26-4.01 0-7.26-3.25-7.26-7.26 0-2.49 1.26-4.69 3.17-6"
+            /&gt;
+            &lt;path d="m29.6 29.3v7.41" /&gt;
+          &lt;/g&gt;
+          &lt;path d="m80.9 113-9.58 4.79v-9.58z" fill="#121115" stroke-width="1.29" /&gt;
+          &lt;path d="m123.4 113-9.58 4.79v-9.58z" fill="#fff" stroke-width="1.29" /&gt;
+          &lt;path d="m129.4 113-8.95 4.79v-9.58z" fill="#fff" stroke-width="1.29" /&gt;
+          &lt;path d="m129.4 109v9.58" fill="none" stroke="#fff" stroke-width="1.29" /&gt;
+          &lt;path d="m27.9 113 9.58 4.79v-9.58z" fill="#fff" stroke-width="1.29" /&gt;
+          &lt;path d="m21.8 113 8.95 4.79v-9.58z" fill="#fff" stroke-width="1.29" /&gt;
+          &lt;path d="m22.4 109v9.58" fill="none" stroke="#fff" stroke-width="1.29" /&gt;
+          &lt;text fill="#e6252e" font-size="9.72px" font-weight="700" stroke-width="1.29"&gt;
+            &lt;tspan x="106.892 115.469 122.432 129.931" y="41.288"&gt;MENU&lt;/tspan&gt;
+            &lt;tspan x="16.488 22.904 29.866 36.829" y="78.679"&gt;TEST&lt;/tspan&gt;
+          &lt;/text&gt;
+          &lt;g fill="none" stroke="#fff" stroke-width="1.29"&gt;
+            &lt;path d="m67.7 152h15.5" /&gt;
+            &lt;path d="m67.7 75.2h15.5M75.5 67.4v15.5" /&gt;
+          &lt;/g&gt;
+          &lt;g fill="#121115" stroke-width="1.29"&gt;
+            &lt;path
+              d="m119.4 70.7v -3.25l-6.95 4.84 6.71 4.45 0.111-2.2s6.65-0.357 7.05 3.15c0.397 3.51-6.66 5.21-6.66 5.21s10.9-2.33 10.7-6.82c-0.276-5.4-10.9-5.39-10.9-5.39z"
+            /&gt;
+            &lt;text font-size="13.9px" font-weight="700"&gt;
+              &lt;tspan x="25.312" y="156.434"&gt;0&lt;/tspan&gt;
+              &lt;tspan x="116.973" y="156.498"&gt;C&lt;/tspan&gt;
+              &lt;tspan x="25.312" y="194.685"&gt;1&lt;/tspan&gt;
+              &lt;tspan x="71.776" y="194.685"&gt;2&lt;/tspan&gt;
+              &lt;tspan x="118.06" y="194.6"&gt;3&lt;/tspan&gt;
+              &lt;tspan x="25.312" y="232.851"&gt;4&lt;/tspan&gt;
+              &lt;tspan x="71.776" y="232.679"&gt;5&lt;/tspan&gt;
+              &lt;tspan x="118.199" y="232.767"&gt;6&lt;/tspan&gt;
+              &lt;tspan x="25.312" y="270.931"&gt;7&lt;/tspan&gt;
+              &lt;tspan x="71.776" y="270.931"&gt;8&lt;/tspan&gt;
+              &lt;tspan x="118.124" y="270.931"&gt;9&lt;/tspan&gt;
+            &lt;/text&gt;
+          &lt;/g&gt;
+          &lt;g fill="#fff" stroke-width="1.29"&gt;
+            &lt;path
+              d="m18 28.5c0.687-0.757 1.5-1.41 2.39-1.99 1.26-0.814 2.7-1.43 4.22-1.87 0.974-0.281 1.98-0.481 3-0.607 0.673-0.0828 1.35-0.129 2.03-0.147 0.68-0.0181 1.36-0.0078 2.03 0.0427 1.02 0.0789 2.03 0.243 3 0.511 2.48 0.686 4.72 2.02 6.31 4.19 0.0323 0.0479 0.097 0.0608 0.145 0.0298 0.0479-0.0323 0.0621-0.097 0.0298-0.145-0.846-1.45-1.96-2.62-3.27-3.53-0.894-0.623-1.87-1.12-2.91-1.5-1.19-0.433-2.45-0.709-3.73-0.828-0.543-0.0504-1.09-0.0698-1.64-0.0582-0.728 0.0155-1.46 0.0841-2.18 0.202-1.08 0.177-2.14 0.46-3.16 0.839-0.772 0.288-1.51 0.632-2.21 1.03-1.7 0.965-3.16 2.22-4.22 3.7-0.0362 0.0453-0.0298 0.111 0.0155 0.146 0.0453 0.0362 0.11 0.0298 0.146-0.0155z"
+            /&gt;
+            &lt;path
+              d="m64 65.5c0.687-0.757 1.5-1.41 2.39-1.99 1.26-0.814 2.7-1.43 4.22-1.87 0.974-0.281 1.98-0.481 3-0.607 0.673-0.0815 1.35-0.129 2.03-0.147 0.679-0.0181 1.36-0.0078 2.03 0.044 1.02 0.0776 2.03 0.242 3 0.51 2.48 0.686 4.72 2.02 6.31 4.19 0.031 0.0479 0.0957 0.0621 0.145 0.0298 0.0479-0.031 0.0608-0.0957 0.0297-0.145-0.847-1.45-1.97-2.62-3.27-3.53-0.892-0.623-1.87-1.12-2.91-1.5-1.19-0.433-2.45-0.709-3.73-0.828-0.545-0.0504-1.09-0.0698-1.64-0.0582-0.728 0.0155-1.46 0.0841-2.18 0.202-1.08 0.177-2.14 0.46-3.16 0.839-0.772 0.288-1.51 0.632-2.22 1.03-1.7 0.965-3.16 2.22-4.22 3.7-0.0362 0.0453-0.0285 0.111 0.0155 0.147 0.0453 0.0362 0.111 0.0285 0.147-0.0168z"
+            /&gt;
+            &lt;path
+              d="m18 104c0.687-0.757 1.5-1.42 2.39-1.99 1.26-0.814 2.7-1.43 4.22-1.87 0.974-0.281 1.98-0.481 3-0.607 0.673-0.0815 1.35-0.129 2.03-0.147 0.68-0.0181 1.36-8e-3 2.03 0.044 1.02 0.0776 2.03 0.242 3 0.51 2.48 0.686 4.72 2.02 6.31 4.19 0.0323 0.0478 0.097 0.0621 0.145 0.0297 0.0479-0.031 0.0621-0.0957 0.0298-0.145-0.846-1.45-1.96-2.62-3.27-3.53-0.894-0.623-1.87-1.12-2.91-1.5-1.19-0.433-2.45-0.709-3.73-0.828-0.543-0.0504-1.09-0.0698-1.64-0.0582-0.728 0.0155-1.46 0.0841-2.18 0.202-1.08 0.177-2.14 0.46-3.16 0.839-0.772 0.288-1.51 0.632-2.21 1.03-1.7 0.965-3.16 2.22-4.22 3.7-0.0362 0.0453-0.0298 0.111 0.0155 0.147 0.0453 0.0362 0.11 0.0285 0.146-0.0168z"
+            /&gt;
+            &lt;path
+</pre><nav><a href="s-base.js-p23.html">上一段</a><a href="s-base.js-p25.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

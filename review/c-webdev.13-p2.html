@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>构建太空游戏 第3部分：添加运动 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>构建太空游戏 第3部分：添加运动</h1><p>课号　webdev.13　<a href="../ai/l/web-81aa85.md">原始 Markdown</a>　<a href="../#l-webdev.13">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-webdev.13.html">上一段</a></nav><pre class="text">  createHero();
+
+  eventEmitter.on(Messages.KEY_EVENT_UP, () =&gt; {
+    hero.y -= 5;
+  });
+
+  eventEmitter.on(Messages.KEY_EVENT_DOWN, () =&gt; {
+    hero.y += 5;
+  });
+
+  eventEmitter.on(Messages.KEY_EVENT_LEFT, () =&gt; {
+    hero.x -= 5;
+  });
+
+4. **设置游戏循环**
+
+   重构 `window.onload` 函数以初始化游戏并以合适的间隔设置游戏循环。同时，你还将添加一个激光束：
+
+    ```javascript
+    window.onload = async () =&gt; {
+      canvas = document.getElementById("canvas");
+      ctx = canvas.getContext("2d");
+      heroImg = await loadTexture("assets/player.png");
+      enemyImg = await loadTexture("assets/enemyShip.png");
+      laserImg = await loadTexture("assets/laserRed.png");
+    
+      initGame();
+      const gameLoopId = setInterval(() =&gt; {
+ ctx.clearRect(0, 0, canvas.width, canvas.height);
+ ctx.fillStyle = "black";
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
+ drawGameObjects(ctx);
+      }, 100);
+    };
+````
+
+**理解游戏设置：**
+   - **等待**页面完全加载后开始
+   - **获取**画布元素及其2D渲染上下文
+   - **异步加载**所有图像资源，使用 `await`
+   - **启动**以100毫秒间隔（10 FPS）运行的游戏循环
+   - **每帧**清除并重新绘制整个屏幕
+
+1.
+**添加代码**以在一定间隔移动敌人
+
+重构 `createEnemies()` 函数以创建敌人并将它们推入新的 gameObjects 类里：
+
+```javascript
+function createEnemies() {
+  const MONSTER_TOTAL = 5;
+  const MONSTER_WIDTH = MONSTER_TOTAL * 98;
+  const START_X = (canvas.width - MONSTER_WIDTH) / 2;
+  const STOP_X = START_X + MONSTER_WIDTH;
+
+  for (let x = START_X; x &lt; STOP_X; x += 98) {
+    for (let y = 0; y &lt; 50 * 5; y += 50) {
+      const enemy = new Enemy(x, y);
+      enemy.img = enemyImg;
+      gameObjects.push(enemy);
+    }
+  }
+}
+```
+
+**敌人创建做了什么：**
+- **计算**位置以使敌人居中显示
+- **使用嵌套循环**创建敌人网格
+- **给每个敌人对象**赋予敌人图像
+- **将每个敌人**添加到全局游戏对象数组中
+
+并添加一个 `createHero()` 函数对英雄执行类似操作。
+
+```javascript
+function createHero() {
+  hero = new Hero(
+    canvas.width / 2 - 45,
+    canvas.height - canvas.height / 4
+  );
+  hero.img = heroImg;
+  gameObjects.push(hero);
+}
+```
+
+**英雄创建做了什么：**
+- **将英雄定位**在屏幕底部中央
+- **赋予英雄对象**英雄图像
+- **将英雄添加**到用于渲染的游戏对象数组中
+
+最后，添加一个 `drawGameObjects()` 函数开始绘制：
+
+```javascript
+function drawGameObjects(ctx) {
+  gameObjects.forEach(go =&gt; go.draw(ctx));
+}
+```
+
+**理解绘制函数：**
+- **遍历**数组中所有游戏对象
+- **调用**每个对象的 `draw()` 方法
+- **传入**画布上下文让对象自我渲染
+
+### 🔄 教学检查点
+
+**完整游戏系统理解**：验证你对整个架构的掌握：
+- ✅ 继承如何让 Hero 和 Enemy 共享通用的 GameObject 属性？
+- ✅ pub/sub 模式为何能让代码更易维护？
+- ✅ 游戏循环在创建流畅动画中起什么作用？
+- ✅ 事件监听器如何将用户输入连接到游戏对象行为？
+
+**系统集成**：你的游戏现已展示：
+- **面向对象设计**：基类及专门继承
+- **事件驱动架构**：松耦合的 pub/sub 模式
+- **动画框架**：拥有稳定帧更新的游戏循环
+- **输入处理**：带默认预防的键盘事件
+- **资源管理**：图像加载与精灵渲染
+
+**专业模式**：你已实现：
+- **关注点分离**：输入、逻辑与渲染分开
+- **多态性**：所有游戏对象共享绘图接口
+- **消息传递**：组件间干净通信
+- **资源管理**：高效的精灵和动画处理
+
+你的敌人应该开始向你的英雄飞船推进！
+  }
+}
+
+````
+ 
+and add a `createHero()` function to do a similar process for the hero.
+
+```javascript
+function createHero() {
+  hero = new Hero(
+    canvas.width / 2 - 45,
+    canvas.height - canvas.height / 4
+  );
+  hero.img = heroImg;
+  gameObjects.push(hero);
+}
+````
+
+最后，添加一个 `drawGameObjects()` 函数开始绘制：
+
+```javascript
+function drawGameObjects(ctx) {
+  gameObjects.forEach(go =&gt; go.draw(ctx));
+}
+```
+
+你的敌人应该开始向你的英雄飞船推进！
+
+---
+
+## GitHub Copilot Agent 挑战 🚀
+
+这里有一个挑战，将提升你的游戏精细度：添加屏幕边界和流畅控制。目前，你的英雄可以飞出屏幕，移动可能会感觉不连贯。
+
+**你的任务：** 通过实现屏幕边界和流畅移动，让你的飞船感觉更真实。这类似于 NASA 的飞行控制系统防止航天器超过安全操作参数。
+
+**你要构建：** 创建一个系统保持你的英雄飞船在屏幕内，并让控制感觉顺滑。当玩家按住方向键时，飞船应连续滑动，而不是离散移动。考虑在飞船触及屏幕边界时添加视觉反馈——或许是微妙的效果提醒玩家已到达游戏区边缘。
+
+了解更多关于 [agent 模式](https://code.visualstudio.com/blogs/2025/02/24/introducing-copilot-agent-mode)。
+
+## 🚀 挑战
+
+随着项目增长，代码组织变得越来越重要。你可能已经注意到文件被函数、变量和类混在一起挤满了。这让我想到阿波罗任务的工程师们，他们必须创建清晰、可维护的系统，让多个团队能够同时协作开发。
+
+**你的使命：**
+像软件架构师一样思考。你会如何组织代码，以便六个月后，无论是你还是队友，都能理解发生了什么？即使暂时所有代码都在一个文件中，也可以更好地组织：
+
+- **将相关函数分组**，并用清晰的注释标题
+
+- **分离关注点** — 保持游戏逻辑和渲染分开
+
+- **使用一致命名** 规范给变量和函数命名
+
+- **创建模块**或命名空间组织游戏不同部分
+
+- **添加文档**解释每个主要部分的目的
+
+**反思问题：**
+- 回头看时，代码中哪些部分最难理解？
+- 如何组织代码让其他人更容易贡献？
+- 如果想添加道具或不同敌人类型，会发生什么？
+
+## 课后测验
+
+[课后测验](https://ff-quizzes.netlify.app/web/quiz/34)
+
+## 复习与自学
+
+我们一直从零开始构建，这对学习非常棒，但这里有个小秘密——有一些了不起的 JavaScript 框架能帮你处理大量繁重工作。掌握我们覆盖的基础后，值得去 [探索现有资源](https://github.com/collections/javascript-game-engines)。
+
+把框架看作是工具箱里现成的工具，而不是手工制造每个工具。它们能解决许多代码组织难题，还提供需要几周才能自己写出的功能。
+
+**值得探索的内容：**
+- 游戏引擎如何组织代码——你会惊讶于它们巧妙的模式
+- 提升画布游戏性能的小技巧
+- 现代 JavaScript 特性如何让代码更简洁易维护
+- 管理游戏对象及其关系的不同方法
+
+## 🎯 你的游戏动画掌握时间表
+
+```
+timeline
+    title 游戏动画与交互学习进程
+    
+    section 运动基础（20分钟）
+        动画原理: 基于帧的动画
+                 : 位置更新
+                 : 坐标系统
+                 : 平滑移动
+        
+    section 事件系统（25分钟）
+        用户输入: 键盘事件处理
+                 : 默认行为阻止
+                 : 事件对象属性
+                 : 窗口级监听
+        
+    section 游戏架构（30分钟）
+        对象设计: 继承模式
+                 : 基类创建
+                 : 专用行为
+                 : 多态接口
+        
+    section 通信模式（35分钟）
+        发布/订阅实现: 事件触发器
+                      : 消息常量
+                      : 松耦合
+                      : 系统集成
+        
+    section 游戏循环精通（40分钟）
+        实时系统: 帧率控制
+                 : 更新/渲染循环
+                 : 状态管理
+                 : 性能优化
+        
+    section 高级技巧（45分钟）
+        专业特性: 碰撞检测
+                 : 物理模拟
+                 : 状态机
+                 : 组件系统
+        
+    section 游戏引擎概念（一周）
+        框架理解: 实体组件系统
+                 : 场景图
+                 : 资源流水线
+                 : 性能分析
+        
+    section 生产技能（一月）
+        专业发展: 代码组织
+                 : 团队协作
+                 : 测试策略
+                 : 部署优化
+```
+
+### 🛠️ 你的游戏开发工具包总结
+
+完成本课后，你已经掌握了：
+- **动画原理**：基于帧的运动和平滑过渡
+- **事件驱动编程**：键盘输入处理及事件管理
+- **面向对象设计**：继承层次和多态接口
+- **通信模式**：易维护的 pub/sub 架构
+- **游戏循环架构**：实时更新和渲染周期
+- **输入系统**：用户控制映射及默认行为预防
+- **资源管理**：精灵加载和高效渲染技术
+
+### ⚡ 你接下来5分钟能做的事
+
+- [ ] 打开浏览器控制台，试试 `addEventListener('keydown', console.log)` 观察键盘事件
+
+- [ ] 创建一个简单的 div，并用箭头键移动它
+
+- [ ] 试用 `setInterval` 实现持续移动
+
+- [ ] 尝试用 `event.preventDefault()` 阻止默认行为
+
+### 🎯 你这一小时能完成的任务
+
+- [ ] 完成课后测验，理解事件驱动编程
+
+- [ ] 构建带完整键盘控制的移动英雄飞船
+
+- [ ] 实现流畅的敌人移动模式
+
+- [ ] 添加边界，防止游戏对象离开屏幕
+
+- [ ] 创建基本的游戏对象碰撞检测
+
+### 📅 你的为期一周的动画旅程
+
+- [ ] 完成带精细移动和互动的完整太空游戏
+
+- [ ] 添加高级移动模式，如曲线、加速和物理效果
+
+- [ ] 实现平滑过渡和缓动函数
+
+- [ ] 创建粒子效果和视觉反馈系统
+
+- [ ] 优化游戏性能，实现流畅60fps体验
+
+- [ ] 添加手机触控控制和响应式设计
+
+### 🌟 你的为期一个月的交互开发
+
+- [ ] 构建带高级动画系统的复杂交互应用
+
+- [ ] 学习动画库如 GSAP 或自己创建动画引擎
+
+- [ ] 参与开源游戏开发和动画项目
+
+- [ ] 掌握图形密集型应用的性能优化
+
+- [ ] 创建关于游戏开发和动画的教育内容
+
+- [ ] 构建展示高级交互编程技能的作品集
+
+**现实应用场景**：你的游戏动画技能直接应用于：
+- **交互式网页应用**：动态仪表盘与实时界面
+- **数据可视化**：动画图表和互动图形
+- **教育软件**：交互式仿真和学习工具
+- **移动开发**：基于触摸的游戏和手势处理
+- **桌面应用**：带流畅动画的 Electron 应用
+- **网页动画**：CSS 和 JavaScript 动画库
+
+**获得的专业技能**：
+- **架构设计**可扩展的事件驱动系统
+- **实现**基于数学原理的平滑动画
+- **调试**复杂交互系统，使用浏览器开发者工具
+- **优化**不同设备和浏览器的游戏性能
+- **设计**使用成熟模式的可维护代码结构
+
+**掌握的游戏开发概念**：
+- **帧率管理**：理解 FPS 和时序控制
+- **输入处理**：跨平台键盘和事件系统
+- **对象生命周期**：创建、更新与销毁模式
+- **状态同步**：保持游戏状态在帧间一致
+- **事件架构**：游戏系统间解耦通信
+
+**下一步**：你已准备好添加碰撞检测、得分系统、音效，或探索现代游戏框架如 Phaser 或 Three.js！
+
+🌟 **成就解锁**：你已经构建了一个完整的交互游戏系统，采用了专业的架构模式！
+
+## 任务
+
+[给你的代码添加注释](https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/6-space-game/3-moving-elements-around/assignment.md)
+</pre><nav><a href="c-webdev.13.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

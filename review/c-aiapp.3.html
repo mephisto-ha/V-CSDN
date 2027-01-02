@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>上下文选择与模型表现 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>上下文选择与模型表现</h1><p>课号　aiapp.3　<a href="../ai/a/context-engineering.md">原始 Markdown</a>　<a href="../#l-aiapp.3">交互版课程</a></p><p>来源与许可　站内整理，来源见文末</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 上下文选择与模型表现
+
+- 课号：aiapp.3
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-aiapp.3
+- 来源：V-CSDN 整理
+- 许可：站内整理，来源见文末
+
+---
+
+**站内导读**　上下文太长时优先保留哪些证据？
+
+## 一、上下文里到底装了什么
+
+模型每次回答，都会把下面这些内容从头读一遍：
+
+- **指令**：系统提示、项目规则、技能说明
+
+- **知识**：你给的文件、检索到的资料
+
+- **工具**：每个可用工具的说明，以及它们返回的结果
+
+- **历史**：你们说过的每一句话
+
+- **偏好**：关于你的长期记忆
+
+它们共用同一个有限的空间，而且会互相影响。写提示词只管第一项，上下文工程管的是全部。
+
+## 二、四种失效方式
+
+| 失效 | 表现 | 原因 |
+| --- | --- | --- |
+| 中毒 | 反复引用一个错误的结论 | 早期的错误留在历史里，被当成事实 |
+| 分心 | 重复以前做过的事，不想新办法 | 历史太长，注意力都在旧内容上 |
+| 混淆 | 用了不相干的工具或资料 | 塞了太多和当前任务无关的东西 |
+| 冲突 | 前后矛盾，答案变差 | 不同时间给的要求互相打架 |
+
+冲突的影响常常被低估。有研究把同一份要求拆成多轮慢慢告诉模型，和一次说清楚相比，平均成绩明显下降。原因是模型在信息不全时先答了一版，错误的答案留在上下文里，影响了后面。
+
+**直接的启示：要求想清楚了再一次说完，不要挤牙膏。**
+
+## 三、六种处理办法
+
+### 1. 按需加载
+
+不要把整个项目贴进去。给一张目录地图，让它需要什么再读什么。技能文件就是这个思路，平时只露出一行描述，用到时才读正文。
+
+### 2. 只给相关的工具
+
+工具越多，选错的概率越高。当前任务用不到的工具和 MCP 服务先关掉。
+
+### 3. 隔离
+
+查资料、跑大量日志这类会产生很多中间内容的事，交给子智能体，只把结论带回来。
+
+### 4. 裁剪
+
+删掉已经没用的内容，比如过期的报错和被放弃的方案。改主意时要明说“之前关于某某的决定作废”。
+
+### 5. 总结
+
+长对话压缩成摘要。摘要会丢细节，所以要在一个阶段完成后做，不要在关键细节还没落地时做。
+
+### 6. 写到外面
+
+重要的决定写进文件。文件不占上下文，还能进版本管理，任何新对话都能读。
+
+## 四、一套可以照做的文件结构
+
+```
+项目/
+├── AGENTS.md          长期规则，控制在一两屏内
+├── docs/
+│   ├── spec.md        需求和验收标准
+│   ├── decisions.md   重要决定和理由
+│   └── handoff.md     当前进度，换对话时更新
+└── .agents/skills/    反复用到的操作步骤
+```
+
+判断一条信息该放哪里：
+
+| 问题 | 放哪里 |
+| --- | --- |
+| 每次对话都用得上吗 | `AGENTS.md` |
+| 只在做某类事时才用吗 | 技能文件 |
+| 只和这个功能有关吗 | 需求说明 |
+| 只和今天的进度有关吗 | 交接文件 |
+
+`AGENTS.md` 每增加一行，都要问一句：没有它，AI 会做错吗？不会就删掉。
+
+## 五、出问题时怎么判断
+
+- 它忘了约定：约定只在很久以前的对话里说过，写进文件
+
+- 它坚持一个错误说法：上下文中毒了，开新对话，不要在原对话里争论
+
+- 它改了无关的地方：没给范围，写明只能动哪些文件
+
+- 它说没找到但其实有：输出可能被截断，让它翻页或缩小查询
+
+## 六、交给 AI 的提示词
+
+```
+检查这个项目的 AGENTS.md。逐条判断：
+1. 删掉它，你会做错什么？答不出来的列为可删除
+2. 哪些只在特定任务里有用，应该挪到技能文件
+3. 哪些和代码现状已经不符
+只给清单和理由，不要直接修改。
+```
+
+## 来源
+
+- AgentGuide 上下文工程章节　https://github.com/adongwanai/AgentGuide　CC BY 4.0　用于：四种失效模式与修复思路
+- AI Agents for Beginners 第 12 课　https://github.com/microsoft/ai-agents-for-beginners　MIT　用于：上下文的种类与管理策略
+- Vibe Coding 实战教学指南　https://github.com/Lling0000/Vibe_coding_guide　CC BY 4.0　用于：换会话的时机与交接文件
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

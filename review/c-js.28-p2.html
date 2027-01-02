@@ -1,0 +1,405 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Element 节点 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Element 节点</h1><p>课号　js.28　<a href="../ai/l/js-42818e.md">原始 Markdown</a>　<a href="../#l-js.28">交互版课程</a></p><p>来源与许可　CC BY-SA</p><small>第 2 / 2 段</small><nav><a href="c-js.28.html">上一段</a></nav><pre class="text">`Element.childElementCount`属性返回当前元素节点包含的子元素节点的个数，与`Element.children.length`的值相同。
+
+### Element.firstElementChild，Element.lastElementChild
+
+`Element.firstElementChild`属性返回当前元素的第一个元素子节点，`Element.lastElementChild`返回最后一个元素子节点。
+
+如果没有元素子节点，这两个属性返回`null`。
+
+### Element.nextElementSibling，Element.previousElementSibling
+
+`Element.nextElementSibling`属性返回当前元素节点的后一个同级元素节点，如果没有则返回`null`。
+
+```javascript
+// HTML 代码如下
+// &lt;div id="div-01"&gt;Here is div-01&lt;/div&gt;
+// &lt;div id="div-02"&gt;Here is div-02&lt;/div&gt;
+var el = document.getElementById('div-01');
+el.nextElementSibling
+// &lt;div id="div-02"&gt;Here is div-02&lt;/div&gt;
+```
+
+`Element.previousElementSibling`属性返回当前元素节点的前一个同级元素节点，如果没有则返回`null`。
+
+## 实例方法
+
+### 属性相关方法
+
+元素节点提供六个方法，用来操作属性。
+
+- `getAttribute()`：读取某个属性的值
+
+- `getAttributeNames()`：返回当前元素的所有属性名
+
+- `setAttribute()`：写入属性值
+
+- `hasAttribute()`：某个属性是否存在
+
+- `hasAttributes()`：当前元素是否有属性
+
+- `removeAttribute()`：删除属性
+
+这些方法的介绍请看《属性的操作》一章。
+
+### Element.querySelector()
+
+`Element.querySelector`方法接受 CSS 选择器作为参数，返回父元素的第一个匹配的子元素。如果没有找到匹配的子元素，就返回`null`。
+
+```javascript
+var content = document.getElementById('content');
+var el = content.querySelector('p');
+```
+
+上面代码返回`content`节点的第一个`p`元素。
+
+`Element.querySelector`方法可以接受任何复杂的 CSS 选择器。
+
+```javascript
+document.body.querySelector("style[type='text/css'], style:not([type])");
+```
+
+注意，这个方法无法选中伪元素。
+
+它可以接受多个选择器，它们之间使用逗号分隔。
+
+```javascript
+element.querySelector('div, p')
+```
+
+上面代码返回`element`的第一个`div`或`p`子元素。
+
+需要注意的是，浏览器执行`querySelector`方法时，是先在全局范围内搜索给定的 CSS 选择器，然后过滤出哪些属于当前元素的子元素。因此，会有一些违反直觉的结果，下面是一段 HTML 代码。
+
+```html
+&lt;div&gt;
+&lt;blockquote id="outer"&gt;
+  &lt;p&gt;Hello&lt;/p&gt;
+  &lt;div id="inner"&gt;
+    &lt;p&gt;World&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/blockquote&gt;
+&lt;/div&gt;
+```
+
+那么，像下面这样查询的话，实际上返回的是第一个`p`元素，而不是第二个。
+
+```javascript
+var outer = document.getElementById('outer');
+outer.querySelector('div p')
+// &lt;p&gt;Hello&lt;/p&gt;
+```
+
+### Element.querySelectorAll()
+
+`Element.querySelectorAll`方法接受 CSS 选择器作为参数，返回一个`NodeList`实例，包含所有匹配的子元素。
+
+```javascript
+var el = document.querySelector('#test');
+var matches = el.querySelectorAll('div.highlighted &gt; p');
+```
+
+该方法的执行机制与`querySelector`方法相同，也是先在全局范围内查找，再过滤出当前元素的子元素。因此，选择器实际上针对整个文档的。
+
+它也可以接受多个 CSS 选择器，它们之间使用逗号分隔。如果选择器里面有伪元素的选择器，则总是返回一个空的`NodeList`实例。
+
+### Element.getElementsByClassName()
+
+`Element.getElementsByClassName`方法返回一个`HTMLCollection`实例，成员是当前元素节点的所有具有指定 class 的子元素节点。该方法与`document.getElementsByClassName`方法的用法类似，只是搜索范围不是整个文档，而是当前元素节点。
+
+```javascript
+element.getElementsByClassName('red test');
+```
+
+注意，该方法的参数大小写敏感。
+
+由于`HTMLCollection`实例是一个活的集合，`document`对象的任何变化会立刻反应到实例，下面的代码不会生效。
+
+```javascript
+// HTML 代码如下
+// &lt;div id="example"&gt;
+//   &lt;p class="foo"&gt;&lt;/p&gt;
+//   &lt;p class="foo"&gt;&lt;/p&gt;
+// &lt;/div&gt;
+var element = document.getElementById('example');
+var matches = element.getElementsByClassName('foo');
+
+for (var i = 0; i&lt; matches.length; i++) {
+  matches[i].classList.remove('foo');
+  matches.item(i).classList.add('bar');
+}
+// 执行后，HTML 代码如下
+// &lt;div id="example"&gt;
+//   &lt;p&gt;&lt;/p&gt;
+//   &lt;p class="foo bar"&gt;&lt;/p&gt;
+// &lt;/div&gt;
+```
+
+上面代码中，`matches`集合的第一个成员，一旦被拿掉 class 里面的`foo`，就会立刻从`matches`里面消失，导致出现上面的结果。
+
+### Element.getElementsByTagName()
+
+`Element.getElementsByTagName()`方法返回一个`HTMLCollection`实例，成员是当前节点的所有匹配指定标签名的子元素节点。该方法与`document.getElementsByClassName()`方法的用法类似，只是搜索范围不是整个文档，而是当前元素节点。
+
+```javascript
+var table = document.getElementById('forecast-table');
+var cells = table.getElementsByTagName('td');
+```
+
+注意，该方法的参数是大小写不敏感的，因为 HTML 标签名也是大小写不敏感。
+
+### Element.closest()
+
+`Element.closest`方法接受一个 CSS 选择器作为参数，返回匹配该选择器的、最接近当前节点的一个祖先节点（包括当前节点本身）。如果没有任何节点匹配 CSS 选择器，则返回`null`。
+
+```javascript
+// HTML 代码如下
+// &lt;article&gt;
+//   &lt;div id="div-01"&gt;Here is div-01
+//     &lt;div id="div-02"&gt;Here is div-02
+//       &lt;div id="div-03"&gt;Here is div-03&lt;/div&gt;
+//     &lt;/div&gt;
+//   &lt;/div&gt;
+// &lt;/article&gt;
+
+var div03 = document.getElementById('div-03');
+
+// div-03 最近的祖先节点
+div03.closest("#div-02") // div-02
+div03.closest("div div") // div-03
+div03.closest("article &gt; div") //div-01
+div03.closest(":not(div)") // article
+```
+
+上面代码中，由于`closest`方法将当前节点也考虑在内，所以第二个`closest`方法返回`div-03`。
+
+### Element.matches()
+
+`Element.matches`方法返回一个布尔值，表示当前元素是否匹配给定的 CSS 选择器。
+
+```javascript
+if (el.matches('.someClass')) {
+  console.log('Match!');
+}
+```
+
+### 事件相关方法
+
+以下三个方法与`Element`节点的事件相关。这些方法都继承自`EventTarget`接口，详见相关章节。
+
+- `Element.addEventListener()`：添加事件的回调函数
+
+- `Element.removeEventListener()`：移除事件监听函数
+
+- `Element.dispatchEvent()`：触发事件
+
+```javascript
+element.addEventListener('click', listener, false);
+element.removeEventListener('click', listener, false);
+
+var event = new Event('click');
+element.dispatchEvent(event);
+```
+
+### Element.scrollIntoView()
+
+`Element.scrollIntoView`方法滚动当前元素，进入浏览器的可见区域，类似于设置`window.location.hash`的效果。
+
+```javascript
+el.scrollIntoView(); // 等同于el.scrollIntoView(true)
+el.scrollIntoView(false);
+```
+
+该方法可以接受一个布尔值作为参数。如果为`true`，表示元素的顶部与当前区域的可见部分的顶部对齐（前提是当前区域可滚动）；如果为`false`，表示元素的底部与当前区域的可见部分的尾部对齐（前提是当前区域可滚动）。如果没有提供该参数，默认为`true`。
+
+### Element.getBoundingClientRect()
+
+`Element.getBoundingClientRect`方法返回一个对象，提供当前元素节点的大小、位置等信息，基本上就是 CSS 盒状模型的所有信息。
+
+```javascript
+var rect = obj.getBoundingClientRect();
+```
+
+上面代码中，`getBoundingClientRect`方法返回的`rect`对象，具有以下属性（全部为只读）。
+
+- `x`：元素左上角相对于视口的横坐标
+
+- `y`：元素左上角相对于视口的纵坐标
+
+- `height`：元素高度
+
+- `width`：元素宽度
+
+- `left`：元素左上角相对于视口的横坐标，与`x`属性相等
+
+- `right`：元素右边界相对于视口的横坐标（等于`x + width`）
+
+- `top`：元素顶部相对于视口的纵坐标，与`y`属性相等
+
+- `bottom`：元素底部相对于视口的纵坐标（等于`y + height`）
+
+由于元素相对于视口（viewport）的位置，会随着页面滚动变化，因此表示位置的四个属性值，都不是固定不变的。如果想得到绝对位置，可以将`left`属性加上`window.scrollX`，`top`属性加上`window.scrollY`。
+
+注意，`getBoundingClientRect`方法的所有属性，都把边框（`border`属性）算作元素的一部分。也就是说，都是从边框外缘的各个点来计算。因此，`width`和`height`包括了元素本身 + `padding` + `border`。
+
+另外，上面的这些属性，都是继承自原型的属性，`Object.keys`会返回一个空数组，这一点也需要注意。
+
+```javascript
+var rect = document.body.getBoundingClientRect();
+Object.keys(rect) // []
+```
+
+上面代码中，`rect`对象没有自身属性，而`Object.keys`方法只返回对象自身的属性，所以返回了一个空数组。
+
+### Element.getClientRects()
+
+`Element.getClientRects`方法返回一个类似数组的对象，里面是当前元素在页面上形成的所有矩形（所以方法名中的`Rect`用的是复数）。每个矩形都有`bottom`、`height`、`left`、`right`、`top`和`width`六个属性，表示它们相对于视口的四个坐标，以及本身的高度和宽度。
+
+对于盒状元素（比如`&lt;div&gt;`和`&lt;p&gt;`），该方法返回的对象中只有该元素一个成员。对于行内元素（比如`&lt;span&gt;`、`&lt;a&gt;`、`&lt;em&gt;`），该方法返回的对象有多少个成员，取决于该元素在页面上占据多少行。这是它和`Element.getBoundingClientRect()`方法的主要区别，后者对于行内元素总是返回一个矩形。
+
+```html
+&lt;span id="inline"&gt;Hello World Hello World Hello World&lt;/span&gt;
+```
+
+上面代码是一个行内元素`&lt;span&gt;`，如果它在页面上占据三行，`getClientRects`方法返回的对象就有三个成员，如果它在页面上占据一行，`getClientRects`方法返回的对象就只有一个成员。
+
+```javascript
+var el = document.getElementById('inline');
+el.getClientRects().length // 3
+el.getClientRects()[0].left // 8
+el.getClientRects()[0].right // 113.908203125
+el.getClientRects()[0].bottom // 31.200000762939453
+el.getClientRects()[0].height // 23.200000762939453
+el.getClientRects()[0].width // 105.908203125
+```
+
+这个方法主要用于判断行内元素是否换行，以及行内元素的每一行的位置偏移。
+
+注意，如果行内元素包括换行符，那么该方法会把换行符考虑在内。
+
+```html
+&lt;span id="inline"&gt;
+  Hello World
+  Hello World
+  Hello World
+&lt;/span&gt;
+```
+
+上面代码中，`&lt;span&gt;`节点内部有三个换行符，即使 HTML 语言忽略换行符，将它们显示为一行，`getClientRects()`方法依然会返回三个成员。如果行宽设置得特别窄，上面的`&lt;span&gt;`元素显示为6行，那么就会返回六个成员。
+
+### Element.insertAdjacentElement()
+
+`Element.insertAdjacentElement`方法在相对于当前元素的指定位置，插入一个新的节点。该方法返回被插入的节点，如果插入失败，返回`null`。
+
+```javascript
+element.insertAdjacentElement(position, element);
+```
+
+`Element.insertAdjacentElement`方法一共可以接受两个参数，第一个参数是一个字符串，表示插入的位置，第二个参数是将要插入的节点。第一个参数只可以取如下的值。
+
+- `beforebegin`：当前元素之前
+
+- `afterbegin`：当前元素内部的第一个子节点前面
+
+- `beforeend`：当前元素内部的最后一个子节点后面
+
+- `afterend`：当前元素之后
+
+注意，`beforebegin`和`afterend`这两个值，只在当前节点有父节点时才会生效。如果当前节点是由脚本创建的，没有父节点，那么插入会失败。
+
+```javascript
+var p1 = document.createElement('p')
+var p2 = document.createElement('p')
+p1.insertAdjacentElement('afterend', p2) // null
+```
+
+上面代码中，`p1`没有父节点，所以插入`p2`到它后面就失败了。
+
+如果插入的节点是一个文档里现有的节点，它会从原有位置删除，放置到新的位置。
+
+### Element.insertAdjacentHTML()，Element.insertAdjacentText()
+
+`Element.insertAdjacentHTML`方法用于将一个 HTML 字符串，解析生成 DOM 结构，插入相对于当前节点的指定位置。
+
+```javascript
+element.insertAdjacentHTML(position, text);
+```
+
+该方法接受两个参数，第一个是一个表示指定位置的字符串，第二个是待解析的 HTML 字符串。第一个参数只能设置下面四个值之一。
+
+- `beforebegin`：当前元素之前
+
+- `afterbegin`：当前元素内部的第一个子节点前面
+
+- `beforeend`：当前元素内部的最后一个子节点后面
+
+- `afterend`：当前元素之后
+
+```javascript
+// HTML 代码：&lt;div id="one"&gt;one&lt;/div&gt;
+var d1 = document.getElementById('one');
+d1.insertAdjacentHTML('afterend', '&lt;div id="two"&gt;two&lt;/div&gt;');
+// 执行后的 HTML 代码：
+// &lt;div id="one"&gt;one&lt;/div&gt;&lt;div id="two"&gt;two&lt;/div&gt;
+```
+
+该方法只是在现有的 DOM 结构里面插入节点，这使得它的执行速度比`innerHTML`方法快得多。
+
+注意，该方法不会转义 HTML 字符串，这导致它不能用来插入用户输入的内容，否则会有安全风险。
+
+`Element.insertAdjacentText`方法在相对于当前节点的指定位置，插入一个文本节点，用法与`Element.insertAdjacentHTML`方法完全一致。
+
+```javascript
+// HTML 代码：&lt;div id="one"&gt;one&lt;/div&gt;
+var d1 = document.getElementById('one');
+d1.insertAdjacentText('afterend', 'two');
+// 执行后的 HTML 代码：
+// &lt;div id="one"&gt;one&lt;/div&gt;two
+```
+
+### Element.remove()
+
+`Element.remove`方法继承自 ChildNode 接口，用于将当前元素节点从它的父节点移除。
+
+```javascript
+var el = document.getElementById('mydiv');
+el.remove();
+```
+
+上面代码将`el`节点从 DOM 树里面移除。
+
+### Element.focus()，Element.blur()
+
+`Element.focus`方法用于将当前页面的焦点，转移到指定元素上。
+
+```javascript
+document.getElementById('my-span').focus();
+```
+
+该方法可以接受一个对象作为参数。参数对象的`preventScroll`属性是一个布尔值，指定是否将当前元素停留在原始位置，而不是滚动到可见区域。
+
+```javascript
+function getFocus() {
+  document.getElementById('btn').focus({preventScroll:false});
+}
+```
+
+上面代码会让`btn`元素获得焦点，并滚动到可见区域。
+
+最后，从`document.activeElement`属性可以得到当前获得焦点的元素。
+
+`Element.blur`方法用于将焦点从当前元素移除。
+
+### Element.click()
+
+`Element.click`方法用于在当前元素上模拟一次鼠标点击，相当于触发了`click`事件。
+
+## 参考链接
+
+- Craig Buckler，[How to Translate from DOM to SVG Coordinates and Back Again](https://www.sitepoint.com/how-to-translate-from-dom-to-svg-coordinates-and-back-again/)
+</pre><nav><a href="c-js.28.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

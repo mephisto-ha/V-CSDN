@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Physics · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Physics</h1><p>课号　unity.12　<a href="../ai/l/xr-db3e1c.md">原始 Markdown</a>　<a href="../#l-unity.12">交互版课程</a></p><p>来源与许可　MIT</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># Physics
+
+- 课号：unity.12
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-unity.12
+- 来源：XR Development for Beginners（微软，英文） https://github.com/microsoft/xr-development-for-beginners/tree/main/7-create-app-logic/3-physics/README.md
+- 许可：MIT
+- 说明：英文原文
+
+---
+
+**站内导读**　刚体与碰撞体分别影响什么？
+
+## Objectives
+
+- To become familiar with Rigidbody components, their behavior and capabilities as gateways for GameObject physics.
+
+- Understand the concept of colliders and how these allow for interaction between GameObjects.
+
+- Become aware of the possibility of collisions, as well as how these can be detected and managed.
+
+## Introduction
+
+Adding physics to a GameObject enables such objects to interact and collide with other objects we'd expect them to in the real world. With Unity's physics engine, you can simulate physics for GameObjects and configure in such a way that mimics real-world expectations.
+
+### Rigidbodies
+
+A **Rigidbody** is a GameObject component that serves as the gateway to enabling physics for a GameObject. A key difference between a Rigidbody and the Transform component is that a Rigidbody can receive forces and torque whereas a Transform cannot. When a GameObject with a Rigidbody collides with another object, the GameObject's position and rotation of the Transform changes. Therefore, you shouldn't manipulate both a GameObject's Rigidbody and Transform. Doing so could lead to problems with collisions.
+
+### Colliders
+
+GameObjects that contain a Rigidbody must be accompanied by a collider. A **collider** is an invisible layer surrounding a GameObject that defines it's shape. The Rigidbody and Collider components work together for the purpose of physical collisions. It defines the point of entry for a collision between two GameObjects.
+
+（图：Screenshot depicting a capsule collider around a character model.）
+
+Colliders are a rough approximation of the shape of a GameObject - thus, the shape does not need to be perfect.
+
+Unity provides primitive colliders that can be resized across a GameObject. These colliders are:
+
+- Box Collider
+
+- Sphere Collider
+
+- Capsule Collider
+
+If using a primitive collider, consider using one that best reflects the shape of the GameObject. For example, a Box Collider would be best suited for a cup GameObject.
+
+You could also add multiple colliders to a GameObject to account for complex shapes.
+
+（图：Screenshot of a series of colliders used to map a complex shape.）
+
+Source: [UltimateGameTools](https://www.youtube.com/watch?v=mu__FxT8Gzk)
+
+### Collisions
+
+A **collision** is when two GameObjects hit (or collide) with one another. You can use code to detect when collisions occurs and initiate actions using the `OnCollisionEnter` function. The physics engine can also detect when one collider enters the space of another without creating a collision.
+
+（图：An animated image of three balls colliding with a set of cubes.）
+
+Source: [Unity Forums](https://forum.unity.com/threads/from-kinematic-to-dynamic-after-a-collision.859819/)
+
+GameObjects must have a Collider component to be considered collidable. When adding a Collider to a GameObject, ensure that all areas of the GameObject are contained within the Collider. If a portion of a GameObject is not contained within the Collider, any GameObject that touches the non-collider contained part of the GameObject is not considered to be a collision.
+
+## Post-Lecture Quiz
+
+[Quiz](https://ashy-plant-023e6671e.1.azurestaticapps.net/quiz/22)
+
+## Review and Self Study
+
+We've identified the following resources to provide additional context and learning for the content reviewed in this lesson. We encourage you to review the material below and explore additional related topics.
+
+- [Rigidbody](https://docs.unity3d.com/Manual/class-Rigidbody.html)
+
+- [Colliders](https://docs.unity3d.com/Manual/CollidersOverview.html)
+
+- [Understanding Collisions](https://www.tutorialspoint.com/unity/unity_understanding_collisions.htm)
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

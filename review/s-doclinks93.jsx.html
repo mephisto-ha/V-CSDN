@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/doclinks93.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/doclinks93.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/doclinks93.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/doclinks93.jsx">原始文件</a></p><small>SHA-256　150de3e4473f6659ae33febba5ea6315d834b30bc4ed6e01e0746068c75de173</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">import {network} from '../cloud/src/relations.mjs'
+import {useApi} from './api.js'
+import {saveFile} from './store.js'
+import {Force94} from './force94.jsx'
+const React=window.React,{useState:S,useMemo:M}=React
+export function Graph({rows,space,D,page=0}){
+ const [open,toggle]=S(false),[focus,change]=S(''),[vault,set]=S(null),[msg,say]=S('')
+ const [busy,reading]=S(false)
+ const q=useApi(space&amp;&amp;open?'graph?space='+encodeURIComponent(space)+'&amp;page='+page+'&amp;focus='+encodeURIComponent(focus):null,[open,rows])
+ const g=M(()=&gt;!open?null:space?q.data:network(vault||rows||[]),[rows,vault,space,open,q.data])
+ const names=M(()=&gt;Object.fromEntries((g?.nodes||[]).map(x=&gt;[x.id,x])),[g])
+ const current=names[focus]||names[g?.edges[0]?.from]||g?.nodes[0]
+ const edges=(g?.edges||[]).filter(e=&gt;e.from===current?.id||e.to===current?.id)
+ const gt=(g?.groups||[]).filter(x=&gt;x.ids.includes(current?.id))
+ const relations=edges.map(e=&gt;{const incoming=e.to===current.id,id=incoming?e.from:e.to;return {id,incoming,title:names[id]?.title||id,hint:e.type==='tag'?'#'+e.label:e.type==='course'?'同课 · '+e.label:incoming?'被引用':'引用'}})
+ for(const group of gt)for(const id of group.ids)if(id!==current.id)relations.push({id,hint:(group.kind==='tag'?'#':'同课 · ')+group.label,title:names[id]?.title||id})
+ const link=id=&gt;vault?&lt;button className="link" onClick={()=&gt;change(id)}&gt;{names[id]?.title}&lt;/button&gt;:&lt;D to={'/kb/'+(space?'doc-':'private-')+id}&gt;{names[id]?.title}&lt;/D&gt;
+ const read=async files=&gt;{
+  reading(true);say("正在读取所选文件夹…")
+  const notes=[];let bytes=0,skipped=0
+  try{
+   for(const f of files){
+    const path=f.webkitRelativePath.split('/').slice(1).join('/')||f.name
+    if(!/\.md$/i.test(path)||path.split('/').some(x=&gt;x.startsWith('.')||/^(node_modules|dist|build|vendor|private|secrets)$/i.test(x)))continue
+    if(f.size&gt;400000||bytes+f.size&gt;40e6){skipped++;continue}
+    bytes+=f.size
+    const body=await f.text(),title=body.match(/^#\s+(.+)$/m)?.[1]||f.name.slice(0,-3)
+    notes.push({id:path,title,body,path})
+   }
+   change('');set(notes.length?notes:null);say(notes.length?'已在内存里打开 '+notes.length+' 篇'+(skipped?'，跳过超出大小限制的 '+skipped+' 篇':''):'未找到可读取的 Markdown 文件')
+  }catch{say('无法读取该文件夹。可在本机用 vcsdn.cmd vault 打开。')}finally{reading(false)}
+ }
+ const active=vault?.find(x=&gt;x.id===current?.id)
+ return &lt;details className="bizgraph docs93" onToggle={e=&gt;toggle(e.currentTarget.open)}&gt;&lt;summary&gt;知识网络{!space?'与 Obsidian 文件夹':''}&lt;/summary&gt;
+ {!space&amp;&amp;&lt;div className="bar9"&gt;&lt;label className="btn file9"&gt;打开本地文件夹&lt;input disabled={busy} type="file" webkitdirectory="" multiple onChange={e=&gt;{read([...e.target.files]);e.target.value=''}}/&gt;&lt;/label&gt;{!busy&amp;&amp;vault&amp;&amp;&lt;button className="link" onClick={()=&gt;{change('');set(null);say('')}}&gt;返回本机资料&lt;/button&gt;}&lt;small&gt;仅在当前页读取 Markdown，不导入、不上传。单篇 400 KB，合计 40 MB。&lt;/small&gt;&lt;/div&gt;}
+ {msg&amp;&amp;&lt;p role="status"&gt;{msg}&lt;/p&gt;}{q.error&amp;&amp;&lt;p&gt;{q.error}&lt;/p&gt;}
+ {!busy&amp;&amp;g&amp;&amp;current&amp;&amp;&lt;&gt;&lt;div className="bar9"&gt;&lt;select aria-label="当前节点" value={current.id} onChange={e=&gt;change(e.target.value)}&gt;{g.nodes.map(n=&gt;&lt;option value={n.id} key={n.id}&gt;{n.title}{vault?'　'+n.id:''}&lt;/option&gt;)}&lt;/select&gt;
+ &lt;small&gt;{g.total||g.nodes.length} 篇 · 当前资料有 {relations.length} 条关联&lt;/small&gt;
+ &lt;button className="link" onClick={()=&gt;saveFile('relations.json',JSON.stringify(g,null,2),'application/json')}&gt;导出关系 JSON&lt;/button&gt;&lt;/div&gt;
+ &lt;DocumentGraph g={g} current={current} change={change}/&gt;
+ &lt;div className="biznode"&gt;&lt;strong&gt;{link(current.id)}{current.at&amp;&amp;&lt;D to={'/graph/'+current.at}&gt;　查看课程 {current.at}&lt;/D&gt;}&lt;/strong&gt;&lt;div&gt;
+ {relations.map((r,i)=&gt;&lt;div className="bizrow" key={i}&gt;&lt;small&gt;{r.hint}&lt;/small&gt;{link(r.id)}&lt;button className="link" onClick={()=&gt;change(r.id)}&gt;展开&lt;/button&gt;&lt;/div&gt;)}
+ {!relations.length&amp;&amp;&lt;small&gt;可通过 [[笔记名]]、相对路径、共同的 #标签 或课程出处建立关联。&lt;/small&gt;}&lt;/div&gt;&lt;/div&gt;
+ {active&amp;&amp;&lt;details&gt;&lt;summary&gt;查看原文　{active.path}&lt;/summary&gt;&lt;pre style={{whiteSpace:'pre-wrap',maxHeight:420,overflow:'auto'}}&gt;{active.body}&lt;/pre&gt;&lt;/details&gt;}
+ {g.unresolved.filter(x=&gt;x.from===current.id).map((x,i)=&gt;&lt;p key={i}&gt;{x.reason} · {x.target}&lt;/p&gt;)}&lt;/&gt;}
+ {!busy&amp;&amp;g&amp;&amp;!g.nodes.length&amp;&amp;&lt;p&gt;可以直接打开 Obsidian 文件夹，或从课程资料页收藏条目。&lt;/p&gt;}
+ &lt;/details&gt;
+}
+function DocumentGraph({g,current,change}){
+ const large=g.nodes.length&gt;800
+ const net=M(()=&gt;{
+  const rows=g.nodes,ids=new Set(rows.map(x=&gt;x.id))
+  const links=g.edges.map(e=&gt;[e.from,e.to]).filter(([a,b])=&gt;ids.has(a)&amp;&amp;ids.has(b))
+  const nodes=rows.map(x=&gt;({id:x.id,label:x.title,g:x.at?4:0,kind:'term'}))
+  g.groups.forEach((item,i)=&gt;{
+   const id='@taggroup:'+i
+   nodes.push({id,label:(item.kind==='tag'?'#':'课号 ')+item.label,g:1,kind:'term',members:item.ids})
+   for(const k of item.ids)if(ids.has(k))links.push([k,id])
+  })
+  if(!large)return {nodes,links}
+  const visible=new Set([current.id])
+  for(const [a,b] of links)if(a===current.id||b===current.id)visible.add(a===current.id?b:a)
+  const part=new Set([...visible].slice(0,800))
+  return {nodes:nodes.filter(x=&gt;part.has(x.id)),links:links.filter(([a,b])=&gt;part.has(a)&amp;&amp;part.has(b))}
+ },[g,large?current.id:''])
+ if(!g.edges.length&amp;&amp;!g.groups.length&amp;&amp;g.nodes.length&lt;2)return null
+ return &lt;&gt;{large&amp;&amp;&lt;small&gt;当前文档的直接关联，画布最多显示 800 个节点。完整关系可导出。&lt;/small&gt;}&lt;Force94 net={net} sel={current.id} caption="文档网络" onPick={id=&gt;{const item=net.nodes.find(v=&gt;v.id===id);change(item?.members?.find(k=&gt;k!==current.id)||id)}}/&gt;&lt;/&gt;
+}
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 26 / 75 段　起始行 L5266</small><nav><a href="s-base.js-p25.html">上一段</a><a href="s-base.js-p27.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          this.angle = (this.angle + this.stepSize) % 360, this.dispatchEvent(new InputEvent("rotate-cw"));
+        }
+        counterClockwiseStep() {
+          this.angle = (this.angle - this.stepSize + 360) % 360, this.dispatchEvent(new InputEvent("rotate-ccw"));
+        }
+        press() {
+          this.pressed || (this.dispatchEvent(new InputEvent("button-press")), this.pressed = true);
+        }
+        release() {
+          this.pressed &amp;&amp; (this.dispatchEvent(new InputEvent("button-release")), this.pressed = false);
+        }
+        counterclockwiseArrowPress() {
+          this.arrowTimer = setInterval(() =&gt; {
+            this.counterClockwiseStep();
+          }, 300);
+        }
+        clockwiseArrowPress() {
+          this.arrowTimer = setInterval(() =&gt; {
+            this.clockwiseStep();
+          }, 300);
+        }
+        arrowRelease() {
+          this.arrowTimer != null &amp;&amp; (clearInterval(this.arrowTimer), this.arrowTimer = null);
+        }
+        keydown(t) {
+          switch (t.key) {
+            case "ArrowUp":
+            case "ArrowRight":
+              this.clockwiseStep(), t.preventDefault();
+              break;
+            case "ArrowDown":
+            case "ArrowLeft":
+              this.counterClockwiseStep(), t.preventDefault();
+              break;
+            case " ":
+              this.press(), t.preventDefault();
+              break;
+          }
+        }
+        keyup(t) {
+          t.key === " " &amp;&amp; (t.preventDefault(), this.release());
+        }
+      };
+      os([N()], k0.prototype, "angle", void 0);
+      os([N()], k0.prototype, "stepSize", void 0);
+      os([N()], k0.prototype, "pressed", void 0);
+      k0 = os([I("wokwi-ky-040")], k0);
+    });
+    var ls, cr = F(() =&gt; {
+      g();
+      ls = new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 0, 0, 4, 0, 10, 10, 10, 0, 0, 0, 0, 0, 10, 10, 31, 10, 31, 10, 10, 0, 4, 30, 5, 14, 20, 15, 4, 0, 3, 19, 8, 4, 2, 25, 24, 0, 6, 9, 5, 2, 21, 9, 22, 0, 6, 4, 2, 0, 0, 0, 0, 0, 8, 4, 2, 2, 2, 4, 8, 0, 2, 4, 8, 8, 8, 4, 2, 0, 0, 4, 21, 14, 21, 4, 0, 0, 0, 4, 4, 31, 4, 4, 0, 0, 0, 0, 0, 0, 6, 4, 2, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0, 0, 16, 8, 4, 2, 1, 0, 0, 14, 17, 25, 21, 19, 17, 14, 0, 4, 6, 4, 4, 4, 4, 14, 0, 14, 17, 16, 8, 4, 2, 31, 0, 31, 8, 4, 8, 16, 17, 14, 0, 8, 12, 10, 9, 31, 8, 8, 0, 31, 1, 15, 16, 16, 17, 14, 0, 12, 2, 1, 15, 17, 17, 14, 0, 31, 17, 16, 8, 4, 4, 4, 0, 14, 17, 17, 14, 17, 17, 14, 0, 14, 17, 17, 30, 16, 8, 6, 0, 0, 6, 6, 0, 6, 6, 0, 0, 0, 6, 6, 0, 6, 4, 2, 0, 8, 4, 2, 1, 2, 4, 8, 0, 0, 0, 31, 0, 31, 0, 0, 0, 2, 4, 8, 16, 8, 4, 2, 0, 14, 17, 16, 8, 4, 0, 4, 0, 14, 17, 16, 22, 21, 21, 14, 0, 14, 17, 17, 17, 31, 17, 17, 0, 15, 17, 17, 15, 17, 17, 15, 0, 14, 17, 1, 1, 1, 17, 14, 0, 7, 9, 17, 17, 17, 9, 7, 0, 31, 1, 1, 15, 1, 1, 31, 0, 31, 1, 1, 15, 1, 1, 1, 0, 14, 17, 1, 29, 17, 17, 30, 0, 17, 17, 17, 31, 17, 17, 17, 0, 14, 4, 4, 4, 4, 4, 14, 0, 28, 8, 8, 8, 8, 9, 6, 0, 17, 9, 5, 3, 5, 9, 17, 0, 1, 1, 1, 1, 1, 1, 31, 0, 17, 27, 21, 21, 17, 17, 17, 0, 17, 17, 19, 21, 25, 17, 17, 0, 14, 17, 17, 17, 17, 17, 14, 0, 15, 17, 17, 15, 1, 1, 1, 0, 14, 17, 17, 17, 21, 9, 22, 0, 15, 17, 17, 15, 5, 9, 17, 0, 30, 1, 1, 14, 16, 16, 15, 0, 31, 4, 4, 4, 4, 4, 4, 0, 17, 17, 17, 17, 17, 17, 14, 0, 17, 17, 17, 17, 17, 10, 4, 0, 17, 17, 17, 21, 21, 21, 10, 0, 17, 17, 10, 4, 10, 17, 17, 0, 17, 17, 17, 10, 4, 4, 4, 0, 31, 16, 8, 4, 2, 1, 31, 0, 7, 1, 1, 1, 1, 1, 7, 0, 17, 10, 31, 4, 31, 4, 4, 0, 14, 8, 8, 8, 8, 8, 14, 0, 4, 10, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31, 0, 2, 4, 8, 0, 0, 0, 0, 0, 0, 0, 14, 16, 30, 17, 30, 0, 1, 1, 13, 19, 17, 17, 15, 0, 0, 0, 14, 1, 1, 17, 14, 0, 16, 16, 22, 25, 17, 17, 30, 0, 0, 0, 14, 17, 31, 1, 14, 0, 12, 18, 2, 7, 2, 2, 2, 0, 0, 30, 17, 17, 30, 16, 14, 0, 1, 1, 13, 19, 17, 17, 17, 0, 4, 0, 6, 4, 4, 4, 14, 0, 8, 0, 12, 8, 8, 9, 6, 0, 1, 1, 9, 5, 3, 5, 9, 0, 6, 4, 4, 4, 4, 4, 14, 0, 0, 0, 11, 21, 21, 17, 17, 0, 0, 0, 13, 19, 17, 17, 17, 0, 0, 0, 14, 17, 17, 17, 14, 0, 0, 0, 15, 17, 15, 1, 1, 0, 0, 0, 22, 25, 30, 16, 16, 0, 0, 0, 13, 19, 1, 1, 1, 0, 0, 0, 14, 1, 14, 16, 15, 0, 2, 2, 7, 2, 2, 18, 12, 0, 0, 0, 17, 17, 17, 25, 22, 0, 0, 0, 17, 17, 17, 10, 4, 0, 0, 0, 17, 21, 21, 21, 10, 0, 0, 0, 17, 10, 4, 10, 17, 0, 0, 0, 17, 17, 30, 16, 14, 0, 0, 0, 31, 8, 4, 2, 31, 0, 8, 4, 4, 2, 4, 4, 8, 0, 4, 4, 4, 4, 4, 4, 4, 0, 2, 4, 4, 8, 4, 4, 2, 0, 0, 4, 8, 31, 8, 4, 0, 0, 0, 4, 2, 31, 2, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 5, 7, 0, 28, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 7, 0, 0, 0, 0, 0, 1, 2, 4, 0, 0, 0, 0, 6, 6, 0, 0, 0, 0, 31, 16, 31, 16, 8, 4, 0, 0, 0, 31, 16, 12, 4, 2, 0, 0, 0, 8, 4, 6, 5, 4, 0, 0, 0, 4, 31, 17, 16, 12, 0, 0, 0, 31, 4, 4, 4, 31, 0, 0, 0, 8, 31, 12, 10, 9, 0, 0, 0, 2, 31, 18, 10, 2, 0, 0, 0, 0, 14, 8, 8, 31, 0, 0, 0, 15, 8, 15, 8, 15, 0, 0, 0, 0, 21, 21, 16, 12, 0, 0, 0, 0, 31, 0, 0, 0, 0, 31, 16, 20, 12, 4, 4, 2, 0, 16, 8, 4, 6, 5, 4, 4, 0, 4, 31, 17, 17, 16, 8, 4, 0, 0, 31, 4, 4, 4, 4, 31, 0, 8, 31, 8, 12, 10, 9, 8, 0, 2, 31, 18, 18, 18, 18, 9, 0, 4, 31, 4, 31, 4, 4, 4, 0, 0, 30, 18, 17, 16, 8, 6, 0, 2, 30, 9, 8, 8, 8, 4, 0, 0, 31, 16, 16, 16, 16, 31, 0, 10, 31, 10, 10, 8, 4, 2, 0, 0, 3, 16, 19, 16, 8, 7, 0, 0, 31, 16, 8, 4, 10, 17, 0, 2, 31, 18, 10, 2, 2, 28, 0, 0, 17, 17, 18, 16, 8, 6, 0, 0, 30, 18, 21, 24, 8, 6, 0, 8, 7, 4, 31, 4, 4, 2, 0, 0, 21, 21, 21, 16, 8, 4, 0, 14, 0, 31, 4, 4, 4, 2, 0, 2, 2, 2, 6, 10, 2, 2, 0, 4, 4, 31, 4, 4, 2, 1, 0, 0, 14, 0, 0, 0, 0, 31, 0, 0, 31, 16, 10, 4, 10, 1, 0, 4, 31, 8, 4, 14, 21, 4, 0, 8, 8, 8, 8, 8, 4, 2, 0, 0, 4, 8, 17, 17, 17, 17, 0, 1, 1, 31, 1, 1, 1, 30, 0, 0, 31, 16, 16, 16, 8, 6, 0, 0, 2, 5, 8, 16, 16, 0, 0, 4, 31, 4, 4, 21, 21, 4, 0, 0, 31, 16, 16, 10, 4, 8, 0, 0, 14, 0, 14, 0, 14, 16, 0, 0, 4, 2, 1, 17, 31, 16, 0, 0, 16, 16, 10, 4, 10, 1, 0, 0, 31, 2, 31, 2, 2, 28, 0, 2, 2, 31, 18, 10, 2, 2, 0, 0, 14, 8, 8, 8, 8, 31, 0, 0, 31, 16, 31, 16, 16, 31, 0, 14, 0, 31, 16, 16, 8, 4, 0, 9, 9, 9, 9, 8, 4, 2, 0, 0, 4, 5, 5, 21, 21, 13, 0, 0, 1, 1, 17, 9, 5, 3, 0, 0, 31, 17, 17, 17, 17, 31, 0, 0, 31, 17, 17, 16, 8, 4, 0, 0, 3, 0, 16, 16, 8, 7, 0, 4, 9, 2, 0, 0, 0, 0, 0, 7, 5, 7, 0, 0, 0, 0, 0, 0, 0, 18, 21, 9, 9, 22, 0, 10, 0, 14, 16, 30, 17, 30, 0, 0, 0, 14, 17, 15, 17, 15, 1, 0, 0, 14, 1, 6, 17, 14, 0, 0, 0, 17, 17, 17, 25, 23, 1, 0, 0, 30, 5, 9, 17, 14, 0, 0, 0, 12, 18, 17, 17, 15, 1, 0, 0, 30, 17, 17, 17, 30, 16, 0, 0, 28, 4, 4, 5, 2, 0, 0, 8, 11, 8, 0, 0, 0, 0, 8, 0, 12, 8, 8, 8, 8, 8, 0, 5, 2, 5, 0, 0, 0, 0, 0, 4, 14, 5, 21, 14, 4, 0, 2, 2, 7, 2, 7, 2, 30, 0, 14, 0, 13, 19, 17, 17, 17, 0, 10, 0, 14, 17, 17, 17, 14, 0, 0, 0, 13, 19, 17, 17, 15, 1, 0, 0, 22, 25, 17, 17, 30, 16, 0, 14, 17, 31, 17, 17, 14, 0, 0, 0, 0, 26, 21, 11, 0, 0, 0, 0, 14, 17, 17, 10, 27, 0, 10, 0, 17, 17, 17, 17, 25, 22, 31, 1, 2, 4, 2, 1, 31, 0, 0, 0, 31, 10, 10, 10, 25, 0, 31, 0, 17, 10, 4, 10, 17, 0, 0, 0, 17, 17, 17, 17, 30, 16, 0, 16, 15, 4, 31, 4, 4, 0, 0, 0, 31, 2, 30, 18, 17, 0, 0, 0, 31, 21, 31, 17, 17, 0, 0, 4, 0, 31, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31, 31, 31, 31, 31, 31, 31, 31]);
+    });
+    var tt, la, aa, hr, Fe, dr = F(() =&gt; {
+      g();
+      R();
+      ee();
+      cr();
+      we();
+      _t();
+      tt = function(n, t, s, i) {
+        var o = arguments.length, r = o &lt; 3 ? t : i === null ? i = Object.getOwnPropertyDescriptor(t, s) : i, l;
+        if (typeof Reflect == "object" &amp;&amp; typeof Reflect.decorate == "function") r = Reflect.decorate(n, t, s, i);
+        else for (var a = n.length - 1; a &gt;= 0; a--) (l = n[a]) &amp;&amp; (r = (o &lt; 3 ? l(r) : o &gt; 3 ? l(t, s, r) : l(t, s)) || r);
+        return o &gt; 3 &amp;&amp; r &amp;&amp; Object.defineProperty(t, s, r), r;
+      }, la = 3.55, aa = 5.95, hr = { green: "#6cb201", blue: "#000eff" }, Fe = class extends T {
+        constructor() {
+          super(...arguments), this.color = "black", this.background = "green", this.characters = new Uint8Array(32), this.font = ls, this.cursor = false, this.blink = false, this.cursorX = 0, this.cursorY = 0, this.backlight = true, this.pins = "full", this.screenOnly = false, this.numCols = 16, this.numRows = 2;
+        }
+        get text() {
+          return Array.from(this.characters).map((t) =&gt; String.fromCharCode(t)).join("");
+        }
+        set text(t) {
+          this.characters = new Uint8Array(t.split("").map((s) =&gt; s.charCodeAt(0)));
+        }
+        static get styles() {
+          return re`
+      .cursor-blink {
+        animation: cursor-blink;
+      }
+
+      @keyframes cursor-blink {
+        from {
+          opacity: 0;
+        }
+        25% {
+          opacity: 1;
+        }
+        75% {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+        }
+      }
+    `;
+        }
+        get panelHeight() {
+          return this.rows * 5.75;
+        }
+        get pinInfo() {
+          let { panelHeight: t } = this, s = 87.5 + t * 3.78;
+</pre><nav><a href="s-base.js-p25.html">上一段</a><a href="s-base.js-p27.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

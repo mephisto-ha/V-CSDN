@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>大模型的到来 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>大模型的到来</h1><p>课号　mlsys.5　<a href="../ai/l/ais-97a511.md">原始 Markdown</a>　<a href="../#l-mlsys.5">交互版课程</a></p><p>来源与许可　Apache-2.0</p><small>第 2 / 2 段</small><nav><a href="c-mlsys.5.html">上一段</a></nav><pre class="text">易用性：自动并行在推理侧看起来没有太多有趣的东西，主流框架已经可以把各种并行策略（如 TP/PP）支持的很好了。个人感觉，随着大模型使用场景的复杂性逐渐增加，未来更值得关注的可能是如何把推理引擎更好地和整套 AI Service 产品 Pipeline 相结合，提高整体的部署和服务效率。
+
+稳定性/系统成本：2023 年年底出现的 SpotServe [ASPLOS'24]是首个面向可抢占集群的 LLM 推理系统，通过廉价 Spot Instance 大幅降低推理成本，开创了弹性计算/集群容错+LLM 推理的先河。展望 2024，不管是学术界（如 SkyLab）还是工业界，可能会出现更多相关工作或产品，比如 AnyScale 已经在做 Spot Instance 的支持。
+
+其他方面，其实 LLM 推理还是有很多可做的事情的，但由于准入门槛较低，大家不得不“拼手速”。一个蛮有意思的例子就是，23 年年底几个同期在做 multi-LoRA serving 的 team 几乎同时 release 了论文和系统[1][2][3]，某种程度上也说明了目前“卷”的程度。PS：其实 Azure 早在大半年前的对外宣讲中就介绍过了内部的 multi-LoRA serving 优化，只不过没有论文公开。
+
+## 小结与讨论
+
+大模型指具有大量参数和计算资源的 AI 模型，通常在训练过程中需要大量的数据和计算能力，并且具有数百万到数十亿个参数。大模型在训练遇到的挑战体现在 4 方面：内存墙、通信墙、调优墙、开发墙，需要通过 AI 系统全栈进行优化。
+
+大模型对 AI 系统冲击严重，不仅仅在集群组网、网络存储、资源调度等硬件，还涉及框架、应用算法、分布式并行、训练到推理全流程软硬件协同。大模型 + AI 系统技术栈与传统 AI 系统技术栈增加了更多细节，和大模型使能层。
+</pre><nav><a href="c-mlsys.5.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

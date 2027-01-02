@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/md.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/md.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/md.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/md.jsx">原始文件</a></p><small>SHA-256　7dae3e786d704ddc2c589bd9205c677463c546fb023f42acc0370ae7825f1eb0</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">// Markdown 阅读。只生成 React 元素，不插入 HTML，别人写的内容不能在页面里执行脚本。
+const React = window.React;
+const safe = (u) =&gt; /^(https?:|mailto:|#)/i.test(u.trim()) ? u.trim() : null;
+function inline(s, k = "") {
+  const out = [], re = /(`+)(.+?)\1|!\[([^\]]*)\]\(([^)\s]+)[^)]*\)|\[([^\]]+)\]\(([^)\s]+)[^)]*\)|\*\*(.+?)\*\*|\*([^*\s][^*]*)\*|(https?:\/\/[^\s&lt;&gt;"'）】，。；]+)/g; let i = 0, m, n = 0;
+  while ((m = re.exec(s))) {
+    if (m.index &gt; i) out.push(s.slice(i, m.index)); const key = k + n++;
+    if (m[2]) out.push(&lt;code key={key}&gt;{m[2]}&lt;/code&gt;);
+    else if (m[4]) { const u = safe(m[4]); out.push(u ? &lt;a key={key} href={u} target="_blank" rel="noreferrer noopener"&gt;图：{m[3] || u}&lt;/a&gt; : m[3]); }
+    else if (m[6] || m[9]) { const u = safe(m[6] || m[9]); out.push(u ? &lt;a key={key} href={u} {...(u[0] === "#" ? {} : { target: "_blank", rel: "noreferrer noopener" })}&gt;{m[5] || m[9]}&lt;/a&gt; : m[5]); }
+    else if (m[7]) out.push(&lt;b key={key}&gt;{inline(m[7], key)}&lt;/b&gt;); else out.push(&lt;em key={key}&gt;{m[8]}&lt;/em&gt;);
+    i = re.lastIndex;
+  }
+  out.push(s.slice(i)); return out;
+}
+export function Markdown({ text, mark }) {
+  const L = text.replace(/\r\n?/g, "\n").split("\n"), out = []; let i = 0;
+  const hit = (a, b) =&gt; mark &amp;&amp; a &lt;= mark[1] &amp;&amp; b &gt;= mark[0] ? "hit9" : undefined, item = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+  while (i &lt; L.length) {
+    const s = L[i], at = i + 1; let m;
+    if (!s.trim()) { i++; continue; }
+    if ((m = /^\s*(```|~~~)\s*([\w+-]*)/.exec(s))) { const a = ++i; while (i &lt; L.length &amp;&amp; !L[i].trim().startsWith(m[1])) i++; out.push(&lt;pre key={at} data-line={at} className={hit(at, i + 1)}&gt;&lt;code&gt;{L.slice(a, i).join("\n")}&lt;/code&gt;&lt;/pre&gt;); i++; continue; }
+    if ((m = /^(#{1,6})\s+(.*?)\s*#*$/.exec(s))) { const T = "h" + Math.min(6, m[1].length + 1); out.push(&lt;T key={at} data-line={at} className={hit(at, at)}&gt;{inline(m[2])}&lt;/T&gt;); i++; continue; }
+    if (/^\s*([-*_]\s*){3,}$/.test(s)) { out.push(&lt;hr key={at} /&gt;); i++; continue; }
+    if (s.includes("|") &amp;&amp; /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(L[i + 1] || "")) { const cells = (r) =&gt; r.trim().replace(/^\||\|$/g, "").split(/(?&lt;!\\)\|/).map((c) =&gt; c.trim().replace(/\\\|/g, "|")), h = cells(s); i += 2; const b = []; while (i &lt; L.length &amp;&amp; L[i].includes("|")) b.push(cells(L[i++])); out.push(&lt;div key={at} data-line={at} className={"tb9 " + (hit(at, i) || "")}&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;{h.map((c, j) =&gt; &lt;th key={j}&gt;{inline(c)}&lt;/th&gt;)}&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{b.map((r, j) =&gt; &lt;tr key={j}&gt;{h.map((_, n) =&gt; &lt;td key={n}&gt;{inline(r[n] || "")}&lt;/td&gt;)}&lt;/tr&gt;)}&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;); continue; }
+    if (/^\s*&gt;/.test(s)) { const a = i; while (i &lt; L.length &amp;&amp; /^\s*&gt;/.test(L[i])) i++; out.push(&lt;blockquote key={at} data-line={at} className={hit(at, i)}&gt;{L.slice(a, i).map((x, j) =&gt; &lt;p key={j}&gt;{inline(x.replace(/^\s*&gt;\s?/, ""))}&lt;/p&gt;)}&lt;/blockquote&gt;); continue; }
+    if (item.test(s)) { const num = /^\s*\d/.test(s), rows = []; while (i &lt; L.length &amp;&amp; (item.test(L[i]) || (L[i].trim() &amp;&amp; /^\s{2,}/.test(L[i])))) { const q = item.exec(L[i]); q ? rows.push([q[1].length, q[3], i + 1]) : (rows[rows.length - 1][1] += " " + L[i].trim()); i++; } const T = num ? "ol" : "ul"; out.push(&lt;T key={at} start={num ? parseInt(s, 10) : undefined}&gt;{rows.map(([d, t, n]) =&gt; { const c = /^\[([ xX])\]\s+(.*)$/.exec(t); return &lt;li key={n} data-line={n} className={hit(n, n)} style={d ? { marginLeft: Math.min(4, d / 2) * 16 } : undefined}&gt;{c ? &lt;&gt;&lt;input type="checkbox" checked={c[1] !== " "} readOnly aria-label={c[2]} /&gt; {inline(c[2])}&lt;/&gt; : inline(t)}&lt;/li&gt;; })}&lt;/T&gt;); continue; }
+    const a = i; while (i &lt; L.length &amp;&amp; L[i].trim() &amp;&amp; !/^(#{1,6}\s|\s*(```|~~~|&gt;))/.test(L[i]) &amp;&amp; !(i &gt; a &amp;&amp; item.test(L[i]))) i++; if (i === a) i++; out.push(&lt;p key={at} data-line={at} className={hit(at, i)}&gt;{L.slice(a, i).flatMap((x, j) =&gt; j ? [&lt;br key={"b" + j} /&gt;, ...inline(x, j + "-")] : inline(x, j + "-"))}&lt;/p&gt;);
+  }
+  return &lt;div className="md9"&gt;{out}&lt;/div&gt;;
+}
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

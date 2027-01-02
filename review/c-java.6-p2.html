@@ -1,0 +1,404 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>深入理解 Java 基本数据类型 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>深入理解 Java 基本数据类型</h1><p>课号　java.6　<a href="../ai/l/jc-13b06f.md">原始 Markdown</a>　<a href="../#l-java.6">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 2 / 2 段</small><nav><a href="c-java.6.html">上一段</a></nav><pre class="text">出现这个 Bug 的原因是，散列表需要使用 hashCode 来定位元素放到哪个桶。如果自定义对象没有实现自定义的 hashCode 方法，就会使用 Object 超类的默认实现，得到的两个 hashCode 是不同的，导致无法满足需求。
+
+要自定义 hashCode，我们可以直接使用 Objects.hash 方法来实现。
+
+```java
+@Override
+public int hashCode() {
+    return Objects.hash(x, y);
+}
+```
+
+### compareTo 和 equals 的逻辑一致性
+
+【示例】自定义 compareTo 出错示例
+
+```java
+@Data
+@AllArgsConstructor
+static class Student implements Comparable&lt;Student&gt; {
+
+    private int id;
+    private String name;
+
+    @Override
+    public int compareTo(Student other) {
+        int result = Integer.compare(other.id, id);
+        if (result == 0) { log.info("this {} == other {}", this, other); }
+        return result;
+    }
+
+}
+```
+
+调用：
+
+```java
+List&lt;Student&gt; list = new ArrayList&lt;&gt;();
+list.add(new Student(1, "zhang"));
+list.add(new Student(2, "wang"));
+Student student = new Student(2, "li");
+
+log.info("ArrayList.indexOf");
+int index1 = list.indexOf(student);
+Collections.sort(list);
+log.info("Collections.binarySearch");
+int index2 = Collections.binarySearch(list, student);
+
+log.info("index1 = " + index1);
+log.info("index2 = " + index2);
+```
+
+binarySearch 方法内部调用了元素的 compareTo 方法进行比较；
+
+- indexOf 的结果没问题，列表中搜索不到 id 为 2、name 是 li 的学生；
+
+- binarySearch 返回了索引 1，代表搜索到的结果是 id 为 2，name 是 wang 的学生。
+
+修复方式很简单，确保 compareTo 的比较逻辑和 equals 的实现一致即可。
+
+```java
+@Data
+@AllArgsConstructor
+static class StudentRight implements Comparable&lt;StudentRight&gt; {
+
+    private int id;
+    private String name;
+
+    @Override
+    public int compareTo(StudentRight other) {
+        return Comparator.comparing(StudentRight::getName)
+            .thenComparingInt(StudentRight::getId)
+            .compare(this, other);
+    }
+
+}
+```
+
+### 小心 Lombok 生成代码的“坑”
+
+Lombok 的 @Data 注解会帮我们实现 equals 和 hashcode 方法，但是有继承关系时，
+Lombok 自动生成的方法可能就不是我们期望的了。
+
+@EqualsAndHashCode 默认实现没有使用父类属性。为解决这个问题，我们可以手动设置 callSuper 开关为 true，来覆盖这种默认行为。
+
+## 数据转换
+
+Java 中，数据类型转换有两种方式：
+
+- 自动转换
+
+- 强制转换
+
+### 自动转换
+
+一般情况下，定义了某数据类型的变量，就不能再随意转换。但是 JAVA 允许用户对基本类型做**有限度**的类型转换。
+
+如果符合以下条件，则 JAVA 将会自动做类型转换：
+
+- **由小数据转换为大数据**
+
+显而易见的是，“小”数据类型的数值表示范围小于“大”数据类型的数值表示范围，即精度小于“大”数据类型。
+
+所以，如果“大”数据向“小”数据转换，会丢失数据精度。比如：long 转为 int，则超出 int 表示范围的数据将会丢失，导致结果的不确定性。
+
+反之，“小”数据向“大”数据转换，则不会存在数据丢失情况。由于这个原因，这种类型转换也称为**扩大转换**。
+
+这些类型由“小”到“大”分别为：(byte，short，char) &lt; int &lt; long &lt; float &lt; double。
+
+这里我们所说的“大”与“小”，并不是指占用字节的多少，而是指表示值的范围的大小。
+
+- **转换前后的数据类型要兼容**
+
+由于 boolean 类型只能存放 true 或 false，这与整数或字符是不兼容的，因此不可以做类型转换。
+
+- **整型类型和浮点型进行计算后，结果会转为浮点类型**
+
+示例：
+
+```java
+long x = 30;
+float y = 14.3f;
+System.out.println("x/y = " + x/y);
+```
+
+输出：
+
+```
+x/y = 1.9607843
+```
+
+可见 long 虽然精度大于 float 类型，但是结果为浮点数类型。
+
+### 强制转换
+
+在不符合自动转换条件时或者根据用户的需要，可以对数据类型做强制的转换。
+
+**强制转换使用括号 `()` 。**
+
+引用类型也可以使用强制转换。
+
+示例：
+
+```java
+float f = 25.5f;
+int x = (int)f;
+System.out.println("x = " + x);
+```
+
+## 丢失精度和数据溢出
+
+### 为什么浮点数计算存在丢失精度的风险
+
+计算机是把数值保存在了变量中，不同类型的数值变量能保存的数值范围不同，当数值超过类型能表达的数值上限则会发生溢出问题。
+
+```java
+System.out.println(0.1 + 0.2); // 0.30000000000000004
+System.out.println(1.0 - 0.8); // 0.19999999999999996
+System.out.println(4.015 * 100); // 401.49999999999994
+System.out.println(123.3 / 100); // 1.2329999999999999
+double amount1 = 2.15;
+double amount2 = 1.10;
+System.out.println(amount1 - amount2); // 1.0499999999999998
+```
+
+上面的几个示例，输出结果和我们预期的很不一样。为什么会是这样呢？
+
+出现这种问题的主要原因是，计算机是以二进制存储数值的，浮点数也不例外。Java 采用了 IEEE 754 标准实现浮点数的表达和运算，你可以通过这里查看数值转化为二进制的结果。
+
+比如，0.1 的二进制表示为 0.0 0011 0011 0011… （0011 无限循环)，再转换为十进制就是 0.1000000000000000055511151231257827021181583404541015625。对于计算机而言，0.1 无法精确表达，这是浮点数计算造成精度损失的根源。
+
+### 如何解决浮点数丢失精度的问题
+
+**浮点数无法精确表达和运算的场景，一定要使用 BigDecimal 类型**。
+
+使用 BigDecimal 时，有个细节要格外注意。让我们来看一段代码：
+
+```java
+System.out.println(new BigDecimal(0.1).add(new BigDecimal(0.2)));
+// Output: 0.3000000000000000166533453693773481063544750213623046875
+
+System.out.println(new BigDecimal(1.0).subtract(new BigDecimal(0.8)));
+// Output: 0.1999999999999999555910790149937383830547332763671875
+
+System.out.println(new BigDecimal(4.015).multiply(new BigDecimal(100)));
+// Output: 401.49999999999996802557689079549163579940795898437500
+
+System.out.println(new BigDecimal(123.3).divide(new BigDecimal(100)));
+// Output: 1.232999999999999971578290569595992565155029296875
+```
+
+为什么输出结果仍然不符合预期呢？
+
+**使用 BigDecimal 表示和计算浮点数，且务必使用字符串的构造方法来初始化 BigDecimal**。
+
+【示例】**浮点数的字符串格式化也要通过 BigDecimal 进行**。
+
+```java
+private static void wrong1() {
+    double num1 = 3.35;
+    float num2 = 3.35f;
+    System.out.println(String.format("%.1f", num1)); // 3.4
+    System.out.println(String.format("%.1f", num2)); // 3.3
+}
+
+private static void wrong2() {
+    double num1 = 3.35;
+    float num2 = 3.35f;
+    DecimalFormat format = new DecimalFormat("#.##");
+    format.setRoundingMode(RoundingMode.DOWN);
+    System.out.println(format.format(num1)); // 3.35
+    format.setRoundingMode(RoundingMode.DOWN);
+    System.out.println(format.format(num2)); // 3.34
+}
+
+private static void right() {
+    BigDecimal num1 = new BigDecimal("3.35");
+    BigDecimal num2 = num1.setScale(1, BigDecimal.ROUND_DOWN);
+    System.out.println(num2); // 3.3
+    BigDecimal num3 = num1.setScale(1, BigDecimal.ROUND_HALF_UP);
+    System.out.println(num3); // 3.4
+}
+```
+
+### BigDecimal 判等问题
+
+```java
+private static void wrong() {
+    System.out.println(new BigDecimal("1.0").equals(new BigDecimal("1")));
+}
+
+private static void right() {
+    System.out.println(new BigDecimal("1.0").compareTo(new BigDecimal("1")) == 0);
+}
+```
+
+BigDecimal 的 equals 方法的注释中说明了原因，equals 比较的是 BigDecimal 的 value 和 scale，1.0 的 scale 是 1，1 的 scale 是 0，所以结果一定是 false。
+
+**如果我们希望只比较 BigDecimal 的 value，可以使用 compareTo 方法**。
+
+BigDecimal 的 equals 和 hashCode 方法会同时考虑 value 和 scale，如果结合 HashSet 或 HashMap 使用的话就可能会出现麻烦。比如，我们把值为 1.0 的 BigDecimal 加入 HashSet，然后判断其是否存在值为 1 的 BigDecimal，得到的结果是 false。
+
+```java
+Set&lt;BigDecimal&gt; hashSet1 = new HashSet&lt;&gt;();
+hashSet1.add(new BigDecimal("1.0"));
+System.out.println(hashSet1.contains(new BigDecimal("1")));//返回false
+```
+
+解决办法有两个：
+
+第一个方法是，使用 TreeSet 替换 HashSet。TreeSet 不使用 hashCode 方法，也不使用 equals 比较元素，而是使用 compareTo 方法，所以不会有问题。
+
+第二个方法是，把 BigDecimal 存入 HashSet 或 HashMap 前，先使用 stripTrailingZeros 方法去掉尾部的零，比较的时候也去掉尾部的 0，确保 value 相同的 BigDecimal，scale 也是一致的。
+
+```java
+Set&lt;BigDecimal&gt; hashSet2 = new HashSet&lt;&gt;();
+hashSet2.add(new BigDecimal("1.0").stripTrailingZeros());
+System.out.println(hashSet2.contains(new BigDecimal("1.000").stripTrailingZeros()));//返回true
+
+Set&lt;BigDecimal&gt; treeSet = new TreeSet&lt;&gt;();
+treeSet.add(new BigDecimal("1.0"));
+System.out.println(treeSet.contains(new BigDecimal("1")));//返回true
+```
+
+### 数值溢出
+
+数值计算还有一个要小心的点是溢出，不管是 int 还是 long，所有的值类型都有超出表达范围的可能性。
+
+```java
+long l = Long.MAX_VALUE;
+System.out.println(l + 1); // -9223372036854775808
+System.out.println(l + 1 == Long.MIN_VALUE); // true
+```
+
+**显然这是发生了溢出，而且是默默的溢出，并没有任何异常**。这类问题非常容易被忽略，改进方式有下面 2 种。
+
+方法一是，考虑使用 Math 类的 addExact、subtractExact 等 xxExact 方法进行数值运算，这些方法可以在数值溢出时主动抛出异常。
+
+```java
+try {
+    long l = Long.MAX_VALUE;
+    System.out.println(Math.addExact(l, 1));
+} catch (Exception ex) {
+    ex.printStackTrace();
+}
+```
+
+方法二是，使用 BigInteger类。
+
+`BigInteger` 内部使用 `int[]` 数组来存储任意大小的整形数据。
+
+BigDecimal 是处理浮点数的专家；而 BigInteger 则是对大数进行科学计算的专家。
+
+```java
+BigInteger i = new BigInteger(String.valueOf(Long.MAX_VALUE));
+System.out.println(i.add(BigInteger.ONE).toString());
+
+try {
+    long l = i.add(BigInteger.ONE).longValueExact();
+} catch (Exception ex) {
+    ex.printStackTrace();
+}
+```
+
+## 典型应用场景
+
+### 场景一：金融计算
+
+在涉及金额计算的业务场景中，必须使用 `BigDecimal` 而非 `double`/`float`，以避免精度丢失：
+
+```java
+// 订单金额计算
+BigDecimal price = new BigDecimal("19.99");
+BigDecimal quantity = new BigDecimal("3");
+BigDecimal discount = new BigDecimal("0.95");
+BigDecimal total = price.multiply(quantity).multiply(discount);
+// total = 56.9715，再四舍五入保留两位小数
+BigDecimal finalAmount = total.setScale(2, RoundingMode.HALF_UP);
+// finalAmount = 56.97
+```
+
+### 场景二：计数器与统计
+
+在高并发统计场景中，使用 `AtomicLong` 或 `LongAdder` 替代 `long` 包装类的自增操作：
+
+```java
+// 使用 LongAdder 实现高并发计数
+LongAdder counter = new LongAdder();
+// 多线程环境下安全自增
+counter.increment();
+counter.add(10);
+long total = counter.sum();
+```
+
+### 场景三：数据传输与序列化
+
+在网络传输和文件读写中，需要明确数据类型的大小和字节序：
+
+```java
+// 使用 byte 数组处理二进制数据
+byte[] header = new byte[4];
+header[0] = (byte) 0xFF;  // 魔数
+header[1] = (byte) 0xD8;  // JPEG 标识
+
+// int 转 byte 数组（大端序）
+public static byte[] intToBytes(int value) {
+    return new byte[] {
+        (byte)(value &gt;&gt; 24), (byte)(value &gt;&gt; 16),
+        (byte)(value &gt;&gt; 8),  (byte)(value)
+    };
+}
+```
+
+## 最佳实践
+
+1. **优先使用基本数据类型**：在没有泛型需求时，优先使用 `int`、`long` 等基本类型，避免不必要的装箱/拆箱开销。
+
+2. **金额计算用 BigDecimal**：浮点数运算存在精度丢失风险，涉及金额的场景务必使用 `BigDecimal` 并以字符串构造。
+
+3. **包装类比较使用 equals**：`Integer`、`Long` 等包装类的比较操作必须使用 `equals()` 而非 `==`。
+
+4. **避免频繁装箱**：装箱操作可能创建新对象，在循环或高频调用中应尽量避免。
+
+5. **警惕数值溢出**：使用 `Math.addExact()` 等方法进行运算，可在溢出时主动抛出异常。
+
+6. **大整数使用 BigInteger**：当数值可能超出 `long` 范围时，使用 `BigInteger` 进行科学计算。
+
+7. **BigDecimal 判等用 compareTo**：`BigDecimal` 的 `equals` 同时比较值和精度（scale），判等应使用 `compareTo`。
+
+## 常见问题
+
+### Q1：为什么 0.1 + 0.2 != 0.3？
+
+因为浮点数在计算机中以二进制存储，0.1 和 0.2 无法精确表示为二进制小数。IEEE 754 标准的近似存储导致运算结果存在微小误差。解决方案是使用 `BigDecimal` 并以字符串方式初始化。
+
+### Q2：Integer a = 127; Integer b = 127; a == b 为 true，但 128 就为 false？
+
+因为 `Integer` 内部缓存了 [-128, 127] 范围的对象。在这个范围内的自动装箱会复用缓存对象（同一引用），超出范围则每次都创建新对象。可通过 `-XX:AutoBoxCacheMax` 调整缓存上限。
+
+### Q3：long 赋值为什么要加 L 后缀？
+
+Java 编译器默认将整数字面量视为 `int` 类型。当赋值给 `long` 变量且数值超出 `int` 范围时（如 `long x = 9999999999;`），编译器会报错。加上 `L` 后缀（如 `long x = 9999999999L;`）明确告诉编译器这是一个 `long` 字面量。
+
+### Q4：char 能存储中文吗？
+
+可以。Java 的 `char` 使用 16 位 Unicode 编码，可以存储大部分常用中文字符（在 BMP 范围内）。但对于一些特殊字符（如部分 emoji，属于补充平面），需要使用两个 `char`（代理对）来表示。
+
+## 参考资料
+
+- [《Java 编程思想（Thinking in java）》](https://book.douban.com/subject/2130190/)
+
+- [《Java 核心技术 卷 I 基础知识》](https://book.douban.com/subject/26880667/)
+
+- [极客时间教程 - Java 业务开发常见错误 100 例](https://time.geekbang.org/column/intro/100047701)
+
+- [Java 基本数据类型和引用类型](https://juejin.im/post/59cd71835188255d3448faf6)
+
+- [深入剖析 Java 中的装箱和拆箱](https://www.cnblogs.com/dolphin0520/p/3780005.html)
+</pre><nav><a href="c-java.6.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

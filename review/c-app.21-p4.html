@@ -1,0 +1,453 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>ArkTS语言介绍 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>ArkTS语言介绍</h1><p>课号　app.21　<a href="../ai/l/oh-6d6adf.md">原始 Markdown</a>　<a href="../#l-app.21">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 4 / 4 段</small><nav><a href="c-app.21-p3.html">上一段</a><a href="c-app.21.html">回到开头</a></nav><pre class="text">
+注解不支持类型Typescript中的合并，否则会出现编译报错。
+
+```typescript
+namespace ns {
+  @interface MetaInfo { // 编译错误：注解必须定义在顶层作用域
+    // ...
+  }
+}
+
+@interface Position {
+  // ...
+}
+
+class Position { // 编译错误：注解的名称不能与注解定义所在作用域内可见的其他实体名称相同
+  // ...
+}
+
+@interface ClassAuthor {
+  name: string;
+}
+
+@interface ClassAuthor { // 编译错误：注解的名称不能与注解定义所在作用域内可见的其他实体名称相同
+  data: string;
+}
+```
+
+注解不是类型，把注解当类型使用时会出现编译报错（例如：对注解使用类型别名）。
+
+```typescript
+@interface Position {}
+type Pos = Position; // 编译错误：注解不是类型
+```
+
+注解不支持在类的getter和setter方法中添加，若添加注解会编译报错。
+
+```typescript
+@interface ClassAuthor {
+  authorName: string;
+}
+
+@ClassAuthor({authorName: 'John Smith'})
+class MyClass {
+  private _name: string = 'Bob';
+
+  @ClassAuthor({authorName: 'John Smith'}) // 编译错误：注解不支持在类的getter和setter方法添加
+  get name() {
+    return this._name;
+  }
+
+  @ClassAuthor({authorName: 'John Smith'}) // 编译错误：注解不支持在类的getter和setter方法添加
+  set name(authorName: string) {
+    this._name = authorName;
+  }
+}
+```
+
+**用户自定义注解的使用**
+注解声明示例如下：
+
+```typescript
+@interface ClassPreamble {
+  authorName: string;
+  revision: number = 1;
+}
+@interface MyAnno {}
+```
+
+当前仅允许对`class declarations`和`method declarations`使用注解，对类和方法可以同时使用同一个注解。
+注解用法示例如下：
+
+```typescript
+@ClassPreamble({authorName: "John", revision: 2})
+class C1 {
+  // ...
+}
+
+ 
+@ClassPreamble({authorName: "Bob"}) // revision的默认值为1
+class C2 {
+  // ...
+}
+
+@MyAnno() // 对类和方法可以同时使用同一个注解
+class C3 {
+  @MyAnno()
+  foo() {}
+  @MyAnno()
+  static bar() {}
+}
+```
+
+注解中的字段顺序不影响使用。
+
+```typescript
+@ClassPreamble1({authorName: "John", revision: 2})
+// ...
+// the same as:
+@ClassPreamble1({revision: 2, authorName: "John"})
+```
+
+使用注解时，必须给所有没有默认值的字段赋值，否则会发生编译错误。
+
+**说明：**
+
+赋值应当与注解声明的类型一致，所赋的值与注解字段默认值的要求一样，只能使用常量表达式。
+
+```typescript
+@ClassPreamble() // 编译错误：authorName字段未定义
+class C1 {
+  // ...
+}
+```
+
+如果注解中定义了数组类型的字段，则使用数组字面量来设置该字段的值。
+
+```typescript
+@interface ClassPreamble2 {
+  authorName: string;
+  revision: number = 1;
+  reviewers: string[];
+}
+
+@ClassPreamble2(
+{
+  authorName: "Alice",
+  reviewers: ["Bob", "Clara"]
+}
+)
+class C0 {
+  // ...
+}
+```
+
+如果不需要定义注解字段，可以省略注解名称后的括号。
+
+```typescript
+@MyAnno
+class C4 {
+  // ...
+}
+```
+
+**导入和导出注解**
+注解也可以被导入导出。针对导出，当前仅支持在定义时的导出，即`export @interface`的形式。
+
+**示例：**
+
+```typescript
+export @interface MyAnno1 {}
+```
+
+针对导入，当前仅支持`import {}`和`import * as`两种方式。
+
+**示例：**
+
+```typescript
+// MyAnno.ets
+export @interface MyAnno2 {}
+export @interface ClassAuthor2 {}
+```
+
+```typescript
+// Annotation.ets
+import { MyAnno2 } from './MyAnno';
+import * as ns from './MyAnno';
+// ...
+@MyAnno2
+@ns.ClassAuthor2
+class C {
+  // ...
+}
+```
+
+- 不允许在import中对注解进行重命名。
+
+```typescript
+import { MyAnno as Anno } from './a'; // 编译错误：不允许在import中对注解进行重命名
+```
+
+不允许对注解使用任何其他形式的 import/export，这会导致编译报错。
+- 由于注解不是类型，因此禁止使用`type`符号进行导入和导出。
+
+```typescript
+import type { MyAnno } from './a'; // 编译错误：注解不允许使用'type'符号进行导入和导出
+```
+
+- 如果仅从模块导入注解，则不会触发模块的副作用。
+
+```typescript
+// MyAnno.ets
+export @interface Anno {}
+
+export @interface ClassAuthor1 {}
+
+console.info('hello');
+```
+
+```typescript
+// Annotation.ets
+import { MyAnno2 } from './MyAnno';
+import * as ns from './MyAnno';
+// 仅引用了Anno注解，不会导致MyAnno.ets的console.info执行
+class X {
+  // ...
+}
+```
+
+**.d.ets文件中的注解**
+注解可以出现在.d.ets文件中。
+
+可以在.d.ets文件中用环境声明（ambient declaration）来声明注解。
+
+```typescript
+ambientAnnotationDeclaration:
+  'declare' userDefinedAnnotationDeclaration
+  ;
+```
+
+**示例：**
+
+```typescript
+// NameAnno.d.ets
+export declare @interface ClassAuthor3 {}
+```
+
+上述声明中：
+- 不会引入新的注解定义，而是提供注解的类型信息。
+- 注解需定义在其他源代码文件中。
+- 注解的环境声明和实现需要完全一致，包括字段的类型和默认值。
+
+```typescript
+// NameAnno.d.ets
+export declare @interface NameAnno{name: string = ""}
+```
+
+```typescript
+// MyAnno.ets
+export @interface NameAnno{name: string = ""} // ok
+```
+
+环境声明的注解和class类似，也可以被import使用。
+
+```typescript
+// NameAnno.d.ets
+export declare @interface MyAnno {}
+```
+
+```typescript
+// ImportMyAnno.ets
+import { MyAnno } from './NameAnno';
+
+@MyAnno
+class C {
+  // ...
+}
+```
+
+**编译器自动生成的.d.ets文件**
+
+当编译器根据ets代码自动生成.d.ets文件时，存在以下2种情况。
+
+1. 当注解定义被导出时，源代码中的注解定义会在.d.ets文件中保留。
+
+```typescript
+// MyAnno.ets
+export @interface ClassAuthor5 {}
+
+@interface MethodAnno { // 没导出
+  data: number;
+}
+```
+
+```typescript
+// NameAnno.d.ets
+export declare @interface ClassAuthor3 {}
+```
+
+1. 当下面所有条件成立时，源代码中实体的注解实例会在.d.ets文件中保留。
+
+  2.1 注解的定义被导出（import的注解也算作被导出）。
+
+  2.2 如果实体是类，则类被导出。
+
+  2.3 如果实体是方法，则类被导出，并且方法不是私有方法。
+
+```typescript
+// MyAnno.ets
+import { ClassAuthor4 } from './Author';
+
+export @interface MethodAnno4 {
+  data: number = 0;
+}
+
+@ClassAuthor4
+class MyClass {
+  @MethodAnno4({data: 123})
+  foo() {}
+
+  @MethodAnno4({data: 456})
+  private bar() {}
+}
+```
+
+```typescript
+// NameAnno.d.ets 编译器生成的声明文件
+import { ClassAuthor4 } from './Author';
+
+export declare @interface MethodAnno4 {
+  data: number = 0;
+}
+
+@ClassAuthor4
+export declare class MyClass {
+  @MethodAnno4({data: 123})
+  foo(): void;
+
+  bar; // 私有方法不保留注解
+}
+```
+
+**开发者生成的.d.ets文件**
+
+开发者生成的.d.ets文件中的注解信息不会自动应用到实现的源代码中。
+
+**示例：**
+
+```typescript
+// NameAnno.d.ets 开发者生成的声明文件
+@interface ClassAuthor6 {}
+
+@ClassAuthor6 // 声明文件中有注解
+class C {
+  // ...
+}
+```
+
+```typescript
+// MyAnno.ets 开发者对声明文件实现的源代码
+@interface ClassAuthor6 {}
+
+// 实现文件中没有注解
+class C {
+  // ...
+}
+```
+
+在最终编译产物中，class C没有注解。
+
+**重复注解和继承**
+同一个实体不能重复使用同一注解，否则会导致编译错误。
+
+```typescript
+@MyAnno({name: "123", value: 456})
+@MyAnno({name: "321", value: 654}) // 编译错误：不允许重复注释
+class C {
+  // ...
+}
+```
+
+子类不会继承基类的注解，也不会继承基类方法的注解。
+
+**注解和抽象类、抽象方法**
+不支持对抽象类或抽象方法使用注解，否则将导致编译错误。
+
+```typescript
+@MyAnno // 编译错误：不允许在抽象类和抽象方法上使用注解
+abstract class C {
+  @MyAnno
+  abstract foo(): void; // 编译错误：不允许在抽象类和抽象方法上使用注解
+}
+```
+
+### 源码态注解
+
+从API version 24开始，支持用户自定义源码态注解。
+
+源码态注解为一类特殊形式的注解。源码态注解的生命周期只在编译期，不会影响编译产物。
+
+开发者可以通过使用ArkTS提供的[Retention API](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkts/js-apis-arkts-lang.md#retention24)来构造自定义源码态注解。源码态注解有更广的使用范围，支持在以下声明上使用：
+- 类
+- 类成员（除构造函数外）
+- 变量声明
+- 接口
+- 接口成员
+- 注解
+- 函数
+- 命名空间
+- 类型别名
+- 枚举
+
+源码态注解的声明和使用示例如下所示：
+
+**示例：**
+
+```ts
+import { Retention, RetentionPolicy } from '@kit.ArkTS';
+
+// 构造用户自定义源码态注解
+@Retention({policy: RetentionPolicy.SOURCE})
+@interface SourceAnnotation {}
+// 源码态注解可以在类和类成员上使用
+@SourceAnnotation
+class C {
+  @SourceAnnotation
+  private name_: string = '';
+  @SourceAnnotation
+  get name(): string {
+    return this.name_;
+  }
+}
+// 源码态注解可以在变量声明上使用
+@SourceAnnotation
+let a = 1;
+// 源码态注解可以在接口和接口成员上使用
+@SourceAnnotation
+interface I {
+  @SourceAnnotation
+  foo(): void
+}
+// 源码态注解可以在注解上使用
+@SourceAnnotation
+@interface Anno {}
+// 源码态注解可以在函数上使用
+@SourceAnnotation
+function func () {}
+// 源码态注解可以在命名空间上使用
+@SourceAnnotation
+namespace ns {}
+// 源码态注解可以在类型别名上使用
+@SourceAnnotation
+type A = number;
+// 源码态注解可以在枚举上使用
+@SourceAnnotation
+enum ColorSet { RED, GREEN, BLUE }
+```
+
+## ArkUI支持
+
+本节演示ArkTS为创建图形用户界面（GUI）程序提供的机制。ArkUI基于TypeScript提供了一系列扩展能力，以声明式地描述应用程序的GUI以及GUI组件间的交互。
+
+### ArkUI示例
+
+[MVVM代码示例](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/state-management/arkts-mvvm.md#代码示例)提供了一个完整的基于ArkUI的应用程序，以展示其GUI编程功能。
+
+有关ArkUI功能的更多详细信息，请参见ArkUI[基本语法概述](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/state-management/arkts-basic-syntax-overview.md)。
+</pre><nav><a href="c-app.21-p3.html">上一段</a><a href="c-app.21.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

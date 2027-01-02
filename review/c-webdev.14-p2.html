@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>构建太空游戏 第4部分：添加激光枪并检测碰撞 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>构建太空游戏 第4部分：添加激光枪并检测碰撞</h1><p>课号　webdev.14　<a href="../ai/l/web-bb589e.md">原始 Markdown</a>　<a href="../#l-webdev.14">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-webdev.14.html">上一段</a></nav><pre class="text">- [ ] 添加粒子系统以实现逼真的爆炸效果
+
+- [ ] 创建具有碰撞规避的复杂敌人行为
+
+- [ ] 优化碰撞检测以支持大量对象的高性能运行
+
+- [ ] 添加动量和真实运动的物理模拟
+
+### 🌟 你的月度游戏物理精通计划
+
+- [ ] 构建使用高级物理引擎和真实模拟的游戏
+
+- [ ] 学习3D碰撞检测和空间划分算法
+
+- [ ] 为开源物理库和游戏引擎做出贡献
+
+- [ ] 掌握图形密集型应用的性能优化
+
+- [ ] 创建关于游戏物理和碰撞检测的教育内容
+
+- [ ] 构建展示高级物理编程技能的作品集
+
+## 🎯 你的碰撞检测精通时间轴
+
+```
+timeline
+    title 碰撞检测与游戏物理学习进度
+    
+    section 基础（10分钟）
+        Rectangle Math: 坐标系
+                      : 边界计算
+                      : 位置跟踪
+                      : 尺寸管理
+        
+    section 算法设计（20分钟）
+        Intersection Logic: 分离测试
+                          : 重叠检测
+                          : 性能优化
+                          : 边界情况处理
+        
+    section 游戏实现（30分钟）
+        Object Systems: 生命周期管理
+                      : 事件协调
+                      : 状态跟踪
+                      : 内存清理
+        
+    section 交互功能（40分钟）
+        Combat Mechanics: 投射物系统
+                        : 武器冷却
+                        : 伤害计算
+                        : 视觉反馈
+        
+    section 高级物理（50分钟）
+        Real-time Systems: 帧率优化
+                         : 空间划分
+                         : 碰撞响应
+                         : 物理模拟
+        
+    section 专业技巧（一周）
+        Game Engine Concepts: 组件系统
+                             : 物理流程
+                             : 性能分析
+                             : 跨平台优化
+        
+    section 行业应用（一月）
+        Production Skills: 大规模优化
+                         : 团队协作
+                         : 引擎开发
+                         : 平台部署
+```
+
+### 🛠️ 你的游戏物理工具包总结
+
+完成本课后，你已掌握：
+- **碰撞数学**：矩形交叉算法和坐标系统
+- **性能优化**：适用于实时应用的高效碰撞检测
+- **对象生命周期管理**：安全的创建、更新与销毁模式
+- **事件驱动架构**：解耦的碰撞响应系统
+- **游戏循环集成**：基于帧的物理更新和渲染协调
+- **输入系统**：响应式控制，带频率限制和反馈
+- **内存管理**：高效的对象池和清理策略
+
+**现实应用场景**：你的碰撞检测技能直接适用于：
+- **交互式模拟**：科学建模与教育工具
+- **用户界面设计**：拖放交互和触摸检测
+- **数据可视化**：交互图表和可点击元素
+- **移动开发**：触控手势识别和碰撞处理
+- **机器人编程**：路径规划和障碍规避
+- **计算机图形学**：光线追踪和空间算法
+
+**职业技能提升**：你现在能够：
+- **设计** 实时碰撞检测的高效算法
+- **实现** 能适应对象复杂度的物理系统
+- **调试** 复杂交互系统，应用数学原理
+- **优化** 适配不同硬件和浏览器性能
+- **架构** 使用成熟设计模式构建可维护游戏系统
+
+**掌握的游戏开发概念**：
+- **物理模拟**：实时碰撞检测与响应
+- **性能工程**：交互应用的优化算法
+- **事件系统**：游戏组件间解耦通信
+- **对象管理**：动态内容的高效生命周期模式
+- **输入处理**：带反馈的响应式控制
+
+**下一阶段**：你已准备好探索如 Matter.js 等高级物理引擎，实现3D碰撞检测，或构建复杂粒子系统！
+
+🌟 **成就解锁**：你已构建了具备专业级碰撞检测的完整物理交互系统！
+
+## GitHub Copilot Agent 挑战 🚀
+
+使用 Agent 模式完成以下挑战：
+
+**描述：** 通过实现随机生成的强化道具提升碰撞检测系统，当英雄飞船收集时可提供临时能力。
+
+**提示：** 创建一个继承于 GameObject 的 PowerUp 类，实现英雄与强化道具之间的碰撞检测。至少添加两种强化道具：一种提高射速（减少冷却时间），另一种产生临时护盾。包含在随机时间和位置生成强化道具的逻辑。
+
+---
+
+## 🚀 挑战
+
+添加一个爆炸效果！查看[Space Art 资源库](https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/6-space-game/solution/spaceArt/readme.txt)中的游戏素材，尝试在激光击中外星人时添加爆炸效果。
+
+## 课后测验
+
+[课后测验](https://ff-quizzes.netlify.app/web/quiz/36)
+
+## 复习与自学
+
+尝试调整游戏中目前的间隔时间。改变后会发生什么变化？了解更多关于[JavaScript 定时事件](https://www.freecodecamp.org/news/javascript-timing-events-settimeout-and-setinterval/)的内容。
+
+## 作业
+
+[探索碰撞](https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/6-space-game/4-collision-detection/assignment.md)
+</pre><nav><a href="c-webdev.14.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>C 语言数据结构库 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>C 语言数据结构库</h1><p>课号　c.27 · csbase.8　<a href="../ai/a/c-datastruct.md">原始 Markdown</a>　<a href="../#l-c.27">交互版课程</a></p><p>来源与许可　站内示例源码，外部出处未列</p><small>第 1 / 2 段</small><nav><a href="c-c.27-p2.html">下一段</a></nav><pre class="text"># C 语言数据结构库
+
+- 课号：c.27、csbase.8
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-c.27
+- 来源：V-CSDN 整理
+- 许可：站内示例源码，外部出处未列
+
+---
+
+**站内导读**　链表反转后头节点和尾节点指向哪里？
+
+比较 list.h 和 Linux 的 list_head。先确认头节点是否承载业务数据，再判断翻转时哪些指针需要变化。
+
+- [对照文档 · Linux 内核双向链表](https://docs.kernel.org/core-api/list.html)
+
+四个模块，头文件和实现分开，带内存检查和两千组随机测试。对应数据结构课的大部分编程题。
+
+## 一、怎么运行
+
+```bash
+make
+make clean
+```
+
+验证情况：在 GCC 下打开全部警告和内存检查，测试通过。
+
+## 二、项目架构
+
+C 项目的基本组织方式是**每个模块一对文件**：`.h` 是说明书，`.c` 是实现。别的文件只包含 `.h`，不关心里面怎么写。
+
+```
+tests/test_all.c ──包含──&gt; include/*.h
+                                ▲
+src/list.c  src/hashmap.c  src/graph.c  src/sort.c   各自实现，互不依赖
+```
+
+从源码到程序要经过四步：预处理展开 `#include` 和宏，编译成汇编，汇编成目标文件 `.o`，最后链接成可执行文件。看懂这四步，就能分清报错发生在哪一步。
+
+## 三、每个文件负责什么
+
+建议按这个顺序读。
+
+| 文件 | 作用 |
+| --- | --- |
+| `include/list.h` | 单链表接口。先读它，了解能做什么 |
+| `src/list.c` | 插入、删除、逆置、找倒数第 k 个 |
+| `include/hashmap.h` | 哈希表接口，隐藏了内部结构 |
+| `src/hashmap.c` | 链地址法、扩容、删除 |
+| `include/graph.h` | 图的接口 |
+| `src/graph.c` | 广度优先、Dijkstra、拓扑排序 |
+| `include/sort.h` | 三种排序的接口和特点 |
+| `src/sort.c` | 快速排序、归并排序、堆排序 |
+| `tests/test_all.c` | 全部测试，看它就知道每个函数怎么用 |
+| `Makefile` | 编译规则和内存检查开关 |
+
+## 四、为什么这样分
+
+- 模块之间互不依赖，所以可以单独拿走任何一个用到自己的作业里
+
+- 哈希表的 `struct Entry` 只在 `.c` 里定义，使用者碰不到，以后改实现不会影响别人
+
+- 随机测试和标准库的 `qsort` 对比结果，比自己想几个例子可靠得多
+
+## 五、常见报错怎么查
+
+| 报错或现象 | 原因 | 先查什么 |
+| --- | --- | --- |
+| undefined reference to 'list_init | 链接阶段报错：声明了但没找到实现 | 编译命令里有没有包含 list.c |
+| implicit declaration of function | 没有包含对应的头文件 | 文件开头的 #include |
+| Segmentation fault | 访问了非法地址，多半是空指针或已释放的内存 | 用本工程的编译选项重跑，会直接指出行号 |
+| heap-use-after-free | 释放之后又使用 | 释放链表时有没有先保存 next |
+| LeakSanitizer 报告泄漏 | malloc 的内存没有 free | 每个 init 是否都有对应的 free |
+
+## 六、扩展设计
+
+每做完一条就跑一遍测试。
+
+1. 给链表加“判断是否有环”，先写测试再实现
+
+2. 把 Dijkstra 改成用堆，比较一千个顶点时的耗时
+
+3. 加一个平衡二叉树模块，沿用同样的文件组织
+
+## 七、交给 AI 的提示词
+
+```
+逐行解释 src/hashmap.c 里的 find 函数为什么返回二级指针。然后把它改成只用一级指针的写法，对比两种写法在删除时的代码差别。
+```
+
+## include/list.h
+
+单链表接口。先读它，了解能做什么
+
+````
+/* list.h 单链表的对外接口
+ * 头文件只写“能做什么”，不写“怎么做”。使用者只需要看这一页。 */
+#ifndef LIST_H
+#define LIST_H
+
+#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+/* 带头结点：head 本身不存数据，这样插入和删除第一个元素不需要特殊处理 */
+typedef struct {
+    Node head;
+    size_t size;
+} List;
+
+void list_init(List *l);
+void list_free(List *l);                          /* 用完必须调用，否则内存泄漏 */
+bool list_insert(List *l, size_t pos, int value); /* pos 从 0 开始，成功返回 true */
+bool list_remove(List *l, size_t pos, int *out);  /* out 可以传 NULL */
+void list_reverse(List *l);                       /* 原地逆置，空间 O(1) */
+const Node *list_kth_from_end(const List *l, size_t k); /* 倒数第 k 个，k 从 1 开始 */
+
+#endif
+````
+
+## src/list.c
+
+插入、删除、逆置、找倒数第 k 个
+
+````
+/* list.c 单链表的实现 */
+#include "list.h"
+
+#include &lt;stdlib.h&gt;
+
+void list_init(List *l) {
+    l-&gt;head.next = NULL;
+    l-&gt;size = 0;
+}
+
+void list_free(List *l) {
+    Node *p = l-&gt;head.next;
+    while (p) {
+        Node *next = p-&gt;next; /* 先记住下一个，再释放当前，顺序反了就会访问已释放的内存 */
+        free(p);
+        p = next;
+    }
+    list_init(l);
+}
+
+/* 找到第 pos 个元素的前驱。插入和删除都要用，所以单独写成函数。
+ * static 表示只在本文件内可见，相当于“私有”。 */
+static Node *prev_of(List *l, size_t pos) {
+    Node *p = &amp;l-&gt;head;
+    while (pos--) p = p-&gt;next;
+    return p;
+}
+
+bool list_insert(List *l, size_t pos, int value) {
+    if (pos &gt; l-&gt;size) return false; /* 允许等于 size，表示插在末尾 */
+    Node *n = malloc(sizeof *n);
+    if (!n) return false;
+    Node *prev = prev_of(l, pos);
+    n-&gt;value = value;
+    n-&gt;next = prev-&gt;next; /* 先接后面，再接前面。反过来写，后半条链就丢了 */
+    prev-&gt;next = n;
+    l-&gt;size++;
+    return true;
+}
+
+bool list_remove(List *l, size_t pos, int *out) {
+    if (pos &gt;= l-&gt;size) return false;
+    Node *prev = prev_of(l, pos), *dead = prev-&gt;next;
+    if (out) *out = dead-&gt;value;
+    prev-&gt;next = dead-&gt;next;
+    free(dead);
+    l-&gt;size--;
+    return true;
+}
+
+/* 头插法逆置：逐个摘下结点，插到头结点后面。时间 O(n)，空间 O(1) */
+void list_reverse(List *l) {
+    Node *p = l-&gt;head.next;
+    l-&gt;head.next = NULL;
+    while (p) {
+        Node *next = p-&gt;next;
+        p-&gt;next = l-&gt;head.next;
+        l-&gt;head.next = p;
+        p = next;
+    }
+}
+
+/* 快慢指针：快的先走 k 步，然后一起走。快的到头时，慢的正好在倒数第 k 个。
+ * 只遍历一遍，是考试里的高频题。 */
+const Node *list_kth_from_end(const List *l, size_t k) {
+    if (k == 0 || k &gt; l-&gt;size) return NULL;
+    const Node *fast = l-&gt;head.next, *slow = l-&gt;head.next;
+    while (k--) fast = fast-&gt;next;
+    while (fast) {
+        fast = fast-&gt;next;
+        slow = slow-&gt;next;
+    }
+    return slow;
+}
+````
+
+## include/hashmap.h
+
+哈希表接口，隐藏了内部结构
+
+````
+/* hashmap.h 字符串到整数的哈希表 */
+#ifndef HASHMAP_H
+#define HASHMAP_H
+
+#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+
+typedef struct Entry Entry; /* 不公开内部结构，使用者无法依赖它，以后可以随意改 */
+
+typedef struct {
+    Entry **buckets;
+    size_t cap;  /* 桶的数量，始终是 2 的幂 */
+    size_t size; /* 元素个数 */
+} HashMap;
+
+bool map_init(HashMap *m);
+void map_free(HashMap *m);
+bool map_put(HashMap *m, const char *key, int value); /* 已存在则覆盖 */
+bool map_get(const HashMap *m, const char *key, int *out);
+bool map_remove(HashMap *m, const char *key);
+
+#endif
+````
+
+## src/hashmap.c
+
+链地址法、扩容、删除
+
+````
+/* hashmap.c 链地址法哈希表，装填因子超过 0.75 时扩容 */
+#include "hashmap.h"
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+struct Entry {
+    char *key;
+    int value;
+    Entry *next; /* 同一个桶里的冲突元素串成链表 */
+};
+
+/* FNV-1a 哈希：逐字节异或再乘质数，简单且分布均匀 */
+static size_t hash(const char *s) {
+    size_t h = 1469598103934665603u;
+    for (; *s; s++) h = (h ^ (unsigned char)*s) * 1099511628211u;
+    return h;
+}
+
+bool map_init(HashMap *m) {
+    m-&gt;cap = 8;
+    m-&gt;size = 0;
+    m-&gt;buckets = calloc(m-&gt;cap, sizeof *m-&gt;buckets); /* calloc 会清零，所有桶初始为 NULL */
+    return m-&gt;buckets != NULL;
+}
+
+void map_free(HashMap *m) {
+    for (size_t i = 0; i &lt; m-&gt;cap; i++)
+        for (Entry *e = m-&gt;buckets[i], *next; e; e = next) {
+            next = e-&gt;next;
+            free(e-&gt;key);
+            free(e);
+        }
+    free(m-&gt;buckets);
+}
+
+/* 返回指向“指向目标的指针”的指针。
+ * 这样删除时不用区分目标是不是桶里的第一个。 */
+static Entry **find(const HashMap *m, const char *key) {
+    Entry **p = &amp;m-&gt;buckets[hash(key) &amp; (m-&gt;cap - 1)]; /* cap 是 2 的幂，与运算等价于取余 */
+    while (*p &amp;&amp; strcmp((*p)-&gt;key, key) != 0) p = &amp;(*p)-&gt;next;
+    return p;
+}
+
+/* 扩容时桶号会变，所以每个元素都要重新安放。
+ * 单次是 O(n)，但平均到每次插入仍是 O(1)，这叫均摊分析。 */
+static bool grow(HashMap *m) {
+    HashMap big = {calloc(m-&gt;cap * 2, sizeof(Entry *)), m-&gt;cap * 2, m-&gt;size};
+    if (!big.buckets) return false;
+    for (size_t i = 0; i &lt; m-&gt;cap; i++)
+        for (Entry *e = m-&gt;buckets[i], *next; e; e = next) {
+            next = e-&gt;next;
+            size_t j = hash(e-&gt;key) &amp; (big.cap - 1);
+            e-&gt;next = big.buckets[j];
+            big.buckets[j] = e;
+        }
+    free(m-&gt;buckets);
+    *m = big;
+    return true;
+}
+
+bool map_put(HashMap *m, const char *key, int value) {
+    Entry **p = find(m, key);
+    if (*p) {
+        (*p)-&gt;value = value;
+        return true;
+    }
+    if ((m-&gt;size + 1) * 4 &gt; m-&gt;cap * 3) { /* 用整数比较代替 0.75，避免浮点 */
+        if (!grow(m)) return false;
+        p = find(m, key); /* 桶变了，位置要重新找 */
+    }
+    Entry *e = malloc(sizeof *e);
+    char *copy = malloc(strlen(key) + 1); /* 自己存一份键，调用者的字符串随时可能失效 */
+    if (!e || !copy) {
+        free(e);
+        free(copy);
+        return false;
+    }
+    strcpy(copy, key);
+    *e = (Entry){copy, value, *p};
+    *p = e;
+    m-&gt;size++;
+    return true;
+}
+
+bool map_get(const HashMap *m, const char *key, int *out) {
+    Entry *e = *find(m, key);
+    if (e &amp;&amp; out) *out = e-&gt;value;
+    return e != NULL;
+}
+
+bool map_remove(HashMap *m, const char *key) {
+    Entry **p = find(m, key), *dead = *p;
+    if (!dead) return false;
+    *p = dead-&gt;next;
+    free(dead-&gt;key);
+    free(dead);
+    m-&gt;size--;
+    return true;
+}
+````
+
+## include/graph.h
+
+图的接口
+
+````
+/* graph.h 带权有向图，邻接表存储 */
+#ifndef GRAPH_H
+#define GRAPH_H
+
+#include &lt;limits.h&gt;
+#include &lt;stdbool.h&gt;
+
+#define GRAPH_INF INT_MAX /* 表示到不了 */
+
+typedef struct Edge {
+    int to, weight;
+    struct Edge *next;
+} Edge;
+
+typedef struct {
+    int n;      /* 顶点编号 0 到 n-1 */
+    Edge **adj; /* adj[u] 是从 u 出发的边组成的链表 */
+} Graph;
+
+bool graph_init(Graph *g, int n);
+void graph_free(Graph *g);
+bool graph_add(Graph *g, int from, int to, int weight);
+bool graph_bfs(const Graph *g, int src, int dist[]);           /* dist[v] = 最少经过几条边 */
+bool graph_dijkstra(const Graph *g, int src, int dist[]);      /* 权值不能为负 */
+int graph_toposort(const Graph *g, int order[]);               /* 返回排出的个数，小于 n 说明有环 */
+
+#endif
+````
+
+## src/graph.c
+
+广度优先、Dijkstra、拓扑排序
+
+````
+/* graph.c 图的遍历、最短路和拓扑排序 */
+#include "graph.h"
+
+#include &lt;stdlib.h&gt;
+
+bool graph_init(Graph *g, int n) {
+    g-&gt;n = n;
+    g-&gt;adj = calloc((size_t)n, sizeof *g-&gt;adj);
+    return g-&gt;adj != NULL;
+}
+
+void graph_free(Graph *g) {
+    for (int u = 0; u &lt; g-&gt;n; u++)
+        for (Edge *e = g-&gt;adj[u], *next; e; e = next) {
+            next = e-&gt;next;
+            free(e);
+        }
+    free(g-&gt;adj);
+}
+
+bool graph_add(Graph *g, int from, int to, int weight) {
+    Edge *e = malloc(sizeof *e);
+    if (!e) return false;
+    *e = (Edge){to, weight, g-&gt;adj[from]};
+    g-&gt;adj[from] = e;
+    return true;
+}
+
+/* 广度优先：像水波一样一圈圈向外。用数组当队列，每个顶点最多入队一次，所以大小 n 就够。
+ * 时间 O(V+E)。 */
+bool graph_bfs(const Graph *g, int src, int dist[]) {
+    int *queue = malloc((size_t)g-&gt;n * sizeof *queue), head = 0, tail = 0;
+    if (!queue) return false;
+    for (int i = 0; i &lt; g-&gt;n; i++) dist[i] = GRAPH_INF;
+    dist[src] = 0;
+    queue[tail++] = src;
+    while (head &lt; tail) {
+        int u = queue[head++];
+        for (Edge *e = g-&gt;adj[u]; e; e = e-&gt;next)
+            if (dist[e-&gt;to] == GRAPH_INF) { /* 第一次到达就是最短，入队时就要标记 */
+                dist[e-&gt;to] = dist[u] + 1;
+                queue[tail++] = e-&gt;to;
+            }
+    }
+    free(queue);
+    return true;
+}
+
+/* Dijkstra 的朴素实现，时间 O(V²)，适合顶点不多或边很密的图，也是笔试手算的过程。
+ * 边稀疏时改用小顶堆，可以做到 O((V+E) log V)。 */
+bool graph_dijkstra(const Graph *g, int src, int dist[]) {
+    bool *done = calloc((size_t)g-&gt;n, sizeof *done);
+    if (!done) return false;
+    for (int i = 0; i &lt; g-&gt;n; i++) dist[i] = GRAPH_INF;
+    dist[src] = 0;
+    for (int round = 0; round &lt; g-&gt;n; round++) {
+        int u = -1;
+        for (int i = 0; i &lt; g-&gt;n; i++) /* 贪心：选出还没确定的顶点里最近的一个 */
+            if (!done[i] &amp;&amp; dist[i] != GRAPH_INF &amp;&amp; (u &lt; 0 || dist[i] &lt; dist[u])) u = i;
+        if (u &lt; 0) break; /* 剩下的都到不了 */
+        done[u] = true;   /* 权值非负，所以它的距离不可能再变小 */
+        for (Edge *e = g-&gt;adj[u]; e; e = e-&gt;next)
+            if (dist[u] + e-&gt;weight &lt; dist[e-&gt;to]) dist[e-&gt;to] = dist[u] + e-&gt;weight; /* 松弛 */
+    }
+    free(done);
+    return true;
+}
+
+/* Kahn 算法：反复取出入度为 0 的顶点。用于课程先修、编译依赖这类问题 */
+int graph_toposort(const Graph *g, int order[]) {
+    int *indeg = calloc((size_t)g-&gt;n, sizeof *indeg), tail = 0;
+    if (!indeg) return -1;
+    for (int u = 0; u &lt; g-&gt;n; u++)
+        for (Edge *e = g-&gt;adj[u]; e; e = e-&gt;next) indeg[e-&gt;to]++;
+    for (int i = 0; i &lt; g-&gt;n; i++)
+        if (indeg[i] == 0) order[tail++] = i;
+    for (int head = 0; head &lt; tail; head++) /* order 数组同时充当队列 */
+        for (Edge *e = g-&gt;adj[order[head]]; e; e = e-&gt;next)
+            if (--indeg[e-&gt;to] == 0) order[tail++] = e-&gt;to;
+    free(indeg);
+    return tail;
+}
+````
+
+## include/sort.h
+
+三种排序的接口和特点
+
+````
+/* sort.h 三种最常考的 O(n log n) 排序 */
+#ifndef SORT_H
+#define SORT_H
+
+#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+
+void quick_sort(int a[], size_t n); /* 平均最快，不稳定，最坏 O(n²) */
+bool merge_sort(int a[], size_t n); /* 稳定，需要 O(n) 额外空间 */
+void heap_sort(int a[], size_t n);  /* 不稳定，空间 O(1)，最坏也是 O(n log n) */
+
+#endif
+````
+
+## src/sort.c
+
+快速排序、归并排序、堆排序
+
+````
+/* sort.c 快速排序、归并排序、堆排序 */
+#include "sort.h"
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+static void swap(int *x, int *y) {
+    int t = *x;
+    *x = *y;
+    *y = t;
+}
+
+/* 快速排序。取中间元素做枢轴，避免在已经有序的数组上退化成 O(n²)。
+</pre><nav><a href="c-c.27-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

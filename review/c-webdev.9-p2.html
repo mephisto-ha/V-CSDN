@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Terrarium Project 第二部分：CSS 介绍 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Terrarium Project 第二部分：CSS 介绍</h1><p>课号　webdev.9　<a href="../ai/l/web-ccb77b.md">原始 Markdown</a>　<a href="../#l-webdev.9">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-webdev.9.html">上一段</a></nav><pre class="text">**描述：** 创建一个 CSS 动画，使生态瓶中的植物轻柔地摇摆，模拟自然微风效果。帮助你练习 CSS 动画、变换和关键帧，同时增强生态瓶的视觉吸引力。
+
+**提示：** 添加 CSS 关键帧动画，使生态瓶内的植物缓慢地左右摇摆。创建一个摇摆动画，让每棵植物左右旋转约 2-3 度，持续时间为 3-4 秒，应用于 `.plant` 类。确保动画无限循环，且采用缓动函数以获得自然流畅的动作。
+
+了解更多关于 [agent 模式](https://code.visualstudio.com/blogs/2025/02/24/introducing-copilot-agent-mode) 。
+
+## 🚀 挑战：添加玻璃反光效果
+
+准备好用真实的玻璃反光效果增强你的生态瓶吗？这项技术将为设计添加深度和真实感。
+
+你将创建细腻的高光，模拟光在玻璃表面的反射。这与文艺复兴画家扬·凡·艾克（Jan van Eyck）使用光线和反射使绘画玻璃呈现三维感的手法类似。你的目标如下：
+
+（图：finished terrarium）
+
+**你的挑战：**
+- **创建** 微妙的白色或浅色椭圆形反光
+- **将其定位** 在罐子的左侧恰当位置
+- **应用** 适当的不透明度和模糊效果，实现真实光反射
+- **用** `border-radius` 制造有机、气泡状形状
+- **尝试** 渐变或盒阴影增强真实感
+
+## 课后测验
+
+[课后测验](https://ff-quizzes.netlify.app/web/quiz/18)
+
+## 拓展你的 CSS 知识
+
+CSS 起初可能显得复杂，但掌握这些核心概念将为深入学习打下坚实基础。
+
+**你的下一步 CSS 学习领域：**
+- **Flexbox** - 简化元素对齐和分布
+- **CSS 网格布局** - 强大工具，创建复杂布局
+- **CSS 变量** - 降低重复，提高可维护性
+- **响应式设计** - 确保网站在不同屏幕尺寸上表现良好
+
+### 互动学习资源
+
+通过这些有趣的实战游戏来练习概念：
+- 🐸 [Flexbox Froggy](https://flexboxfroggy.com/) - 通过有趣挑战掌握 Flexbox
+- 🌱 [Grid Garden](https://codepip.com/games/grid-garden/) - 通过种植虚拟胡萝卜学习 CSS 网格
+- 🎯 [CSS Battle](https://cssbattle.dev/) - 用编码挑战测试你的 CSS 技能
+
+### 额外学习资源
+
+想系统学习 CSS 基础，完成微软学习模块：[用 CSS 样式化你的 HTML 应用](https://docs.microsoft.com/learn/modules/build-simple-website/4-css-basics/?WT.mc_id=academic-77807-sagibbon)
+
+### ⚡ 接下来 5 分钟你可以做什么
+
+- [ ] 打开开发者工具，使用元素面板检查任何网站的 CSS 样式
+
+- [ ] 创建一个简单的 CSS 文件，并链接到 HTML 页面
+
+- [ ] 尝试用不同方式改变颜色：十六进制、RGB 和命名颜色
+
+- [ ] 通过添加内边距和外边距练习盒模型
+
+### 🎯 接下来一小时你能完成什么
+
+- [ ] 完成课后测验，复习 CSS 基础
+
+- [ ] 给你的 HTML 页面添加字体、颜色和间距样式
+
+- [ ] 使用 flexbox 或 grid 创建简单布局
+
+- [ ] 试验 CSS 过渡实现平滑效果
+
+- [ ] 用媒体查询练习响应式设计
+
+### 📅 你的 CSS 一周学习计划
+
+- [ ] 富有创意地完成生态瓶样式作业
+
+- [ ] 通过建立照片图库布局掌握 CSS 网格
+
+- [ ] 学习 CSS 动画，让设计更生动
+
+- [ ] 探索 Sass 或 Less 等 CSS 预处理器
+
+- [ ] 学习设计原则并应用到 CSS 中
+
+- [ ] 分析并复刻你在网上发现的有趣设计
+
+### 🌟 你的 CSS 一个月设计精通计划
+
+- [ ] 构建完整响应式网站设计系统
+
+- [ ] 学习 CSS-in-JS 或类似 Tailwind 的实用优先框架
+
+- [ ] 为开源项目贡献 CSS 优化
+
+- [ ] 掌握高级 CSS 概念，如自定义属性和封装内容
+
+- [ ] 创建可重用组件库，编写模块化 CSS
+
+- [ ] 指导他人学习 CSS，分享设计知识
+
+## 🎯 你的 CSS 掌握时间线
+
+```
+timeline
+    title CSS 学习进度
+    
+    section 基础（10分钟）
+        文件连接：将 CSS 连接到 HTML
+                  ：理解层叠规则
+                  ：学习继承基础
+        
+    section 选择器（15分钟）
+        定位元素：元素选择器
+                  ：类模式
+                  ：ID 特异性
+                  ：组合器
+        
+    section 盒模型（20分钟）
+        布局基础：外边距和内边距
+                  ：边框属性
+                  ：内容尺寸
+                  ：盒模型行为
+        
+    section 定位（25分钟）
+        元素放置：静态与相对定位
+                  ：绝对定位
+                  ：层叠顺序（z-index）
+                  ：响应式单位
+        
+    section 视觉设计（30分钟）
+        样式掌握：颜色与不透明度
+                  ：阴影与效果
+                  ：过渡
+                  ：变换属性
+        
+    section 响应式设计（45分钟）
+        多设备支持：媒体查询
+                   ：灵活布局
+                   ：移动优先方法
+                   ：视口优化
+        
+    section 高级技巧（1周）
+        现代 CSS：弹性盒布局
+                 ：CSS 网格系统
+                 ：自定义属性
+                 ：动画关键帧
+        
+    section 专业技能（1个月）
+        CSS 架构：组件模式
+                  ：可维护代码
+                  ：性能优化
+                  ：跨浏览器兼容性
+```
+
+### 🛠️ 你的 CSS 工具总结
+
+完成本课后，你已经拥有：
+- **层叠理解**：样式如何继承和覆盖
+- **选择器掌握**：精准定位元素、类和 ID
+- **定位技能**：战略性元素放置和分层
+- **视觉设计**：创建玻璃效果、阴影和透明度
+- **响应式技术**：基于百分比的布局适应任何屏幕
+- **代码组织**：清晰且可维护的 CSS 结构
+- **现代实践**：使用相对单位和无障碍设计模式
+
+**下一步**：你的生态瓶现在有了结构（HTML）和样式（CSS）。最后一课将添加交互功能（JavaScript）！
+
+## 作业
+
+[CSS 重构](https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/3-terrarium/2-intro-to-css/assignment.md)
+</pre><nav><a href="c-webdev.9.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

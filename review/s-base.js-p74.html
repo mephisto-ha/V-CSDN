@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 74 / 75 段　起始行 L13024</small><nav><a href="s-base.js-p73.html">上一段</a><a href="s-base.js-p75.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">      return e.createElement("div", { className: "lrn trk-p" }, e.createElement("header", { className: "tr-h" }, e.createElement("div", null, e.createElement("p", { className: "crumb" }, e.createElement(D, { to: "/learn" }, "全部课程"), " / ", t.g), e.createElement("h1", null, t.n), e.createElement("p", null, t.d), e.createElement("p", { className: "nums2" }, e.createElement("b", null, t.stages.length), " 个阶段 ", e.createElement("b", null, l.length), " 课 约 ", e.createElement("b", null, zn(t)), " 小时", a &gt; 0 &amp;&amp; e.createElement(e.Fragment, null, " 已学完 ", e.createElement("b", null, a))), e.createElement(D, { className: "btn main big", to: `/l/${t.id}.${Math.max(0, h) + 1}` }, a ? "接着学第 " + (h + 1) + " 课" : "从第一课开始")), e.createElement("img", { src: s(Mn[t.id]), alt: "" })), e.createElement(Editorial.TrackPlan,{t,D}), e.createElement(Editorial.Track7,{D,id:n}), e.createElement("nav", { className: "stg", "aria-label": "阶段" }, t.stages.map((c, m) =&gt; {
+        let p = Ms(r, c.l);
+        return e.createElement("a", { key: m, href: "#st" + m, className: p === c.l.length ? "full" : "", onClick: (f) =&gt; {
+          f.preventDefault(), document.getElementById("st" + m)?.scrollIntoView({ behavior: "smooth" });
+        } }, e.createElement("b", null, c.n), e.createElement("span", null, p, " / ", c.l.length));
+      })), t.stages.map((c, m) =&gt; e.createElement("section", { key: m, id: "st" + m, className: "st" }, e.createElement("h2", null, c.n), c.d &amp;&amp; e.createElement("p", null, c.d+"。"),e.createElement(Editorial.StageHead,{t,i:m}), e.createElement("ol", null, c.l.map((p) =&gt; {
+        let f = Re(p), y = ++u, b = j.course.meta[p]?.i, x = p[0] === "@" ? ze.get(p.slice(1)).cover : void 0;
+        return e.createElement("li", { key: p, className: r[p] || r[p.slice(1)] ? "ok" : y === h + 1 ? "now" : "" }, e.createElement(D, { to: `/l/${t.id}.${y}` }, e.createElement("em", null, y), e.createElement("span", { className: "lt" }, e.createElement("b", null, f.title), e.createElement("small", null, p.startsWith("ref7-") ? "课内研读 · "+j.course.meta[p].tabCount+" 项" : f.kind === "工程" ? `完整工程，${f.lines} 行代码` : e.createElement(e.Fragment, null, f.words.toLocaleString("en-US"), " 字", f.code &gt; 0 &amp;&amp; `，${f.code} 段例子`, f.pics &gt; 0 &amp;&amp; `，${f.pics} 张图`))), (b &amp;&amp; o || x) &amp;&amp; e.createElement("img", { src: b ? i(b) : s(x), alt: "", loading: "lazy" })));
+      })))), d.length &gt; 0 &amp;&amp; e.createElement("section", { className: "st from" }, e.createElement("h2", null, "教程来源"), e.createElement("p", null, "公开教程及许可见下表。外链资料的访问条件见原站。"), e.createElement("ul", null, d.map((c) =&gt; e.createElement("li", { key: c }, e.createElement("a", { href: jt[c].u, target: "_blank", rel: "noreferrer" }, jt[c].n), e.createElement("span", null, jt[c].l), jt[c].mt &amp;&amp; e.createElement("span", null, "中文由上游机器翻译"), jt[c].en &amp;&amp; e.createElement("span", null, "英文"))))));
+    }
+    function e2({ at: n, body: t, lesson: s }) {
+      let i = Xt(n), [o, r] = Ke(), l = dt(i.t), a = i.id[0] === "@" ? i.id.slice(1) : i.id, [h, d] = (0, l0.useState)(false), u = Ra(i.t.id), c = 0, m = s &amp;&amp; ["js"].includes(s.s), p = (0, l0.useMemo)(() =&gt; s ? m ? s.html.replace(/&lt;span&gt;(?:js|javascript)&lt;\/span&gt;/g, '&lt;span&gt;JavaScript&lt;/span&gt;&lt;button type="button" class="rn"&gt;运行&lt;/button&gt;') : s.html : "", [s, m]);
+      (0, l0.useEffect)(() =&gt; {
+        document.querySelector(".syl [aria-current]")?.scrollIntoView({ block: "nearest" }), Editorial.prefetch(l[i.n]);
+      }, [n]);
+      let f = e.createElement("nav", { className: "ls-n", "aria-label": "课程翻页" }, i.n &gt; 1 ? e.createElement(D, { to: `/l/${i.t.id}.${i.n - 1}` }, e.createElement("span", null, "上一课"), Re(l[i.n - 2]).title) : e.createElement("i", null), e.createElement("button", { className: o[a] ? "btn" : "btn main", onClick: () =&gt; r((y) =&gt; ({ ...y, [a]: !y[a] })) }, o[a] ? "已学完，点此取消" : "学完了"), i.n &lt; l.length ? e.createElement(D, { to: `/l/${i.t.id}.${i.n + 1}` }, e.createElement("span", null, "下一课"), Re(l[i.n]).title) : e.createElement(D, { to: "/learn/" + i.t.id }, e.createElement("span", null, "这个方向学完了"), "回到目录"));
+      f=e.createElement(e.Fragment,null,e.createElement(Editorial.Next93,{D,key:n,track:i.t,stage:i.s,at:n,title:s?.t||Re(i.id).title}),f);
+      if(!s?.reading7) f=e.createElement(e.Fragment,null,e.createElement(Editorial.Clip,{at:n,title:s?.t||Re(i.id).title,D}),e.createElement(Editorial.Related7,{D,at:n}),f);
+      return e.createElement("div", { className: "ls" }, e.createElement("aside", { className: "syl" + (h ? " open" : "") }, e.createElement("button", { className: "syl-b", "aria-expanded": h, onClick: () =&gt; d(!h) }, "目录：第 ", i.n, " / ", l.length, " 课"), e.createElement("div", null, e.createElement(D, { to: "/learn/" + i.t.id, className: "syl-t" }, i.t.n), e.createElement("div", { className: "bar" }, e.createElement("i", { style: { width: Ms(o, l) / l.length * 100 + "%" } })), i.t.stages.map((y, b) =&gt; e.createElement("div", { key: b }, e.createElement("h3", null, y.n), e.createElement("ol", null, y.l.map((x) =&gt; {
+        let v = ++c;
+        return e.createElement("li", { key: x }, e.createElement(D, { to: `/l/${i.t.id}.${v}`, "aria-current": v === i.n ? "page" : void 0, className: o[x] || o[x.slice(1)] ? "ok" : "" }, Re(x).title.split("：")[0]));
+      })))))), e.createElement("div", { className: "ls-m" }, e.createElement(Editorial.Lesson93,{t:i.t,i:i.s,D,at:n,key:"path"+n}), i.t.id==="art"?e.createElement(e.Fragment,null,e.createElement(Editorial.Evidence,{at:n,D,key:n}),n==='art.10'&amp;&amp;e.createElement("div",{className:"card rv7-article"},e.createElement(Editorial.Reading7,{D,at:n,key:n})),e.createElement("div",{className:"card ls-w"},f)):s?.reading7 ? e.createElement("div",{className:"card rv7-article"},e.createElement(Editorial.Reading7,{D,at:n,key:n}),f) : s ? e.createElement("article", { className: "card post" }, e.createElement("p", { className: "crumb" }, i.t.n, " / ", i.t.stages[i.s].n), e.createElement("h1", null, s.t), e.createElement("p", { className: "ls-src" }, "来自 ", e.createElement("a", { href: s.o, target: "_blank", rel: "noreferrer" }, jt[s.s].n), "，", jt[s.s].l, jt[s.s].mt &amp;&amp; "，中文由上游机器翻译，个别句子不通顺时请看原文", jt[s.s].en &amp;&amp; "，英文原文，没有授权清楚的中文版", m &amp;&amp; "。代码可以直接点“运行”", s.html.includes("rn-out real") &amp;&amp; "。标着“真实输出”的例子由本站实际运行得到"), s.toc.length &gt; 2 &amp;&amp; e.createElement("details", { className: "ls-toc" }, e.createElement("summary", null, "本课目录"), e.createElement("ul", null, s.toc.map((y) =&gt; e.createElement("li", { key: y.id, className: "t" + y.level }, e.createElement("button", { onClick: () =&gt; document.getElementById(y.id)?.scrollIntoView() }, y.text))))), e.createElement(T0, { key: u ? 1 : 0, html: p }), f) : t &amp;&amp; e.createElement(e.Fragment, null, t.files ? e.createElement(On, { id: a, body: t }) : e.createElement(kn, { id: a, body: t }), e.createElement("div", { className: "card ls-w" }, f))));
+    }
+    var As = window.__D, uc = As.exam, fc = As.labs, gc = As.lessons, c1 = As.articles, Ar = (n) =&gt; "#" + (n === "/" ? "home" : n.slice(1).replace("/", "-")), t2 = (n) =&gt; {
+      let t = n.replace(/^#/, "");
+      return !t || t === "home" ? "/" : "/" + t.replace("-", "/");
+    }, n2 = /* @__PURE__ */ new Map();
+    function yc(n) {
+      let t = n2.get(n);
+      if (!t) {
+        let s = 0;
+        t = Promise.all(Array.from({ length: s }, (i, o) =&gt; new Promise((r) =&gt; {
+          let l = document.createElement("script");
+          l.src = `packs/${n}-${o + 1}.js`, l.onload = l.onerror = () =&gt; r(), document.head.appendChild(l);
+        }))).then(() =&gt; {
+        }), n2.set(n, t);
+      }
+      return t;
+    }
+    var s2 = () =&gt; Promise.reject(new Error("预览版没有后端")), Mr, xc = () =&gt; Promise.resolve(window.THREE), bc = { full: false, submit: s2, published: () =&gt; Promise.resolve([]), compose: s2, three: () =&gt; Editorial.three(), shot: (n) =&gt; n === "unity_scene" ? window.__PICS["295fa13ee7.avif"] : n === "uiTasks" ? (window.__MODERN?.["ui-tasks-light.png"]||"assets/modern/ui-tasks-light.png") : n === "uiDash" ? (window.__MODERN?.["ui-dashboard-light.png"]||"assets/modern/ui-dashboard-light.png") : window.__SHOTS[n], pic: (n) =&gt; window.__PICS[n] ?? "", need: (n) =&gt; yc(n), exam: () =&gt; Editorial.part("exam"), labCode: () =&gt; Editorial.part("labs") };
+    function vc({ to: n, ...t }) {
+      return e.createElement("a", { href: Ar(n), ...t });
+    }
+    function wc() {
+      let [n, t] = (0, zt.useState)(() =&gt; t2(location.hash));
+      (0, zt.useEffect)(() =&gt; {
+        let a = () =&gt; t(t2(location.hash));
+        return addEventListener("hashchange", a), () =&gt; removeEventListener("hashchange", a);
+      }, []);
+      let s = (0, zt.useCallback)((a) =&gt; {
+        location.hash = Ar(a);
+      }, []), i = (0, zt.useMemo)(() =&gt; ({ path: n, go: s, href: Ar, Link: vc }), [n, s]), [, o, r] = n.split("/");
+      (0, zt.useLayoutEffect)(() =&gt; {
+        ["atlas", "mind", "graph", "sim"].includes(o) || scrollTo(0, 0);
+      }, [n, o]);
+      let k = o==="a" &amp;&amp; j.redirect93?.[r]?null:Editorial.routeNeeds(o, r, Xt, ze), [, B] = (0, zt.useState)(0);
+      let l = k ? e.createElement(Editorial.Gate, { key: n, need: k, done: () =&gt; B((a) =&gt; a + 1) }) : (Editorial.handles(o, r)||o==="a"&amp;&amp;j.redirect93?.[r]) ? e.createElement(Editorial.Page, { key: o==="graph"?"graph":n, route: o, id: r, D, data: j }) : o === "mind" ? e.createElement(Vi,{id:r}) : o === "atlas" ? e.createElement(Rs,{id:r}) : o === "a" &amp;&amp; ze.has(r) &amp;&amp; c1[r] &amp;&amp; !c1[r].files ? e.createElement(kn, { key: r, id: r, body: c1[r] }) : o === "x" ? c1[r]?.files ? e.createElement(On, { key: r, id: r, body: c1[r] }) : e.createElement(Go, null) : o === "c" ? e.createElement(ti, { id: r }) : o === "sim" ? !r || H0.some((a) =&gt; a.id === r) ? e.createElement(Cr, { id: r }) : e.createElement(Js, { id: r === "lab" ? void 0 : r }) : o === "me" ? e.createElement(Bi, null) : o === "learn" ? e.createElement(zr, { id: r }) : o === "l" &amp;&amp; Xt(r) ? e.createElement(e2, { key: r, at: r, lesson: gc[Xt(r).id], body: c1[Xt(r).id.slice(1)] }) : o === "exam" ? e.createElement(Fi, null) : o === "hw" ? e.createElement(mi, { id: r }) : o === "lab" ? e.createElement(ui, { id: r }) : o === "a" ? e.createElement("div", { className: "narrow card pad" }, e.createElement("h1", null, "没有这篇文章"), e.createElement("p", null, "链接可能写错了，可以用上方搜索找一找。")) : e.createElement(Er, null);
+      return e.createElement(_s.Provider, { value: i }, e.createElement(Ls.Provider, { value: bc }, e.createElement(qi, null, l)));
+    }
+    (0, i2.createRoot)(document.getElementById("root")).render(e.createElement(wc, null));
+  })();
+  /*! Bundled license information:
+  
+  @lit/reactive-element/css-tag.js:
+    (**
+     * @license
+     * Copyright 2019 Google LLC
+     * SPDX-License-Identifier: BSD-3-Clause
+     *)
+  
+  @lit/reactive-element/reactive-element.js:
+  lit-html/lit-html.js:
+  lit-element/lit-element.js:
+  @lit/reactive-element/decorators/custom-element.js:
+  @lit/reactive-element/decorators/property.js:
+  @lit/reactive-element/decorators/state.js:
+  @lit/reactive-element/decorators/event-options.js:
+  @lit/reactive-element/decorators/base.js:
+  @lit/reactive-element/decorators/query.js:
+  @lit/reactive-element/decorators/query-all.js:
+  @lit/reactive-element/decorators/query-async.js:
+  @lit/reactive-element/decorators/query-assigned-nodes.js:
+  lit-html/directive.js:
+    (**
+     * @license
+     * Copyright 2017 Google LLC
+     * SPDX-License-Identifier: BSD-3-Clause
+     *)
+  
+  lit-html/is-server.js:
+    (**
+     * @license
+     * Copyright 2022 Google LLC
+</pre><nav><a href="s-base.js-p73.html">上一段</a><a href="s-base.js-p75.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

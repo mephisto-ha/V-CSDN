@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/bench.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/bench.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/bench.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/bench.jsx">原始文件</a></p><small>SHA-256　e1ab71c1abe129900339025e2eff6f83534b785f9586bd15676f98afda2c8c19</small><small>第 3 / 3 段　起始行 L319</small><nav><a href="s-bench.jsx-p2.html">上一段</a><a href="s-bench.jsx.html">回到开头</a></nav><pre class="">        &lt;a href="https://github.com/wokwi/avr8js" target="_blank" rel="noreferrer"&gt;芯片模型 AVR8js 0.21.2 ↗&lt;/a&gt;　&lt;a href="https://threejs.org/" target="_blank" rel="noreferrer"&gt;三维 Three.js r149 ↗&lt;/a&gt;
+      &lt;/section&gt;
+    &lt;/div&gt;
+  );
+}
+function Asm({ src, rows, now }) {
+  const lines = src.split("\n");
+  /* 连续属于同一行 C 的指令归成一组 */
+  const g = M(() =&gt; {
+    const out = [];
+    let name = "";
+    for (const r of rows) {
+      if (r.l !== undefined) { if (!r.l.startsWith(".")) name = r.l; out.push({ l: r.l }); continue; }
+      const last = out.at(-1);
+      if (last?.r &amp;&amp; last.ln === r.ln) last.r.push(r); else out.push({ ln: r.ln, r: [r], name });
+    }
+    return out;
+  }, [rows]);
+  const mine = g.filter((x) =&gt; (x.l ? true : x.ln &gt; 0)), [all, A] = S(false), list = all ? g : mine.filter((x, i) =&gt; !x.l || (mine[i + 1] &amp;&amp; !mine[i + 1].l) || !x.l.startsWith("__"));
+  return (
+    &lt;div className="c-asm"&gt;
+      &lt;p className="ed-quiet"&gt;&lt;label&gt;&lt;input type="checkbox" checked={all} onChange={(e) =&gt; A(e.target.checked)} /&gt; 连启动代码和运行库一起看&lt;/label&gt;&lt;/p&gt;
+      {list.map((x, i) =&gt; x.l ? &lt;h5 key={i}&gt;{x.l}:&lt;/h5&gt; : (
+        &lt;div key={i} className={x.ln &amp;&amp; x.ln === now ? "now" : ""}&gt;
+          &lt;pre className="s"&gt;{x.ln ? &lt;&gt;&lt;em&gt;{x.ln}&lt;/em&gt;{paint(lines[x.ln - 1]?.trim() ?? "")}&lt;/&gt; : &lt;em&gt;自动生成&lt;/em&gt;}&lt;/pre&gt;
+          &lt;pre&gt;{x.r.map((r) =&gt; `${(r.pc * 2).toString(16).padStart(4, "0")}  ${(r.w.length &gt; 4 ? "…" : r.w.map((w) =&gt; w.toString(16).padStart(4, "0")).join(" ")).padEnd(10)} ${r.t}`).join("\n")}&lt;/pre&gt;
+        &lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}
+</pre><nav><a href="s-bench.jsx-p2.html">上一段</a><a href="s-bench.jsx.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

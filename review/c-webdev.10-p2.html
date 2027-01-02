@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Terrarium 项目第三部分：DOM 操作与 JavaScript 闭包 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Terrarium 项目第三部分：DOM 操作与 JavaScript 闭包</h1><p>课号　webdev.10　<a href="../ai/l/web-914f6d.md">原始 Markdown</a>　<a href="../#l-webdev.10">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-webdev.10.html">上一段</a></nav><pre class="text">    JavaScript-&gt;&gt;JavaScript: 移除监听器
+    JavaScript-&gt;&gt;JavaScript: 重置以便下一次拖拽
+```
+
+**移动计算细节说明：**
+1. **测量**鼠标旧位置和新位置的差值
+2. **计算**根据鼠标移动量应移动元素的距离
+3. **实时更新**元素的 CSS 位置属性
+4. **存储**新位置为下一次移动计算的基线
+
+### 数学的视觉表示
+
+```
+sequenceDiagram
+    participant Mouse
+    participant JavaScript
+    participant Plant
+    
+    Mouse-&gt;&gt;JavaScript: 从 (100,50) 移动到 (110,60)
+    JavaScript-&gt;&gt;JavaScript: 计算：向右移动 10px，向下移动 10px
+    JavaScript-&gt;&gt;Plant: 位置更新 +10px 向右，+10px 向下
+    Plant-&gt;&gt;Plant: 在新位置渲染
+```
+
+### stopElementDrag 函数：清理工作
+
+在 `elementDrag` 函数闭括号后添加清理函数：
+
+```javascript
+function stopElementDrag() {
+    // 移除文档级别的事件监听器
+    document.onpointerup = null;
+    document.onpointermove = null;
+}
+```
+
+**为什么清理至关重要：**
+- **防止遗留事件监听器导致内存泄漏**
+- **用户松开植物时停止拖拽行为**
+- **允许其他元素独立拖拽**
+- **为下一次拖拽操作重置系统**
+
+**不清理会带来什么问题：**
+- 拖拽停止后事件监听器依旧运行
+- 未使用监听器堆积导致性能下降
+- 交互其他元素时出现异常行为
+- 浏览器资源被无用事件处理占用
+
+### 理解 CSS 定位属性
+
+我们的拖拽系统操作两个关键 CSS 属性：
+
+| 属性 | 控制内容 | 用途 |
+| --- | --- | --- |
+| `top` | 距顶部边缘距离 | 拖拽过程中的垂直定位 |
+| `left` | 距左侧边缘距离 | 拖拽过程中的水平定位 |
+
+**关于 offset 属性的关键点：**
+- **`offsetTop`**：当前相对于定位父元素顶部的距离
+- **`offsetLeft`**：当前相对于定位父元素左侧的距离
+- **定位上下文**：这些数值相对于最近的定位祖先元素
+- **实时更新**：当我们修改 CSS 属性时立即生效
+
+🎯 **设计理念**：该拖拽系统故意保持灵活——没有“放置区”或限制。用户可以将植物放置于任意位置，完全自由设计他们的花园。
+
+## 整合：完整的拖拽系统
+
+恭喜！你刚刚用原生 JavaScript 构建了一个复杂的拖放系统。你完整的 `dragElement` 函数包含强大的闭包控件，实现：
+
+**闭包的功能点：**
+- **为每个植物独立维护私有位置变量**
+- **管理从开始到结束的完整拖拽生命周期**
+- **提供整个屏幕范围内顺畅且响应迅速的移动**
+- **正确清理资源避免内存泄漏**
+- **创建直观且富有创意的花园设计界面**
+
+### 测试你的交互式花园
+
+现在测试你的交互式花园吧！在浏览器打开 `index.html`，试试这些操作：
+
+1. **点击并按住**任意植物开始拖动
+
+2. **移动鼠标或手指**，观察植物平滑跟随
+
+3. **松开**以放置植物到新位置
+
+4. **尝试不同布局**，探索界面可能性
+
+🥇 **成就**：你创建了一个完整的交互式网页应用，运用了专业开发者每日使用的核心概念。这个拖放功能与文件上传、看板（kanban）和其他交互界面背后的原理相同。
+
+### 🔄 教学检查点
+
+**完整系统理解**：验证你对整个拖拽系统的掌握：
+- ✅ 闭包如何为每棵植物维护独立状态？
+- ✅ 为什么坐标计算对于流畅移动是必需的？
+- ✅ 忘记清理事件监听器会有什么后果？
+- ✅ 这种模式如何扩展到更复杂的交互？
+
+**代码质量反思**：检查你的完整方案：
+- **模块化设计**：每棵植物拥有自己的闭包实例
+- **事件效率**：正确设置和清理监听器
+- **跨设备支持**：兼容桌面和移动端
+- **性能意识**：无内存泄漏或冗余计算
+
+（图：完成的花园）
+
+---
+
+## GitHub Copilot 代理挑战 🚀
+
+使用代理模式完成以下挑战：
+
+**描述：** 通过添加重置功能，增强花园项目，使所有植物能够平滑动画回到它们的初始位置。
+
+**提示：** 创建一个重置按钮，点击时使用 CSS 过渡动画将所有植物平滑移回侧边栏的原始位置。函数应在页面加载时存储初始位置，点击重置按钮时以 1 秒动画过渡回这些位置。
+
+在此了解更多关于 [代理模式](https://code.visualstudio.com/blogs/2025/02/24/introducing-copilot-agent-mode)。
+
+## 🚀 额外挑战：提升技能
+
+准备好将你的花园带到新水平了吗？尝试实现这些增强功能：
+
+**创意扩展：**
+- **双击**植物使其置于最前端（z-index 操作）
+- **添加视觉反馈**，例如悬停时轻微发光
+- **实现边界限制**，防止植物被拖出花园范围
+- **创建保存功能**，使用 localStorage 记住植物位置
+- **添加音效**，为拾取和放置植物播放声音
+
+💡 **学习机会**：每个挑战都将教你 DOM 操作、事件处理和用户体验设计的新内容。
+
+## 课后测验
+
+[课后测验](https://ff-quizzes.netlify.app/web/quiz/20)
+
+## 复习与自学：深化理解
+
+你已掌握 DOM 操作和闭包基础，但总有提升空间！以下是拓展知识与技能的路径。
+
+### 其他拖放方案
+
+我们使用了指针事件来获得最大灵活性，但网页开发提供多种方案：
+
+| 方案 | 适用场景 | 学习价值 |
+| --- | --- | --- |
+| HTML 拖放 API | 文件上传，正式拖放区 | 理解浏览器原生功能 |
+| 触摸事件 | 移动端交互 | 移动优先开发模式 |
+| CSS `transform` 属性 | 流畅动画 | 性能优化技术 |
+
+### 进阶 DOM 操作主题
+
+**学习下一步：**
+- **事件委托**：高效处理多个元素事件
+- **Intersection Observer**：检测元素进入/离开视口
+- **Mutation Observer**：监控 DOM 结构变化
+- **Web Components**：创建可复用、封装的 UI 组件
+- **虚拟 DOM 概念**：理解框架如何优化 DOM 更新
+
+### 持续学习必备资源
+
+**技术文档：**
+- [MDN 指针事件指南](https://developer.mozilla.org/docs/Web/API/Pointer_events) - 全面指针事件参考
+- [W3C 指针事件规范](https://www.w3.org/TR/pointerevents1/) - 官方标准文档
+- [JavaScript 闭包详解](https://developer.mozilla.org/docs/Web/JavaScript/Closures) - 高级闭包模式
+
+**浏览器兼容性：**
+- [CanIUse.com](https://caniuse.com/) - 跨浏览器特性支持查询
+- [MDN 浏览器兼容数据](https://github.com/mdn/browser-compat-data) - 详细兼容信息
+
+**实践机会：**
+- **构建**一款使用类似拖拽机制的拼图游戏
+- **创建**带拖放任务管理的看板
+- **设计**一个可拖拽照片排列的图片库
+- **尝试**移动端触摸手势交互
+
+🎯 **学习策略**：实践是巩固概念的最佳途径。尝试构建各种可拖拽界面，每个项目都会教你新的用户交互和 DOM 操作技巧。
+
+### ⚡ 接下来 5 分钟你可以做什么
+
+- [ ] 打开浏览器开发者工具，在控制台输入 `document.querySelector('body')`
+
+- [ ] 试着用 `innerHTML` 或 `textContent` 修改网页文本
+
+- [ ] 给网页上的任意按钮或链接添加点击事件监听器
+
+- [ ] 使用 Elements 面板查看 DOM 树结构
+
+### 🎯 本小时你能完成的任务
+
+- [ ] 完成课后测验并复习 DOM 操作概念
+
+- [ ] 创建响应用户点击的交互网页
+
+- [ ] 练习不同事件类型的事件处理（点击、悬停、按键）
+
+- [ ] 使用 DOM 操作构建简单待办清单或计数器
+
+- [ ] 探索 HTML 元素与 JavaScript 对象的关系
+
+### 📅 你的为期一周的 JavaScript 学习计划
+
+- [ ] 完成交互式花园项目，包含拖放功能
+
+- [ ] 掌握事件委托以提升事件处理效率
+
+- [ ] 了解事件循环与异步 JavaScript
+
+- [ ] 通过构建具私有状态的模块练习闭包
+
+- [ ] 学习现代 DOM API，如 Intersection Observer
+
+- [ ] 尝试无框架构建交互组件
+
+### 🌟 你的为期一个月的 JavaScript 精通计划
+
+- [ ] 使用原生 JavaScript 创建复杂单页应用
+
+- [ ] 学习现代框架（React、Vue 或 Angular），并对比原生日 DOM
+
+- [ ] 参与开源 JavaScript 项目贡献代码
+
+- [ ] 掌握高级概念，如 Web Components 和自定义元素
+
+- [ ] 构建高性能网页应用，优化 DOM 模式
+
+- [ ] 教授他人 DOM 操作与 JavaScript 基础知识
+
+## 🎯 你的 JavaScript DOM 精通时间线
+
+```
+timeline
+    title DOM 与 JavaScript 学习进度
+    
+    section 基础（15分钟）
+        DOM 理解：元素选择方法
+                 ：树结构导航
+                 ：属性访问模式
+        
+    section 事件处理（20分钟）
+        用户交互：指针事件基础
+                 ：事件监听设置
+                 ：跨设备兼容性
+                 ：事件阻止技术
+        
+    section 闭包（25分钟）
+        作用域管理：私有变量创建
+                  ：函数持久化
+                  ：状态管理模式
+                  ：内存效率
+        
+    section 拖拽系统（30分钟）
+        交互特性：坐标跟踪
+                 ：位置计算
+                 ：运动数学
+                 ：清理程序
+        
+    section 高级模式（45分钟）
+        专业技能：事件委托
+                 ：性能优化
+                 ：错误处理
+                 ：无障碍考虑
+        
+    section 框架理解（一周）
+        现代开发：虚拟 DOM 概念
+                 ：状态管理库
+                 ：组件架构
+                 ：构建工具集成
+        
+    section 专家级别（一月）
+        高级 DOM API：Intersection Observer
+                     ：Mutation Observer
+                     ：自定义元素
+                     ：Web 组件
+```
+
+### 🛠️ 你的 JavaScript 工具箱总结
+
+完成本课后，你已经掌握：
+- **DOM 精通**：元素选取、属性操作及树结构导航
+- **事件专业**：跨设备指针事件交互处理
+- **闭包理解**：私有状态管理与函数持久性
+- **交互系统**：从零实现完整拖拽功能
+- **性能意识**：正确事件清理与内存管理
+- **现代模式**：专业开发中应用的代码组织技术
+- **用户体验**：创建直观、响应迅速的界面
+
+**获得的专业技能**：你构建的功能使用了与以下相同技术：
+- **Trello/看板**：卡片拖拽跨列操作
+- **文件上传系统**：拖放文件处理
+- **图片库**：照片排列界面
+- **移动应用**：基于触摸的交互模式
+
+**下一步**：你已准备好学习如 React、Vue 或 Angular 等基于这些 DOM 基础概念构建的现代框架！
+
+## 任务
+
+[继续练习 DOM](https://github.com/microsoft/Web-Dev-For-Beginners/tree/main/translations/zh-CN/3-terrarium/3-intro-to-DOM-and-closures/assignment.md)
+</pre><nav><a href="c-webdev.10.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

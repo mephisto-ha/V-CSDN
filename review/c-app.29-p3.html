@@ -1,0 +1,474 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>创建列表 (List) · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>创建列表 (List)</h1><p>课号　app.29　<a href="../ai/l/oh-991bac.md">原始 Markdown</a>　<a href="../#l-app.29">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 3 / 4 段</small><nav><a href="c-app.29-p2.html">上一段</a><a href="c-app.29-p4.html">下一段</a><a href="c-app.29.html">回到开头</a></nav><pre class="text">在消息列表中，end参数表示设置ListItem左滑时尾端划出自定义组件，即删除按钮。在初始化end方法时，将滑动列表项的索引传入删除按钮组件，当用户点击删除按钮时，可以根据索引值来删除列表项对应的数据，从而实现侧滑删除功能。
+
+1. 实现尾端滑出组件的构建。
+
+```typescript
+@Builder
+itemEnd(index: number) {
+  // 构建尾端滑出组件
+  Button({ type: ButtonType.Circle }) {
+    Image($r('sys.media.ohos_ic_bottomsheet_close'))
+      .width(40)
+      .height(40)
+  }
+  // ...
+  .onClick(() =&gt; {
+    // this.arr为列表数据源，可根据实际场景构造。点击后从数据源删除指定数据项。
+    this.arr.splice(index, 1);
+  })
+}
+```
+
+1. 绑定swipeAction属性到可左滑的ListItem上。
+
+```typescript
+// 构建List时，通过ForEach基于数据源this.messages循环渲染ListItem。
+ListItem() {
+  // ···
+}.swipeAction({
+  end: {
+    // index为该ListItem在List中的索引值。
+    builder: () =&gt; {
+      // ···
+      this.itemEnd(this.index);
+    },
+  }
+}) // 设置侧滑属性.
+```
+
+## 给列表项添加标记
+
+添加标记是一种无干扰性且直观的方法，用于显示通知或将注意力集中到应用内的某个区域。例如，当消息列表接收到新消息时，通常对应消息列表的右上方会出现标记，提示有若干条未读消息，如下图所示。
+
+**图21** 给列表项添加标记  
+
+（图：zh-cn_image_0000001511580952）
+
+在ListItem中使用[Badge](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-badge.md)组件可实现给列表项添加标记功能。Badge是可以附加在单个组件上用于信息标记的容器组件。
+
+在消息列表中，若希望在消息的右上角添加标记，可在实现消息列表项ListItem中，将对应的组件作为Badge的子组件。
+
+在Badge组件中，count和position参数用于设置需要展示的消息数量和提示点显示位置，还可以通过style参数灵活设置标记的样式。
+
+```typescript
+ListItem() {
+  // Badge组件实现消息右上角添加标记功能
+  Badge({
+    count: 1,
+    position: BadgePosition.RightTop,
+    style: { badgeSize: 16, badgeColor: '#FA2A2D' }
+  }) {
+    // ...
+  }
+}
+```
+
+## 下拉刷新与上拉加载
+
+页面的下拉刷新与上拉加载功能在移动应用中十分常见，例如，新闻页面的内容刷新和加载。这两种操作的原理都是通过响应用户的[触摸事件](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-universal-events-touch.md)，在顶部或者底部显示一个刷新或加载视图，完成后再将此视图隐藏。
+
+以下拉刷新为例，其实现主要分成三步：
+
+1.
+监听手指按下事件，记录其初始位置的值。
+
+2.
+监听手指按压移动事件，记录并计算当前移动的位置与初始值的差值，大于0表示向下移动，同时设置一个允许移动的最大值。
+
+3.
+监听手指抬起事件，若此时移动达到最大值，则触发数据加载并显示刷新视图，加载完成后将此视图隐藏。
+
+**说明：**
+
+页面的下拉刷新操作推荐使用[Refresh](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-refresh.md)组件实现。
+
+下拉刷新与上拉加载的具体实现可参考相关实例中新闻数据加载。若开发者希望快速实现此功能，也可使用三方组件[PullToRefresh](https://gitcode.com/openharmony-sig/ohos_pull_to_refresh)。
+
+## 编辑列表
+
+列表的编辑模式用途十分广泛，常见于待办事项管理、文件管理、备忘录的记录管理等应用场景。在列表的编辑模式下，新增和删除列表项是最基础的功能，其核心是对列表项对应的数据集合进行数据添加和删除。
+
+下面以待办事项管理为例，介绍如何快速实现新增和删除列表项功能。
+
+### 新增列表项
+
+如下图所示，当用户点击添加按钮时，提供用户新增列表项内容选择或填写的交互界面，用户点击确定后，列表中新增对应的项目。
+
+**图22** 新增待办  
+
+（图：zh-cn_image_0000001511740556）
+
+添加列表项功能实现主要流程如下：
+
+1. 定义列表项数据结构，以待办事项管理为例，首先定义待办数据结构。
+
+```typescript
+// ToDo.ets
+import { util } from '@kit.ArkTS';
+
+export class ToDo {
+  public key: string = util.generateRandomUUID(true);
+  public name: string;
+
+  constructor(name: string) {
+    this.name = name;
+  }
+}
+```
+
+1. 构建列表整体布局和列表项。
+
+```typescript
+import { ToDo } from './ToDo';
+
+@Component
+export struct ToDoListItem {
+  @Link isEditMode: boolean;
+  @Link selectedItems: ToDo[];
+  private toDoItem: ToDo = new ToDo('');
+
+  build() {
+    Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+    // ···
+    }
+    // ···
+    .width('100%')
+    .height(80)
+    // .padding() 根据具体使用场景设置
+    .borderRadius(24)
+    // .linearGradient() 根据具体使用场景设置
+    .gesture(
+      GestureGroup(GestureMode.Exclusive,
+        LongPressGesture()
+          .onAction(() =&gt; {
+          })
+      )
+    )
+  }
+}
+```
+
+1. 初始化待办列表数据和可选事项，最后，构建列表布局和列表项。
+
+```typescript
+import { ToDo } from './ToDo';
+import { ToDoListItem } from './ToDoListItem';
+
+@Entry
+@Component
+export struct AddListItem {
+  @State toDoData: ToDo[] = [];
+  @Watch('onEditModeChange') @State isEditMode: boolean = false;
+  @State selectedItems: ToDo[] = [];
+  private availableThings: string [] = [];
+
+  aboutToAppear(): void {
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    const reading = context.resourceManager.getStringByNameSync('Reading')
+    this.availableThings.push(reading)
+    const exercise = context.resourceManager.getStringByNameSync('Exercise')
+    this.availableThings.push(exercise)
+    const travel = context.resourceManager.getStringByNameSync('Travel')
+    this.availableThings.push(travel)
+    const listening = context.resourceManager.getStringByNameSync('Listening_Music')
+    this.availableThings.push(listening)
+    const watching = context.resourceManager.getStringByNameSync('Watching_Films')
+    this.availableThings.push(watching)
+    const singing = context.resourceManager.getStringByNameSync('Singing')
+    this.availableThings.push(singing)
+  }
+
+  onEditModeChange() {
+    if (!this.isEditMode) {
+      this.selectedItems = [];
+    }
+  }
+
+  build() {
+    // ...
+      Column(
+        // ...
+      ) {
+        // ...
+            Row() {
+              if (this.isEditMode) {
+                Text('X')
+                  .fontSize(20)
+                  .onClick(() =&gt; {
+                    this.isEditMode = false;
+                  })
+                  .margin({ left: 20, right: 20 })
+              } else {
+                // app.string.TodoItem 资源文件中的value值为'待办'
+                Text($r('app.string.TodoItem'))
+                  .fontSize(36)
+                  .margin({ left: 40 })
+                Blank()
+                Text('+')// 提供新增列表项入口，即给新增按钮添加点击事件
+                // ...
+                  .onClick(() =&gt; {
+                    this.getUIContext().showTextPickerDialog({
+                      range: this.availableThings,
+                      onAccept: (value: TextPickerResult) =&gt; {
+                        let arr = Array.isArray(value.index) ? value.index : [value.index];
+                        for (let i = 0; i &lt; arr.length; i++) {
+                          this.toDoData.push(new ToDo(this.availableThings[arr[i]])); // 新增列表项数据toDoData(可选事项)
+                        }
+                      },
+                    })
+                  })
+              }
+              // ...
+
+            List({ space: 10 }) {
+              ForEach(this.toDoData, (toDoItem: ToDo) =&gt; {
+                ListItem() {
+                  // 将toDoData的每个数据放入到以model的形式放进ListItem里
+                  ToDoListItem({
+                    isEditMode: this.isEditMode,
+                    toDoItem: toDoItem,
+                    selectedItems: this.selectedItems
+                  })
+                }
+              }, (toDoItem: ToDo) =&gt; toDoItem.name.toString())
+            }
+          }
+        }
+        // ...
+  }
+}
+```
+
+### 删除列表项
+
+如下图所示，当用户长按列表项进入删除模式时，提供用户删除列表项选择的交互界面，用户勾选完成后点击删除按钮，列表中删除对应的项目。
+
+**图23** 长按删除待办事项  
+
+（图：zh-cn_image_0000001562820877）
+
+删除列表项功能实现主要流程如下：
+
+1. 列表的删除功能一般进入编辑模式后才可使用，所以需要提供编辑模式的入口。
+
+以待办列表为例，通过监听列表项的长按事件，当用户长按列表项时，进入编辑模式。
+
+```typescript
+import { util } from '@kit.ArkTS';
+
+// 结构参考
+export class ToDo {
+  public key: string = util.generateRandomUUID(true);
+  public name: string;
+  public toDoData: ToDo[] = [];
+
+  constructor(name: string) {
+    this.name = name;
+  }
+}
+```
+
+实现参考：
+
+```typescript
+Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+  // ...
+}
+// ...
+.gesture(
+  GestureGroup(GestureMode.Exclusive,
+    LongPressGesture()
+      .onAction(() =&gt; {
+        if (!this.isEditMode) {
+          this.isEditMode = true; // 进入编辑模式
+        }
+      })
+  )
+)
+```
+
+1. 需要响应用户的选择交互，记录要删除的列表项数据。
+
+在待办列表中，通过勾选框的勾选或取消勾选，响应用户勾选列表项变化，记录所有选择的列表项。
+
+```typescript
+import { util } from '@kit.ArkTS';
+
+// 结构参考
+export class ToDo {
+  public key: string = util.generateRandomUUID(true);
+  public name: string;
+  public toDoData: ToDo[] = [];
+
+  constructor(name: string) {
+    this.name = name;
+  }
+}
+```
+
+实现参考：
+
+```typescript
+if (this.isEditMode) {
+  Checkbox()
+    .onChange((isSelected) =&gt; {
+      if (isSelected) {
+        this.selectedItems.push(new ToDo(this.toDoItem.name)); // this.selectedItems为勾选时，记录选中的列表项，可根据实际场景构造
+      } else {
+        let index = this.selectedItems.indexOf(new ToDo(this.toDoItem.name));
+        if (index !== -1) {
+          this.selectedItems.splice(index, 1); // 取消勾选时，则将此项从selectedItems中删除
+        }
+      }
+    })
+}
+```
+
+1. 需要响应用户点击删除按钮事件，删除列表中对应的选项。
+
+```typescript
+import { util } from '@kit.ArkTS';
+
+// 结构参考
+export class ToDo {
+  public key: string = util.generateRandomUUID(true);
+  public name: string;
+  public toDoData: ToDo[] = [];
+
+  constructor(name: string) {
+    this.name = name;
+  }
+}
+```
+
+实现参考：
+
+```typescript
+// app.string.delete 资源文件中的value值为'删除'
+Button($r('app.string.delete'))
+// ···
+  .onClick(() =&gt; {
+    // this.toDoData为待办的列表项，可根据实际场景构造。点击后删除选中的列表项对应的toDoData数据
+    this.toDoData = this.toDoData.filter(toDoItem =&gt;
+    !this.selectedItems.some(selectedItem =&gt; selectedItem.name === toDoItem.name));
+    this.isEditMode = false;
+  })
+```
+
+## 长列表的处理
+
+[循环渲染](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/rendering-control/arkts-rendering-control-foreach.md)适用于短列表，当构建具有大量列表项的长列表时，如果直接采用循环渲染方式，会一次性加载所有的列表元素，会导致页面启动时间过长，影响用户体验。因此，推荐使用[数据懒加载](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/rendering-control/arkts-rendering-control-lazyforeach.md)（LazyForEach）方式实现按需迭代加载数据，从而提升列表性能。
+
+关于长列表按需加载优化的具体实现可参考[数据懒加载](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/rendering-control/arkts-rendering-control-lazyforeach.md)章节中的示例。
+
+当使用懒加载方式渲染列表时，为了更好的列表滚动体验，减少列表滑动时出现白块，List组件提供了[cachedCount](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-container-list.md#cachedcount)参数用于设置列表项缓存数，懒加载方式只会预加载List显示区域外cachedCount的内容，而非懒加载会全部加载。无论懒加载还是非懒加载都只布局List显示区域+List显示区域外cachedCount的内容。
+
+```typescript
+List(
+// ···
+) {
+// ···
+}.cachedCount(3)
+```
+
+以垂直列表为例：
+
+-
+List设置cachedCount后，显示区域外上下各会预加载并布局cachedCount行ListItem。计算ListItem行数时，会计算ListItemGroup内部的ListItem行数。如果ListItemGroup内没有ListItem，则整个ListItemGroup算一行。
+
+-
+List下嵌套使用LazyForEach，并且LazyForEach下嵌套使用ListItemGroup时，LazyForEach会在List显示区域外上下各会创建cachedCount个ListItemGroup。
+
+**说明：**
+
+1.
+cachedCount的增加会增大UI的CPU、内存开销。使用时需要根据实际情况，综合性能和用户体验进行调整。
+
+2.
+列表使用数据懒加载时，除了显示区域的列表项和前后缓存的列表项，其他列表项会被销毁。
+
+## 折叠与展开
+
+列表项的折叠与展开用途广泛，常用于信息清单的展示、填写等应用场景。
+
+**图24** 列表项的折叠与展开 
+
+（图：zh-cn_image_0000001949866104）
+
+列表项折叠与展开效果实现主要流程如下：
+
+1. 定义列表项数据结构。
+
+```typescript
+import { curves } from '@kit.ArkUI';
+
+interface ItemInfo {
+  index: number,
+  name: ResourceStr,
+  label: ResourceStr,
+  type?: string,
+}
+
+interface ItemGroupInfo extends ItemInfo {
+  children: ItemInfo[]
+}
+```
+
+1. 构造列表结构。
+
+```typescript
+  @State routes: ItemGroupInfo[] = [
+    {
+      index: 0,
+      name: 'basicInfo',
+      // app.string.Personal_Basic_Information 资源文件中的value值为'个人基本资料'
+      label: $r('app.string.Personal_Basic_Information'),
+      children: [
+        {
+          index: 0,
+          // app.string.nick_name 资源文件中的value值为'昵称'
+          name: $r('app.string.nick_name'),
+          label: 'xxxx',
+          type: 'Text'
+        },
+        {
+          index: 1,
+          // app.string.avatar 资源文件中的value值为'头像'
+          name: $r('app.string.avatar'),
+          label: $r('sys.media.ohos_user_auth_icon_face'),
+          type: 'Image'
+        },
+        {
+          index: 2,
+          // app.string.age 资源文件中的value值为'年龄'
+          name: $r('app.string.age'),
+          label: 'xxxx',
+          type: 'Text'
+        },
+        {
+          index: 3,
+          // app.string.birthday 资源文件中的value值为'性别'
+          name: $r('app.string.birthday'),
+          label: 'xxxxxxxxx',
+          type: 'Text'
+        },
+        {
+          index: 4,
+          // app.string.gender 资源文件中的value值为''
+          name: $r('app.string.gender'),
+          label: 'xxxxxxxx',
+          type: 'Text'
+        },
+      ]
+    },
+    {
+      index: 1,
+      name: 'equipInfo',
+      // app.string.Device_Information 资源文件中的value值为'设备信息'
+</pre><nav><a href="c-app.29-p2.html">上一段</a><a href="c-app.29-p4.html">下一段</a><a href="c-app.29.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

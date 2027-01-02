@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>C 语言数据结构库 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>C 语言数据结构库</h1><p>课号　c.27 · csbase.8　<a href="../ai/a/c-datastruct.md">原始 Markdown</a>　<a href="../#l-c.27">交互版课程</a></p><p>来源与许可　站内示例源码，外部出处未列</p><small>第 2 / 2 段</small><nav><a href="c-c.27.html">上一段</a></nav><pre class="text"> * 每次只递归较短的一半，较长的一半用循环处理，栈深度就不会超过 O(log n)。 */
+void quick_sort(int a[], size_t n) {
+    while (n &gt; 1) {
+        int pivot = a[n / 2];
+        size_t i = 0, j = n - 1;
+        for (;;) { /* Hoare 划分：两边向中间靠拢，遇到放错位置的一对就交换 */
+            while (a[i] &lt; pivot) i++;
+            while (a[j] &gt; pivot) j--;
+            if (i &gt;= j) break;
+            swap(&amp;a[i++], &amp;a[j--]);
+        }
+        size_t left = i, right = n - i;
+        if (left &lt; right) {
+            quick_sort(a, left);
+            a += left;
+            n = right;
+        } else {
+            quick_sort(a + left, right);
+            n = left;
+        }
+    }
+}
+
+static void merge(int a[], int tmp[], size_t mid, size_t n) {
+    size_t i = 0, j = mid, k = 0;
+    while (i &lt; mid &amp;&amp; j &lt; n) tmp[k++] = a[i] &lt;= a[j] ? a[i++] : a[j++]; /* 用 &lt;= 才能保证稳定 */
+    while (i &lt; mid) tmp[k++] = a[i++];
+    while (j &lt; n) tmp[k++] = a[j++];
+    memcpy(a, tmp, n * sizeof *a);
+}
+
+static void merge_rec(int a[], int tmp[], size_t n) {
+    if (n &lt; 2) return;
+    size_t mid = n / 2;
+    merge_rec(a, tmp, mid);
+    merge_rec(a + mid, tmp, n - mid);
+    merge(a, tmp, mid, n);
+}
+
+bool merge_sort(int a[], size_t n) {
+    int *tmp = malloc((n ? n : 1) * sizeof *tmp); /* 只申请一次，不要在递归里反复申请 */
+    if (!tmp) return false;
+    merge_rec(a, tmp, n);
+    free(tmp);
+    return true;
+}
+
+/* 把 a[i] 向下调整，使以 i 为根的子树满足大顶堆 */
+static void sift_down(int a[], size_t i, size_t n) {
+    for (size_t child; (child = 2 * i + 1) &lt; n; i = child) {
+        if (child + 1 &lt; n &amp;&amp; a[child + 1] &gt; a[child]) child++; /* 选较大的孩子 */
+        if (a[i] &gt;= a[child]) return;
+        swap(&amp;a[i], &amp;a[child]);
+    }
+}
+
+void heap_sort(int a[], size_t n) {
+    for (size_t i = n / 2; i-- &gt; 0;) sift_down(a, i, n); /* 自底向上建堆，总共 O(n) */
+    while (n &gt; 1) {
+        swap(&amp;a[0], &amp;a[--n]); /* 最大的放到末尾，堆缩小一个 */
+        sift_down(a, 0, n);
+    }
+}
+````
+
+## tests/test_all.c
+
+全部测试，看它就知道每个函数怎么用
+
+````
+/* test_all.c 不用任何测试框架，assert 失败会直接指出是哪一行 */
+#include &lt;assert.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+#include "graph.h"
+#include "hashmap.h"
+#include "list.h"
+#include "sort.h"
+
+static void test_list(void) {
+    List l;
+    list_init(&amp;l);
+    for (int i = 0; i &lt; 5; i++) assert(list_insert(&amp;l, l.size, i)); /* 0 1 2 3 4 */
+    assert(!list_insert(&amp;l, 99, 0));                                /* 越界要拒绝 */
+    assert(list_kth_from_end(&amp;l, 2)-&gt;value == 3);
+    assert(list_kth_from_end(&amp;l, 6) == NULL);
+    list_reverse(&amp;l); /* 4 3 2 1 0 */
+    int v;
+    assert(list_remove(&amp;l, 0, &amp;v) &amp;&amp; v == 4);
+    assert(list_remove(&amp;l, 3, &amp;v) &amp;&amp; v == 0); /* 删最后一个 */
+    assert(l.size == 3);
+    list_free(&amp;l);
+}
+
+static void test_hashmap(void) {
+    HashMap m;
+    char key[16];
+    int v;
+    assert(map_init(&amp;m));
+    for (int i = 0; i &lt; 1000; i++) { /* 数量足够多，才会触发几次扩容 */
+        snprintf(key, sizeof key, "k%d", i);
+        assert(map_put(&amp;m, key, i));
+    }
+    for (int i = 0; i &lt; 1000; i++) {
+        snprintf(key, sizeof key, "k%d", i);
+        assert(map_get(&amp;m, key, &amp;v) &amp;&amp; v == i);
+    }
+    assert(map_put(&amp;m, "k7", 70) &amp;&amp; m.size == 1000); /* 覆盖不增加数量 */
+    assert(map_get(&amp;m, "k7", &amp;v) &amp;&amp; v == 70);
+    assert(map_remove(&amp;m, "k7") &amp;&amp; !map_get(&amp;m, "k7", NULL) &amp;&amp; !map_remove(&amp;m, "k7"));
+    map_free(&amp;m);
+}
+
+static void test_graph(void) {
+    Graph g;
+    int d[6], order[6];
+    assert(graph_init(&amp;g, 6)); /* 顶点 5 故意不连，用来测“到不了” */
+    graph_add(&amp;g, 0, 1, 7), graph_add(&amp;g, 0, 2, 2), graph_add(&amp;g, 2, 1, 3);
+    graph_add(&amp;g, 1, 3, 1), graph_add(&amp;g, 2, 3, 8), graph_add(&amp;g, 3, 4, 2);
+    assert(graph_dijkstra(&amp;g, 0, d));
+    assert(d[1] == 5 &amp;&amp; d[2] == 2 &amp;&amp; d[3] == 6 &amp;&amp; d[4] == 8 &amp;&amp; d[5] == GRAPH_INF);
+    assert(graph_bfs(&amp;g, 0, d) &amp;&amp; d[3] == 2 &amp;&amp; d[4] == 3);
+    assert(graph_toposort(&amp;g, order) == 6);
+    graph_add(&amp;g, 4, 0, 1); /* 加一条回边形成环 */
+    assert(graph_toposort(&amp;g, order) &lt; 6);
+    graph_free(&amp;g);
+}
+
+static int cmp(const void *x, const void *y) {
+    int a = *(const int *)x, b = *(const int *)y;
+    return (a &gt; b) - (a &lt; b); /* 不要写 a - b，大数相减会溢出 */
+}
+
+static void test_sort(void) {
+    srand(1); /* 固定种子，失败时能重现 */
+    for (int round = 0; round &lt; 2000; round++) {
+        size_t n = (size_t)rand() % 40;
+        int src[40], want[40], got[40];
+        for (size_t i = 0; i &lt; n; i++) want[i] = src[i] = rand() % 10; /* 范围小，重复多，更容易暴露错误 */
+        qsort(want, n, sizeof *want, cmp);
+        memcpy(got, src, sizeof src), quick_sort(got, n), assert(!memcmp(got, want, n * sizeof *got));
+        memcpy(got, src, sizeof src), assert(merge_sort(got, n)), assert(!memcmp(got, want, n * sizeof *got));
+        memcpy(got, src, sizeof src), heap_sort(got, n), assert(!memcmp(got, want, n * sizeof *got));
+    }
+}
+
+int main(void) {
+    test_list();
+    test_hashmap();
+    test_graph();
+    test_sort();
+    puts("全部通过");
+    return 0;
+}
+````
+
+## Makefile
+
+编译规则和内存检查开关
+
+````
+# make        编译并运行测试
+# make clean  清理
+CC     ?= cc
+# -Wall -Wextra 打开警告；-fsanitize 在运行时抓内存错误和未定义行为，调试阶段一定要开
+CFLAGS ?= -std=c11 -Wall -Wextra -g -O1 -fsanitize=address,undefined -Iinclude
+SRC    := $(wildcard src/*.c)
+OBJ    := $(SRC:src/%.c=build/%.o)
+
+test: build/test_all
+	./$&lt;
+
+build/test_all: tests/test_all.c $(OBJ)
+	$(CC) $(CFLAGS) $^ -o $@
+
+# 模式规则：每个 .c 单独编译成 .o，改了哪个只重新编译哪个
+build/%.o: src/%.c include/%.h | build
+	$(CC) $(CFLAGS) -c $&lt; -o $@
+
+build:
+	mkdir -p $@
+
+clean:
+	rm -rf build
+
+.PHONY: test clean
+````
+</pre><nav><a href="c-c.27.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

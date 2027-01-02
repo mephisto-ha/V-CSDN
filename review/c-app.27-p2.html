@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>弹性布局 (Flex) · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>弹性布局 (Flex)</h1><p>课号　app.27　<a href="../ai/l/oh-ac8b2c.md">原始 Markdown</a>　<a href="../#l-app.27">交互版课程</a></p><p>来源与许可　CC BY 4.0</p><small>第 2 / 2 段</small><nav><a href="c-app.27.html">上一段</a></nav><pre class="text">```typescript
+Flex({ justifyContent: FlexAlign.SpaceBetween, wrap: FlexWrap.Wrap, alignContent: FlexAlign.Center }) {
+  Text('1').width('30%').height(20).backgroundColor('#F5DEB3')
+  Text('2').width('60%').height(20).backgroundColor('#D2B48C')
+  Text('3').width('40%').height(20).backgroundColor('#D2B48C')
+  Text('4').width('30%').height(20).backgroundColor('#F5DEB3')
+  Text('5').width('20%').height(20).backgroundColor('#D2B48C')
+}
+.width('90%')
+.height(100)
+.backgroundColor('#AFEEEE')
+```
+
+（图：zh-cn_image_0000001511421256）
+
+- FlexAlign.End：子元素各行与交叉轴终点对齐。
+
+```typescript
+Flex({ justifyContent: FlexAlign.SpaceBetween, wrap: FlexWrap.Wrap, alignContent: FlexAlign.End }) {
+  Text('1').width('30%').height(20).backgroundColor('#F5DEB3')
+  Text('2').width('60%').height(20).backgroundColor('#D2B48C')
+  Text('3').width('40%').height(20).backgroundColor('#D2B48C')
+  Text('4').width('30%').height(20).backgroundColor('#F5DEB3')
+  Text('5').width('20%').height(20).backgroundColor('#D2B48C')
+}
+.width('90%')
+.height(100)
+.backgroundColor('#AFEEEE')
+```
+
+（图：zh-cn_image_0000001562820801）
+
+- FlexAlign.SpaceBetween：子元素各行与交叉轴两端对齐，各行间垂直间距平均分布。
+
+```typescript
+Flex({ justifyContent: FlexAlign.SpaceBetween, wrap: FlexWrap.Wrap, alignContent: FlexAlign.SpaceBetween }) {
+  Text('1').width('30%').height(20).backgroundColor('#F5DEB3')
+  Text('2').width('60%').height(20).backgroundColor('#D2B48C')
+  Text('3').width('40%').height(20).backgroundColor('#D2B48C')
+  Text('4').width('30%').height(20).backgroundColor('#F5DEB3')
+  Text('5').width('20%').height(20).backgroundColor('#D2B48C')
+}
+.width('90%')
+.height(100)
+.backgroundColor('#AFEEEE')
+```
+
+- FlexAlign.SpaceAround：子元素各行间距相等，是元素首尾行与交叉轴两端距离的两倍。
+
+```typescript
+Flex({ justifyContent: FlexAlign.SpaceBetween, wrap: FlexWrap.Wrap, alignContent: FlexAlign.SpaceAround }) {
+  Text('1').width('30%').height(20).backgroundColor('#F5DEB3')
+  Text('2').width('60%').height(20).backgroundColor('#D2B48C')
+  Text('3').width('40%').height(20).backgroundColor('#D2B48C')
+  Text('4').width('30%').height(20).backgroundColor('#F5DEB3')
+  Text('5').width('20%').height(20).backgroundColor('#D2B48C')
+}
+.width('90%')
+.height(100)
+.backgroundColor('#AFEEEE')
+```
+
+- FlexAlign.SpaceEvenly:  子元素各行间距，子元素首尾行与交叉轴两端距离都相等。
+
+```typescript
+Flex({ justifyContent: FlexAlign.SpaceBetween, wrap: FlexWrap.Wrap, alignContent: FlexAlign.SpaceEvenly }) {
+  Text('1').width('30%').height(20).backgroundColor('#F5DEB3')
+  Text('2').width('60%').height(20).backgroundColor('#D2B48C')
+  Text('3').width('40%').height(20).backgroundColor('#D2B48C')
+  Text('4').width('30%').height(20).backgroundColor('#F5DEB3')
+  Text('5').width('20%').height(20).backgroundColor('#D2B48C')
+}
+.width('90%')
+.height(100)
+.backgroundColor('#AFEEEE')
+```
+
+## 自适应拉伸
+
+在弹性布局父组件尺寸过小时，通过子元素的以下属性设置其在父容器的占比，达到自适应布局。
+
+- [flexBasis](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-universal-attributes-flex-layout.md#flexbasis)：设置子元素在父容器主轴方向上的基准尺寸。如果设置了该属性，则子项占用的空间为该属性所设置的值；如果没设置该属性，那子项的空间为width/height的值。
+
+```typescript
+Flex() {
+  Text('flexBasis("auto")')
+    .flexBasis('auto')// 未设置width以及flexBasis值为auto，内容自身宽度
+    .height(100)
+    .backgroundColor('#F5DEB3')
+  Text('flexBasis("auto")'+' width("40%")')
+    .width('40%')
+    .flexBasis('auto')// 设置width以及flexBasis值auto，使用width的值
+    .height(100)
+    .backgroundColor('#D2B48C')
+
+  Text('flexBasis(100)') // 未设置width以及flexBasis值为100，宽度为100vp
+    .flexBasis(100)
+    .height(100)
+    .backgroundColor('#F5DEB3')
+
+  Text('flexBasis(100)')
+    .flexBasis(100)
+    .width(200)// flexBasis值为100，覆盖width的设置值，宽度为100vp
+    .height(100)
+    .backgroundColor('#D2B48C')
+}.width('90%').height(120).padding(10).backgroundColor('#AFEEEE')
+```
+
+- [flexGrow](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-universal-attributes-flex-layout.md#flexgrow)：设置父容器的剩余空间分配给此属性所在组件的比例，用于分配父组件的剩余空间。
+
+```typescript
+Flex() {
+  Text('flexGrow(1)')
+    .flexGrow(1)
+    .width(100)
+    .height(100)
+    .backgroundColor('#F5DEB3')
+  Text('flexGrow(4)')
+    .flexGrow(4)
+    .width(100)
+    .height(100)
+    .backgroundColor('#D2B48C')
+
+  Text('no flexGrow')
+    .width(100)
+    .height(100)
+    .backgroundColor('#F5DEB3')
+}.width(360).height(120).padding(10).backgroundColor('#AFEEEE')
+```
+
+父容器宽度360vp，三个子元素原始宽度均为100vp，左右padding为20vp，总和320vp，剩余空间40vp根据flexGrow值的占比分配给子元素，未设置flexGrow的子元素不参与分配。
+
+第一个元素以及第二个元素以1:4分配剩下的40vp。第一个元素为100vp+40vp * 1/5=108vp，第二个元素为100vp+40vp * 4/5=132vp。
+
+- [flexShrink](https://github.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-universal-attributes-flex-layout.md#flexshrink): 当父容器空间不足时，子元素的压缩比例。
+
+```typescript
+Flex({ direction: FlexDirection.Row }) {
+  Text('flexShrink(3)')
+    .flexShrink(3)
+    .width(200)
+    .height(100)
+    .backgroundColor('#F5DEB3')
+
+  Text('no flexShrink')
+    .width(200)
+    .height(100)
+    .backgroundColor('#D2B48C')
+
+  Text('flexShrink(2)')
+    .flexShrink(2)
+    .width(200)
+    .height(100)
+    .backgroundColor('#F5DEB3')
+}.width(400).height(120).padding(10).backgroundColor('#AFEEEE')
+```
+
+父容器宽度400vp，三个子元素原始宽度为200vp，左右padding为20vp，父容器给子元素的布局空间为380vp，超出父容器空间220vp。
+
+将第一个元素和第三个元素以3:2的压缩比例进行压缩，直至不再超出父容器提供的布局空间。第一个元素为200vp - (220vp / 5) * 3=68vp，第三个元素为200vp - (220vp / 5) * 2=112vp。
+
+## 场景示例
+
+使用弹性布局，可以实现子元素沿水平方向排列，两端对齐，子元素间距平分，垂直方向上子元素居中的效果。
+
+```typescript
+@Entry
+@Component
+struct FlexExample {
+  build() {
+    Column() {
+      Column({ space: 5 }) {
+        Flex({
+          direction: FlexDirection.Row,
+          wrap: FlexWrap.NoWrap,
+          justifyContent: FlexAlign.SpaceBetween,
+          alignItems: ItemAlign.Center
+        }) {
+          Text('1').width('30%').height(50).backgroundColor('#F5DEB3')
+          Text('2').width('30%').height(50).backgroundColor('#D2B48C')
+          Text('3').width('30%').height(50).backgroundColor('#F5DEB3')
+        }
+        .height(70)
+        .width('90%')
+        .backgroundColor('#AFEEEE')
+      }.width('100%').margin({ top: 5 })
+    }.width('100%')
+  }
+}
+```
+
+## 相关实例
+
+针对Flex开发，有以下相关实例可供参考：
+
+- [弹性布局（ArkTS）（API9）](https://gitcode.com/openharmony/codelabs/tree/master/ETSUI/FlexLayout)
+</pre><nav><a href="c-app.27.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

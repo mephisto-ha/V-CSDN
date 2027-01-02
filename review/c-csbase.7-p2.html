@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Socket HTTP 服务器 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Socket HTTP 服务器</h1><p>课号　csbase.7　<a href="../ai/a/net-http.md">原始 Markdown</a>　<a href="../#l-csbase.7">交互版课程</a></p><p>来源与许可　站内示例源码，外部出处未列</p><small>第 2 / 2 段</small><nav><a href="c-csbase.7.html">上一段</a></nav><pre class="text">            "可用主机数": max(2 ** (32 - p) - 2, 0) if p &lt; 31 else 2 ** (32 - p)}
+
+ 
+def longest_match(dest: str, table: list[tuple[str, str]]) -&gt; str | None:
+    """最长前缀匹配：有多条路由都匹配时，选掩码最长的那条。"""
+    best, hop = -1, None
+    for cidr, next_hop in table:
+        net, p = cidr.split("/")
+        p = int(p)
+        if p &gt; best and to_int(dest) &gt;&gt; (32 - p) == to_int(net) &gt;&gt; (32 - p):
+            best, hop = p, next_hop
+    return hop
+````
+
+## test_net.py
+
+直接发原始字节的测试
+
+````
+import http.client
+import json
+import socket
+import threading
+
+import pytest
+
+import main
+import subnet
+
+ 
+@pytest.fixture
+def addr():
+    main.notes.clear()
+    server = main.app.listen(port=0)                       # 0 表示让系统挑一个空闲端口
+    threading.Thread(target=main.app.run, args=(server,), daemon=True).start()
+    yield server.getsockname()
+    server.close()
+
+ 
+def raw(addr, *chunks: bytes) -&gt; bytes:
+    """直接发原始字节，用来测试框架通常替你挡住的情况。"""
+    with socket.create_connection(addr, timeout=3) as s:
+        for c in chunks:
+            s.sendall(c)
+        s.shutdown(socket.SHUT_WR)                         # 半关闭：告诉对方我发完了，但还能继续收
+        out = b""
+        while data := s.recv(4096):
+            out += data
+        return out
+
+ 
+def test_create_then_read_on_one_connection(addr):
+    c = http.client.HTTPConnection(*addr, timeout=3)
+    c.request("POST", "/notes", json.dumps({"text": "你好"}))
+    r = c.getresponse()
+    assert r.status == 201 and json.loads(r.read())["text"] == "你好"
+    c.request("GET", "/notes?q=%E4%BD%A0")                 # 同一个连接发第二个请求
+    assert json.loads(c.getresponse().read()) == [{"id": 1, "text": "你好"}]
+
+ 
+def test_request_split_across_packets(addr):
+    """一个请求分成三次到达，也必须能拼起来。"""
+    out = raw(addr, b"GET /no", b"tes HTTP/1.1\r\nHo", b"st: x\r\n\r\n")
+    assert out.startswith(b"HTTP/1.1 200 OK") and out.endswith(b"[]")
+
+ 
+def test_two_requests_in_one_packet(addr):
+    """两个请求一次到达，要能切开，各自得到响应。"""
+    one = b"GET /notes HTTP/1.1\r\nHost: x\r\n\r\n"
+    assert raw(addr, one + one).count(b"HTTP/1.1 200 OK") == 2
+
+ 
+@pytest.mark.parametrize("data, status", [
+    (b"HELLO\r\n\r\n", b"400"), (b"GET /nope HTTP/1.1\r\n\r\n", b"404"), (b"DELETE /notes HTTP/1.1\r\n\r\n", b"405"),
+    (b"POST /notes HTTP/1.1\r\nContent-Length: 3\r\n\r\n{x}", b"400"),
+    (b"POST /notes HTTP/1.1\r\nContent-Length: 99999999\r\n\r\n", b"413"),
+    (b"POST /notes HTTP/1.1\r\nContent-Length: 50\r\n\r\nshort", b"400"),
+])
+def test_errors(addr, data, status):
+    assert raw(addr, data).split(b" ")[1] == status
+
+ 
+def test_subnet():
+    d = subnet.describe("192.168.10.75/26")
+    assert d == {"掩码": "255.255.255.192", "网络地址": "192.168.10.64", "广播地址": "192.168.10.127", "可用主机数": 62}
+
+ 
+def test_longest_prefix_wins():
+    table = [("0.0.0.0/0", "默认"), ("10.0.0.0/8", "A"), ("10.1.0.0/16", "B"), ("10.1.2.0/24", "C")]
+    assert [subnet.longest_match(ip, table) for ip in ("10.1.2.3", "10.1.9.9", "10.9.9.9", "8.8.8.8")] == ["C", "B", "A", "默认"]
+````
+</pre><nav><a href="c-csbase.7.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

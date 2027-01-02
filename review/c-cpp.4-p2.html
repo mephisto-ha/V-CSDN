@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>变量 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>变量</h1><p>课号　cpp.4　<a href="../ai/l/oiw-6a9c30.md">原始 Markdown</a>　<a href="../#l-cpp.4">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 2 / 2 段</small><nav><a href="c-cpp.4.html">上一段</a></nav><pre class="text">
+### 数值转换
+
+数值转换过程中，值可能会发生改变．
+
+**注意**
+
+```
+数值提升优先于数值转换．如 `bool`-&gt;`int` 时是数值提升而非数值转换．
+```
+
+#### 整数转换
+
+-
+如果目标类型为位宽为 `x` 的无符号整数类型，则转换结果是原值 `bmod 2^x` 后的结果．
+
+-
+若目标类型位宽大于源类型位宽：
+
+-
+若源类型为有符号类型，一般需先作符号位扩展再转换．
+
+如
+
+- 将 `(short)-1`（`(short)0b1111'1111'1111'1111`）转换为 `unsigned int` 类型时，先进行符号位扩展，得到 `0b1111'1111'1111'1111'1111'1111'1111'1111`，再进行整数转换，结果为 `(unsigned int)4'294'967'295`（`(unsigned int)0b1111'1111'1111'1111'1111'1111'1111'1111`）．
+
+- 将 `(short)32'767`（`(short)0b0111'1111'1111'1111`）转换为 `unsigned int` 类型时，先进行符号位扩展，得到 `0b0000'0000'0000'0000'0111'1111'1111'1111`，再进行整数转换，结果为 `(unsigned int)32'767`（`(unsigned int)0b0000'0000'0000'0000'0111'1111'1111'1111`）．
+
+-
+若源类型为无符号类型，则需先作零扩展再转换．
+
+如将 `(unsigned short)65'535`（`(unsigned short)0b1111'1111'1111'1111`）转换为 `unsigned int` 类型时，先进行零扩展，得到 `0b0000'0000'0000'0000'1111'1111'1111'1111`，再进行整数转换，结果为 `(unsigned int)65'535`（`(unsigned int)0b0000'0000'0000'0000'1111'1111'1111'1111`）．
+
+-
+若目标类型位宽不大于源类型位宽，则需先截断再转换．
+
+如将 `(unsigned int)4'294'967'295`（`(unsigned int)0b1111'1111'1111'1111'1111'1111'1111'1111`）转换为 `unsigned short` 类型时，先进行截断，得到 `0b1111'1111'1111'1111`，再进行整数转换，结果为 `(unsigned short)65'535`（`(unsigned short)0b1111'1111'1111'1111`）．
+
+-
+如果目标类型为位宽为 `x` 的带符号整数类型，则 **一般情况下**，转换结果可以认为是原值 `bmod 2^x` 后的结果．[^note13]
+
+例如将 `(unsigned int)4'294'967'295`（`(unsigned int)0b1111'1111'1111'1111'1111'1111'1111'1111`）转换为 `short` 类型时，结果为 `(short)-1`（`(short)0b1111'1111'1111'1111`）．
+
+-
+如果目标类型是 `bool`，则是 布尔转换．
+
+-
+如果源类型是 `bool`，则 `false` 转为对应类型的 0，`true` 转为对应类型的 1．
+
+#### 浮点转换
+
+位宽较大的浮点数转换为位宽较小的浮点数，会将该数舍入到目标类型下最接近的值．
+
+#### 浮点整数转换
+
+-
+浮点数转换为整数时，会舍弃浮点数的全部小数部分．
+
+如果目标类型是 `bool`，则是 布尔转换．
+
+-
+整数转换为浮点数时，会舍入到目标类型下最接近的值．
+
+如果该值不能适应到目标类型中，那么行为未定义．
+
+如果源类型是 `bool`，那么 `false` 转换为零，而 `true` 转换为一．
+
+#### 布尔转换
+
+将其他类型转换为 `bool` 类型时，零值转换为 `false`，非零值转换为 `true`．
+
+## 定义变量
+
+简单地说[^note14]，定义一个变量，需要包含类型说明符（指明变量的类型），以及要定义的变量名．
+
+例如，下面这几条语句都是变量定义语句．
+
+```cpp
+int oi;
+double wiki;
+char org = 'c';
+```
+
+在目前我们所接触到的程序段中，定义在花括号包裹的地方的变量是局部变量，而定义在没有花括号包裹的地方的变量是全局变量．实际有例外，但是现在不必了解．
+
+定义时没有初始化值的全局变量会被初始化为 `0`．而局部变量没有这种特性，需要手动赋初始值，否则可能引起难以发现的 bug．
+
+## 变量作用域
+
+作用域是变量可以发挥作用的代码块．
+
+全局变量的作用域，自其定义之处开始[^note15]，至文件结束位置为止．
+
+局部变量的作用域，自其定义之处开始，至代码块结束位置为止．
+
+由一对大括号括起来的若干语句构成一个代码块．
+
+```cpp
+int g = 20;  // 定义全局变量
+
+int main() {
+  int g = 10;         // 定义局部变量
+  printf("%d\n", g);  // 输出 g
+  return 0;
+}
+```
+
+10
+
+如果一个代码块的内嵌块中定义了相同变量名的变量，则内层块中将无法访问外层块中相同变量名的变量．
+
+例如上面的代码中，输出的 `g` 的值将是 `10`．因此，为防止意外错误，请尽量避免局部变量与全局变量重名．
+
+## 常量
+
+常量是固定值，在程序执行期间不会改变．
+
+常量的值在定义后不能修改．定义时加一个 `const` 关键字即可．
+
+```cpp
+const int a = 2;
+a = 3;
+```
+
+如果修改了常量的值，在编译环节就会报错：`error: assignment of read-only variable 'a'`．
+
+## 参考资料与注释
+
+1. [Working Draft, Standard for Programming Language C++](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/n4917.pdf)
+
+2. [类型 - cppreference.com](https://zh.cppreference.com/w/cpp/language/type)
+
+3. C 语言的 [算术类型 - cppreference.com](https://zh.cppreference.com/w/c/language/arithmetic_types)
+
+4. [基础类型 - cppreference.com](https://zh.cppreference.com/w/cpp/language/types)
+
+5. [定宽整数类型（C++11 起）- cppreference.com](https://zh.cppreference.com/w/cpp/types/integer)
+
+6. William Kahan (1 October 1997).["Lecture Notes on the Status of IEEE Standard 754 for Binary Floating-Point Arithmetic"](https://people.eecs.berkeley.edu/~wkahan/ieee754status/IEEE754.PDF).
+
+7. [隐式转换 - cppreference.com](https://zh.cppreference.com/w/cpp/language/implicit_conversion)
+
+8. [声明 - cppreference](https://zh.cppreference.com/w/cpp/language/declarations)
+
+9. [作用域 - cppreference.com](https://zh.cppreference.com/w/cpp/language/scope)
+
+[^note10]: 参见 [https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3054.pdf](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3054.pdf)
+
+[^note11]: 包括数组类型、引用类型、指针类型、类类型、函数类型等．由于本篇文章是面向初学者的，故不在本文做具体介绍．具体请参阅 [类型 - cppreference.com](https://zh.cppreference.com/w/cpp/language/type)
+
+[^note12]: 不包含宽字符类型、位域和枚举类型，详见 [整型转换 - cppreference](https://zh.cppreference.com/w/cpp/language/implicit_conversion#.E6.95.B4.E5.9E.8B.E8.BD.AC.E6.8D.A2)．
+
+[^note13]: 自 C++20 起生效．C++20 前结果是实现定义的．详见 [整型转换 - cppreference](https://zh.cppreference.com/w/cpp/language/implicit_conversion#.E6.95.B4.E5.9E.8B.E8.BD.AC.E6.8D.A2)．
+
+[^note14]: 定义一个变量时，除了类型说明符之外，还可以包含其他说明符．详见 [声明 - cppreference](https://zh.cppreference.com/w/cpp/language/declarations)．
+
+[^note15]: 更准确的说法是 [声明点](https://zh.cppreference.com/w/cpp/language/scope#.E5.A3.B0.E6.98.8E.E7.82.B9)．
+
+[^note16]: C++20 前规定有符号整数至少要覆盖 [反码](https://github.com/OI-wiki/OI-wiki/blob/master/docs/math/bit.md#整数与位序列) 的表示范围（即 `-2^{x-1}+1sim 2^{x-1}-1`），但实际上绝大多数实现中均采用 [补码](https://github.com/OI-wiki/OI-wiki/blob/master/docs/math/bit.md#整数与位序列) 实现；C++20 起进一步规定有符号整数必须使用补码实现．详见 [Range of values - cppreference](https://en.cppreference.com/w/cpp/language/types.html#Range_of_values)．
+</pre><nav><a href="c-cpp.4.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

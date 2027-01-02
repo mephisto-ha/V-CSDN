@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 1 / 75 段　起始行 L1</small><nav><a href="s-base.js-p2.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">window.__go = function() {
+  (() =&gt; {
+    var o2 = Object.create;
+    var p1 = Object.defineProperty;
+    var l2 = Object.getOwnPropertyDescriptor;
+    var a2 = Object.getOwnPropertyNames;
+    var c2 = Object.getPrototypeOf, h2 = Object.prototype.hasOwnProperty;
+    var d2 = (n, t, s) =&gt; t in n ? p1(n, t, { enumerable: true, configurable: true, writable: true, value: s }) : n[t] = s;
+    var F = (n, t, s) =&gt; () =&gt; {
+      if (s) throw s[0];
+      try {
+        return n &amp;&amp; (t = n(n = 0)), t;
+      } catch (i) {
+        throw s = [i], i;
+      }
+    };
+    var un = (n, t) =&gt; () =&gt; {
+      try {
+        return t || n((t = { exports: {} }).exports, t), t.exports;
+      } catch (s) {
+        throw t = 0, s;
+      }
+    }, Pr = (n, t) =&gt; {
+      for (var s in t) p1(n, s, { get: t[s], enumerable: true });
+    }, p2 = (n, t, s, i) =&gt; {
+      if (t &amp;&amp; typeof t == "object" || typeof t == "function") for (let o of a2(t)) !h2.call(n, o) &amp;&amp; o !== s &amp;&amp; p1(n, o, { get: () =&gt; t[o], enumerable: !(i = l2(t, o)) || i.enumerable });
+      return n;
+    };
+    var ie = (n, t, s) =&gt; (s = n != null ? o2(c2(n)) : {}, p2(t || !n || !n.__esModule ? p1(s, "default", { value: n, enumerable: true }) : s, n));
+    var Ce = (n, t, s) =&gt; d2(n, typeof t != "symbol" ? t + "" : t, s);
+    var le = un(($c, _r) =&gt; {
+      g();
+      _r.exports = window.React;
+    });
+    var e, g = F(() =&gt; {
+      e = ie(le());
+    });
+    var Tr = un((Sc, Or) =&gt; {
+      g();
+      Or.exports = window.ReactDOM;
+    });
+    var Ir = un((zc, Lr) =&gt; {
+      g();
+      Lr.exports = window.__D.content;
+    });
+    var Fr = {};
+    Pr(Fr, { default: () =&gt; m2 });
+    var m2, Vr = F(() =&gt; {
+      g();
+      m2 = null;
+    });
+    var Hr = un((Ic, Gr) =&gt; {
+      g();
+      Gr.exports = window.__D.labs;
+    });
+    var Ur = un((jc, qr) =&gt; {
+      g();
+      qr.exports = window.__D.exam;
+    });
+    var tl = F(() =&gt; {
+      g();
+    });
+    var q1, U1, Wi, nl, In, sl, re, il, Xi, Ki = F(() =&gt; {
+      g();
+      q1 = globalThis, U1 = q1.ShadowRoot &amp;&amp; (q1.ShadyCSS === void 0 || q1.ShadyCSS.nativeShadow) &amp;&amp; "adoptedStyleSheets" in Document.prototype &amp;&amp; "replace" in CSSStyleSheet.prototype, Wi = /* @__PURE__ */ Symbol(), nl = /* @__PURE__ */ new WeakMap(), In = class {
+        constructor(t, s, i) {
+          if (this._$cssResult$ = true, i !== Wi) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+          this.cssText = t, this.t = s;
+        }
+        get styleSheet() {
+          let t = this.o, s = this.t;
+          if (U1 &amp;&amp; t === void 0) {
+            let i = s !== void 0 &amp;&amp; s.length === 1;
+            i &amp;&amp; (t = nl.get(s)), t === void 0 &amp;&amp; ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), i &amp;&amp; nl.set(s, t));
+          }
+          return t;
+        }
+        toString() {
+          return this.cssText;
+        }
+      }, sl = (n) =&gt; new In(typeof n == "string" ? n : n + "", void 0, Wi), re = (n, ...t) =&gt; {
+        let s = n.length === 1 ? n[0] : t.reduce((i, o, r) =&gt; i + ((l) =&gt; {
+          if (l._$cssResult$ === true) return l.cssText;
+          if (typeof l == "number") return l;
+          throw Error("Value passed to 'css' function must be a 'css' function result: " + l + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
+        })(o) + n[r + 1], n[0]);
+        return new In(s, n, Wi);
+      }, il = (n, t) =&gt; {
+        if (U1) n.adoptedStyleSheets = t.map((s) =&gt; s instanceof CSSStyleSheet ? s : s.styleSheet);
+        else for (let s of t) {
+          let i = document.createElement("style"), o = q1.litNonce;
+          o !== void 0 &amp;&amp; i.setAttribute("nonce", o), i.textContent = s.cssText, n.appendChild(i);
+        }
+      }, Xi = U1 ? (n) =&gt; n : (n) =&gt; n instanceof CSSStyleSheet ? ((t) =&gt; {
+        let s = "";
+        for (let i of t.cssRules) s += i.cssText;
+        return sl(s);
+      })(n) : n;
+    });
+    var l3, a3, c3, h3, d3, p3, Rt, rl, m3, u3, Bn, jn, W1, ol, Pt, Fn = F(() =&gt; {
+      g();
+      Ki();
+      Ki();
+      ({ is: l3, defineProperty: a3, getOwnPropertyDescriptor: c3, getOwnPropertyNames: h3, getOwnPropertySymbols: d3, getPrototypeOf: p3 } = Object), Rt = globalThis, rl = Rt.trustedTypes, m3 = rl ? rl.emptyScript : "", u3 = Rt.reactiveElementPolyfillSupport, Bn = (n, t) =&gt; n, jn = { toAttribute(n, t) {
+        switch (t) {
+          case Boolean:
+            n = n ? m3 : null;
+            break;
+          case Object:
+          case Array:
+            n = n == null ? n : JSON.stringify(n);
+        }
+        return n;
+      }, fromAttribute(n, t) {
+        let s = n;
+        switch (t) {
+          case Boolean:
+            s = n !== null;
+            break;
+          case Number:
+            s = n === null ? null : Number(n);
+            break;
+          case Object:
+          case Array:
+            try {
+              s = JSON.parse(n);
+            } catch {
+              s = null;
+            }
+        }
+        return s;
+      } }, W1 = (n, t) =&gt; !l3(n, t), ol = { attribute: true, type: String, converter: jn, reflect: false, useDefault: false, hasChanged: W1 };
+      Symbol.metadata ?? (Symbol.metadata = /* @__PURE__ */ Symbol("metadata")), Rt.litPropertyMetadata ?? (Rt.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
+      Pt = class extends HTMLElement {
+        static addInitializer(t) {
+          this._$Ei(), (this.l ?? (this.l = [])).push(t);
+        }
+        static get observedAttributes() {
+          return this.finalize(), this._$Eh &amp;&amp; [...this._$Eh.keys()];
+        }
+        static createProperty(t, s = ol) {
+          if (s.state &amp;&amp; (s.attribute = false), this._$Ei(), this.prototype.hasOwnProperty(t) &amp;&amp; ((s = Object.create(s)).wrapped = true), this.elementProperties.set(t, s), !s.noAccessor) {
+            let i = /* @__PURE__ */ Symbol(), o = this.getPropertyDescriptor(t, i, s);
+            o !== void 0 &amp;&amp; a3(this.prototype, t, o);
+          }
+        }
+        static getPropertyDescriptor(t, s, i) {
+          let { get: o, set: r } = c3(this.prototype, t) ?? { get() {
+            return this[s];
+          }, set(l) {
+            this[s] = l;
+          } };
+          return { get: o, set(l) {
+            let a = o?.call(this);
+            r?.call(this, l), this.requestUpdate(t, a, i);
+          }, configurable: true, enumerable: true };
+        }
+        static getPropertyOptions(t) {
+          return this.elementProperties.get(t) ?? ol;
+        }
+        static _$Ei() {
+          if (this.hasOwnProperty(Bn("elementProperties"))) return;
+          let t = p3(this);
+          t.finalize(), t.l !== void 0 &amp;&amp; (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
+        }
+        static finalize() {
+          if (this.hasOwnProperty(Bn("finalized"))) return;
+          if (this.finalized = true, this._$Ei(), this.hasOwnProperty(Bn("properties"))) {
+            let s = this.properties, i = [...h3(s), ...d3(s)];
+            for (let o of i) this.createProperty(o, s[o]);
+          }
+          let t = this[Symbol.metadata];
+          if (t !== null) {
+            let s = litPropertyMetadata.get(t);
+            if (s !== void 0) for (let [i, o] of s) this.elementProperties.set(i, o);
+          }
+          this._$Eh = /* @__PURE__ */ new Map();
+          for (let [s, i] of this.elementProperties) {
+            let o = this._$Eu(s, i);
+            o !== void 0 &amp;&amp; this._$Eh.set(o, s);
+          }
+          this.elementStyles = this.finalizeStyles(this.styles);
+        }
+        static finalizeStyles(t) {
+          let s = [];
+          if (Array.isArray(t)) {
+            let i = new Set(t.flat(1 / 0).reverse());
+            for (let o of i) s.unshift(Xi(o));
+          } else t !== void 0 &amp;&amp; s.push(Xi(t));
+          return s;
+        }
+        static _$Eu(t, s) {
+          let i = s.attribute;
+          return i === false ? void 0 : typeof i == "string" ? i : typeof t == "string" ? t.toLowerCase() : void 0;
+        }
+        constructor() {
+          super(), this._$Ep = void 0, this.isUpdatePending = false, this.hasUpdated = false, this._$Em = null, this._$Ev();
+        }
+        _$Ev() {
+          this._$ES = new Promise((t) =&gt; this.enableUpdating = t), this._$AL = /* @__PURE__ */ new Map(), this._$E_(), this.requestUpdate(), this.constructor.l?.forEach((t) =&gt; t(this));
+        }
+        addController(t) {
+          (this._$EO ?? (this._$EO = /* @__PURE__ */ new Set())).add(t), this.renderRoot !== void 0 &amp;&amp; this.isConnected &amp;&amp; t.hostConnected?.();
+        }
+        removeController(t) {
+          this._$EO?.delete(t);
+        }
+        _$E_() {
+          let t = /* @__PURE__ */ new Map(), s = this.constructor.elementProperties;
+          for (let i of s.keys()) this.hasOwnProperty(i) &amp;&amp; (t.set(i, this[i]), delete this[i]);
+          t.size &gt; 0 &amp;&amp; (this._$Ep = t);
+        }
+        createRenderRoot() {
+          let t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
+          return il(t, this.constructor.elementStyles), t;
+        }
+        connectedCallback() {
+          this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this.enableUpdating(true), this._$EO?.forEach((t) =&gt; t.hostConnected?.());
+        }
+        enableUpdating(t) {
+        }
+        disconnectedCallback() {
+          this._$EO?.forEach((t) =&gt; t.hostDisconnected?.());
+        }
+        attributeChangedCallback(t, s, i) {
+          this._$AK(t, i);
+        }
+        _$ET(t, s) {
+          let i = this.constructor.elementProperties.get(t), o = this.constructor._$Eu(t, i);
+          if (o !== void 0 &amp;&amp; i.reflect === true) {
+            let r = (i.converter?.toAttribute !== void 0 ? i.converter : jn).toAttribute(s, i.type);
+            this._$Em = t, r == null ? this.removeAttribute(o) : this.setAttribute(o, r), this._$Em = null;
+          }
+        }
+        _$AK(t, s) {
+          let i = this.constructor, o = i._$Eh.get(t);
+          if (o !== void 0 &amp;&amp; this._$Em !== o) {
+            let r = i.getPropertyOptions(o), l = typeof r.converter == "function" ? { fromAttribute: r.converter } : r.converter?.fromAttribute !== void 0 ? r.converter : jn;
+            this._$Em = o;
+            let a = l.fromAttribute(s, r.type);
+            this[o] = a ?? this._$Ej?.get(o) ?? a, this._$Em = null;
+          }
+        }
+        requestUpdate(t, s, i, o = false, r) {
+          if (t !== void 0) {
+            let l = this.constructor;
+            if (o === false &amp;&amp; (r = this[t]), i ?? (i = l.getPropertyOptions(t)), !((i.hasChanged ?? W1)(r, s) || i.useDefault &amp;&amp; i.reflect &amp;&amp; r === this._$Ej?.get(t) &amp;&amp; !this.hasAttribute(l._$Eu(t, i)))) return;
+            this.C(t, s, i);
+          }
+          this.isUpdatePending === false &amp;&amp; (this._$ES = this._$EP());
+        }
+        C(t, s, { useDefault: i, reflect: o, wrapped: r }, l) {
+          i &amp;&amp; !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(t) &amp;&amp; (this._$Ej.set(t, l ?? s ?? this[t]), r !== true || l !== void 0) || (this._$AL.has(t) || (this.hasUpdated || i || (s = void 0), this._$AL.set(t, s)), o === true &amp;&amp; this._$Em !== t &amp;&amp; (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(t));
+        }
+        async _$EP() {
+          this.isUpdatePending = true;
+          try {
+            await this._$ES;
+</pre><nav><a href="s-base.js-p2.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

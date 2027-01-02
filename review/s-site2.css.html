@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/site2.css · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/site2.css</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/site2.css">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/site2.css">原始文件</a></p><small>SHA-256　a24beb1725a9200ef3de41c7261bba77ad21c35574b8818bfb54ec2c5b3d0b0f</small><small>第 1 / 3 段　起始行 L1</small><nav><a href="s-site2.css-p2.html">下一段</a><a href="s-site2.css.html">回到开头</a></nav><pre class="">/* ---------- C 固件仿真 ---------- */
+.c-bench .v-title .seg { flex: none; }
+.c-steps { display: flex; gap: 4px; overflow-x: auto; padding: 8px 10px; }
+.c-steps button { flex: none; display: flex; align-items: center; gap: 7px; border: 0; background: none; padding: 7px 11px; border-radius: 4px; font-size: 14px; color: var(--text2); }
+.c-steps i { font: 600 12px/20px var(--mono); width: 20px; height: 20px; text-align: center; border-radius: 50%; background: var(--soft); font-style: normal; }
+.c-steps [aria-current] { background: var(--main-soft); color: var(--main); font-weight: 600; }
+.c-steps [aria-current] i { background: var(--main); color: #fff; }
+.c-steps .done i { background: var(--ok); color: #fff; }
+.c-pipe { list-style: none; display: flex; margin: 0 0 12px; padding: 0; gap: 0; }
+.c-pipe li { flex: 1; display: flex; align-items: center; }
+.c-pipe button { flex: 1; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--line); border-radius: 4px; padding: 8px 12px 9px; text-align: left; }
+.c-pipe b { display: block; font-size: 14px; }
+.c-pipe span { font-size: 13px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.c-pipe .ok button { border-top-color: var(--ok); }
+.c-pipe .no button { border-top-color: var(--main); }
+.c-pipe .no span { color: var(--main); }
+.c-pipe em { font-style: normal; color: var(--text2); padding: 0 6px; }
+.c-les { padding: 16px 22px 14px; border-bottom: 1px solid var(--line); }
+.c-les .goal { font-size: 16px; margin: 4px 0 6px; font-weight: 600; }
+.c-les p { font-size: 15px; line-height: 1.75; max-width: 74em; }
+.c-les p:not(.goal) { color: var(--text2); }
+.c-bench .v-layout { grid-template-columns: 52% 48%; }
+.c-ed { flex: 1; min-height: 430px; display: flex; position: relative; background: var(--card); }
+.c-ed pre, .c-ed textarea { font: 14px/22px var(--mono); margin: 0; tab-size: 2; }
+.c-no { width: 50px; flex: none; overflow: hidden; padding: 12px 0; text-align: right; color: var(--text2); background: var(--soft); border-right: 1px solid var(--line); user-select: none; }
+.c-no span { display: block; height: 22px; padding-right: 9px; border-right: 3px solid transparent; }
+.c-no .bad { background: var(--main); color: #fff; }
+.c-no .now { background: #f3c94b; color: #222; }
+.c-no .new { border-right-color: var(--ok); color: var(--ok); font-weight: 700; }
+.c-pg { position: relative; flex: 1; overflow: hidden; }
+.c-pg &gt; * { position: absolute; inset: 0; width: 100%; height: 100%; padding: 12px !important; white-space: pre; border: 0 !important; border-radius: 0 !important; }
+.c-hl { overflow: hidden; color: var(--text); pointer-events: none; }
+.c-pg textarea { background: transparent !important; color: transparent !important; caret-color: var(--text); resize: none; overflow: auto; outline-offset: -2px; }
+.c-pg textarea::placeholder { color: var(--text2); opacity: 1; white-space: pre-wrap; font-family: var(--font); }
+.c-pg textarea::selection { background: #4a8df855; }
+.c-hl i, .c-asm pre i { font-style: normal; }
+.h-c { color: #7a8494; } .h-s { color: #2f7d32; } .h-k { color: #a626a4; } .h-n { color: #b35900; } .h-t { color: #1a66d6; } .h-r { color: #c2371b; font-weight: 600; } .h-f { color: #0f6f7c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hd: 1; } :root:not([data-theme="light"]) .h-s { color: #98c379; } :root:not([data-theme="light"]) .h-k { color: #d49af0; } :root:not([data-theme="light"]) .h-n { color: #e5b06a; } :root:not([data-theme="light"]) .h-t { color: #7fb0ff; } :root:not([data-theme="light"]) .h-r { color: #ff8d6e; } :root:not([data-theme="light"]) .h-f { color: #66c2cd; } }
+:root[data-theme="dark"] .h-s { color: #98c379; } :root[data-theme="dark"] .h-k { color: #d49af0; } :root[data-theme="dark"] .h-n { color: #e5b06a; } :root[data-theme="dark"] .h-t { color: #7fb0ff; } :root[data-theme="dark"] .h-r { color: #ff8d6e; } :root[data-theme="dark"] .h-f { color: #66c2cd; }
+.c-msg { padding: 9px 16px; border-top: 1px solid var(--line); background: var(--soft); font-size: 14px; line-height: 1.6; border-left: 3px solid var(--warn); }
+.c-msg.no { border-left-color: var(--main); background: var(--main-soft); }
+.c-msg b { font-weight: 600; }
+.c-msg span { display: block; color: var(--text2); }
+.c-run span { margin-left: auto; font: 13px var(--mono); color: var(--text2); }
+.c-bench .v-part b { width: 72px; }
+.c-bench .v-part .down { background: var(--main); color: #fff; border-color: var(--main); }
+.c-pan .ed-tabs { padding: 0 22px; gap: 23px; border-bottom: 1px solid var(--line); }
+.c-chk { list-style: none; margin: 0; padding: 0; }
+.c-chk li { padding: 10px 0 10px 28px; border-bottom: 1px solid var(--line); position: relative; }
+.c-chk li::before { content: "○"; position: absolute; left: 2px; color: var(--text2); }
+.c-chk .ok::before { content: "✓"; color: var(--ok); font-weight: 700; }
+.c-chk .no::before { content: "✗"; color: var(--main); font-weight: 700; }
+.c-chk b { display: block; font-weight: 500; }
+.c-chk span { color: var(--text2); font-size: 14px; }
+.c-next { margin-top: 14px !important; font-weight: 600; }
+.c-next button { margin-left: 12px; }
+.c-cmd, .c-hex, .c-askai pre { background: var(--soft); padding: 14px 16px; border-radius: 4px; font: 13px/1.75 var(--mono); overflow: auto; margin-top: 14px !important; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; }
+.c-askai { margin-top: 20px; }
+.c-askai textarea { width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); }
+.c-askai button { margin-top: 10px; }
+.c-rules &gt; div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 9px 12px; margin-bottom: 8px; background: var(--soft); border-left: 3px solid var(--line); }
+.c-rules .ok { border-left-color: var(--ok); } .c-rules .no { border-left-color: var(--main); }
+.c-rules label { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 6px; }
+.c-rules input { width: 190px; } .c-rules input.n { width: 76px; }
+.c-rules p { width: 100%; font-size: 14px; }
+.c-rules &gt; div &gt; button { margin-left: auto; }
+.c-vars { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 10px; }
+.c-vars th, .c-vars td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); font-family: var(--mono); }
+.c-asm { padding: 12px 22px 20px; max-height: 620px; overflow: auto; }
+.c-asm h5 { font: 600 14px var(--mono); margin: 14px 0 4px; color: var(--link); }
+.c-asm &gt; div { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); gap: 18px; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+.c-asm &gt; div.now { background: #f3c94b33; }
+.c-asm pre { font: 13px/1.65 var(--mono); overflow-x: auto; }
+.c-asm em { display: inline-block; min-width: 34px; color: var(--text2); font-style: normal; }
+.c-ask { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.c-ask p { margin-right: auto; }
+
+/* ---------- 书库 ---------- */
+.b-head { padding: 22px 26px; }
+.b-head p { margin-top: 8px; color: var(--text2); max-width: 56em; }
+.b-head .b-q { font: 500 20px/1.6 "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "SimSun", serif; color: var(--text); }
+.b-tabs .ed-tabs { padding: 0 22px; gap: 22px; }
+.b-part { padding: 18px 24px 8px; }
+.b-part h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.b-part h2 i { font: 600 14px/24px Arial; width: 24px; height: 24px; text-align: center; background: var(--main); color: #fff; border-radius: 3px; }
+.b-shelf { display: flex; flex-wrap: wrap; gap: 12px; padding-bottom: 14px; }
+.b-shelf a { flex: none; }
+.vsite a.b-slip, .l-lib a.b-slip { width: 62px; height: 206px; padding: 13px 0 11px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; overflow: hidden; text-decoration: none;
+  background: #f4ecda; color: #3a2c1c; border: 1px solid #d8c8a6; outline: 1px solid #d8c8a6; outline-offset: -5px; transition: transform .16s; }
+.b-slip b { writing-mode: vertical-rl; font: 600 17px/1.25 "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "SimSun", serif; letter-spacing: 1px; max-height: 146px; overflow: hidden; }
+.b-slip i { font: 12px/1.3 var(--font); max-width: 52px; max-height: 32px; overflow: hidden; text-align: center; color: #75603f; }
+.vsite a.b-slip.on, .l-lib a.b-slip.on { background: #26405c; color: #f3ead6; border-color: #26405c; outline-color: #7f94ab; }
+.b-slip.on i { color: #c3cfdb; }
+.vsite a.b-slip:hover, .l-lib a.b-slip:hover, .b-slip:focus-visible { transform: translateY(-5px); color: #a32a10; }
+.vsite a.b-slip.on:hover, .l-lib a.b-slip.on:hover { color: #fff; }
+.b-row { display: flex; gap: 24px; justify-content: space-between; padding: 13px 0; border-top: 1px solid var(--line); }
+.b-row h4 { font-weight: 600; }
+.b-row p { color: var(--text2); font-size: 14.5px; line-height: 1.7; margin-top: 3px; }
+.b-row small { flex: none; width: 172px; line-height: 1.75; text-align: right; }
+.b-row small i { font-style: normal; border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; margin-right: 7px; }
+.b-ok { color: var(--ok); font-weight: 700; margin-left: 8px; font-size: 13px; }
+.b-lib .ed-menu a { justify-content: space-between; }
+.b-lib .ed-menu [aria-current] { color: var(--main); font-weight: 600; }
+.ed-home.two { grid-template-columns: 186px minmax(0, 1fr); }
+.b-tech { padding: 8px 26px 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 4px 30px; }
+.b-tech &gt; div { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.b-tech ul { list-style: none; margin: 6px 0 0; padding: 0; font-size: 14.5px; line-height: 1.95; }
+.b-hall { max-width: 1180px; }
+.b-wing { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 30px; padding: 22px 26px 8px; align-items: start; }
+.b-wing h2 { font-size: 21px; } .b-wing h2 a { color: var(--text); }
+.b-wing p { font: 16px/1.7 "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "SimSun", serif; color: var(--text2); margin: 6px 0 10px; }
+.b-chips { display: flex; flex-wrap: wrap; gap: 9px; padding-bottom: 16px; }
+.b-chips a { border: 1px solid var(--line); border-radius: 3px; padding: 4px 12px; font-size: 14px; }
+.b-note { padding: 2px 6px 16px; }
+.b-mine p { margin-top: 8px; } .b-mine h3 { margin-bottom: 4px; }
+.b-list { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0; }
+.b-list button, .vsite .link { background: none; border: 0; color: var(--text2); font-size: 13px; padding: 0 0 0 6px; }
+.b-act { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.vsite .ed-primary { background: #cf3f23; color: #fff; border: 1px solid #cf3f23; border-radius: 4px; padding: 6px 18px; font-size: 14px; }
+.vsite .ed-primary:hover { color: #fff; filter: brightness(1.08); }
+.b-act button:not(.ed-primary), .b-bar &gt; button, .b-ask { border: 1px solid var(--line); background: var(--card); border-radius: 4px; padding: 5px 12px; font-size: 14px; }
+.b-paste textarea { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); line-height: 1.8; }
+.vsite a.b-go { display: inline-block; border: 1px solid var(--link); border-radius: 4px; padding: 6px 16px; font-size: 15px; }
+.b-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 10px 0 14px; font-size: 14px; }
+</pre><nav><a href="s-site2.css-p2.html">下一段</a><a href="s-site2.css.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

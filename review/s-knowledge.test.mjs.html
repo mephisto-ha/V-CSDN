@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>tests/knowledge.test.mjs · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>tests/knowledge.test.mjs</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/tests/knowledge.test.mjs">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/tests/knowledge.test.mjs">原始文件</a></p><small>SHA-256　a54068a283121ad4b85690d952c35bbe1adee4f46e30436b02d311c62bc20964</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">import test from 'node:test'
+import assert from 'node:assert/strict'
+import {start} from '../local/server.mjs'
+import {createRequire} from 'node:module'
+import {mkdirSync} from 'node:fs'
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT||'playwright')
+test('知识库原件、收藏、关联去重、文件夹预览和移动布局',async t=&gt;{
+ const site=await start()
+ t.after(()=&gt;site.stop())
+ const browser=await chromium.launch({executablePath:process.env.VC_BROWSER||undefined})
+ t.after(()=&gt;browser.close())
+ const p=await browser.newPage({viewport:{width:1340,height:910}})
+ const err=[];p.on('pageerror',e=&gt;err.push(e.message.slice(0,110)));p.setDefaultTimeout(6500)
+ const go=async hash=&gt;{await p.goto(site.base+'/#'+hash);await p.waitForTimeout(280)}
+ const snap=async name=&gt;{if(process.env.SNAPSHOT){mkdirSync(process.env.SNAPSHOT,{recursive:true});await p.screenshot({path:process.env.SNAPSHOT+'/'+name+'.png'})}}
+ try{
+  await go('kb-curated')
+  await p.locator('.view93 h2').waitFor()
+  await p.locator('.filters11 button').nth(1).click()
+  assert.match(await p.locator('.filters11 span').textContent(),/^38/)
+  await snap('knowledge')
+  const search=p.getByLabel('查课程与章节')
+  await search.fill('AdminOrderService.java')
+  await p.locator('.view93').filter({hasText:'事务与幂等'}).waitFor()
+  await search.fill('退款')
+  await p.locator('.view93').filter({hasText:'事务与幂等'}).waitFor()
+  await p.getByText('收藏到本机',{exact:true}).click()
+  await p.getByText('已收藏 · 查看本机资料',{exact:true}).click()
+  await p.locator('.kb9 article h1').waitFor()
+  assert.match(await p.locator('.kb9 article').textContent(),/AdminOrderService.java/)
+  await p.locator('.kb9 article .src9 a').click()
+  await p.locator('.ls-m .e8').first().waitFor()
+  await go('kb-curated')
+  await p.getByText('请求退款 · L128').first().click()
+  await p.locator('.e8-code .now8[data-row="128"]').waitFor()
+  await go('graph-eng.18')
+  await p.locator('[data-current="eng.18"]').waitFor()
+  const titles=await p.locator('.near94 button').allTextContents()
+  assert.ok(titles.length&gt;6)
+  assert.equal(new Set(titles.map(x=&gt;x.split('　')[0])).size,titles.length)
+  await p.locator('.near94 button').filter({hasText:'MySQL 事务'}).click()
+  await p.locator('[data-current="db.8"]').filter({hasText:'MySQL 事务'}).waitFor()
+  await go('kb-private')
+  await p.locator('.docs93 summary').click()
+  await p.locator('.docs93 input[type=file]').setInputFiles(process.cwd()+'/examples/vault')
+  await p.locator('.docs93 [role=status]').filter({hasText:'打开 3 篇'}).waitFor()
+  await p.locator('.docs93 .biznode').waitFor()
+  await p.locator('.docs93 .net canvas').waitFor()
+  assert.match(await p.locator('.docs93').innerText(),/打开 3 篇/)
+  await p.setViewportSize({width:390,height:844})
+  for(const [route,css] of [['kb-curated','.view93'],['graph-eng.18','.chosen94'],['now','.primary93'],['l-art.9','.shot10 img'],['l-art.11','.progrid img']]){
+   await go(route);await p.locator(css).first().waitFor()
+   assert.ok(await p.evaluate(()=&gt;document.documentElement.scrollWidth&lt;=innerWidth+2),route)
+  }
+  assert.deepEqual(err,[])
+ }catch(e){await snap('study-error');console.error(p.url(),err,(await p.locator('body').innerText()).slice(0,200));throw e}
+})
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

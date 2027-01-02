@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>推理系统架构 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>推理系统架构</h1><p>课号　mlsys.25　<a href="../ai/l/ais-9398dc.md">原始 Markdown</a>　<a href="../#l-mlsys.25">交互版课程</a></p><p>来源与许可　Apache-2.0</p><small>第 2 / 2 段</small><nav><a href="c-mlsys.25.html">上一段</a></nav><pre class="text">    inst_init_fn_ = iifn;
+    inst_fini_fn_ = iffn;
+    inst_exec_fn_ = iefn;
+
+    return Status::Success;
+}
+```
+
+在 LoadBackendLibrary() 方法中，首先通过 OpenLibraryHandle() 函数获取用户自定义的后端推理引擎库的句柄。然后，从动态库中获取以下函数的入口点：
+
+-
+TRITONBACKEND_Initialize 和 TRITONBACKEND_Finalize：后端初始化和清理函数，是可选的。
+
+-
+TRITONBACKEND_ModelInitialize 和 TRITONBACKEND_ModelFinalize：模型初始化和清理函数，是可选的。
+
+-
+TRITONBACKEND_ModelInstanceInitialize 和 TRITONBACKEND_ModelInstanceFinalize：模型实例初始化和清理函数，是可选的。
+
+-
+TRITONBACKEND_ModelInstanceExecute：模型实例执行函数，是必需的。
+
+因此，自定义的后端推理引擎必须实现上述 7 个 API。接下来，我们将详细讲解如何开发自定义的后端推理引擎。
+
+1. 自定义 Backend 推理引擎编码
+
+要开始开发自定义的 Triton 后端推理引擎，首先需要获取官方提供的后端代码模板库。这可以通过访问 Triton Inference Server GitHub 仓库（[https://github.com/triton-inference-server/backend](https://github.com/triton-inference-server/backend)）来完成。下载后，需要清理 src/ 和 include/ 目录，删除其中的所有文件，但要保留 src/backend_common.cc 文件，因为它是必需的。
+
+根据之前的讨论，自定义后端必须实现七个核心 API 方法：
+
+-
+TRITONBACKEND_Initialize：用于初始化自定义后端推理引擎。这是全局的初始化，通常只执行一次，用于准备环境和设置全局变量。
+
+-
+TRITONBACKEND_Finalize：用于释放自定义后端推理引擎的资源。通常仅在退出 Triton 时调用。
+
+-
+TRITONBACKEND_ModelInitialize：用于初始化每个模型仓库中的模型。这通常只执行一次，主要任务是检查模型配置并设置默认值。
+
+-
+TRITONBACKEND_ModelFinalize：用于释放模型资源。通常仅在模型从模型仓库中移除时调用。
+
+-
+TRITONBACKEND_ModelInstanceInitialize：用于实例化模型的初始化。如果启动 N 个服务实例，对于每个模型，该方法将被调用 N 次，主要用于根据模型配置加载模型到内存或显存。
+
+-
+TRITONBACKEND_ModelInstanceFinalize：用于实例化模型的释放。通常仅在模型服务实例被移除时调用。
+
+-
+TRITONBACKEND_ModelInstanceExecute：执行模型的前向推理计算。当模型服务接收到用户的推理请求时，将调用此方法进行计算。
+
+对于后端开发者来说，以下三个 API 的实现尤为关键：
+
+-
+TRITONBACKEND_ModelInstanceInitialize：加载模型到内存或显存。
+
+-
+TRITONBACKEND_ModelInstanceFinalize：卸载模型资源。
+
+-
+TRITONBACKEND_ModelInstanceExecute：执行模型的前向推理。
+
+为了帮助开发者编写自己的后端，Triton 官方在仓库的 src/backends/backend/examples 目录下提供了多个后端示例代码。这些示例对于理解如何开发自定义后端非常有帮助。
+
+1. 编译和部署
+
+编译和部署自定义 Triton 后端时，官方提供的后端代码模板库中包含了一个结构精良的 CMake 文件，它为编译过程提供了便利。大多数情况下，开发者仅需要替换 add_library() 函数中的参数，将其指向自己编写的 C 或 C++ 源文件。如果项目结构较为复杂，或者需要对安装过程进行定制，那么需要自行对 CMake 文件进行相应的修改来满足特定的构建和部署需求。
+
+## 模型生命周期管理
+
+模型版本管理是机器学习和深度学习项目中不可或缺的一部分。它允许开发者跟踪、比较和部署不同版本的模型。版本管理可能会产生于不同需求，比如随着数据的积累和算法的改进，模型需要不断迭代以提高性能；或是在模型开发过程中，需要记录不同实验的结果，以便比较和选择最佳模型；如果新部署的模型表现不佳，需要能够快速回滚到之前的稳定版本；而在团队中，往往需支持并行开发，即允许多个团队或个人同时在不同版本上进行开发，而不互相干扰。
+
+（图：模型生命周期管理工作流实例）
+
+金丝雀策略和回滚策略是模型生命周期管理中的典型实践，它们帮助确保模型的持续迭代和稳定性。金丝雀策略通过逐步部署新版本来降低风险，而回滚策略则提供了一种快速恢复到稳定状态的方法。
+
+### 金丝雀策略
+
+金丝雀发布（Canary Deployment）是一种逐步部署和验证新版本软件的策略，得名于过去矿工用金丝雀检测矿井中是否存在有毒气体的做法。在机器学习模型或软件服务的上下文中，该策略旨在最小化新版本可能引入的风险，通过逐步将一小部分流量导向新版本，同时保持大部分流量在已知稳定的旧版本上。
+
+首先，需要一个灵活的路由系统，能够根据预定义的规则（如用户 ID 的哈希值、地理位置或随机分配）将请求分发到新旧两个模型版本。这样可以确保每个版本都处理一部分真实用户请求，为性能和准确性提供实际测试环境。
+
+在推理服务过程中需要进行监控与评估，关键在于实时监控两个版本的表现，这包括但不限于精度、响应时间、资源消耗等指标。利用 A/B 测试框架，对比新旧模型在相同条件下的表现差异，确保新模型不仅在理论上改进，而且在实践中也确实提升了用户体验或业务指标。
+
+基于监控数据，系统可以自动判断新模型是否达到预期标准，或者提供给运维人员决策依据。如果新模型表现不佳，应能快速回滚到之前的稳定版本；如果表现良好，则可逐步增加流向新模型的流量比例，直至完全替换旧版本。
+
+-
+**优势**：
+
+-
+**风险降低**：通过逐步部署新模型，降低了全面部署可能带来的风险。
+
+-
+**性能比较**：允许直接比较新旧模型的性能，为决策提供数据支持。
+
+-
+**灵活性**：提供了灵活的切换机制，根据性能评估结果调整部署策略。
+
+实施金丝雀策略需要额外的计算资源来并行运行两个模型版本，尤其是在大规模服务中。因此，合理规划资源分配，确保在高峰期也能维持服务稳定性，是成功实施的关键因素之一，以避免用户暴露于可能存在缺陷的模型。
+
+### 回滚策略
+
+回滚策略是故障恢复机制的重要组成部分，旨在快速应对生产环境中发现的严重问题，通过恢复到一个已知稳定的状态来最小化影响。
+
+回滚具有快速响应机制，一旦检测到新部署的模型存在严重缺陷或性能下降，系统应立即触发回滚流程。这要求监控系统具备高度敏感性和准确性，能够迅速识别问题并触发报警。
+
+为了实现高效的回滚，必须维护一个清晰的模型版本历史记录，并能够快速定位和部署指定的旧版本。这通常涉及到版本控制系统和模型仓库的使用，确保每个模型版本的可追溯性和可部署性。
+
+回滚过程应该尽可能平滑，减少对用户的影响。这意味着卸载有问题的新版本和装载选定的旧版本的操作顺序要经过精心设计，确保服务中断时间最短，甚至实现无中断切换。
+
+完成回滚后，重要的是分析问题原因，修复缺陷，并通过再次实施金丝雀发布等策略安全地重新部署修复后的版本。此外，建立从回滚中学到的经验教训反馈机制，有助于优化未来的部署流程和提高系统的韧性。
+
+-
+**优势**：
+
+-
+**快速响应**：允许快速从问题版本回滚到稳定版本，减少服务中断时间。
+
+-
+**灵活性**：提供了灵活的配置选项，适应不同的回滚需求。
+
+-
+**稳定性保障**：确保服务的稳定性和可靠性，保护用户免受缺陷影响。
+
+## 小结与思考
+
+-
+推理系统架构是实现机器学习模型从训练到实际应用的关键桥梁，涉及推理、部署和服务化三个重要环节。
+
+-
+NVIDIA Triton Inference Server 是一个高性能、可扩展的开源推理框架，支持多种神经网络模型和框架，提供丰富的模型管理和优化功能。
+
+-
+模型生命周期管理包括金丝雀策略和回滚策略，确保模型的持续迭代和稳定性，降低新版本部署风险，快速应对可能的问题。
+
+## 本节视频
+</pre><nav><a href="c-mlsys.25.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

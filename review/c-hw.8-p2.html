@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>将设备连接到互联网 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>将设备连接到互联网</h1><p>课号　hw.8　<a href="../ai/l/iot-2e8828.md">原始 Markdown</a>　<a href="../#l-hw.8">交互版课程</a></p><p>来源与许可　MIT</p><small>第 2 / 2 段</small><nav><a href="c-hw.8.html">上一段</a></nav><pre class="text">2.
+在声明 `client_telemetry_topic` 之后添加以下代码行，以定义要向哪个主题发送命令：
+
+```python
+server_command_topic = id + '/commands'
+```
+
+3.
+在 `handle_telemetry` 函数的末尾添加以下代码：
+
+```python
+command = { 'led_on' : payload['light'] &lt; 300 }
+print("Sending message:", command)
+
+client.publish(server_command_topic, json.dumps(command))
+```
+
+这会向命令主题发送一条 JSON 消息，其中的值 `led_on` 会根据光照是否低于 300 设置为 true 或 false。如果光照低于 300，就会发送 true，指示设备开启 LED。
+
+4.
+像之前一样运行代码
+
+5.
+调整实体设备或虚拟设备检测到的光照强度。收到的消息和发送的命令都会显示在终端中：
+
+```output
+(.venv) ➜  nightlight-server python app.py
+Message received: {'light': 0}
+Sending message: {'led_on': True}
+Message received: {'light': 400}
+Sending message: {'led_on': False}
+```
+
+💁 遥测和命令各自都通过单个主题发送。这意味着，多个设备的遥测数据会出现在同一个遥测主题上，发给多个设备的命令也会出现在同一个命令主题上。如果你想向特定设备发送命令，可以使用多个主题，并以唯一设备 ID 命名，例如 `/commands/device1`, `/commands/device2`。这样，设备就可以只监听发给自己的消息。
+
+💁 你可以在 [code-commands/server](https://github.com/microsoft/IoT-For-Beginners/tree/main/1-getting-started/lessons/4-connect-internet/code-commands/server) 文件夹中找到此代码。
+
+### 在 IoT 设备上处理命令
+
+现在服务器已经可以发送命令，你可以在 IoT 设备上添加代码来处理这些命令并控制 LED。
+
+按照下面相应的步骤，监听来自 MQTT 代理的命令：
+
+- [Arduino - Wio Terminal](https://github.com/microsoft/IoT-For-Beginners/tree/main/translations/zh-CN/1-getting-started/lessons/4-connect-internet/wio-terminal-commands.md)
+
+- [单板计算机 - Raspberry Pi/虚拟 IoT 设备](https://github.com/microsoft/IoT-For-Beginners/tree/main/translations/zh-CN/1-getting-started/lessons/4-connect-internet/single-board-computer-commands.md)
+
+编写并运行此代码后，试着改变光照强度。观察服务器和设备的输出，并在改变光照强度时观察 LED。
+
+### 连接中断
+
+如果云服务需要向离线的 IoT 设备发送命令，它该怎么办？同样，答案取决于具体情况。
+
+如果最新的命令会覆盖较早的命令，那么较早的命令可能可以忽略。如果云服务先发送开启供暖的命令，随后又发送关闭供暖的命令，那么开启命令就可以忽略，不必重新发送。
+
+如果命令必须按顺序处理，例如先向上移动机械臂，再闭合抓取器，那么连接恢复后就需要按顺序发送这些命令。
+
+✅ 如果需要，设备或服务器代码如何确保命令始终按顺序通过 MQTT 发送和处理？
+
+---
+
+## 🚀 挑战
+
+在最近三节课的挑战中，你需要尽可能多地列出家里、学校或工作场所中的 IoT 设备，并判断它们是基于微控制器、单板计算机，还是两者的组合构建的，同时思考它们使用了哪些传感器和执行器。
+
+对于这些设备，想一想它们可能会发送或接收哪些消息。它们会发送什么遥测数据？它们可能会接收哪些消息或命令？你认为它们安全吗？
+
+## 课后测验
+
+[课后测验](https://black-meadow-040d15503.1.azurestaticapps.net/quiz/8)
+
+## 复习与自学
+
+阅读更多关于 MQTT 的内容，请参阅 [MQTT 维基百科页面](https://wikipedia.org/wiki/MQTT).
+
+尝试自行运行一个 MQTT 代理，使用 [Mosquitto](https://www.mosquitto.org) 并从你的 IoT 设备和服务器代码连接到它。
+
+💁 提示 - 默认情况下，Mosquitto 不允许匿名连接 (即在不提供用户名和密码的情况下进行连接)，并且不允许从运行它的计算机外部进行连接。
+你可以通过一个 [`mosquitto.conf` 配置文件](https://www.mosquitto.org/man/mosquitto-conf-5.html) 来解决此问题，内容如下：
+
+`sh listener 1883 0.0.0.0 allow_anonymous true`
+
+## 作业
+
+[比较 MQTT 与其他通信协议的异同](https://github.com/microsoft/IoT-For-Beginners/tree/main/translations/zh-CN/1-getting-started/lessons/4-connect-internet/assignment.md)
+</pre><nav><a href="c-hw.8.html">上一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

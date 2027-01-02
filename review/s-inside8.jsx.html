@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/inside8.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/inside8.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/inside8.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/inside8.jsx">原始文件</a></p><small>SHA-256　0539df38ab397a903744510d7f35b6661703a45225272c81dc43ec9964316b4b</small><small>第 1 / 3 段　起始行 L1</small><nav><a href="s-inside8.jsx-p2.html">下一段</a><a href="s-inside8.jsx.html">回到开头</a></nav><pre class="">import {LessonPoint} from './study.jsx'
+import {Interfaces,Modern} from './modern.jsx'
+import {Practice} from './practice.jsx'
+import {Estimate} from './estimate.jsx'
+import {Review8} from './review8'
+import {Read8,Project8,Trail8} from './notes8.jsx'
+import {Schematic} from './schematic8.jsx'
+import {db,loadPage,pageReady,loadExtra,extraReady,loadCode,codeReady,notice,url as webUrl,Wait,useReady} from './data.js'
+import {labs,tabKey} from './extra.js'
+import {saveNote} from './store.js'
+import {Finder,ObjectMap} from './trace.jsx'
+import {Refund} from './refund.jsx'
+import {Encoder,Connector} from './hardware.jsx'
+import {Evidence} from './evidence.jsx'
+import {Layout} from './layout.jsx'
+import catalog from './sources7.json'
+import {works} from './readings.js'
+const React=window.React,{useState:state,useRef,useEffect,useLayoutEffect,useMemo}=React
+const {units,meta,pcb,pages}=db
+const {cards,chapters}=catalog
+const fmt=x=&gt;x.toLocaleString('en-US'),gbp=x=&gt;'£'+(x/10000).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:4})
+function save(name,data,type='text/plain;charset=utf-8'){
+ const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([data],{type}));a.click();setTimeout(()=&gt;URL.revokeObjectURL(a.href),5000)
+}
+function download(k){let m=meta[k];if(m.zip){const a=document.createElement('a');a.href=webUrl(m.zip);a.download='';a.click();return}save(m.repo.split('/').pop().trim()+'-selection.zip',Uint8Array.from(atob(m.bytes),c=&gt;c.charCodeAt(0)),'application/zip')}
+function Ref({id,children,url}){return &lt;a className="e8-ref" href={url||cards[id].url} target="_blank" rel="noopener noreferrer"&gt;{children||cards[id].name} ↗&lt;/a&gt;}
+function Table({labels,rows}){return &lt;div className="e8-table"&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;{labels.map((a,i)=&gt;&lt;th key={i}&gt;{a}&lt;/th&gt;)}&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{rows.map((r,i)=&gt;&lt;tr key={i}&gt;{r.map((v,j)=&gt;&lt;td key={j}&gt;{v||v===0?v:'—'}&lt;/td&gt;)}&lt;/tr&gt;)}&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;}
+export function Trace({box='27 19 52 84',selected='S1',active='14',choose,layer=''}){
+ return &lt;svg className="e8-svg" viewBox={box} aria-label="Micropad PCB 焊盘与铜线"&gt;
+ &lt;rect x="30.5" y="22.6" width="45" height="76.6" fill="#0a433c" rx="2.3"/&gt;
+ {pcb.routes.map(([x,y,u,v,l,w,n],i)=&gt;layer&amp;&amp;l!==layer&amp;&amp;n?null:&lt;line key={i} x1={x} y1={y} x2={u} y2={v} stroke={!n?'#91b5a4':n===active?'#ffef7a':l==='F.Cu'?'#eea86b':'#4dbbc8'} strokeWidth={n===active?w+.2:Math.max(w,.12)} strokeLinecap="round" opacity={n&amp;&amp;active&amp;&amp;n!==active?.64:1}/&gt;)}
+ {pcb.components.map(c=&gt;&lt;g key={c.ref} style={{cursor:choose?'pointer':'default'}} onClick={()=&gt;choose?.(c.ref)}&gt;
+ &lt;title&gt;{c.ref+' · '+c.value}&lt;/title&gt;
+ &lt;circle cx={c.x} cy={c.y} r="1.6" fill="transparent"/&gt;
+ {c.pads.map(([x,y,w,h,a,shape,n,d,pin],i)=&gt;&lt;g key={i} transform={'translate('+x+' '+y+') rotate('+a+')'}&gt;&lt;title&gt;{c.ref+' · '+pin+' '+(pcb.nets[n]||'')}&lt;/title&gt;
+ &lt;rect x={-w/2} y={-h/2} width={w} height={h} rx={['circle','oval'].includes(shape)?Math.min(w,h)/2:0.06} fill={n&amp;&amp;active===n?'#ffec51':c.ref===selected?'#ffb66b':'#dac99c'} stroke={n&amp;&amp;active===n?'#fffca9':'#ab8848'} strokeWidth=".07"/&gt;
+ {d&gt;0&amp;&amp;&lt;circle r={d/2} fill="#081924"/&gt;}&lt;/g&gt;)}
+ {c.ref===selected&amp;&amp;&lt;circle cx={c.x} cy={c.y} r="4.6" fill="none" stroke="#fcf898" strokeWidth=".23" strokeDasharray=".85 .45"/&gt;}
+ {(/^(U|SW|S|J)/.test(c.ref)||c.ref===selected)&amp;&amp;&lt;text x={c.x} y={c.y+.5} fill="white" fontSize="1.7" fontWeight="700" textAnchor="middle" stroke="#092f2a" strokeWidth=".42" paintOrder="stroke"&gt;{c.ref}&lt;/text&gt;}&lt;/g&gt;)}
+ &lt;/svg&gt;
+}
+const {components,parts,nets}=pcb
+function Board({tabs,go,seed}){
+ const [ref,pick]=state(seed||'S1'),[active,set]=state(()=&gt;seed&amp;&amp;seed!=='S1'?(components.find(t=&gt;t.ref===seed)?.pads.find(a=&gt;+a[6]&gt;2)?.[6]||''):'14'),[layer,show]=state('')
+ const c=components.find(x=&gt;x.ref===ref),part=parts[c.row]
+ function choose(x){pick(x);const pads=components.find(t=&gt;t.ref===x).pads;set((pads.find(a=&gt;+a[6]&gt;2)||pads.find(a=&gt;a[6]))?.[6]||'')}
+ const iomap=tabs.findIndex(([a,t])=&gt;page8(t).f==='firmware/src/main.rs'),sc=tabs.findIndex(([a,t])=&gt;t.mode==='sch')
+ const peers=components.flatMap(v=&gt;v.pads.filter(p=&gt;active&amp;&amp;p[6]===active).map(p=&gt;[v.ref,p[8],v.value]))
+ return &lt;div className="e8-board"&gt;&lt;div className="e8-stage"&gt;&lt;Trace {...{choose,active,selected:ref,layer}}/&gt;&lt;div&gt;{[['','双面'],['F.Cu','顶层'],['B.Cu','底层']].map(([v,t])=&gt;&lt;button key={t} aria-pressed={v===layer} onClick={()=&gt;show(v)}&gt;{t}&lt;/button&gt;)}&lt;/div&gt;&lt;/div&gt;
+ &lt;div className="e8-ctrl"&gt;&lt;div className="e8-tools"&gt;&lt;b&gt;位号&lt;/b&gt;&lt;select value={ref} aria-label="位号" onChange={e=&gt;choose(e.target.value)}&gt;{components.map(v=&gt;&lt;option key={v.ref} value={v.ref}&gt;{v.ref}　{v.value}&lt;/option&gt;)}&lt;/select&gt;&lt;/div&gt;
+ &lt;p&gt;{c.foot}　·　{c.x} × {c.y} mm&lt;/p&gt;
+ {part?&lt;div className="e8-panel"&gt;&lt;b&gt;{part[0]}&lt;/b&gt;&lt;div&gt;{part[2]||'未列料号'}　{part[3]||'未列价格'}　原表数量 {part[1]}&lt;/div&gt;&lt;/div&gt;:&lt;p&gt;作者用料表中没有可对应的条目。&lt;/p&gt;}
+ &lt;small&gt;用料表按器件值匹配。原表未列位号。&lt;/small&gt;
+ &lt;h3&gt;引脚与网络&lt;/h3&gt;&lt;div className="e8-pins"&gt;{c.pads.filter(p=&gt;p[6]).map((p,i)=&gt;&lt;button key={i} aria-pressed={active===p[6]} onClick={()=&gt;set(p[6])}&gt;{p[8]}　{nets[p[6]]?.replaceAll('"','')}&lt;/button&gt;)}&lt;/div&gt;
+ {active&amp;&amp;&lt;&gt;&lt;h3&gt;{nets[active]?.replaceAll('"','')} 的连接点&lt;/h3&gt;&lt;div className="e8-pins"&gt;{peers.map(([v,p,t],i)=&gt;&lt;button key={i} onClick={()=&gt;pick(v)} title={t}&gt;{v} · {p}&lt;/button&gt;)}&lt;/div&gt;&lt;/&gt;}
+ {(sc&gt;=0||iomap&gt;=0)&amp;&amp;&lt;div className="e8-wire"&gt;&lt;h3&gt;旋钮与 STM32&lt;/h3&gt;{[['A','1','R4','18','PA8',203,'3'],['B','3','R7','19','PA9',204,'4'],['按下','5','','9','PA3',202,'16']].map(([t,a,r,b,p,num,net])=&gt;&lt;div key={a}&gt;&lt;button onClick={()=&gt;{pick('S1');set(a==='1'?'14':a==='3'?'15':'16')}}&gt;{t} · S1.{a}&lt;/button&gt; → {r&amp;&amp;&lt;&gt;&lt;button onClick={()=&gt;{pick(r);set(net)}}&gt;{r}&lt;/button&gt; → &lt;/&gt;}&lt;button onClick={()=&gt;{pick('U2');set(net)}}&gt;U2.{b} · {p}&lt;/button&gt; {iomap&gt;=0&amp;&amp;&lt;button onClick={()=&gt;go(iomap,num)}&gt;main.rs L{num} ›&lt;/button&gt;}&lt;/div&gt;)}{sc&gt;=0&amp;&amp;&lt;button onClick={()=&gt;go(sc)}&gt;打开编码器电路图 ›&lt;/button&gt;}&lt;/div&gt;}
+ &lt;small&gt;视图省略了铺铜、过孔和丝印。&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+}
+function Bom(){
+ const [n,set]=state(1)
+ return &lt;&gt;&lt;div className="e8-tools"&gt;&lt;b&gt;Micropad · bom.org&lt;/b&gt;&lt;label&gt;制作数量　&lt;input type="number" min="1" max="10000" value={n} onChange={e=&gt;set(e.target.value)} onBlur={()=&gt;set(Math.min(10000,Math.max(1,Math.floor(+n||1))))}/&gt;&lt;/label&gt;&lt;/div&gt;
+ &lt;Table labels={['物料名称','每板用量','原表料号','原表标价','需求量']} rows={parts.map(p=&gt;[...p,+p[1]*Math.min(10000,Math.max(1,Math.floor(+n||1)))])}/&gt;
+ &lt;p&gt;作者同时列出了 Micro B 和 USB-C 两种连接器。PCB 中 J2 为 USB-C。开关和部分支柱缺价，表内价格仅供核对原设计。&lt;/p&gt;&lt;/&gt;
+}
+let cachedSales
+function Retail(){
+ const r=db.retail,rows=cachedSales??=JSON.parse(db.rows??r.rows),[q,search]=state(''),[mode,filter]=state('all'),[index,jump]=state(0),[month,select]=state('')
+ const months=[...new Set(Object.keys(r.tab).map(d=&gt;d.slice(0,7)))].sort()
+ const sum=m=&gt;Object.entries(r.tab).filter(([d])=&gt;d.startsWith(m)).reduce((a,[,b])=&gt;b.map((x,i)=&gt;x+a[i]),[0,0,0,0,0,0])
+ const totals=sum(month),values=months.map(m=&gt;sum(m)).map(a=&gt;a[1]+a[2])
+ const hits=useMemo(()=&gt;rows.filter(a=&gt;(mode==='C'?a[1].startsWith('C'):mode==='minus'?a[8]&lt;0:true)&amp;&amp;(!q||[a[0],a[1],a[2],a[3],a[5],a[7]].join(' ').toLowerCase().includes(q.toLowerCase().trim()))),[q,mode])
+ const amount=hits.reduce((s,a)=&gt;s+a[8],0)
+ return &lt;&gt;&lt;div className="e8-tools"&gt;&lt;b&gt;UCI · Online Retail&lt;/b&gt;&lt;select aria-label="统计月份" value={month} onChange={e=&gt;select(e.target.value)}&gt;&lt;option value=""&gt;2010.12.01 — 2011.12.09&lt;/option&gt;{months.map(m=&gt;&lt;option key={m}&gt;{m}&lt;/option&gt;)}&lt;/select&gt;&lt;/div&gt;
+ &lt;div className="e8-sums"&gt;{[['交易明细',fmt(totals[0])+' 行'],['正金额',gbp(totals[1])],['负金额',gbp(totals[2])],['净额',gbp(totals[1]+totals[2])]].map(([l,v])=&gt;&lt;div key={l}&gt;&lt;small&gt;{l}&lt;/small&gt;&lt;b&gt;{v}&lt;/b&gt;&lt;/div&gt;)}&lt;/div&gt;
+ &lt;div className="e8-bars"&gt;{months.map((m,i)=&gt;&lt;button key={m} onClick={()=&gt;select(month===m?'':m)} aria-pressed={month===m} title={m+' · '+gbp(values[i])}&gt;&lt;i style={{height:values[i]/Math.max(...values)*91+'px'}}/&gt;&lt;small&gt;{m.slice(5)}&lt;/small&gt;&lt;/button&gt;)}&lt;/div&gt;
+ &lt;small&gt;月净额按数量 × 单价求和。末月截至 9 日。C 开头的 {fmt(totals[3])} 行已计入净额，原表没有成本。&lt;/small&gt;
+ &lt;h3&gt;首周发票明细　2010.12.01 — 12.07&lt;/h3&gt;
+ &lt;div className="e8-tools"&gt;&lt;input type="search" aria-label="查发票" placeholder="发票号、货号、商品或国家" value={q} onChange={e=&gt;{search(e.target.value);jump(0)}}/&gt;&lt;select aria-label="交易类型" value={mode} onChange={e=&gt;{filter(e.target.value);jump(0)}}&gt;&lt;option value="all"&gt;全部记录&lt;/option&gt;&lt;option value="C"&gt;C 开头的取消单&lt;/option&gt;&lt;option value="minus"&gt;全部负金额&lt;/option&gt;&lt;/select&gt;&lt;button onClick={()=&gt;save('retail-selection.json',JSON.stringify({source:meta.retail.copy,fields:r.head,records:hits},null,1))}&gt;导出筛选结果&lt;/button&gt;&lt;/div&gt;
+ &lt;div className="e8-tools"&gt;&lt;b&gt;{fmt(hits.length)} 行　{gbp(amount)}&lt;/b&gt;&lt;button disabled={!index} onClick={()=&gt;jump(index-1)}&gt;上一页&lt;/button&gt;{index+1} / {Math.max(1,Math.ceil(hits.length/10))}&lt;button disabled={(index+1)*10&gt;=hits.length} onClick={()=&gt;jump(index+1)}&gt;下一页&lt;/button&gt;&lt;/div&gt;
+ &lt;Table labels={['原表行','发票号','货号','商品','数量','单价 £','行金额','开票时间','国家']} rows={hits.slice(index*10,index*10+10).map(([i,inv,sku,title,num,time,price,country,amount])=&gt;[i,&lt;button onClick={()=&gt;{search(inv);jump(0)}}&gt;{inv}&lt;/button&gt;,sku,title,num,price,gbp(amount),time,country])}/&gt;
+ &lt;small&gt;点发票号查同一张发票。已移除客户编号。下载包内含首周明细和全期按日汇总。&lt;/small&gt;&lt;/&gt;
+}
+
+function Listing({ids}){
+ const [inN,inp]=state(10000),[outN,out]=state(2000)
+ return &lt;&gt;&lt;Table labels={['公开记录','金额','统计口径']} rows={ids.map(id=&gt;[&lt;Ref id={id}/&gt;,&lt;b&gt;{cards[id].price}&lt;/b&gt;,cards[id].basis])}/&gt;
+ {ids.includes('eg0')&amp;&amp;&lt;div className="e8-panel"&gt;&lt;b&gt;北京中医药大学 · 资源预约系统&lt;/b&gt;&lt;p&gt;2025 年 9 月 17 日公布成交结果。供应商为北京智麟科技有限公司。合同签订后 30 日内要部署系统并上线试运行。&lt;/p&gt;&lt;/div&gt;}
+ {ids.includes('eh0')&amp;&amp;&lt;Procure/&gt;}
+ {ids.includes('sg0')&amp;&amp;&lt;p&gt;广州大学公布的是采购预算。四川水利职业技术学院的结果公告列出了网络安全运维与等保测评的总中标额。两笔记录的采购单位、服务范围和时间均不同。&lt;/p&gt;}
+ {ids.includes('ee0')&amp;&amp;&lt;p&gt;小程序订单页同时列出服务价与订单金额。PCB 一项为服务列表标价。CRMEB 的商品页当前未复核。以上均不代表项目净收入。&lt;/p&gt;}
+ {ids.includes('g20')&amp;&amp;&lt;&gt;&lt;h3&gt;单次请求费用估算&lt;/h3&gt;&lt;div className="e8-tools"&gt;&lt;label&gt;输入 token　&lt;input type="number" min="0" max="128000" value={inN} onChange={e=&gt;inp(e.target.value)}/&gt;&lt;/label&gt;&lt;label&gt;输出 token　&lt;input type="number" min="0" value={outN} onChange={e=&gt;out(e.target.value)}/&gt;&lt;/label&gt;&lt;b&gt;{+inN&gt;128000||+inN&lt;0||+outN&lt;0?'超出计算范围':'￥'+((.8*inN+2*outN)/1e6).toFixed(6)}&lt;/b&gt;&lt;/div&gt;&lt;p&gt;仅以表中单价计算。实际计费受模型版本、地区、缓存和调用方式影响。&lt;/p&gt;&lt;/&gt;}
+ &lt;small&gt;按公告或页面记录收录。标价、预算、合同总价和个人所得各有不同口径。&lt;/small&gt;&lt;/&gt;
+}
+function Procure({go}){
+ return &lt;div className="e8-market"&gt;&lt;h3&gt;对外经济贸易大学应用经济学教研大模型知识库项目&lt;/h3&gt;
+ &lt;div className="e8-sums"&gt;{[['预算上限','29 万元'],['成交金额','28.60 万元'],['签约后上线期限','70 个工作日'],['采购方式','竞争性磋商']].map(([l,v])=&gt;&lt;div key={l}&gt;&lt;small&gt;{l}&lt;/small&gt;&lt;b&gt;{v}&lt;/b&gt;&lt;/div&gt;)}&lt;/div&gt;
+ &lt;div className="e8-tools"&gt;&lt;Ref url="https://www.ccgp.gov.cn/cggg/zygg/jzxcs/202601/t20260107_26047152.htm"&gt;1 月 7 日 · 采购要求&lt;/Ref&gt;&lt;Ref id="eh0"&gt;1 月 20 日 · 成交记录&lt;/Ref&gt;&lt;small&gt;2026 年 · 中国政府采购网&lt;/small&gt;&lt;/div&gt;
+ &lt;Table labels={['公告要求','RAGFlow v0.15.1 对照文件','文件能说明的范围']} rows={[
+ ['多模态解析与摘要',go?&lt;button onClick={()=&gt;go(2)}&gt;paper.py　L136&lt;/button&gt;:'paper.py','论文切分入口。摘要质量需单独评测'],
+ ['向量化与语义检索',go?&lt;button onClick={()=&gt;go(4)}&gt;search.py　L293&lt;/button&gt;:'search.py','按知识库检索及排序'],
+ ['知识仓库与权限',go?&lt;button onClick={()=&gt;go(4,55)}&gt;search.py　L55&lt;/button&gt;:'search.py','查询过滤条件。完整权限校验还需要服务端实现'],
+ ['外部系统集成','—','本次节选没有覆盖对外 API 验收']
+ ]}/&gt;
+ &lt;p&gt;采购公告没有披露使用 RAGFlow。这里用公开实现对照技术需求。该项目不接受联合体投标，具体资格以当期采购文件为准。&lt;/p&gt;&lt;/div&gt;
+}
+function Reports(){return &lt;&gt;&lt;h3&gt;上市公司年度报告摘要　·　单位为人民币元&lt;/h3&gt;
+ &lt;Table labels={['公司','项目','2025 年','2024 年','同比变化额']} rows={db.reports.flatMap(r=&gt;[0,2].map(i=&gt;[r.name,i?'归母净利润':'营业收入',...r.vals.slice(i,i+2),((+r.vals[i].replaceAll(',',''))-(+r.vals[i+1].replaceAll(',',''))).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})]))}/&gt;
+</pre><nav><a href="s-inside8.jsx-p2.html">下一段</a><a href="s-inside8.jsx.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

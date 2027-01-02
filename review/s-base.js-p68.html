@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 68 / 75 段　起始行 L12034</small><nav><a href="s-base.js-p67.html">上一段</a><a href="s-base.js-p69.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">    var fe = class extends Error {
+      constructor(s, i) {
+        super(s);
+        Ce(this, "line");
+        this.line = i;
+      }
+    }, Qt = { void: "void", int: "int", short: "int", word: "int", long: "long", float: "float", double: "float", bool: "bool", boolean: "bool", byte: "byte", char: "char", String: "str", size_t: "long", int8_t: "int", int16_t: "int", uint16_t: "long", int32_t: "long", uint32_t: "long", uint8_t: "byte", auto: "float" }, Ui = ["Servo", "LiquidCrystal_I2C", "DHT", "Adafruit_NeoPixel", "Adafruit_SSD1306"], Yo = /* @__PURE__ */ new Set(["const", "static", "unsigned", "signed", "volatile", "constexpr", "inline"]), n3 = ["&lt;&lt;=", "&gt;&gt;=", "...", "-&gt;", "++", "--", "&lt;&lt;", "&gt;&gt;", "&lt;=", "&gt;=", "==", "!=", "&amp;&amp;", "||", "+=", "-=", "*=", "/=", "%=", "&amp;=", "|=", "^=", "::"], s3 = { "||": 1, "&amp;&amp;": 2, "|": 3, "^": 4, "&amp;": 5, "==": 6, "!=": 6, "&lt;": 7, "&gt;": 7, "&lt;=": 7, "&gt;=": 7, "&lt;&lt;": 8, "&gt;&gt;": 8, "+": 9, "-": 9, "*": 10, "/": 10, "%": 10 }, i3 = /* @__PURE__ */ new Set(["delay", "delayMicroseconds", "pulseIn"]), r3 = { analogRead: "int", digitalRead: "int", millis: "long", micros: "long", map: "long", random: "long", pulseIn: "long", sqrt: "float", pow: "float", sin: "float", cos: "float", tan: "float", log: "float", exp: "float", fabs: "float", isnan: "bool", floor: "float", ceil: "float", round: "long" }, Jo = { readTemperature: "float", readHumidity: "float", available: "int", read: "int", parseInt: "long", parseFloat: "float", readString: "str", readStringUntil: "str", length: "int", toInt: "long", toFloat: "float", indexOf: "int", substring: "str", startsWith: "bool", endsWith: "bool", equals: "bool", charAt: "char", Color: "long", ColorHSV: "long", numPixels: "int", begin: "bool" };
+    function Zo(n) {
+      let t = [], s = /* @__PURE__ */ new Map(), i = 0, o = 1, r = (l, a) =&gt; t.push({ t: l, v: a, l: o });
+      for (; i &lt; n.length; ) {
+        let l = n[i];
+        if (l === `
+`) {
+          o++, i++;
+          continue;
+        }
+        if (/\s/.test(l)) {
+          i++;
+          continue;
+        }
+        if (n.startsWith("//", i)) {
+          for (; i &lt; n.length &amp;&amp; n[i] !== `
+`; ) i++;
+          continue;
+        }
+        if (n.startsWith("/*", i)) {
+          let u = n.indexOf("*/", i);
+          if (u &lt; 0) throw new fe("注释没有结束，缺少 */", o);
+          o += n.slice(i, u).split(`
+`).length - 1, i = u + 2;
+          continue;
+        }
+        if (l === "#") {
+          let u = n.indexOf(`
+`, i);
+          u &lt; 0 &amp;&amp; (u = n.length);
+          let c = n.slice(i, u).replace(/\/\/.*$/, "").match(/^#\s*(\w+)\s*(.*)$/);
+          if (c?.[1] === "define") {
+            let m = c[2].match(/^(\w+)(\(?)\s*(.*)$/);
+            if (!m) throw new fe("#define 写错了", o);
+            if (m[2]) throw new fe("仿真器不支持带参数的宏，请改成函数", o);
+            s.set(m[1], Zo(m[3]).map((p) =&gt; ({ ...p, l: o })));
+          }
+          i = u;
+          continue;
+        }
+        let a, h = n.slice(i, i + 400);
+        if (a = h.match(/^(0[xX][\da-fA-F]+|0b[01]+|\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+)[uUlLfF]*/)) {
+          r("num", a[1]), i += a[0].length;
+          continue;
+        }
+        if (a = h.match(/^[A-Za-z_]\w*/)) {
+          let u = s.get(a[0]);
+          u ? u.forEach((c) =&gt; t.push({ ...c, l: o })) : r("id", a[0]), i += a[0].length;
+          continue;
+        }
+        if (a = h.match(/^"((?:[^"\\\n]|\\.)*)"/)) {
+          r("str", a[1]), i += a[0].length;
+          continue;
+        }
+        if (a = h.match(/^'((?:[^'\\]|\\.))'/)) {
+          r("chr", a[1]), i += a[0].length;
+          continue;
+        }
+        if (l === '"') throw new fe("字符串少了右边的双引号", o);
+        let d = n3.find((u) =&gt; n.startsWith(u, i)) ?? ("+-*/%=&lt;&gt;!&amp;|^~?:;,.(){}[]".includes(l) ? l : "");
+        if (!d) throw new fe(/[，。；：（）“”‘’]/.test(l) ? `这里用了中文标点“${l}”，请换成英文的` : `认不出的字符 ${l}`, o);
+        r("op", d), i += d.length;
+      }
+      return t;
+    }
+    function Qo(n, t = true) {
+      let s = Zo(n);
+      s.push({ t: "end", v: "文件末尾", l: n.split(`
+`).length });
+      let i = 0, o = 0, r = [/* @__PURE__ */ new Map()], l = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Set(), h = [], d = () =&gt; s[i], u = (k = 1) =&gt; s[Math.min(i + k, s.length - 1)], c = (k) =&gt; d().v === k &amp;&amp; d().t !== "str" &amp;&amp; d().t !== "chr", m = (k) =&gt; c(k) ? (i++, true) : false, p = (k) =&gt; {
+        if (!m(k)) {
+          let C = k === ";" ? s[Math.max(0, i - 1)] : d();
+          throw new fe(k === ";" ? "这一行末尾少了分号 ;" : `这里应该是 ${k}，却看到了 ${d().v}`, C.l);
+        }
+      }, f = () =&gt; {
+        if (d().t !== "id") throw new fe(`这里应该是一个名字，却看到了 ${d().v}`, d().l);
+        return s[i++].v;
+      }, y = (k) =&gt; {
+        for (let C = r.length - 1; C &gt;= 0; C--) {
+          let B = r[C].get(k);
+          if (B) return B;
+        }
+      }, b = (k, C) =&gt; {
+        r[r.length - 1].set(k, C);
+      }, x = (k) =&gt; k.t === "id" &amp;&amp; (k.v in Qt || Yo.has(k.v) || Ui.includes(k.v) || a.has(k.v)), v = () =&gt; {
+        let k, C, B = false, V = false, W = d().l;
+        for (; ; ) {
+          let Q = d().v;
+          if (d().t !== "id") break;
+          if (Q === "static" &amp;&amp; (B = true), Q === "unsigned" &amp;&amp; (V = true), Yo.has(Q)) {
+            i++;
+            continue;
+          }
+          if (Q in Qt &amp;&amp; !(k &amp;&amp; Q !== "long" &amp;&amp; Q !== "int")) {
+            k = k === "long" ? "long" : Qt[Q], i++;
+            continue;
+          }
+          if (!k &amp;&amp; !C &amp;&amp; Ui.includes(Q)) {
+            C = Q, k = "obj", i++;
+            break;
+          }
+          if (!k &amp;&amp; a.has(Q)) {
+            k = "int", i++;
+            break;
+          }
+          break;
+        }
+        if (V &amp;&amp; (!k || k === "int") &amp;&amp; (k = "long"), c("*") || c("&amp;")) throw new fe("仿真器不支持指针和引用", W);
+        return { ty: k ?? "int", cls: C, st: B };
+      }, E = (k, C) =&gt; {
+        switch (C) {
+          case "int":
+            return t ? `A.i16(${k.js})` : k.ty === "float" ? `Math.trunc(${k.js})` : k.js;
+          case "long":
+            return k.ty === "float" ? `Math.trunc(${k.js})` : k.js;
+          case "byte":
+            return `((${k.js})&amp;255)`;
+          case "bool":
+            return `+!!(${k.js})`;
+          case "char":
+            return k.js;
+          case "str":
+            return k.ty === "str" ? k.js : `A.str(${k.js},"${k.ty}")`;
+          default:
+            return k.js;
+        }
+      }, $ = (k, C) =&gt; k === "float" || C === "float" ? "float" : k === "long" || C === "long" ? "long" : "int", S = () =&gt; {
+        let k = [];
+        if (m(")")) return k;
+        do
+          k.push(z());
+        while (m(","));
+        return p(")"), k;
+      }, A = () =&gt; {
+        let k = s[i++];
+        if (k.t === "num") return { js: k.v, ty: /^0[xXb]/.test(k.v) ? "long" : /[.eE]/.test(k.v) ? "float" : +k.v &gt; 32767 ? "long" : "int" };
+        if (k.t === "str") {
+          let C = k.v;
+          for (; d().t === "str"; ) C += s[i++].v;
+          return { js: `"${C}"`, ty: "str" };
+        }
+        if (k.t === "chr") return { js: String(JSON.parse(`"${k.v === '"' ? '\\"' : k.v === "\\'" ? "'" : k.v.replace("\\0", "\\u0000")}"`).charCodeAt(0)), ty: "char" };
+        if (k.v === "(") {
+          if (x(d())) {
+            let B = v();
+            p(")");
+            let V = _();
+            return { js: `(${E({ ...V, js: `(${V.js})` }, B.ty)})`, ty: B.ty };
+          }
+          let C = z();
+          return p(")"), { js: `(${C.js})`, ty: C.ty };
+        }
+        if (k.t === "id") {
+          let C = k.v;
+          if (C === "true") return { js: "1", ty: "bool" };
+          if (C === "false") return { js: "0", ty: "bool" };
+          if (C === "sizeof") {
+            p("(");
+            let V = x(d()) ? (v(), { js: "0" }) : z();
+            return p(")"), { js: `A.size(${V.js})`, ty: "int" };
+          }
+          if (C in Qt &amp;&amp; c("(")) {
+            i++;
+            let V = S();
+            return { js: `(${E(V[0], Qt[C])})`, ty: Qt[C] };
+          }
+          let B = y(C);
+          if (c("(") &amp;&amp; !B) {
+            i++;
+            let V = S();
+            return C === "F" ? V[0] : l.has(C) ? { js: `(yield* ${C}(${V.map((W) =&gt; W.js).join(",")}))`, ty: l.get(C) } : ["min", "max", "abs", "constrain", "sq"].includes(C) ? { js: `A.${C}(${V.map((W) =&gt; W.js).join(",")})`, ty: V.reduce((W, Q) =&gt; $(W, Q.ty), "int") } : C === "attachInterrupt" ? { js: `A.attachInterrupt(${V.map((W) =&gt; W.js).join(",")})`, ty: "void" } : { js: i3.has(C) ? `(yield* A.call("${C}",${k.l},[${V.map((W) =&gt; W.js).join(",")}]))` : `A.call("${C}",${k.l},[${V.map((W) =&gt; W.js).join(",")}])`, ty: r3[C] ?? "int" };
+          }
+          return B ? { js: B.js, ty: B.ty, lv: true } : l.has(C) ? { js: C, ty: "void" } : { js: `A.get("${C}",${k.l})`, ty: C === "Serial" || C === "Serial1" || C === "Wire" || C === "WiFi" ? "obj" : "int" };
+        }
+        throw new fe(k.t === "end" ? "代码没有写完，检查大括号和小括号是不是成对" : `这里不应该出现 ${k.v}`, k.l);
+      }, w = () =&gt; {
+        let k = A();
+        for (; ; ) if (m("[")) {
+          let C = z();
+          p("]"), k = k.ty === "str" ? { js: `(${k.js}.charCodeAt(${C.js})||0)`, ty: "char" } : { js: `${k.js}[A.idx(${k.js},${C.js},${d().l})]`, ty: k.ty, lv: true };
+        } else if (m(".")) {
+          let C = d().l, B = f();
+          if (!c("(")) throw new fe(`仿真器不支持成员 ${B}`, C);
+          i++;
+          let V = S(), W = V.map((Q) =&gt; Q.js);
+          if (k.ty === "str") if (["trim", "toUpperCase", "toLowerCase"].includes(B)) k = { js: `(${k.js}=${k.js}.${B}())`, ty: "str" };
+          else if (B === "length") k = { js: `${k.js}.length`, ty: "int" };
+          else if (B === "toInt") k = { js: `(parseInt(${k.js})||0)`, ty: "long" };
+          else if (B === "toFloat") k = { js: `(parseFloat(${k.js})||0)`, ty: "float" };
+          else if (B === "equals") k = { js: `+(${k.js}===${W[0]})`, ty: "bool" };
+          else if (B === "charAt") k = { js: `(${k.js}.charCodeAt(${W[0]})||0)`, ty: "char" };
+          else if (["indexOf", "substring", "startsWith", "endsWith"].includes(B)) k = { js: `${k.js}.${B}(${V.map((Q) =&gt; Q.ty === "char" ? `String.fromCharCode(${Q.js})` : Q.js).join(",")})`, ty: Jo[B] };
+          else throw new fe(`String 没有 ${B} 这个方法`, C);
+          else (B === "print" || B === "println") &amp;&amp; V.length &amp;&amp; W.splice(0, V.length, `A.str(${V[0].js},"${V[0].ty}"${V[1] ? "," + V[1].js : ""})`), k = { js: `A.on(${k.js},"${B}",${C})(${W.join(",")})`, ty: Jo[B] ?? "int" };
+        } else if (c("++") || c("--")) {
+          if (!k.lv) throw new fe("++ 和 -- 只能用在变量上", d().l);
+          k = { js: `(${k.js}${s[i++].v})`, ty: k.ty };
+        } else return k;
+      }, _ = () =&gt; {
+        let k = d();
+        if (k.t === "op") {
+          if (c("!")) return i++, { js: `+!(${_().js})`, ty: "bool" };
+          if (c("-") || c("~") || c("+")) {
+            i++;
+            let C = _();
+            return { js: `(${k.v}(${C.js}))`, ty: C.ty === "byte" ? "int" : C.ty };
+          }
+          if (c("++") || c("--")) {
+            i++;
+            let C = _();
+            return { js: `(${k.v}${C.js})`, ty: C.ty };
+          }
+          if (c("&amp;") &amp;&amp; u().t === "id" &amp;&amp; u().v === "Wire") return i++, w();
+          if (c("&amp;") || c("*")) throw new fe("仿真器不支持指针", k.l);
+        }
+        return w();
+      }, G = (k) =&gt; {
+        let C = _();
+        for (; ; ) {
+          let B = d(), V = B.t === "op" ? s3[B.v] : void 0;
+</pre><nav><a href="s-base.js-p67.html">上一段</a><a href="s-base.js-p69.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

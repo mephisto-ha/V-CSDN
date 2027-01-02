@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 69 / 75 段　起始行 L12260</small><nav><a href="s-base.js-p68.html">上一段</a><a href="s-base.js-p70.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          if (!V || V &lt; k) return C;
+          i++;
+          let W = G(V + 1), Q = B.v;
+          if (Q === "&amp;&amp;" || Q === "||") C = { js: `+(!!(${C.js})${Q}!!(${W.js}))`, ty: "bool" };
+          else if (V === 6 || V === 7) C = { js: `+(${C.js}${Q === "==" ? "===" : Q === "!=" ? "!==" : Q}${W.js})`, ty: "bool" };
+          else if (Q === "+" &amp;&amp; (C.ty === "str" || W.ty === "str")) C = { js: `(${E(C, "str")}+${E(W, "str")})`, ty: "str" };
+          else {
+            let Ne = $(C.ty, W.ty);
+            Q === "/" ? C = { js: Ne === "float" ? `(${C.js}/${W.js})` : `A.div(${C.js},${W.js},${B.l})`, ty: Ne } : C = { js: `(${C.js}${Q}${W.js})`, ty: Ne };
+          }
+        }
+      }, z = () =&gt; {
+        let k = G(1);
+        if (m("?")) {
+          let B = z();
+          p(":");
+          let V = z();
+          return { js: `(${k.js}?${B.js}:${V.js})`, ty: B.ty === "str" ? "str" : $(B.ty, V.ty) };
+        }
+        let C = d().v;
+        if (d().t === "op" &amp;&amp; /^([+\-*/%&amp;|^]|&lt;&lt;|&gt;&gt;)?=$/.test(C)) {
+          if (!k.lv) throw new fe("等号左边必须是变量。判断相等要用两个等号 ==", d().l);
+          let B = d().l;
+          i++;
+          let V = z();
+          if (C === "=") return { js: `(${k.js}=${E(V, k.ty)})`, ty: k.ty };
+          let W = C.slice(0, -1);
+          if (k.ty === "str") return { js: `(${k.js}+=${E(V, "str")})`, ty: "str" };
+          let Q = $(k.ty, V.ty);
+          return { js: `(${k.js}=${E({ js: W === "/" &amp;&amp; Q !== "float" ? `A.div(${k.js},${V.js},${B})` : `(${k.js}${W}${V.js})`, ty: Q }, k.ty)})`, ty: k.ty };
+        }
+        return k;
+      }, X = (k) =&gt; {
+        if (m("{")) {
+          let C = [];
+          for (; !c("}") &amp;&amp; (C.push(X(k)), !!m(",")); ) ;
+          return p("}"), `[${C.join(",")}]`;
+        }
+        return E(z(), k);
+      }, P = (k) =&gt; {
+        let C = v(), B = [];
+        do {
+          if (c("*") || c("&amp;")) throw new fe("仿真器不支持指针和引用", d().l);
+          let V = d().l, W = f(), Q = C.st &amp;&amp; !k ? `${W}$${o++}` : k ? W : `${W}_`;
+          if (k &amp;&amp; y(W)) throw new fe(`${W} 重复定义了`, V);
+          let Ne, Ue = [];
+          for (; m("["); ) Ue.push(c("]") ? "" : z().js), p("]");
+          if (C.cls) Ne = `A.make("${C.cls}",[${m("(") ? S().map((ot) =&gt; ot.js).join(",") : ""}])`;
+          else if (Ue.length) if (m("=")) Ne = C.ty === "char" &amp;&amp; d().t === "str" ? A().js : X(C.ty), Ue[0] &amp;&amp; (Ne = `A.pad(${Ne},${Ue[0]})`);
+          else {
+            if (Ue.some((ot) =&gt; !ot)) throw new fe(`数组 ${W} 要写明大小`, V);
+            Ne = `A.zeros([${Ue.join(",")}],${C.ty === "str" ? '""' : 0})`;
+          }
+          else m("=") ? Ne = X(C.ty) : c("(") ? (i++, Ne = E(S()[0] ?? { js: "0", ty: "int" }, C.ty)) : Ne = C.ty === "str" ? '""' : "0";
+          b(W, { js: Q, ty: Ue.length &amp;&amp; C.ty === "char" &amp;&amp; Ne[0] === '"' ? "str" : C.ty, arr: Ue.length &gt; 0 }), C.st &amp;&amp; !k ? h.push(`let ${Q}=${Ne};`) : B.push(`let ${Q}=${Ne};`);
+        } while (m(","));
+        return p(";"), B.join("");
+      }, H = () =&gt; {
+        p("{"), r.push(/* @__PURE__ */ new Map());
+        let k = "";
+        for (; !c("}"); ) {
+          if (d().t === "end") throw new fe("大括号没有成对，少了一个 }", d().l);
+          k += K();
+        }
+        return i++, r.pop(), `{${k}}`;
+      }, K = () =&gt; {
+        let k = d(), C = `yield ${k.l};`;
+        if (c("{")) return H();
+        if (m(";")) return "";
+        if (k.t === "id") {
+          if (m("if")) {
+            p("(");
+            let W = z();
+            p(")");
+            let Q = K();
+            return `${C}if(${W.js}){${Q}}` + (m("else") ? `else{${K()}}` : "");
+          }
+          if (m("while")) {
+            p("(");
+            let W = z();
+            return p(")"), `while(${W.js}){${C}${K()}}`;
+          }
+          if (m("do")) {
+            let W = K();
+            if (!m("while")) throw new fe("do 后面要有 while", d().l);
+            p("(");
+            let Q = z();
+            return p(")"), p(";"), `do{${C}${W}}while(${Q.js});`;
+          }
+          if (m("for")) {
+            p("("), r.push(/* @__PURE__ */ new Map());
+            let W = c(";") ? (i++, "") : x(d()) ? P(false) : (() =&gt; {
+              let ot = z().js;
+              for (; m(","); ) ot += "," + z().js;
+              return p(";"), ot + ";";
+            })(), Q = c(";") ? "1" : z().js;
+            p(";");
+            let Ne = "";
+            if (!c(")")) for (Ne = z().js; m(","); ) Ne += "," + z().js;
+            p(")");
+            let Ue = K();
+            return r.pop(), `${C}{${W}for(;${Q};${Ne}){${C}${Ue}}}`;
+          }
+          if (m("switch")) {
+            p("(");
+            let W = z();
+            p(")"), p("{");
+            let Q = "";
+            for (r.push(/* @__PURE__ */ new Map()); !c("}"); ) if (m("case")) {
+              let Ne = G(1);
+              p(":"), Q += `case ${Ne.js}:`;
+            } else if (c("default")) i++, p(":"), Q += "default:";
+            else {
+              if (d().t === "end") throw new fe("switch 少了右边的大括号", k.l);
+              Q += K();
+            }
+            return i++, r.pop(), `${C}switch(${W.js}){${Q}}`;
+          }
+          if (m("break")) return p(";"), "break;";
+          if (m("continue")) return p(";"), `{${C}continue;}`;
+          if (m("return")) {
+            let W = c(";") ? "" : z().js;
+            return p(";"), `${C}return ${W};`;
+          }
+          if (x(k) &amp;&amp; !(k.v in Qt &amp;&amp; u().v === "(")) return C + P(false);
+        }
+        let V = z().js;
+        for (; m(","); ) V += "," + z().js;
+        return p(";"), `${C}${V};`;
+      };
+      {
+        let k = [];
+        for (let C of s) if (C.t === "op" &amp;&amp; (C.v === "{" &amp;&amp; k.push(C.l), C.v === "}" &amp;&amp; !k.pop())) throw new fe("多了一个右大括号 }", C.l);
+        if (k.length) throw new fe("这个左大括号 { 没有配对的 }", k.pop());
+      }
+      for (let k = 0, C = 0; k &lt; s.length; k++) {
+        let B = s[k].v;
+        if (B === "{" &amp;&amp; C++, B === "}" &amp;&amp; C--, !C &amp;&amp; s[k].t === "id" &amp;&amp; s[k + 1]?.v === "(" &amp;&amp; x(s[k - 1] ?? s[k]) &amp;&amp; !Ui.includes(s[k - 1].v)) {
+          let V = k + 1, W = 0;
+          do
+            s[V].v === "(" &amp;&amp; W++, s[V].v === ")" &amp;&amp; W--, V++;
+          while (W &amp;&amp; V &lt; s.length);
+          (s[V]?.v === "{" || s[V]?.v === ";" &amp;&amp; (s[k + 2].v === ")" || x(s[k + 2]))) &amp;&amp; l.set(B, Qt[s[k - 1].v] ?? "int");
+        }
+      }
+      let Pe = "", me = ["setup", "loop"].filter((k) =&gt; !l.has(k));
+      if (me.length) throw new fe(`缺少 ${me.join(" 和 ")} 函数`, 1);
+      for (; d().t !== "end"; ) {
+        if (m(";")) continue;
+        if (m("enum")) {
+          if (d().v === "class") throw new fe("仿真器不支持 enum class，去掉 class 即可", d().l);
+          d().t === "id" &amp;&amp; a.add(f()), m(":") &amp;&amp; v(), p("{");
+          let B = 0;
+          for (; !c("}"); ) {
+            let V = f();
+            if (m("=") &amp;&amp; (B = +z().js), b(V, { js: String(B), ty: "int" }), B++, !m(",")) break;
+          }
+          p("}"), p(";");
+          continue;
+        }
+        if (c("struct") || c("class") || c("template")) throw new fe(`仿真器不支持 ${d().v}`, d().l);
+        if (!x(d())) throw new fe(`这里应该是变量或函数的定义，却看到了 ${d().v}${d().v === "}" ? "，前面多了一个大括号" : ""}`, d().l);
+        let k = i;
+        v();
+        let C = f();
+        if (c("(") &amp;&amp; l.has(C)) {
+          i++, r.push(/* @__PURE__ */ new Map());
+          let B = [];
+          if (!m(")")) {
+            do {
+              if (c("void") &amp;&amp; u().v === ")") {
+                i++;
+                break;
+              }
+              let V = v(), W = f();
+              m("[") &amp;&amp; p("]"), b(W, { js: W + "_", ty: V.ty }), B.push(W + "_");
+            } while (m(","));
+            p(")");
+          }
+          if (m(";")) {
+            r.pop();
+            continue;
+          }
+          Pe += `function* ${C}(${B.join(",")})${H()}
+`, r.pop();
+        } else i = k, Pe += P(true) + `
+`;
+      }
+      return { js: `"use strict";return function(A){${h.length, ""}${Pe}${h.join("")}return{setup,loop}}`, lines: n.split(`
+`).length };
+    }
+    var q0 = { uno: { n: "Arduino UNO R3", v: 5, adc: 10, led: "13", avr: true, mhz: 16 }, esp32: { n: "ESP32 DevKit V1", v: 3.3, adc: 12, led: "D2", avr: false, mhz: 240 }, bluepill: { n: "STM32 Blue Pill", v: 3.3, adc: 12, led: "PC13", avr: false, mhz: 72 } };
+    function o3(n, t) {
+      return n === "uno" ? t &lt; 14 ? String(t) : "A" + (t - 14) : n === "bluepill" ? "P" + "ABC"[t &gt;&gt; 4] + (t &amp; 15) : { 36: "VP", 39: "VN", 16: "RX2", 17: "TX2", 1: "TX0", 3: "RX0" }[t] ?? "D" + t;
+    }
+    var Ro = { HIGH: 1, LOW: 0, INPUT: 0, OUTPUT: 1, INPUT_PULLUP: 2, INPUT_ANALOG: 3, INPUT_PULLDOWN: 4, DEC: 10, HEX: 16, BIN: 2, OCT: 8, PI: Math.PI, DHT22: 22, DHT11: 11, NEO_GRB: 0, NEO_KHZ800: 0, SSD1306_WHITE: 1, SSD1306_BLACK: 0, WHITE: 1, BLACK: 0, SSD1306_SWITCHCAPVCC: 2, CHANGE: 1, FALLING: 2, RISING: 3, SERIAL_8N1: 0, NAN: NaN }, H1 = class {
+      constructor(t, s, i, o) {
+        Ce(this, "kind");
+        Ce(this, "parts");
+        Ce(this, "t", 0);
+        Ce(this, "line", 0);
+        Ce(this, "serial", "");
+        Ce(this, "rx", []);
+        Ce(this, "pins", /* @__PURE__ */ new Map());
+        Ce(this, "servo", /* @__PURE__ */ new Map());
+        Ce(this, "tone", /* @__PURE__ */ new Map());
+        Ce(this, "lcd", null);
+        Ce(this, "oled", null);
+        Ce(this, "pix", []);
+        Ce(this, "input", {});
+        Ce(this, "err", "");
+        Ce(this, "log", []);
+        Ce(this, "bauds", 0);
+        Ce(this, "gen");
+        Ce(this, "wait", 0);
+        Ce(this, "irq", /* @__PURE__ */ new Map());
+        Ce(this, "seed", 12345);
+        Ce(this, "lastLv", /* @__PURE__ */ new Map());
+        Ce(this, "steps", 0);
+        Ce(this, "res", 0);
+        this.kind = t, this.parts = i, i.forEach((l) =&gt; {
+          var h, d, u, c, m, p;
+          let a = l.a ?? {};
+          a.value !== void 0 &amp;&amp; (this.input[l.id] = +a.value), l.type === "dht22" &amp;&amp; ((h = this.input)[d = l.id + ".t"] ?? (h[d] = +(a.temp ?? 24)), (u = this.input)[c = l.id + ".h"] ?? (u[c] = +(a.hum ?? 50))), l.type === "hc-sr04" &amp;&amp; ((m = this.input)[p = l.id] ?? (m[p] = +(a.cm ?? 60)));
+        });
+        let r = o(Qo(s, q0[t].avr).js)(this.api());
+        this.gen = (function* () {
+          for (yield* r.setup(); ; ) yield* r.loop(), yield 0;
+        })();
+      }
+      get b() {
+        return q0[this.kind];
+      }
+      pin(t) {
+        let s = this.pins.get(t);
+        return s || this.pins.set(t, s = { mode: 0, out: 0, pwm: null, hi: 0, since: 0 }), s;
+      }
+      ext(t) {
+        let s = this.b.v, i = (o) =&gt; /^GND/.test(o) ? 0 : /^(5V|VIN)/.test(o) ? 5 : /^(3V3|3\.3V|3\.3)/.test(o) ? 3.3 : null;
+        for (let o of this.parts) for (let [r, l] of Object.entries(o.pins)) if (l === t) {
+          if (o.type === "pushbutton") {
+            if (this.input[o.id]) {
+              let a = Object.entries(o.pins).find(([d]) =&gt; d !== r)?.[1] ?? "", h = i(a);
+              if (h !== null) return Math.min(h, s);
+            }
+            if (o.a?.pull === "down") return 0;
+            if (o.a?.pull === "up") return s;
+          }
+          if (o.type === "potentiometer" &amp;&amp; r === "SIG" || o.type === "photoresistor-sensor" &amp;&amp; r === "AO") return (this.input[o.id] ?? 0) * s;
+        }
+        return null;
+      }
+      read(t) {
+        let s = this.pin(t);
+        if (s.mode === 1) return s.out;
+        let i = this.ext(t);
+</pre><nav><a href="s-base.js-p68.html">上一段</a><a href="s-base.js-p70.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

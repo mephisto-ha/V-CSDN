@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/bench.jsx · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/bench.jsx</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/bench.jsx">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/bench.jsx">原始文件</a></p><small>SHA-256　e1ab71c1abe129900339025e2eff6f83534b785f9586bd15676f98afda2c8c19</small><small>第 2 / 3 段　起始行 L181</small><nav><a href="s-bench.jsx.html">上一段</a><a href="s-bench.jsx-p3.html">下一段</a><a href="s-bench.jsx.html">回到开头</a></nav><pre class="">      guard(() =&gt; { try { openFree(/\.json$/i.test(f.name) ? verify(JSON.parse(src)) : { ...pr, name: nm, mode: /\.hex$/i.test(f.name) ? "HEX" : /\.(asm|s)$/i.test(f.name) ? "ASM" : "C", code: src }); Msg("已载入 " + f.name); } catch (e) { fail(e); } });
+    } catch (e) { fail(e); }
+  }
+  const used = (p) =&gt; pr.parts.some((a) =&gt; a[1] === p);
+  const add = (t) =&gt; { const p = pinList(t).reverse().find((n) =&gt; !used(n)); if (p !== undefined) change({ parts: [...pr.parts, [t, p]] }); };
+  const fresh = M(() =&gt; (ref ? added(les.start, les.code) : null), [ref, at]);
+  const okAll = res &amp;&amp; !busy &amp;&amp; res.length === checks.length &amp;&amp; res.length &gt; 0 &amp;&amp; res.every((x) =&gt; x.ok), nPass = res?.filter((x) =&gt; x.ok).length ?? 0;
+  const isC = pr.mode === "C", rows = bt?.rows?.filter((x) =&gt; x.w).length;
+  const pipe = [
+    ["写 C", `${pr.code.trim() ? pr.code.trimEnd().split("\n").length : 0} 行`, pr.code.trim() ? 1 : 0, () =&gt; box.current?.querySelector("textarea")?.focus()],
+    ["编译", err ? `第 ${err.line ?? "?"} 行有错` : bt ? (bt.warns?.length ? `通过，${bt.warns.length} 条提醒` : "通过") : "等待", err ? 2 : bt ? 1 : 0, () =&gt; T("asm")],
+    ["看汇编", rows ? `${rows} 条指令` : "—", bt &amp;&amp; isC ? 1 : 0, () =&gt; T("asm")],
+    ["上板运行", out.ms ? `${out.ms &lt; 1000 ? out.ms.toFixed(1) + " ms" : (out.ms / 1000).toFixed(2) + " s"}` : "未运行", run ? 1 : out.ms ? 1 : 0, () =&gt; (run ? stop() : start())],
+    ["验收", busy ? "检查中" : res ? `${nPass} / ${checks.length} 通过` : `${checks.length} 条`, okAll ? 1 : res &amp;&amp; !busy ? 2 : 0, accept],
+    ["导出", bt ? `${bt.flash} 字节` : "—", okAll ? 1 : 0, () =&gt; { try { const b = build(pr); if (b.hex) dl((free ? pr.name : "main") + ".hex", b.hex); } catch (e) { fail(e); } }],
+  ];
+  return (
+    &lt;div className="vsite v-bench c-bench"&gt;
+      &lt;section className="ed-box v-title"&gt;
+        &lt;h2&gt;C 固件仿真&lt;/h2&gt;
+        &lt;b&gt;ATmega328P · 源码在网页里编译成机器码，再逐条执行&lt;/b&gt;
+        &lt;span /&gt;
+        &lt;div className="seg" role="group" aria-label="模式"&gt;
+          &lt;button aria-pressed={!free} onClick={() =&gt; guard(() =&gt; go(at))}&gt;跟着写&lt;/button&gt;
+          &lt;button aria-pressed={free} onClick={() =&gt; !free &amp;&amp; openFree(db[0] ?? blank)}&gt;自由工程&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;D to="/sim/uno-blink"&gt;Arduino 草图&lt;/D&gt;
+        &lt;D to="/sim/lab"&gt;信号实验&lt;/D&gt;
+      &lt;/section&gt;
+      {!free &amp;&amp; (
+        &lt;nav className="c-steps ed-box" aria-label="步骤"&gt;
+          {lessons.map((l, i) =&gt; &lt;button key={i} aria-current={i === at ? "step" : undefined} className={pass[i] ? "done" : ""} onClick={() =&gt; go(i)}&gt;&lt;i&gt;{pass[i] ? "✓" : i + 1}&lt;/i&gt;{l.t}&lt;/button&gt;)}
+        &lt;/nav&gt;
+      )}
+      &lt;ol className="c-pipe"&gt;
+        {pipe.map(([n, s, st, f], i) =&gt; &lt;li key={n} className={["", "ok", "no"][st]}&gt;&lt;button onClick={f}&gt;&lt;b&gt;{n}&lt;/b&gt;&lt;span&gt;{s}&lt;/span&gt;&lt;/button&gt;{i &lt; 5 &amp;&amp; &lt;em aria-hidden="true"&gt;→&lt;/em&gt;}&lt;/li&gt;)}
+      &lt;/ol&gt;
+      {ask &amp;&amp; &lt;div className="ed-box ed-pad c-ask" role="alertdialog"&gt;&lt;p&gt;当前工程有没保存的修改，继续会丢掉它们。&lt;/p&gt;&lt;button className="ed-primary" onClick={() =&gt; { const f = ask; setAsk(null); dirty.current = false; f(); }}&gt;不保存，继续&lt;/button&gt;&lt;button onClick={() =&gt; { save(); const f = ask; setAsk(null); f(); }}&gt;先保存&lt;/button&gt;&lt;button onClick={() =&gt; setAsk(null)}&gt;取消&lt;/button&gt;&lt;/div&gt;}
+      &lt;section className="ed-box"&gt;
+        {free ? (
+          &lt;div className="v-tools"&gt;
+            &lt;select aria-label="打开工程" value="" onChange={(e) =&gt; { const v = e.target.value; if (v) guard(() =&gt; load(v[0] === "s" ? { ...fromStep(+v.slice(1)), code: lessons[+v.slice(1)].code || lessons[1].code } : v[0] === "x" ? examples[+v.slice(1)] : db[+v.slice(1)])); }}&gt;
+              &lt;option value=""&gt;打开工程&lt;/option&gt;
+              &lt;optgroup label="C 示例"&gt;{lessons.filter((l) =&gt; !l.own &amp;&amp; !l.hex).map((l, i) =&gt; &lt;option key={i} value={"s" + i}&gt;{l.t}&lt;/option&gt;)}&lt;/optgroup&gt;
+              &lt;optgroup label="汇编示例"&gt;{examples.map((l, i) =&gt; &lt;option key={i} value={"x" + i}&gt;{l.name}&lt;/option&gt;)}&lt;/optgroup&gt;
+              &lt;optgroup label="本机工程"&gt;{db.map((l, i) =&gt; &lt;option key={i} value={"d" + i}&gt;{l.name}&lt;/option&gt;)}&lt;/optgroup&gt;
+            &lt;/select&gt;
+            &lt;button onClick={() =&gt; guard(() =&gt; load({ ...blank, name: "新工程 " + (db.length + 1), code: lessons[0].code }))}&gt;新建&lt;/button&gt;
+            &lt;input aria-label="工程名称" maxLength={60} value={pr.name} onChange={(e) =&gt; { P({ ...pr, name: e.target.value }); dirty.current = true; }} /&gt;
+            &lt;button onClick={save}&gt;保存&lt;/button&gt;
+            &lt;button onClick={() =&gt; file.current.click()}&gt;导入&lt;/button&gt;
+            &lt;input hidden ref={file} type="file" accept=".c,.hex,.asm,.s,.json" onChange={(e) =&gt; { read(e.target.files[0]); e.target.value = ""; }} /&gt;
+            &lt;button onClick={() =&gt; { try { dl(pr.name + ".json", JSON.stringify(verify(pr), null, 2)); } catch (e) { fail(e); } }}&gt;导出工程&lt;/button&gt;
+            &lt;span role="status"&gt;{msg}&lt;/span&gt;
+          &lt;/div&gt;
+        ) : (
+          &lt;div className="c-les"&gt;
+            &lt;h3&gt;第 {at + 1} 步　{les.t}&lt;/h3&gt;
+            &lt;p className="goal"&gt;{les.goal}&lt;/p&gt;
+            {les.why.map((x) =&gt; &lt;p key={x}&gt;{x}&lt;/p&gt;)}
+          &lt;/div&gt;
+        )}
+        &lt;div className="v-layout"&gt;
+          &lt;div className="v-code" ref={box}&gt;
+            &lt;div className="v-line"&gt;
+              &lt;strong&gt;{ref ? "参考写法，左侧标出的是这一步新增的行" : isC ? "main.c" : pr.mode === "ASM" ? "main.asm" : "firmware.hex"}&lt;/strong&gt;
+              {free &amp;&amp; &lt;select aria-label="源码格式" value={pr.mode} onChange={(e) =&gt; change({ mode: e.target.value })}&gt;&lt;option value="C"&gt;C&lt;/option&gt;&lt;option value="ASM"&gt;汇编&lt;/option&gt;&lt;option value="HEX"&gt;HEX&lt;/option&gt;&lt;/select&gt;}
+              {!free &amp;&amp; !les.own &amp;&amp; &lt;button onClick={() =&gt; setRef(!ref)}&gt;{ref ? "回到我写的" : "看参考"}&lt;/button&gt;}
+              {ref &amp;&amp; &lt;button className="ed-primary" onClick={() =&gt; { setRef(false); change({ code: les.code }); }}&gt;用这份&lt;/button&gt;}
+              {!free &amp;&amp; !ref &amp;&amp; &lt;button onClick={() =&gt; change({ code: les.start, checks: les.checks })}&gt;从头写&lt;/button&gt;}
+            &lt;/div&gt;
+            {ref ? &lt;Editor value={les.code} fresh={fresh} lock label="参考源码" /&gt; : &lt;Editor value={pr.code} set={(code) =&gt; change({ code })} bad={err?.line} now={!run &amp;&amp; out.ms ? out.line : 0} plain={!isC} /&gt;}
+            {err &amp;&amp; &lt;p className="c-msg no" role="alert"&gt;&lt;b&gt;{err.line ? `第 ${err.line} 行　` : ""}{err.m}&lt;/b&gt;{err.hint &amp;&amp; &lt;span&gt;{err.hint}&lt;/span&gt;}&lt;/p&gt;}
+            {!err &amp;&amp; bt?.warns?.map((w, i) =&gt; &lt;p className="c-msg" key={i}&gt;&lt;b&gt;第 {w.ln} 行　{w.msg}&lt;/b&gt;{w.hint &amp;&amp; &lt;span&gt;{w.hint}&lt;/span&gt;}&lt;/p&gt;)}
+            &lt;div className="v-line c-run"&gt;
+              &lt;button className="ed-primary" onClick={run ? stop : start}&gt;{run ? "暂停" : out.ms ? "继续" : "运行"}&lt;/button&gt;
+              &lt;button disabled={run} onClick={step}&gt;{isC ? "走一行" : "单步"}&lt;/button&gt;
+              &lt;button onClick={reset}&gt;复位&lt;/button&gt;
+              &lt;button onClick={accept} disabled={busy}&gt;{busy ? "检查中" : "验收"}&lt;/button&gt;
+              &lt;span&gt;{out.ms ? `${out.ms.toFixed(3)} ms　PC 0x${out.pc.toString(16).padStart(4, "0")}` : ""}&lt;/span&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div&gt;
+            &lt;Board parts={pr.parts} out={out} input={input} /&gt;
+            &lt;div className="v-line"&gt;
+              &lt;strong&gt;接线&lt;/strong&gt;
+              {KINDS.map((t) =&gt; &lt;button key={t} disabled={pr.parts.length &gt;= 6} onClick={() =&gt; add(t)}&gt;＋ {t}&lt;/button&gt;)}
+            &lt;/div&gt;
+            {pr.parts.map(([t, p], k) =&gt; (
+              &lt;div className="v-part" key={p}&gt;
+                &lt;b&gt;{t}&lt;/b&gt;
+                &lt;select aria-label={t + " 引脚"} value={p} onChange={(e) =&gt; change({ parts: pr.parts.map((a, j) =&gt; (j === k ? [t, +e.target.value] : a)) })}&gt;
+                  {pinList(t).map((n) =&gt; &lt;option value={n} key={n} disabled={n !== p &amp;&amp; used(n)}&gt;{pinName(n)}&lt;/option&gt;)}
+                &lt;/select&gt;
+                {t === "LED" ? &lt;span className={out.pins[k] ? "v-on" : ""}&gt;● {out.pins[k] ? "亮" : "灭"}&lt;/span&gt;
+                  : t === "电位器" ? &lt;&gt;&lt;input aria-label="电位器输入" type="range" min="0" max="100" value={input[p] ?? 65} onChange={(e) =&gt; setIn(p, +e.target.value)} /&gt;&lt;span&gt;{((input[p] ?? 65) * 0.05).toFixed(2)} V&lt;/span&gt;&lt;/&gt;
+                  : &lt;button className={input[p] ? "down" : ""} onPointerDown={(e) =&gt; { e.target.setPointerCapture(e.pointerId); setIn(p, true); }} onLostPointerCapture={() =&gt; setIn(p, false)} onKeyDown={(e) =&gt; { if (e.key === " ") { e.preventDefault(); setIn(p, true); } }} onKeyUp={() =&gt; setIn(p, false)} onBlur={() =&gt; setIn(p, false)}&gt;{input[p] ? (t === "按键" ? "高电平" : "低电平") : "按住"}&lt;/button&gt;}
+                &lt;button onClick={() =&gt; change({ parts: pr.parts.filter((_, i) =&gt; k !== i) })}&gt;移除&lt;/button&gt;
+              &lt;/div&gt;
+            ))}
+            &lt;div className="v-monitor"&gt;&lt;strong&gt;串口监视器 · 9600&lt;/strong&gt;&lt;pre&gt;{out.serial || "还没有收到内容"}&lt;/pre&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+      &lt;section className="ed-box c-pan"&gt;
+        &lt;div className="ed-tabs" role="tablist"&gt;
+          {[["check", "验收"], ["asm", "汇编对照"], ["vars", "变量"], ["hex", "机器码"]].map(([k, n]) =&gt; &lt;button key={k} role="tab" aria-selected={tab === k} aria-pressed={tab === k} onClick={() =&gt; T(k)}&gt;{n}&lt;/button&gt;)}
+        &lt;/div&gt;
+        {tab === "check" &amp;&amp; (
+          &lt;div className="ed-pad"&gt;
+            {own ? &lt;Rules list={checks} parts={pr.parts} res={res} set={(c) =&gt; change({ checks: c })} /&gt; : (
+              &lt;ul className="c-chk"&gt;{checks.map((c, i) =&gt; &lt;li key={i} className={res?.[i] ? (res[i].ok ? "ok" : "no") : ""}&gt;&lt;b&gt;{describe(c)}&lt;/b&gt;&lt;span&gt;{res?.[i] ? res[i].got : busy ? "检查中" : "还没检查"}&lt;/span&gt;&lt;/li&gt;)}&lt;/ul&gt;
+            )}
+            {okAll &amp;&amp; !free &amp;&amp; &lt;p className="c-next"&gt;这一步做完了。{at &lt; lessons.length - 1 &amp;&amp; &lt;button className="ed-primary" onClick={() =&gt; go(at + 1)}&gt;第 {at + 2} 步：{lessons[at + 1].t}&lt;/button&gt;}&lt;/p&gt;}
+            {les.hex &amp;&amp; !free &amp;&amp; &lt;pre className="c-cmd"&gt;{"avrdude -p m328p -c arduino -b 115200 -P COM3 -U flash:w:main.hex:i\n\nCOM3 换成设备管理器里看到的端口号。macOS 和 Linux 是 /dev/cu.usbmodem* 或 /dev/ttyACM0。"}&lt;/pre&gt;}
+            {own &amp;&amp; (
+              &lt;div className="c-askai"&gt;
+                &lt;h4&gt;交给 AI 的需求&lt;/h4&gt;
+                &lt;textarea aria-label="补充要求" rows={2} placeholder="还想要什么，用一两句话写在这里" value={want} onChange={(e) =&gt; setWant(e.target.value)} /&gt;
+                &lt;pre&gt;{askAI(checks.map(describe), want.trim())}&lt;/pre&gt;
+                &lt;button className="ed-primary" onClick={(e) =&gt; { const b = e.target; navigator.clipboard?.writeText(askAI(checks.map(describe), want.trim())).then(() =&gt; { b.textContent = "已复制"; setTimeout(() =&gt; (b.textContent = "复制需求"), 1500); }, () =&gt; Msg("复制失败，请手动选中")); }}&gt;复制需求&lt;/button&gt;
+              &lt;/div&gt;
+            )}
+          &lt;/div&gt;
+        )}
+        {tab === "asm" &amp;&amp; (bt?.rows ? &lt;Asm src={pr.code} rows={bt.rows} now={out.line} /&gt; : &lt;p className="ed-pad"&gt;{err ? "先把错误改掉，才能看到汇编。" : "只有 C 工程有逐行对照。"}&lt;/p&gt;)}
+        {tab === "vars" &amp;&amp; (
+          &lt;div className="ed-pad"&gt;
+            {bt?.vars?.length ? &lt;table className="c-vars"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;变量&lt;/th&gt;&lt;th&gt;类型&lt;/th&gt;&lt;th&gt;内存地址&lt;/th&gt;&lt;th&gt;现在的值&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{bt.vars.map((v, i) =&gt; &lt;tr key={v.name}&gt;&lt;td&gt;{v.name}&lt;/td&gt;&lt;td&gt;{v.type}&lt;/td&gt;&lt;td&gt;0x{v.a.toString(16).padStart(4, "0")}&lt;/td&gt;&lt;td&gt;{vars[i] ?? "—"}&lt;/td&gt;&lt;/tr&gt;)}&lt;/tbody&gt;&lt;/table&gt; : &lt;p&gt;没有全局变量。局部变量在栈上，函数结束就不在了。&lt;/p&gt;}
+            {bt?.ram !== undefined &amp;&amp; &lt;p className="ed-quiet"&gt;程序占 {bt.flash} / 32768 字节闪存，全局变量占 {bt.ram} / 2048 字节内存，其余留给栈。&lt;/p&gt;}
+          &lt;/div&gt;
+        )}
+        {tab === "hex" &amp;&amp; &lt;div className="ed-pad"&gt;&lt;pre className="c-hex"&gt;{bt?.hex ?? (pr.mode === "HEX" ? pr.code : "编译通过后显示。")}&lt;/pre&gt;&lt;/div&gt;}
+      &lt;/section&gt;
+      &lt;section className="ed-box ed-pad v-notes"&gt;
+        &lt;h3&gt;能做什么，不能做什么&lt;/h3&gt;
+        &lt;p&gt;编译器支持整数、指针、数组、函数、递归、枚举、switch、中断和常用寄存器，不支持浮点、结构体和多文件。它不做深度优化，所以代码比 avr-gcc 编译的大一些，行为一致。&lt;/p&gt;
+        &lt;p&gt;芯片部分模拟了端口、定时器、ADC、中断和串口发送。电源、限流、走线和电气故障没有模拟。D0–D7 对应 PD0–PD7，D8–D13 对应 PB0–PB5，A0–A5 对应 ADC0–ADC5。&lt;/p&gt;
+</pre><nav><a href="s-bench.jsx.html">上一段</a><a href="s-bench.jsx-p3.html">下一段</a><a href="s-bench.jsx.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

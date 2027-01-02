@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/cc.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/cc.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/cc.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/cc.js">原始文件</a></p><small>SHA-256　9d62cbc7899d0da35f5ae1412f905e86eee019676340b3ae108959105f985000</small><small>第 4 / 4 段　起始行 L689</small><nav><a href="s-cc.js-p3.html">上一段</a><a href="s-cc.js.html">回到开头</a></nav><pre class="">      throw new CError(`调用 ${c.name} 的时候，编译器还没见过它`, c.ln, "把函数挪到前面，或者在文件开头写一行声明，例如 " + `${tname(f.t).replace("int16_t", "int")} ${c.name}(void);`);
+    c.t = f.t;
+  }
+  fixTypes(ast);
+  lint(ast);
+  /* 只保留用得到的函数 */
+  const live = new Set(), go = (n) =&gt; { if (live.has(n)) return; live.add(n); (ast.funcs.get(n).calls || []).forEach(go); };
+  go("main");
+  for (const [n, f] of ast.funcs) if (f.isr !== undefined) go(n);
+  for (const [n, f] of ast.funcs) if (f.body &amp;&amp; !live.has(n) &amp;&amp; !f.lib) ast.warn(f.ln, `函数 ${n} 写了但没有被调用`);
+
+  /* 内存布局：有初值的在前，其余在后 */
+  const gs = [...ast.globals.values()].filter((g) =&gt; g.kind === "glob").concat(ast.statics);
+  const data = gs.filter((g) =&gt; g.init), bss = gs.filter((g) =&gt; !g.init);
+  let a = 0x100;
+  for (const g of data) { g.a = a; a += g.t.size; }
+  for (const s of ast.strs) { s.a = a; a += s.b.length; }
+  const dataEnd = a;
+  for (const g of bss) { g.a = a; a += g.t.size; }
+  const ram = a - 0x100;
+  if (ram &gt; 1800) throw new CError(`变量占了 ${ram} 字节，内存一共只有 2048 字节，还要留给栈`, 1, "缩小数组。");
+  const image = [];
+  for (const g of data) image.push(...(g.init[0]?.str !== undefined ? [ast.strs[g.init[0].str].a &amp; 255, ast.strs[g.init[0].str].a &gt;&gt; 8] : g.init));
+  for (const s of ast.strs) image.push(...s.b);
+
+  const G = codegen(ast), { E, L } = G;
+  /* 向量表和启动代码 */
+  G.setLn(0);
+  E("jmp", "__start");
+  for (let v = 1; v &lt; 26; v++) E("jmp", ast.funcs.has("__vector_" + v) ? "__vector_" + v : "__bad_interrupt");
+  L("__start");
+  E("clr", 1); E("out", 0x3f, 1); E("ldi", 28, 0xff); E("ldi", 29, 0x08); E("out", 0x3e, 29); E("out", 0x3d, 28);
+  if (image.length) {
+    E("ldi", 26, 0); E("ldi", 27, 1);
+    G.out.push({ i: ["ldi", 30, 0], ln: 0, fix: "lo" }, { i: ["ldi", 31, 0], ln: 0, fix: "hi" });
+    E("rjmp", ".Ldc"); L(".Ldl"); E("lpm+", 0); E("stx+", 0); L(".Ldc"); E("cpi", 26, dataEnd &amp; 255); E("ldi", 18, dataEnd &gt;&gt; 8); E("cpc", 27, 18); E("brne", ".Ldl");
+  }
+  if (bss.length) {
+    E("ldi", 26, dataEnd &amp; 255); E("ldi", 27, dataEnd &gt;&gt; 8); E("rjmp", ".Lbc"); L(".Lbl"); E("stx+", 1); L(".Lbc"); E("cpi", 26, a &amp; 255); E("ldi", 18, a &gt;&gt; 8); E("cpc", 27, 18); E("brne", ".Lbl");
+  }
+  E("rcall", "main"); E("cli"); L("__stop"); E("rjmp", "__stop"); L("__bad_interrupt"); E("jmp", "__start");
+  for (const n of live) if (n !== "main") G.func(ast.funcs.get(n));
+  G.func(main);
+  G.setLn(0);
+  for (const n of G.rt) {
+    L(n);
+    for (const s of RT[n].split(";")) {
+      const l = /^(\w+):$/.exec(s);
+      if (l) { L(`.L${n}_${l[1]}`); continue; }
+      const [o, x, y] = s.split(" "), J = o in BR || o === "rjmp" || o === "rcall";
+      E(o, J ? (x[0] === "!" ? x.slice(1) : `.L${n}_${x}`) : x === undefined ? x : +x, y === undefined ? y : +y);
+    }
+  }
+  if (image.length) {
+    L("__data");
+    const w = [];
+    for (let i = 0; i &lt; image.length; i += 2) w.push(image[i] | ((image[i + 1] ?? 0) &lt;&lt; 8));
+    G.out.push({ raw: w, t: `.data  ${image.length} 字节初始值` });
+  }
+  const code = tidy(G.out);
+  let r = assemble(code);
+  if (image.length) {
+    const z = r.at.get("__data") * 2;
+    for (const x of code) if (x.fix) x.i[2] = x.fix === "lo" ? z &amp; 255 : z &gt;&gt; 8;
+    r = assemble(code);
+  }
+  if (r.words.length &gt; 16384) throw new CError("程序超过了 32 KB", 1);
+  const bytes = new Uint8Array(r.words.length * 2);
+  r.words.forEach((w, i) =&gt; { bytes[2 * i] = w &amp; 255; bytes[2 * i + 1] = w &gt;&gt; 8; });
+  const map = new Int32Array(16384);
+  for (const x of r.rows) if (x.ln) for (let i = 0; i &lt; x.w.length; i++) map[x.pc + i] = x.ln;
+  /* 库函数的行号没有意义 */
+  const cut = [...live].filter((n) =&gt; ast.funcs.get(n).lib).map((n) =&gt; r.at.get(n));
+  if (cut.length) { let on = false; for (const x of r.rows) { if (x.l !== undefined &amp;&amp; !x.l.startsWith(".")) on = cut.includes(r.at.get(x.l)); if (on &amp;&amp; x.pc !== undefined) { x.ln = 0; for (let i = 0; i &lt; x.w.length; i++) map[x.pc + i] = 0; } } }
+  return {
+    bytes, rows: r.rows, map, hex: toHex(bytes), warns: ast.warns.sort((x, y) =&gt; x.ln - y.ln), flash: bytes.length, ram,
+    vars: gs.filter((g) =&gt; !g.hide &amp;&amp; !g.cst).map((g) =&gt; ({ name: g.name, a: g.a, t: g.t, type: tname(g.t) })),
+    funcs: [...live].filter((n) =&gt; !ast.funcs.get(n).lib).map((n) =&gt; ({ name: ast.funcs.get(n).show || n, pc: r.at.get(n), ln: ast.funcs.get(n).ln })),
+  };
+}
+const near = (n, xs) =&gt; { const x = xs.find((y) =&gt; y.toLowerCase() === n.toLowerCase()); return x ? `是不是想写 ${x}？C 语言区分大小写。` : ""; };
+
+/* 函数返回类型在解析完才知道，把依赖它的表达式类型补正 */
+function fixTypes(ast) {
+  const up = (e) =&gt; {
+    if (!e || typeof e !== "object") return;
+    for (const k of ["a", "b", "c", "e", "l", "r"]) if (e[k] &amp;&amp; e[k].k) up(e[k]);
+    e.args?.forEach(up);
+    if (e.k === "bin" &amp;&amp; !isPtr(e.a.t) &amp;&amp; !isPtr(e.b.t)) {
+      const sh = e.op === "&lt;&lt;" || e.op === "&gt;&gt;";
+      e.ct = sh ? prom(e.a.t) : arith(e.a.t, e.b.t);
+      if (!["&lt;", "&gt;", "&lt;=", "&gt;=", "==", "!="].includes(e.op)) e.t = e.ct;
+    } else if (e.k === "un" &amp;&amp; e.op !== "!") e.t = prom(e.e.t);
+    else if (e.k === "cond" &amp;&amp; e.t.k !== "void" &amp;&amp; !isPtr(e.t)) e.t = arith(e.a.t, e.b.t);
+    else if (e.k === "comma") e.t = e.b.t;
+  };
+  const st = (s) =&gt; {
+    if (!s) return;
+    if (Array.isArray(s.b)) s.b.forEach(st); else if (s.b?.k) st(s.b);
+    ["a", "i"].forEach((k) =&gt; s[k]?.k &amp;&amp; st(s[k]));
+    if (s.k === "expr" || s.k === "switch" || s.k === "ret") up(s.e);
+    if (["if", "while", "do", "for"].includes(s.k)) { up(s.c); if (s.s) up(s.s); }
+  };
+  for (const f of ast.funcs.values()) if (f.body) st(f.body);
+}
+
+/* 从业者会在审查时指出的问题 */
+function lint(ast) {
+  for (const g of ast.globals.values()) {
+    if (g.kind !== "glob") continue;
+    const inIsr = g.setBy?.has("isr"), inMain = g.by?.has("main");
+    if (inIsr &amp;&amp; inMain &amp;&amp; !g.vol) ast.warn(g.ln, `${g.name} 在中断里被修改，主循环里又在读，却没有 volatile`, "真实的 avr-gcc 开优化后会把它缓存进寄存器，主循环永远看不到新值。声明成 volatile。");
+    if (inIsr &amp;&amp; inMain &amp;&amp; g.t.size &gt; 1 &amp;&amp; g.t.k === "int" &amp;&amp; !ast.macros.guard) ast.warn(g.ln, `${g.name} 有 ${g.t.size} 个字节，主循环读到一半可能被中断打断`, "读之前 cli()，读完 sei()，中间只做一次复制。");
+    if (!g.used &amp;&amp; !g.cst) ast.warn(g.ln, `${g.name} 声明了但没有用到`);
+  }
+}
+
+/* ---------- Intel HEX，可以直接给 avrdude ---------- */
+export function toHex(bytes) {
+  const out = [], rec = (a, t, d) =&gt; {
+    const b = [d.length, a &gt;&gt; 8, a &amp; 255, t, ...d];
+    out.push(":" + [...b, -b.reduce((x, y) =&gt; x + y, 0) &amp; 255].map((x) =&gt; x.toString(16).padStart(2, "0")).join("").toUpperCase());
+  };
+  for (let i = 0; i &lt; bytes.length; i += 16) rec(i, 0, [...bytes.slice(i, i + 16)]);
+  rec(0, 1, []);
+  return out.join("\n") + "\n";
+}
+</pre><nav><a href="s-cc.js-p3.html">上一段</a><a href="s-cc.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

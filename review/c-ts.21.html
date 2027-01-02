@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Next.js 留言板 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Next.js 留言板</h1><p>课号　ts.21 · webdev.25　<a href="../ai/a/nextjs-board.md">原始 Markdown</a>　<a href="../#l-ts.21">交互版课程</a></p><p>来源与许可　站内示例源码，外部出处未列</p><small>第 1 / 2 段</small><nav><a href="c-ts.21-p2.html">下一段</a></nav><pre class="text"># Next.js 留言板
+
+- 课号：ts.21、webdev.25
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-ts.21
+- 来源：V-CSDN 整理
+- 许可：站内示例源码，外部出处未列
+
+---
+
+**站内导读**　删除留言时在哪里核对当前用户？
+
+对照帖子详情页显示删除按钮的条件和 remove 执行删除时的检查。检查两处分别从哪里取当前账号和帖子作者。
+
+- [对照文档 · Next.js 数据访问与服务端操作](https://nextjs.org/docs/app/guides/data-security)
+
+用新的缓存模型，把“大家看到的一样”和“因人而异”放在同一个页面里，并演示服务端操作的权限检查。
+
+## 一、怎么运行
+
+```bash
+npm install
+cp .env.example .env.local  # 填写 SESSION_SECRET
+npm run dev
+npm test
+npm run build &amp;&amp; npm start
+```
+
+验证情况：构建通过，并用浏览器走完登录、发帖、越权访问和删除。
+
+## 二、项目架构
+
+| 目录 | 放什么 | 运行在哪里 |
+| --- | --- | --- |
+| `app/` | 网址对应的页面和服务端操作 | 服务器 |
+| `components/` | 可复用的界面 | 默认服务器，标了 use client 的在浏览器 |
+| `lib/` | 数据库、会话、业务读写 | 只在服务器 |
+
+首页的处理方式：
+
+```
+首页
+├── 帖子列表      'use cache'，大家一样，提前生成
+└── UserPanel     读 Cookie，因人而异，包在 Suspense 里请求时再算
+```
+
+构建结果里首页显示为 Partial Prerender，说明静态部分会立刻送到，个人部分随后补上。发帖后 `updateTag('posts')` 让列表缓存失效。
+
+## 三、每个文件负责什么
+
+建议按这个顺序读。
+
+| 文件 | 作用 |
+| --- | --- |
+| `next.config.ts` | 打开新的缓存模型 |
+| `app/layout.tsx` | 所有页面共用的外壳 |
+| `app/page.tsx` | 首页，缓存内容和个人内容并存 |
+| `app/posts/[id]/page.tsx` | 帖子详情和标题 |
+| `app/actions.ts` | 登录、发帖、删帖的服务端操作 |
+| `lib/posts.ts` | 帖子的读写和缓存标签 |
+| `lib/user.ts` | 从 Cookie 取当前用户 |
+| `lib/session.ts` | 签名和验证，不依赖框架 |
+| `lib/db.ts` | 数据库连接和建表 |
+| `components/UserPanel.tsx` | 登录后看到的面板 |
+| `components/LoginForm.tsx` | 登录表单 |
+| `components/PostForm.tsx` | 发帖表单 |
+| `lib/session.test.ts` | 签名的测试 |
+| `package.json` | 依赖和命令 |
+| `tsconfig.json` | 类型检查配置 |
+| `.env.example` | 环境变量样例 |
+
+## 四、为什么这样分
+
+- 只有两个表单是客户端组件，其余都在服务器运行，发到浏览器的代码很少
+
+- 权限在 `actions.ts` 和 SQL 条件里检查。界面上藏起删除按钮只是为了好看，不算保护
+
+- `session.ts` 不导入 Next.js，所以能用 Node 自带的测试工具直接测
+
+## 五、常见报错怎么查
+
+| 报错或现象 | 原因 | 先查什么 |
+| --- | --- | --- |
+| blocking-route 或 Uncached data was accessed outside of Suspense | 读了 Cookie 或数据库却没有缓存也没有包 Suspense | 是哪个组件，按提示包起来或加 use cache |
+| Hydration failed | 服务器和浏览器算出的内容不同 | 有没有用当前时间、随机数、window |
+| 发帖后列表没有更新 | 缓存没有失效 | updateTag 的标签和 cacheTag 是否一致 |
+| redirect 之后代码仍在 catch 里报错 | redirect 靠抛异常实现 | 不要把它放进 try |
+| 找不到帖子却返回 200 | 页面已经开始流式发送，状态码改不了 | 需要准确的 404 时，在发送前先检查 |
+
+## 六、扩展设计
+
+每做完一条就跑一遍测试。
+
+1. 加上评论，想清楚评论的缓存标签该怎么设
+
+2. 把登录换成真正的账号密码，密码用 Argon2 保存
+
+3. 给发帖加频率限制
+
+## 七、交给 AI 的提示词
+
+```
+读一遍 app/page.tsx 和 lib/posts.ts，用自己的话说明首页哪些内容被缓存、多久失效、什么操作会让它立刻失效。然后指出如果把 currentUser 放进缓存函数会发生什么。
+```
+
+## next.config.ts
+
+打开新的缓存模型
+
+````
+import type { NextConfig } from 'next';
+
+// 新的缓存模型：默认不缓存，需要缓存的地方自己写 'use cache'
+const config: NextConfig = { cacheComponents: true, partialPrefetching: true };
+export default config;
+````
+
+## app/layout.tsx
+
+所有页面共用的外壳
+
+````
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+
+export const metadata: Metadata = { title: { default: '留言板', template: '%s - 留言板' } };
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return &lt;html lang="zh-CN"&gt;&lt;body style={{ maxWidth: 640, margin: '32px auto', padding: '0 16px', lineHeight: 1.7 }}&gt;{children}&lt;/body&gt;&lt;/html&gt;;
+}
+````
+
+## app/page.tsx
+
+首页，缓存内容和个人内容并存
+
+````
+// 首页由两种内容组成：帖子列表大家都一样，走缓存；用户面板因人而异，请求时再算
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { UserPanel } from '@/components/UserPanel';
+import { listPosts } from '@/lib/posts';
+
+export default async function Home() {
+  const posts = await listPosts();
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;留言板&lt;/h1&gt;
+      &lt;Suspense fallback={&lt;p&gt;正在读取登录状态……&lt;/p&gt;}&gt;&lt;UserPanel /&gt;&lt;/Suspense&gt;
+      &lt;h2&gt;最新帖子&lt;/h2&gt;
+      {posts.length === 0 &amp;&amp; &lt;p&gt;还没有帖子，登录后发第一篇&lt;/p&gt;}
+      &lt;ul&gt;{posts.map((p) =&gt; &lt;li key={p.id}&gt;&lt;Link href={`/posts/${p.id}`}&gt;{p.title}&lt;/Link&gt;，{p.author}&lt;/li&gt;)}&lt;/ul&gt;
+    &lt;/main&gt;
+  );
+}
+````
+
+## app/posts/[id]/page.tsx
+
+帖子详情和标题
+
+````
+// 帖子详情。文件夹名里的 [id] 对应网址里会变的部分
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { remove } from '@/app/actions';
+import { getPost } from '@/lib/posts';
+import { currentUser } from '@/lib/user';
+
+type Props = { params: Promise&lt;{ id: string }&gt; }; // params 是异步的，要先 await
+
+async function load(params: Props['params']) {
+  const { id } = await params;
+  const post = /^\d{1,15}$/.test(id) ? await getPost(Number(id)) : null;
+  if (!post) notFound();
+  return post;
+}
+
+export async function generateMetadata({ params }: Props): Promise&lt;Metadata&gt; {
+  return { title: (await load(params)).title };
+}
+
+async function DeleteButton({ id, author }: { id: number; author: string }) {
+  if ((await currentUser()) !== author) return null; // 只是界面上不显示，真正的检查在 remove 里
+  return &lt;form action={remove.bind(null, id)}&gt;&lt;button&gt;删除&lt;/button&gt;&lt;/form&gt;;
+}
+
+async function Detail({ params }: Props) {
+  const p = await load(params);
+  return (
+    &lt;article&gt;
+      &lt;h1&gt;{p.title}&lt;/h1&gt;
+      &lt;p&gt;{p.author}，{p.created}（UTC）&lt;/p&gt;
+      &lt;p style={{ whiteSpace: 'pre-wrap' }}&gt;{p.body}&lt;/p&gt;{/* React 会自动转义，用户写的标签只会显示成文字 */}
+      &lt;Suspense fallback={null}&gt;&lt;DeleteButton id={p.id} author={p.author} /&gt;&lt;/Suspense&gt;
+    &lt;/article&gt;
+  );
+}
+
+export default function Page(props: Props) {
+  return (
+    &lt;main&gt;
+      &lt;p&gt;&lt;Link href="/"&gt;返回&lt;/Link&gt;&lt;/p&gt;
+      &lt;Suspense fallback={&lt;p&gt;正在读取……&lt;/p&gt;}&gt;&lt;Detail {...props} /&gt;&lt;/Suspense&gt;
+    &lt;/main&gt;
+  );
+}
+````
+
+## app/actions.ts
+
+登录、发帖、删帖的服务端操作
+
+````
+'use server';
+// actions.ts 服务端操作。它们本质上是公开的接口，任何人都能直接请求，
+// 所以每个函数都要自己检查登录和输入，不能指望界面上藏起了按钮
+import { updateTag } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { deletePost, insertPost } from '@/lib/posts';
+import { currentUser, endSession, startSession } from '@/lib/user';
+
+export type FormState = { error?: string; title?: string; body?: string };
+const text = (f: FormData, k: string) =&gt; String(f.get(k) ?? '').trim();
+
+export async function login(_: FormState, form: FormData): Promise&lt;FormState&gt; {
+  const name = text(form, 'name');
+  if (name.length &lt; 2 || name.length &gt; 20) return { error: '名字要 2 到 20 个字' };
+  await startSession(name); // 示例只要名字。正式项目要在这里验证密码或接入登录服务
+  redirect('/');
+}
+
+export async function logout() {
+  await endSession();
+  redirect('/');
+}
+
+export async function publish(_: FormState, form: FormData): Promise&lt;FormState&gt; {
+  const user = await currentUser(), title = text(form, 'title'), body = text(form, 'body');
+  if (!user) return { error: '登录已过期，请重新登录', title, body };
+  if (!title || title.length &gt; 80) return { error: '标题要 1 到 80 个字', title, body }; // 带回已填内容，不让用户重写
+  if (!body || body.length &gt; 2000) return { error: '正文要 1 到 2000 个字', title, body };
+  const id = insertPost(user, title, body);
+  updateTag('posts');       // 让首页的缓存立刻失效，发完就能看到自己的帖子
+  redirect(`/posts/${id}`); // redirect 靠抛出特殊异常实现，不要放进 try 里
+}
+
+export async function remove(id: number) {
+  const user = await currentUser();
+  if (!user || !Number.isInteger(id) || !deletePost(id, user)) throw new Error('不能删除这篇帖子');
+  updateTag('posts');
+  redirect('/');
+}
+````
+
+## lib/posts.ts
+
+帖子的读写和缓存标签
+
+````
+// posts.ts 帖子的读取和写入。页面和操作都通过它，不直接写 SQL
+import { cacheLife, cacheTag } from 'next/cache';
+import { db } from './db';
+
+export type Post = { id: number; author: string; title: string; body: string; created: string };
+
+/** 所有人看到的都一样，所以可以缓存。发帖后用标签让它失效。 */
+export async function listPosts(): Promise&lt;Post[]&gt; {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('posts');
+  return db().prepare('select * from posts order by id desc limit 50').all().map((r) =&gt; ({ ...r }) as Post);
+}
+
+export async function getPost(id: number): Promise&lt;Post | null&gt; {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('posts', `post-${id}`); // 参数会自动成为缓存的一部分，每篇各存一份
+  const row = db().prepare('select * from posts where id = ?').get(id);
+  return row ? ({ ...row } as Post) : null;
+}
+
+export function insertPost(author: string, title: string, body: string): number {
+  return Number(db().prepare('insert into posts(author, title, body) values (?, ?, ?)').run(author, title, body).lastInsertRowid);
+}
+
+/** 条件里带上作者：不是自己的帖子，一行也删不掉。返回是否真的删了。 */
+export function deletePost(id: number, author: string): boolean {
+  return db().prepare('delete from posts where id = ? and author = ?').run(id, author).changes === 1;
+}
+````
+
+## lib/user.ts
+
+从 Cookie 取当前用户
+
+````
+// user.ts 从 Cookie 里取出当前用户。读 Cookie 只能在请求时进行，所以用到它的组件要包在 Suspense 里
+import { cookies } from 'next/headers';
+import { open, seal } from './session';
+
+const NAME = 'session', DAY = 86_400;
+
+function secret(): string {
+  const s = process.env.SESSION_SECRET;
+  if (!s || s.length &lt; 32) throw new Error('请设置至少 32 位的 SESSION_SECRET'); // 不给默认值，避免带着弱密钥上线
+  return s;
+}
+
+export async function currentUser(): Promise&lt;string | null&gt; {
+  return open((await cookies()).get(NAME)?.value, secret());
+}
+
+export async function startSession(name: string) {
+  (await cookies()).set(NAME, seal(name, secret(), Date.now() + 7 * DAY * 1000), {
+    httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 7 * DAY, path: '/',
+  });
+}
+
+export async function endSession() {
+  (await cookies()).delete(NAME);
+}
+````
+
+## lib/session.ts
+
+签名和验证，不依赖框架
+
+````
+// session.ts 签名的登录凭证。用户能看到内容，但改一个字就会验证失败
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+const sign = (text: string, secret: string) =&gt; createHmac('sha256', secret).update(text).digest('base64url');
+
+export function seal(name: string, secret: string, expires: number): string {
+  const body = Buffer.from(JSON.stringify({ name, expires })).toString('base64url');
+  return `${body}.${sign(body, secret)}`;
+}
+
+/** 验证通过返回名字，否则返回 null。过期时间写在签名里面，用户没法自己延长。 */
+export function open(token: string | undefined, secret: string, now = Date.now()): string | null {
+  const [body, mac] = token?.split('.') ?? [];
+  if (!body || !mac) return null;
+  const want = Buffer.from(sign(body, secret)), got = Buffer.from(mac);
+  // 逐字比较会因为耗时不同而泄露信息，所以用固定时间的比较
+  if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
+  const { name, expires } = JSON.parse(Buffer.from(body, 'base64url').toString());
+  return expires &gt; now ? name : null;
+}
+````
+
+## lib/db.ts
+
+数据库连接和建表
+
+````
+// db.ts 数据库连接。用 Node 自带的 SQLite，不用另外安装
+import { DatabaseSync } from 'node:sqlite';
+
+/** 开发时每次改代码都会重新加载模块。把连接挂在 globalThis 上，才不会越开越多。 */
+const store = globalThis as { __db?: DatabaseSync };
+
+export function db() {
+  if (!store.__db) {
+    const d = new DatabaseSync(process.env.DB_PATH ?? 'board.db');
+    d.exec(`
+      pragma journal_mode = wal;
+      pragma busy_timeout = 3000;
+      create table if not exists posts(
+        id      integer primary key,
+        author  text not null,
+        title   text not null check (length(title) between 1 and 80),
+        body    text not null check (length(body) between 1 and 2000),
+        created text not null default (datetime('now'))
+      );
+    `);
+    store.__db = d;
+  }
+  return store.__db;
+}
+````
+
+## components/UserPanel.tsx
+
+登录后看到的面板
+
+````
+// UserPanel.tsx 因人而异的部分。它是异步的服务端组件，直接在里面读 Cookie
+import { logout } from '@/app/actions';
+import { currentUser } from '@/lib/user';
+import { LoginForm } from './LoginForm';
+import { PostForm } from './PostForm';
+
+export async function UserPanel() {
+  const user = await currentUser();
+  if (!user) return &lt;LoginForm /&gt;;
+  return (
+    &lt;&gt;
+      &lt;form action={logout}&gt;你好，{user} &lt;button&gt;退出&lt;/button&gt;&lt;/form&gt;
+      &lt;PostForm /&gt;
+    &lt;/&gt;
+  );
+}
+````
+
+## components/LoginForm.tsx
+
+登录表单
+
+````
+'use client';
+import { useActionState } from 'react';
+import { login } from '@/app/actions';
+
+export function LoginForm() {
+  const [state, action, pending] = useActionState(login, {});
+  return (
+    &lt;form action={action}&gt;
+      &lt;label&gt;名字 &lt;input name="name" required minLength={2} maxLength={20} /&gt;&lt;/label&gt;
+      &lt;button disabled={pending}&gt;{pending ? '正在登录' : '登录'}&lt;/button&gt;
+</pre><nav><a href="c-ts.21-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

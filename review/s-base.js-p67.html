@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 67 / 75 段　起始行 L11739</small><nav><a href="s-base.js-p66.html">上一段</a><a href="s-base.js-p68.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">    var H0 = [{ id: "bluepill-analog", n: "STM32 Blue Pill analogRead()", one: "旋钮的电压变成数字，再去控制灯的亮度", kind: "bluepill", bx: 60, by: 60, parts: [{ id: "pot", type: "potentiometer", x: 330, y: 70, pins: { GND: "GND.1", SIG: "PA0", VCC: "3V3.1" }, a: { value: 0.35 } }, { id: "led", type: "led", x: 480, y: 90, pins: { A: "PA8", C: "GND.2" }, a: { color: "red" }, label: "串 220Ω" }], why: ["旋钮两端接 3.3V 和 GND，中间脚的电压就在 0 到 3.3 伏之间变化", "PA0 能读模拟电压，PA8 能输出 PWM", "不能接 5V：Blue Pill 的模拟脚承受不了"], tryit: ["转动旋钮，看串口数字和灯的亮度", "把 10 位改成 12 位：在 setup 里加 analogReadResolution(12)，再把 1023 改成 4095", "把 PA0 改成 PA1，看悬空引脚读到什么"], src: `// 旋钮接 PA0，灯接 PA8
+const int POT = PA0;
+const int LED = PA8;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(POT, INPUT_ANALOG);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  int value = analogRead(POT);              // 0 到 1023
+  float volts = value * 3.3 / 1023;
+  analogWrite(LED, map(value, 0, 1023, 0, 255));
+
+  Serial.print("analogRead = ");
+  Serial.print(value);
+  Serial.print("   ");
+  Serial.print(volts);
+  Serial.println(" V");
+  delay(200);
+}
+` }, { id: "uno-blink", n: "Arduino UNO 闪灯", one: "第一个程序。证明供电、下载、时钟都正常", kind: "uno", bx: 40, by: 70, parts: [{ id: "led", type: "led", x: 400, y: 80, pins: { A: "12", C: "GND.1" }, a: { color: "green" }, label: "串 220Ω" }], why: ["长脚（正极）接 12 号引脚，短脚接 GND", "真实接线一定要串一个 220 欧左右的电阻，否则灯和引脚都会过流"], tryit: ["把 500 改成 100，看闪得多快", "把两个 delay 改成不一样", "把 12 改成 LED_BUILTIN，看板子上的 L 灯"], src: `const int LED = 12;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED, HIGH);
+  delay(500);
+  digitalWrite(LED, LOW);
+  delay(500);
+}
+` }, { id: "uno-button", n: "按键开关灯（消抖）", one: "按一下亮，再按一下灭，而且只认一次", kind: "uno", bx: 40, by: 70, parts: [{ id: "btn", type: "pushbutton", x: 390, y: 220, pins: { "1.l": "2", "2.l": "GND.2" }, a: { color: "blue" } }, { id: "led", type: "led", x: 420, y: 70, pins: { A: "12", C: "GND.1" }, a: { color: "yellow" }, label: "串 220Ω" }], why: ["按键一端接 2 号引脚，另一端接 GND", "用 INPUT_PULLUP，松开时引脚被内部电阻拉到高电平，按下变低", "所以代码里“按下”是 LOW，不是 HIGH"], tryit: ["把 INPUT_PULLUP 改成 INPUT，不碰按键看灯会怎样", "按住按键不放，看它会不会一直切换"], src: `const int BTN = 2;
+const int LED = 12;
+bool on = false;
+int stable = HIGH, last = HIGH;
+unsigned long changedAt = 0;
+
+void setup() {
+  pinMode(BTN, INPUT_PULLUP);
+  pinMode(LED, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int now = digitalRead(BTN);
+  if (now != last) {            // 电平一变就重新计时
+    last = now;
+    changedAt = millis();
+  }
+  if (now != stable &amp;&amp; millis() - changedAt &gt; 25) {
+    stable = now;               // 稳定 25 毫秒才承认
+    if (stable == LOW) {
+      on = !on;
+      digitalWrite(LED, on);
+      Serial.println(on ? "ON" : "OFF");
+    }
+  }
+}
+` }, { id: "uno-traffic", n: "红绿灯（状态机）", one: "用状态机写，按键能申请过马路", kind: "uno", bx: 40, by: 70, parts: [{ id: "r", type: "led", x: 400, y: 30, pins: { A: "13", C: "GND.1" }, a: { color: "red" } }, { id: "y", type: "led", x: 455, y: 30, pins: { A: "12", C: "GND.1" }, a: { color: "yellow" } }, { id: "g", type: "led", x: 510, y: 30, pins: { A: "11", C: "GND.1" }, a: { color: "green" } }, { id: "btn", type: "pushbutton", x: 420, y: 230, pins: { "1.l": "2", "2.l": "GND.2" }, a: { color: "black" } }], why: ["三盏灯各占一个引脚，负极都接到同一个 GND", "每盏灯各串一个 220 欧电阻，不要三盏共用一个"], tryit: ["绿灯时按按键，看它是不是提前变黄", "加一个黄灯闪烁的夜间状态"], src: `enum State { GREEN, YELLOW, RED };
+State state = GREEN;
+unsigned long since = 0;
+bool asked = false;
+
+const int R = 13, Y = 12, G = 11, BTN = 2;
+
+void enter(State s) {
+  state = s;
+  since = millis();
+  digitalWrite(R, s == RED);
+  digitalWrite(Y, s == YELLOW);
+  digitalWrite(G, s == GREEN);
+  Serial.println(s == RED ? "RED" : s == YELLOW ? "YELLOW" : "GREEN");
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(R, OUTPUT); pinMode(Y, OUTPUT); pinMode(G, OUTPUT);
+  pinMode(BTN, INPUT_PULLUP);
+  enter(GREEN);
+}
+
+void loop() {
+  unsigned long spent = millis() - since;
+  if (digitalRead(BTN) == LOW) asked = true;
+
+  switch (state) {
+    case GREEN:                       // 有人按键，至少亮 1 秒后就让行
+      if (spent &gt; 6000 || (asked &amp;&amp; spent &gt; 1000)) enter(YELLOW);
+      break;
+    case YELLOW:
+      if (spent &gt; 1000) { asked = false; enter(RED); }
+      break;
+    case RED:
+      if (spent &gt; 4000) enter(GREEN);
+      break;
+  }
+}
+` }, { id: "uno-servo", n: "旋钮控制舵机", one: "转多少，舵机就跟多少", kind: "uno", bx: 40, by: 70, parts: [{ id: "pot", type: "potentiometer", x: 390, y: 260, pins: { GND: "GND.3", SIG: "A0", VCC: "5V" }, a: { value: 0.5 } }, { id: "sv", type: "servo", x: 400, y: 50, pins: { GND: "GND.1", "V+": "5V", PWM: "9" }, a: { horn: "single" } }], why: ["舵机三根线：棕色地，红色电源，橙色信号", "信号接带波浪号的 9 号引脚", "真实项目里舵机要单独供电，并和 UNO 共地"], tryit: ["让舵机反着转：把 0, 180 改成 180, 0", "只在角度变化超过 2 度时才转，减少抖动"], src: `#include &lt;Servo.h&gt;
+
+Servo arm;
+
+void setup() {
+  arm.attach(9);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int raw = analogRead(A0);
+  int angle = map(raw, 0, 1023, 0, 180);
+  arm.write(angle);
+  Serial.println(angle);
+  delay(30);
+}
+` }, { id: "uno-sonar", n: "超声波倒车雷达", one: "越近响得越快", kind: "uno", bx: 40, by: 80, parts: [{ id: "us", type: "hc-sr04", x: 400, y: 20, pins: { VCC: "5V", TRIG: "8", ECHO: "7", GND: "GND.1" }, a: { cm: 60 } }, { id: "bz", type: "buzzer", x: 420, y: 210, pins: { 1: "4", 2: "GND.2" } }], why: ["TRIG 由板子发出，ECHO 由模块返回", "HC-SR04 用 5 伏，UNO 也是 5 伏，可以直接接；ESP32 要分压"], tryit: ["拖动距离，听感节奏的变化", "把距离拖到 400 以上，看 0 是怎么处理的"], src: `const int TRIG = 8, ECHO = 7, BUZZ = 4;
+
+long readCm() {
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long us = pulseIn(ECHO, HIGH, 25000);   // 一定要给超时
+  return us / 58;                          // 0 表示没测到
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+}
+
+void loop() {
+  long cm = readCm();
+  Serial.print(cm);
+  Serial.println(" cm");
+  if (cm == 0 || cm &gt; 100) {               // 没测到或很远，不响
+    noTone(BUZZ);
+    delay(100);
+    return;
+  }
+  tone(BUZZ, 880);
+  delay(40);
+  noTone(BUZZ);
+  delay(cm * 6);                           // 越近，停得越短
+}
+` }, { id: "uno-lcd", n: "温湿度显示屏", one: "DHT22 读数，显示在 LCD1602 上", kind: "uno", bx: 40, by: 230, parts: [{ id: "dht", type: "dht22", x: 420, y: 300, pins: { VCC: "5V", SDA: "2", GND: "GND.3" }, a: { temp: 26.5, hum: 58 } }, { id: "lcd", type: "lcd1602", x: 60, y: 15, pins: { GND: "GND.1", VCC: "5V", SDA: "A4", SCL: "A5" }, a: { pins: "i2c" } }], why: ["屏幕背后有 I2C 转接板，只要四根线", "UNO 的 SDA 是 A4，SCL 是 A5", "DHT22 两次读取至少隔 2 秒"], tryit: ["拖动温度到 30 以上，第二行出现 HOT", "地址不对时屏幕没有字，真实模块常见 0x27 和 0x3F"], src: `#include &lt;LiquidCrystal_I2C.h&gt;
+#include &lt;DHT.h&gt;
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+DHT dht(2, DHT22);
+
+void setup() {
+  lcd.init();
+  lcd.backlight();
+  dht.begin();
+}
+
+void loop() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+
+  if (isnan(t)) {
+    lcd.setCursor(0, 0);
+    lcd.print("Sensor error    ");
+    delay(2000);
+    return;
+  }
+  lcd.setCursor(0, 0);
+  lcd.print("Temp: ");
+  lcd.print(t, 1);
+  lcd.print(" C   ");
+  lcd.setCursor(0, 1);
+  lcd.print("Hum:  ");
+  lcd.print(h, 0);
+  lcd.print(" %  ");
+  lcd.print(t &gt; 30 ? "HOT " : "    ");
+  delay(2000);
+}
+` }, { id: "uno-ring", n: "彩虹灯环", one: "一根数据线控制 16 颗彩灯", kind: "uno", bx: 40, by: 80, parts: [{ id: "ring", type: "led-ring", x: 400, y: 60, pins: { GND: "GND.1", VCC: "5V", DIN: "6" }, a: { pixels: 16 } }], why: ["每颗灯收到数据后留下自己的，再传给下一颗，所以只要一根线", "16 颗全亮白色约 1 安，真实项目要单独供电"], tryit: ["把 256 改大，彩虹转得更快", "改成只亮一颗，绕圈跑"], src: `#include &lt;Adafruit_NeoPixel.h&gt;
+
+const int N = 16;
+Adafruit_NeoPixel ring(N, 6, NEO_GRB + NEO_KHZ800);
+long hue = 0;
+
+void setup() {
+  ring.begin();
+  ring.setBrightness(160);
+}
+
+void loop() {
+  for (int i = 0; i &lt; N; i++) {
+    ring.setPixelColor(i, ring.ColorHSV(hue + i * 65536L / N));
+  }
+  ring.show();
+  hue += 256;
+  delay(10);
+}
+` }, { id: "esp32-oled", n: "ESP32 + OLED 光线曲线", one: "把光线强弱画成滚动的曲线", kind: "esp32", bx: 70, by: 60, parts: [{ id: "ldr", type: "photoresistor-sensor", x: 300, y: 260, pins: { VCC: "3V3", GND: "GND.1", AO: "D34" }, a: { value: 0.5 } }, { id: "oled", type: "ssd1306", x: 320, y: 30, pins: { GND: "GND.1", VIN: "3V3", CLK: "D22", DATA: "D21" } }], why: ["ESP32 的 I2C 默认是 D21 数据、D22 时钟", "光线接 D34：它属于 ADC1，开了 Wi-Fi 也能用"], tryit: ["慢慢拖动光线，看曲线跟着走", "在曲线上加一条报警线"], src: `#include &lt;Wire.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+
+Adafruit_SSD1306 oled(128, 64, &amp;Wire, -1);
+int history[128];
+
+void setup() {
+  Serial.begin(115200);
+  oled.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  oled.setTextColor(SSD1306_WHITE);
+}
+
+void loop() {
+  int raw = analogRead(34);                 // ESP32 是 0 到 4095
+  int percent = map(raw, 0, 4095, 0, 100);
+
+  for (int i = 0; i &lt; 127; i++) history[i] = history[i + 1];
+  history[127] = map(percent, 0, 100, 63, 20);
+
+  oled.clearDisplay();
+  oled.setTextSize(2);
+  oled.setCursor(0, 0);
+  oled.print("Light ");
+  oled.print(percent);
+  oled.print("%");
+  for (int x = 1; x &lt; 128; x++) {
+    oled.drawLine(x - 1, history[x - 1], x, history[x], SSD1306_WHITE);
+  }
+  oled.display();
+  delay(30);
+}
+` }, { id: "esp32-alarm", n: "ESP32 温度报警器", one: "带延时确认和回差，不会误报也不会反复响", kind: "esp32", bx: 70, by: 60, parts: [{ id: "dht", type: "dht22", x: 320, y: 60, pins: { VCC: "3V3", SDA: "D15", GND: "GND.1" }, a: { temp: 26, hum: 45 } }, { id: "led", type: "led", x: 460, y: 80, pins: { A: "D4", C: "GND.1" }, a: { color: "red" }, label: "串 220Ω" }, { id: "bz", type: "buzzer", x: 440, y: 240, pins: { 1: "D5", 2: "GND.1" } }], why: ["DHT22 的数据脚要接 10 千欧上拉到 3.3V，很多模块板上已经焊好", "蜂鸣器如果很响，说明电流大，要加三极管"], tryit: ["把温度拖到 32，等 3 秒看报警", "再降到 29，它不会停；降到 27 才停"], src: `#include &lt;DHT.h&gt;
+
+DHT dht(15, DHT22);
+const int LED = 4, BUZZ = 5;
+
+const float HIGH_T = 30.0;    // 到 30 度开始确认
+const float LOW_T = 28.0;     // 降到 28 度才解除
+bool alarmOn = false;
+unsigned long hotSince = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+  dht.begin();
+}
+
+void loop() {
+  float t = dht.readTemperature();
+
+  if (!alarmOn) {
+    if (t &lt; HIGH_T) hotSince = 0;
+    else if (hotSince == 0) hotSince = millis();
+    else if (millis() - hotSince &gt; 3000) alarmOn = true;
+  } else if (t &lt;= LOW_T) {
+    alarmOn = false;
+    hotSince = 0;
+  }
+
+  digitalWrite(LED, alarmOn);
+  if (alarmOn) tone(BUZZ, 1200);
+  else noTone(BUZZ);
+
+  Serial.print(t, 1);
+  Serial.println(alarmOn ? "  ALARM" : hotSince ? "  checking" : "  ok");
+  delay(500);
+}
+` }, { id: "uno-serial", n: "串口命令行", one: "在串口里打字，控制灯", kind: "uno", bx: 40, by: 70, parts: [{ id: "led", type: "led", x: 420, y: 80, pins: { A: "9", C: "GND.1" }, a: { color: "white" }, label: "串 220Ω" }], why: ["灯接 9 号引脚，因为它支持 PWM，能调亮度", "串口占用 0 和 1 号引脚，不要接别的东西"], tryit: ["在串口框里输入 on、off、120 再回车", "加一条 blink 命令"], src: `const int LED = 9;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED, OUTPUT);
+  Serial.println("Type: on, off, or 0-255");
+}
+
+void loop() {
+  if (!Serial.available()) return;
+  String cmd = Serial.readStringUntil('\\n');
+  cmd.trim();
+
+  if (cmd == "on") analogWrite(LED, 255);
+  else if (cmd == "off") analogWrite(LED, 0);
+  else if (cmd.length() &gt; 0 &amp;&amp; isDigit(cmd[0])) {
+    int v = constrain(cmd.toInt(), 0, 255);
+    analogWrite(LED, v);
+    Serial.print("brightness ");
+    Serial.println(v);
+    return;
+  } else {
+    Serial.println("? " + cmd);
+    return;
+  }
+  Serial.println("ok");
+}
+` }];
+    g();
+    g();
+</pre><nav><a href="s-base.js-p66.html">上一段</a><a href="s-base.js-p68.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

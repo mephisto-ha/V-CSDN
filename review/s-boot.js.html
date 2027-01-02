@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/boot.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/boot.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/boot.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/boot.js">原始文件</a></p><small>SHA-256　c78cd7ea1e42240ffa4b17eacffdffc00f1a267521e020ddf3413104a8147f42</small><small>第 1 / 1 段　起始行 L1</small><nav></nav><pre class="">// 启动。网页版请求 core.json，离线版解压页面内的数据，然后依次启动界面代码。
+(async function () {
+  const web = window.__WEB, v = window.__V ? "?v=" + window.__V : "", root = document.getElementById("root");
+  const inflate = async (id) =&gt; {
+    const el = document.getElementById(id), b = Uint8Array.from(atob(el.textContent), (c) =&gt; c.charCodeAt(0));
+    el.remove();
+    return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  };
+  const fail = (title, text) =&gt; {
+    root.innerHTML = '&lt;div class="load9 tall9" role="alert"&gt;&lt;b&gt;&lt;/b&gt;&lt;p&gt;&lt;/p&gt;&lt;button class="btn main"&gt;重新加载&lt;/button&gt;&lt;/div&gt;';
+    root.querySelector("b").textContent = title; root.querySelector("p").textContent = text;
+    root.querySelector("button").onclick = () =&gt; location.reload();
+  };
+  try {
+    if (web) {
+      const names = (dir, ext) =&gt; new Proxy({}, { get: (_, n) =&gt; typeof n === "string" ? "assets/" + dir + "/" + n + (ext ? ext(n) : "") + v : undefined });
+      window.__ART = names("art", () =&gt; ".jpg");
+      window.__PICS = names("pics");
+      window.__SHOTS = new Proxy({}, { get: (_, n) =&gt; typeof n !== "string" ? undefined : n === "metwave" ? window.__ART[45434] : "assets/shots/" + n + (n.startsWith("clip_") ? ".mp4" : ".avif") + v });
+      async function core(retry) {
+        const ctrl = new AbortController(), timer = setTimeout(() =&gt; ctrl.abort(), 20000);
+        try {
+          const r = await fetch("web/core.json" + v, { signal:ctrl.signal,cache:retry?"reload":"default" });
+          if (!r.ok) throw Error("HTTP "+r.status);
+          const data=await r.json();
+          if (!data?.d?.content?.course?.tracks || !data?.i?.units) throw Error("目录不完整");
+          return data;
+        } finally { clearTimeout(timer); }
+      }
+      const c = await core(false).catch((e) =&gt; { if(navigator.onLine===false) throw e; return core(true); });
+      window.__D = c.d; window.__I8 = c.i;
+    } else {
+      if (!window.DecompressionStream) return fail("浏览器版本太旧", "请更新到最新版的 Chrome、Edge、Firefox 或 Safari。");
+      [window.__D, window.__I8] = await Promise.all([inflate("zip"), inflate("zip8")]);
+    }
+  } catch (e) {
+    console.error(e);
+    return fail("课程目录没有加载出来", web ? "可能是网络中断。已保存在浏览器里的记录不受影响。" : "文件可能没有下载完整，请重新下载 offline.html。");
+  }
+  try { window.__ed(); window.__go(); } catch (e) { console.error(e); fail("页面没有启动", "请更新浏览器后再试。如果仍然出现，请把控制台里的报错发给维护者。"); }
+})();
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

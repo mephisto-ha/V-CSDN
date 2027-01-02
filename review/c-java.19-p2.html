@@ -1,0 +1,409 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>Java 容器之 Map · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>Java 容器之 Map</h1><p>课号　java.19　<a href="../ai/l/jc-3640d6.md">原始 Markdown</a>　<a href="../#l-java.19">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 2 / 3 段</small><nav><a href="c-java.19.html">上一段</a><a href="c-java.19-p3.html">下一段</a><a href="c-java.19.html">回到开头</a></nav><pre class="text">    if ((tab = table) != null &amp;&amp; (n = tab.length) &gt; 0 &amp;&amp;
+        (first = tab[(n - 1) &amp; hash]) != null) {
+        // 直接命中
+        if (first.hash == hash &amp;&amp; // always check first node
+            ((k = first.key) == key || (key != null &amp;&amp; key.equals(k))))
+            return first;
+        // 未命中
+        if ((e = first.next) != null) {
+            // 在树中 get
+            if (first instanceof TreeNode)
+                return ((TreeNode&lt;K,V&gt;)first).getTreeNode(hash, key);
+            // 在链表中 get
+            do {
+                if (e.hash == hash &amp;&amp;
+                    ((k = e.key) == key || (key != null &amp;&amp; key.equals(k))))
+                    return e;
+            } while ((e = e.next) != null);
+        }
+    }
+    return null;
+}
+```
+
+### resize 的实现
+
+当 `put` 时，如果发现目前的 bucket 占用程度已经超过了 Load Factor 所希望的比例，那么就会发生 resize。在 resize 的过程，简单的说就是把 bucket 扩充为 2 倍，之后重新计算 index，把节点再放到新的 bucket 中。
+
+当超过限制的时候会 resize，然而又因为我们使用的是 2 次幂的扩展(指长度扩为原来 2 倍)，所以，元素的位置要么是在原位置，要么是在原位置再移动 2 次幂的位置。
+
+怎么理解呢？例如我们从 16 扩展为 32 时，具体的变化如下所示：
+
+因此元素在重新计算 hash 之后，因为 n 变为 2 倍，那么 n-1 的 mask 范围在高位多 1bit(红色)，因此新的 index 就会发生这样的变化：
+
+因此，我们在扩充 HashMap 的时候，不需要重新计算 hash，只需要看看原来的 hash 值新增的那个 bit 是 1 还是 0 就好了，是 0 的话索引没变，是 1 的话索引变成“原索引+oldCap”。可以看看下图为 16 扩充为 32 的 resize 示意图：
+
+这个设计确实非常的巧妙，既省去了重新计算 hash 值的时间，而且同时，由于新增的 1bit 是 0 还是 1 可以认为是随机的，因此 resize 的过程，均匀的把之前的冲突的节点分散到新的 bucket 了。
+
+```java
+final Node&lt;K,V&gt;[] resize() {
+    Node&lt;K,V&gt;[] oldTab = table;
+    int oldCap = (oldTab == null) ? 0 : oldTab.length;
+    int oldThr = threshold;
+    int newCap, newThr = 0;
+    if (oldCap &gt; 0) {
+        // 超过最大值就不再扩充了，就只好随你碰撞去吧
+        if (oldCap &gt;= MAXIMUM_CAPACITY) {
+            threshold = Integer.MAX_VALUE;
+            return oldTab;
+        }
+        // 没超过最大值，就扩充为原来的 2 倍
+        else if ((newCap = oldCap &lt;&lt; 1) &lt; MAXIMUM_CAPACITY &amp;&amp;
+                    oldCap &gt;= DEFAULT_INITIAL_CAPACITY)
+            newThr = oldThr &lt;&lt; 1; // double threshold
+    }
+    else if (oldThr &gt; 0) // initial capacity was placed in threshold
+        newCap = oldThr;
+    else {               // zero initial threshold signifies using defaults
+        newCap = DEFAULT_INITIAL_CAPACITY;
+        newThr = (int)(DEFAULT_LOAD_FACTOR * DEFAULT_INITIAL_CAPACITY);
+    }
+
+    // 计算新的 resize 上限
+    if (newThr == 0) {
+        float ft = (float)newCap * loadFactor;
+        newThr = (newCap &lt; MAXIMUM_CAPACITY &amp;&amp; ft &lt; (float)MAXIMUM_CAPACITY ?
+                    (int)ft : Integer.MAX_VALUE);
+    }
+    threshold = newThr;
+    @SuppressWarnings({"rawtypes","unchecked"})
+        Node&lt;K,V&gt;[] newTab = (Node&lt;K,V&gt;[])new Node[newCap];
+    table = newTab;
+    if (oldTab != null) {
+        // 把每个 bucket 都移动到新的 buckets 中
+        for (int j = 0; j &lt; oldCap; ++j) {
+            Node&lt;K,V&gt; e;
+            if ((e = oldTab[j]) != null) {
+                oldTab[j] = null;
+                if (e.next == null)
+                    newTab[e.hash &amp; (newCap - 1)] = e;
+                else if (e instanceof TreeNode)
+                    ((TreeNode&lt;K,V&gt;)e).split(this, newTab, j, oldCap);
+                else { // preserve order
+                    Node&lt;K,V&gt; loHead = null, loTail = null;
+                    Node&lt;K,V&gt; hiHead = null, hiTail = null;
+                    Node&lt;K,V&gt; next;
+                    do {
+                        next = e.next;
+                        // 原索引
+                        if ((e.hash &amp; oldCap) == 0) {
+                            if (loTail == null)
+                                loHead = e;
+                            else
+                                loTail.next = e;
+                            loTail = e;
+                        }
+                        // 原索引+oldCap
+                        else {
+                            if (hiTail == null)
+                                hiHead = e;
+                            else
+                                hiTail.next = e;
+                            hiTail = e;
+                        }
+                    } while ((e = next) != null);
+                    // 原索引放到bucket里
+                    if (loTail != null) {
+                        loTail.next = null;
+                        newTab[j] = loHead;
+                    }
+                    // 原索引+oldCap放到bucket里
+                    if (hiTail != null) {
+                        hiTail.next = null;
+                        newTab[j + oldCap] = hiHead;
+                    }
+                }
+            }
+        }
+    }
+    return newTab;
+}
+```
+
+## LinkedHashMap 类
+
+### LinkedHashMap 要点
+
+**`LinkedHashMap` 通过维护一个保存所有条目（Entry）的双向链表，保证了元素迭代的顺序（即插入顺序）**。
+
+| 关注点 | 结论 |
+| --- | --- |
+| 是否允许键值对为 null | Key 和 Value 都允许 null |
+| 是否允许重复数据 | Key 重复会覆盖、Value 允许重复 |
+| 是否有序 | 按照元素插入顺序存储 |
+| 是否线程安全 | 非线程安全 |
+
+### LinkedHashMap 数据结构
+
+**`LinkedHashMap` 通过维护一对 `LinkedHashMap.Entry&lt;K,V&gt;` 类型的头尾指针，以双链表形式，保存所有数据**。
+
+学习过数据结构的双链表，就能理解其元素存储以及访问必然是有序的。
+
+```java
+public class LinkedHashMap&lt;K,V&gt;
+    extends HashMap&lt;K,V&gt;
+    implements Map&lt;K,V&gt; {
+
+    // 双链表的头指针
+    transient LinkedHashMap.Entry&lt;K,V&gt; head;
+    // 双链表的尾指针
+    transient LinkedHashMap.Entry&lt;K,V&gt; tail;
+    // 迭代排序方法：true 表示访问顺序；false 表示插入顺序
+    final boolean accessOrder;
+}
+```
+
+`LinkedHashMap` 继承了 `HashMap` 的 `put` 方法，本身没有实现 `put` 方法。
+
+## TreeMap 类
+
+### TreeMap 要点
+
+`TreeMap` 基于红黑树实现。
+
+`TreeMap` 是有序的。它的排序规则是：根据 map 中的 key 的自然语义顺序或提供的比较器（`Comparator`）的自定义比较顺序。
+
+TreeMap 不是线程安全的。
+
+### TreeMap 原理
+
+#### put 方法
+
+```java
+public V put(K key, V value) {
+    Entry&lt;K,V&gt; t = root;
+    // 如果根节点为 null，插入第一个节点
+    if (t == null) {
+        compare(key, key); // type (and possibly null) check
+
+        root = new Entry&lt;&gt;(key, value, null);
+        size = 1;
+        modCount++;
+        return null;
+    }
+    int cmp;
+    Entry&lt;K,V&gt; parent;
+    // split comparator and comparable paths
+    Comparator&lt;? super K&gt; cpr = comparator;
+    // 每个节点的左孩子节点的值小于它；右孩子节点的值大于它
+    // 如果有比较器，使用比较器进行比较
+    if (cpr != null) {
+        do {
+            parent = t;
+            cmp = cpr.compare(key, t.key);
+            if (cmp &lt; 0)
+                t = t.left;
+            else if (cmp &gt; 0)
+                t = t.right;
+            else
+                return t.setValue(value);
+        } while (t != null);
+    }
+    // 没有比较器，使用 key 的自然顺序进行比较
+    else {
+        if (key == null)
+            throw new NullPointerException();
+        @SuppressWarnings("unchecked")
+            Comparable&lt;? super K&gt; k = (Comparable&lt;? super K&gt;) key;
+        do {
+            parent = t;
+            cmp = k.compareTo(t.key);
+            if (cmp &lt; 0)
+                t = t.left;
+            else if (cmp &gt; 0)
+                t = t.right;
+            else
+                return t.setValue(value);
+        } while (t != null);
+    }
+    // 通过上面的遍历未找到 key 值，则新插入节点
+    Entry&lt;K,V&gt; e = new Entry&lt;&gt;(key, value, parent);
+    if (cmp &lt; 0)
+        parent.left = e;
+    else
+        parent.right = e;
+    // 插入后，为了维持红黑树的平衡需要调整
+    fixAfterInsertion(e);
+    size++;
+    modCount++;
+    return null;
+}
+```
+
+#### get 方法
+
+```java
+public V get(Object key) {
+    Entry&lt;K,V&gt; p = getEntry(key);
+    return (p==null ? null : p.value);
+}
+
+final Entry&lt;K,V&gt; getEntry(Object key) {
+    // Offload comparator-based version for sake of performance
+    if (comparator != null)
+        return getEntryUsingComparator(key);
+    if (key == null)
+        throw new NullPointerException();
+    @SuppressWarnings("unchecked")
+        Comparable&lt;? super K&gt; k = (Comparable&lt;? super K&gt;) key;
+    Entry&lt;K,V&gt; p = root;
+    // 按照二叉树搜索的方式进行搜索，搜到返回
+    while (p != null) {
+        int cmp = k.compareTo(p.key);
+        if (cmp &lt; 0)
+            p = p.left;
+        else if (cmp &gt; 0)
+            p = p.right;
+        else
+            return p;
+    }
+    return null;
+}
+```
+
+### remove 方法
+
+```java
+public V remove(Object key) {
+    Entry&lt;K,V&gt; p = getEntry(key);
+    if (p == null)
+        return null;
+
+    V oldValue = p.value;
+    deleteEntry(p);
+    return oldValue;
+}
+private void deleteEntry(Entry&lt;K,V&gt; p) {
+    modCount++;
+    size--;
+
+    // 如果当前节点有左右孩子节点，使用后继节点替换要删除的节点
+    // If strictly internal, copy successor's element to p and then make p
+    // point to successor.
+    if (p.left != null &amp;&amp; p.right != null) {
+        Entry&lt;K,V&gt; s = successor(p);
+        p.key = s.key;
+        p.value = s.value;
+        p = s;
+    } // p has 2 children
+
+    // Start fixup at replacement node, if it exists.
+    Entry&lt;K,V&gt; replacement = (p.left != null ? p.left : p.right);
+
+    if (replacement != null) { // 要删除的节点有一个孩子节点
+        // Link replacement to parent
+        replacement.parent = p.parent;
+        if (p.parent == null)
+            root = replacement;
+        else if (p == p.parent.left)
+            p.parent.left  = replacement;
+        else
+            p.parent.right = replacement;
+
+        // Null out links so they are OK to use by fixAfterDeletion.
+        p.left = p.right = p.parent = null;
+
+        // Fix replacement
+        if (p.color == BLACK)
+            fixAfterDeletion(replacement);
+    } else if (p.parent == null) { // return if we are the only node.
+        root = null;
+    } else { //  No children. Use self as phantom replacement and unlink.
+        if (p.color == BLACK)
+            fixAfterDeletion(p);
+
+        if (p.parent != null) {
+            if (p == p.parent.left)
+                p.parent.left = null;
+            else if (p == p.parent.right)
+                p.parent.right = null;
+            p.parent = null;
+        }
+    }
+}
+```
+
+### TreeMap 示例
+
+```java
+public class TreeMapDemo {
+
+    private static final String[] chars = "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z".split(" ");
+
+    public static void main(String[] args) {
+        TreeMap&lt;Integer, String&gt; treeMap = new TreeMap&lt;&gt;();
+        for (int i = 0; i &lt; chars.length; i++) {
+            treeMap.put(i, chars[i]);
+        }
+        System.out.println(treeMap);
+        Integer low = treeMap.firstKey();
+        Integer high = treeMap.lastKey();
+        System.out.println(low);
+        System.out.println(high);
+        Iterator&lt;Integer&gt; it = treeMap.keySet().iterator();
+        for (int i = 0; i &lt;= 6; i++) {
+            if (i == 3) { low = it.next(); }
+            if (i == 6) { high = it.next(); } else { it.next(); }
+        }
+        System.out.println(low);
+        System.out.println(high);
+        System.out.println(treeMap.subMap(low, high));
+        System.out.println(treeMap.headMap(high));
+        System.out.println(treeMap.tailMap(low));
+    }
+}
+```
+
+## WeakHashMap
+
+WeakHashMap 的定义如下：
+
+```java
+public class WeakHashMap&lt;K,V&gt;
+    extends AbstractMap&lt;K,V&gt;
+    implements Map&lt;K,V&gt; {}
+```
+
+WeakHashMap 继承了 AbstractMap，实现了 Map 接口。
+
+和 HashMap 一样，WeakHashMap 也是一个散列表，它存储的内容也是键值对(key-value)映射，而且键和值都可以是 null。
+
+不过 WeakHashMap 的键是**弱键**。在 WeakHashMap 中，当某个键不再被其它对象引用，会被从 WeakHashMap 中被自动移除。更精确地说，对于一个给定的键，其映射的存在并不阻止垃圾回收器对该键的丢弃，这就使该键成为可终止的，被终止，然后被回收。某个键被终止时，它对应的键值对也就从映射中有效地移除了。
+
+这个**弱键**的原理呢？大致上就是，通过 WeakReference 和 ReferenceQueue 实现的。
+
+WeakHashMap 的 key 是**弱键**，即是 WeakReference 类型的；ReferenceQueue 是一个队列，它会保存被 GC 回收的**弱键**。实现步骤是：
+
+1. 新建 WeakHashMap，将**键值对**添加到 WeakHashMap 中。实际上，WeakHashMap 是通过数组 table 保存 Entry(键值对)；每一个 Entry 实际上是一个单向链表，即 Entry 是键值对链表。
+
+2. 当某**弱键**不再被其它对象引用，并被 GC 回收时。在 GC 回收该**弱键**时，这个**弱键**也同时会被添加到 ReferenceQueue(queue)队列中。
+
+3. 当下一次我们需要操作 WeakHashMap 时，会先同步 table 和 queue。table 中保存了全部的键值对，而 queue 中保存被 GC 回收的键值对；同步它们，就是删除 table 中被 GC 回收的键值对。
+
+这就是**弱键**如何被自动从 WeakHashMap 中删除的步骤了。
+
+和 HashMap 一样，WeakHashMap 是不同步的。可以使用 Collections.synchronizedMap 方法来构造同步的 WeakHashMap。
+
+## 总结
+
+### Map 简介
+
+### HashMap
+
+### 其他 Map
+
+## 典型应用场景
+
+### 场景一：缓存实现
+
+利用 `HashMap` 实现简单的本地缓存：
+
+```java
+public class SimpleCache&lt;K, V&gt; {
+</pre><nav><a href="c-java.19.html">上一段</a><a href="c-java.19-p3.html">下一段</a><a href="c-java.19.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

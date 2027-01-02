@@ -1,0 +1,477 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>创建无障碍网页 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>创建无障碍网页</h1><p>课号　webdev.3　<a href="../ai/l/web-f70b5f.md">原始 Markdown</a>　<a href="../#l-webdev.3">交互版课程</a></p><p>来源与许可　MIT</p><small>第 3 / 4 段</small><nav><a href="c-webdev.3-p2.html">上一段</a><a href="c-webdev.3-p4.html">下一段</a><a href="c-webdev.3.html">回到开头</a></nav><pre class="text">```
+
+1. **语义 HTML 优先**：始终优先使用 `&lt;button&gt;` 而非 `&lt;div role="button"&gt;`
+
+2. **不破坏语义**：绝不覆盖已有的 HTML 含义（避免 `&lt;h1 role="button"&gt;`）
+
+3. **保持键盘可访问性**：所有交互式 ARIA 元素必须完全支持键盘操作
+
+4. **与真实用户测试**：不同辅助技术的 ARIA 支持差异很大
+
+5. **从简单开始**：复杂的 ARIA 实现更容易出错
+
+**🔍 测试流程：**
+
+```
+graph TD
+    A[编写 ARIA 代码] --&gt; B[验证 HTML]
+    B --&gt; C[仅使用键盘测试]
+    C --&gt; D[使用屏幕阅读器测试]
+    D --&gt; E[跨浏览器测试]
+    E --&gt; F{发现问题？}
+    F --&gt;|是| G[修复并重新测试]
+    F --&gt;|否| H[实施完成]
+    G --&gt; B
+```
+
+**🚫 常见 ARIA 错误避免：**
+
+- **信息冲突**：不要与 HTML 语义相矛盾
+
+- **过度标注**：太多 ARIA 信息会让用户不知所措
+
+- **静态 ARIA**：忘记在内容变化时更新 ARIA 状态
+
+- **未经测试的实现**：理论上可行但实际失败的 ARIA
+
+- **缺失键盘支持**：有 ARIA 角色但缺少相应键盘交互
+
+💡 **测试资源**：使用 [accessibility-checker](https://www.npmjs.com/package/accessibility-checker) 等工具进行自动 ARIA 验证，但始终用真实屏幕阅读器进行全面测试。
+
+### 🎭 ARIA 技能检测：准备好处理复杂交互了吗？
+
+**评估你的 ARIA 自信度：**
+- 你什么时候会选择使用 ARIA 而非语义 HTML？（提示：几乎不会！）
+- 你能解释为什么 `&lt;div role="button"&gt;` 通常不如 `&lt;button&gt;` 吗？
+- 关于 ARIA 测试，最重要的事情是什么？
+
+```
+pie title "常见的 ARIA 使用模式"
+    "标签和描述" : 40
+    "实时区域" : 25
+    "控件状态" : 20
+    "复杂控件" : 15
+```
+
+**关键洞察**：大多数 ARIA 用于标注和描述元素。复杂控件模式远没有你想象的那么常见！
+
+✅ **向专家学习**：研读 [ARIA Authoring Practices Guide](https://w3c.github.io/aria-practices/) ，了解经过实战检验的复杂交互控件模式和实现。
+
+## 使图像和媒体无障碍
+
+视觉和音频内容是现代网络体验的核心，但如果实现不当会造成障碍。目标是确保您的媒体信息与情感影响触及每位用户。掌握之后，它将成为习惯。
+
+不同类型的媒体需要不同的无障碍方法。这就像烹饪 —— 你不会用对待丰富牛排的方式去处理细腻鱼类。理解这些差异有助于为每种情况选择合适方案。
+
+### 图像无障碍策略
+
+网站上的每张图像都有其用途。理解其用途有助于编写更好的替代文字，创造更包容的体验。
+
+**四种图像类型及其 alt 文本策略：**
+
+**信息性图像** - 传递重要信息：
+
+```html
+&lt;img src="../../../../translated_images/zh-CN/chart.31c7eb0eb5c4450d.png" alt="Sales increased 25% from Q1 to Q2 2024"&gt;
+```
+
+**装饰性图像** - 纯视觉，无信息价值：
+
+```html
+&lt;img src="../../../../translated_images/zh-CN/decorative-border.b2f3c4d6634fb79d.png" alt="" role="presentation"&gt;
+```
+
+**功能性图像** - 作为按钮或控件：
+
+```html
+&lt;button&gt;
+  &lt;img src="search-icon.svg" alt="Search"&gt;
+&lt;/button&gt;
+```
+
+**复杂图像** - 图表、图解、信息图：
+
+```html
+&lt;img src="../../../../translated_images/zh-CN/complex-chart.c831f461a363b446.png" alt="Quarterly sales data" aria-describedby="chart-description"&gt;
+&lt;div id="chart-description"&gt;
+  &lt;p&gt;Detailed description: Sales data shows a steady increase across all quarters...&lt;/p&gt;
+&lt;/div&gt;
+```
+
+### 视频和音频无障碍
+
+**视频要求：**
+- **字幕**：口语内容及音效的文本版本
+- **音频描述**：为盲人叙述视觉元素
+- **文字记录**：所有音频和视觉内容的全文本版
+
+```html
+&lt;video controls&gt;
+  &lt;source src="video.mp4" type="video/mp4"&gt;
+  &lt;track kind="captions" src="captions.vtt" srclang="en" label="English"&gt;
+  &lt;track kind="descriptions" src="descriptions.vtt" srclang="en" label="Audio descriptions"&gt;
+&lt;/video&gt;
+```
+
+**音频要求：**
+- **文字记录**：所有口语内容的文本版
+- **视觉指示**：对纯音频内容提供视觉提示
+
+### 现代图像技术
+
+**用 CSS 实现装饰性图像：**
+
+```css
+.hero-section {
+  background-image: url('decorative-hero.jpg');
+  /* Decorative images in CSS don't need alt text */
+}
+```
+
+**响应式图像与无障碍：**
+
+```html
+&lt;picture&gt;
+  &lt;source media="(min-width: 800px)" srcset="large-chart.png"&gt;
+  &lt;source media="(min-width: 400px)" srcset="medium-chart.png"&gt;
+  &lt;img src="../../../../translated_images/zh-CN/small-chart.c50c7b1bbcce43d8.png" alt="Website traffic increased 40% after accessibility improvements"&gt;
+&lt;/picture&gt;
+```
+
+✅ **测试图像无障碍**：用屏幕阅读器浏览带图像的页面。你能获得足够信息理解内容吗？
+
+## 键盘导航和焦点管理
+
+许多用户完全使用键盘浏览网页。这包括运动障碍者、觉得键盘比鼠标更快捷的高级用户，以及鼠标失灵的用户。确保网站键盘友好至关重要，且通常能提高所有用户的效率。
+
+```
+flowchart LR
+    A[⌨️ 键盘导航] --&gt; B[Tab 顺序]
+    A --&gt; C[焦点指示器]
+    A --&gt; D[跳过链接]
+    A --&gt; E[键盘快捷键]
+    
+    B --&gt; B1[逻辑顺序&lt;br/&gt;所有交互元素&lt;br/&gt;无 Tab 陷阱]
+    C --&gt; C1[可见轮廓&lt;br/&gt;高对比度&lt;br/&gt;清晰边界]
+    D --&gt; D1[跳到主体&lt;br/&gt;跳到导航&lt;br/&gt;绕过重复内容]
+    E --&gt; E1[Esc 关闭&lt;br/&gt;Enter 激活&lt;br/&gt;组内箭头]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e0f2f1
+```
+
+### 必要的键盘导航模式
+
+**标准键盘交互：**
+- **Tab**：向前遍历交互元素
+- **Shift + Tab**：向后遍历
+- **Enter**：激活按钮和链接
+- **空格键**：激活按钮，勾选复选框
+- **箭头键**：在组件组内导航（单选按钮、菜单）
+- **Esc**：关闭模态框、下拉菜单或取消操作
+
+### 焦点管理最佳实践
+
+**可见焦点指示：**
+
+```css
+/* Ensure focus is always visible */
+button:focus-visible {
+  outline: 2px solid #4A90A4;
+  outline-offset: 2px;
+}
+
+/* Custom focus styles for different components */
+.card:focus-within {
+  box-shadow: 0 0 0 3px rgba(74, 144, 164, 0.5);
+}
+```
+
+**用于高效导航的跳过链接：**
+
+```html
+&lt;a href="#main-content" class="skip-link"&gt;Skip to main content&lt;/a&gt;
+&lt;a href="#navigation" class="skip-link"&gt;Skip to navigation&lt;/a&gt;
+
+&lt;nav id="navigation"&gt;
+  
+&lt;/nav&gt;
+&lt;main id="main-content"&gt;
+  
+&lt;/main&gt;
+```
+
+**正确的 Tab 顺序：**
+
+```html
+ 
+&lt;form&gt;
+  &lt;label for="name"&gt;Name:&lt;/label&gt;
+  &lt;input type="text" id="name" tabindex="0"&gt;
+  
+  &lt;label for="email"&gt;Email:&lt;/label&gt;
+  &lt;input type="email" id="email" tabindex="0"&gt;
+  
+  &lt;button type="submit" tabindex="0"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;
+```
+
+### 模态框中的焦点锁定
+
+打开模态对话框时，焦点应锁定在模态框内：
+
+```javascript
+// 现代焦点陷阱实现
+function trapFocus(element) {
+  const focusableElements = element.querySelectorAll(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  );
+  
+  const firstElement = focusableElements[0];
+  const lastElement = focusableElements[focusableElements.length - 1];
+
+  element.addEventListener('keydown', (e) =&gt; {
+    if (e.key === 'Tab') {
+      if (e.shiftKey &amp;&amp; document.activeElement === firstElement) {
+        e.preventDefault();
+        lastElement.focus();
+      } else if (!e.shiftKey &amp;&amp; document.activeElement === lastElement) {
+        e.preventDefault();
+        firstElement.focus();
+      }
+    }
+    
+    if (e.key === 'Escape') {
+      closeModal();
+    }
+  });
+  
+  // 模态打开时聚焦第一个元素
+  firstElement.focus();
+}
+```
+
+✅ **测试键盘导航**：尝试只用 Tab 键浏览网站。能访问所有交互元素吗？焦点顺序合理吗？焦点指示清晰可见吗？
+
+## 表单无障碍
+
+表单是用户交互的关键，需特别关注无障碍。
+
+### 标签与表单控件关联
+
+**每个控件都需要标签：**
+
+```html
+ 
+&lt;label for="username"&gt;Username:&lt;/label&gt;
+&lt;input type="text" id="username" name="username" required&gt;
+
+ 
+&lt;label&gt;
+  Password:
+  &lt;input type="password" name="password" required&gt;
+&lt;/label&gt;
+
+ 
+&lt;input type="search" aria-label="Search products" placeholder="Search..."&gt;
+```
+
+### 错误处理和验证
+
+**可访问的错误信息：**
+
+```html
+&lt;label for="email"&gt;Email Address:&lt;/label&gt;
+&lt;input type="email" id="email" name="email" 
+       aria-describedby="email-error" 
+       aria-invalid="true" required&gt;
+&lt;div id="email-error" role="alert"&gt;
+  Please enter a valid email address
+&lt;/div&gt;
+```
+
+**表单验证最佳实践：**
+- 使用 `aria-invalid` 标识无效字段
+- 提供清晰具体的错误提示
+- 对重要错误使用 `role="alert"` 进行提示
+- 错误显示应即时且提交时都呈现
+
+### 字段集和分组
+
+**分组相关的表单控件：**
+
+```html
+&lt;fieldset&gt;
+  &lt;legend&gt;Shipping Address&lt;/legend&gt;
+  &lt;label for="street"&gt;Street Address:&lt;/label&gt;
+  &lt;input type="text" id="street" name="street"&gt;
+  
+  &lt;label for="city"&gt;City:&lt;/label&gt;
+  &lt;input type="text" id="city" name="city"&gt;
+&lt;/fieldset&gt;
+
+&lt;fieldset&gt;
+  &lt;legend&gt;Preferred Contact Method&lt;/legend&gt;
+  &lt;input type="radio" id="contact-email" name="contact" value="email"&gt;
+  &lt;label for="contact-email"&gt;Email&lt;/label&gt;
+  
+  &lt;input type="radio" id="contact-phone" name="contact" value="phone"&gt;
+  &lt;label for="contact-phone"&gt;Phone&lt;/label&gt;
+&lt;/fieldset&gt;
+```
+
+## 你的无障碍旅程：关键心得
+
+恭喜！你已掌握创建真正包容性网页体验的基础知识。这真是令人振奋！网页无障碍不仅仅是核对符合标准——它关乎理解人们如何多样化地与数字内容互动，并为这种奇妙的复杂性设计。
+
+你现在是理解优秀设计服务所有人的开发者社区的一员。欢迎加入！
+
+**🎯 你的无障碍工具包包括：**
+
+| 核心原则 | 实施方法 | 影响 |
+| --- | --- | --- |
+| 语义 HTML 基础 | 使用适用的 HTML 元素 | 屏幕阅读器高效导航，键盘自动工作 |
+| 包容性视觉设计 | 足够的对比度，有意义的色彩使用，明显焦点指示 | 任何光线下都清晰可见 |
+| 描述性内容 | 有意义的链接文本、alt 文本、标题 | 用户无需视觉上下文即可理解内容 |
+| 键盘可访问性 | Tab 顺序，键盘快捷键，焦点管理 | 运动无障碍及高级用户效率提升 |
+| ARIA 增强 | 战略性填补语义空缺 | 复杂应用适配辅助技术 |
+| 全面测试 | 自动化工具 + 手动验证 + 真实用户测试 | 在问题影响用户前发现它们 |
+
+**🚀 你的下一步：**
+
+1. **将无障碍纳入工作流程**：让测试成为开发自然环节
+
+2. **向真实用户学习**：收集辅助技术用户反馈
+
+3. **持续更新**：随着技术和标准变更更新无障碍技巧
+
+4. **倡导包容**：分享知识，推动团队重视无障碍
+
+💡 **记住**：无障碍限制常催生创新且优雅的解决方案。无障碍斜坡、字幕和语音控制最初都是无障碍特性，现已成为主流改进。
+
+**商业理由非常明确**：无障碍网站触达更多用户，搜索排名更好，维护成本更低，法律风险更小。但坦白说？关心无障碍的真正原因更为深远。无障碍网站体现了网络最佳价值——开放、包容，以及人人应享平等访问信息的理念。
+
+你现在有能力构建未来的包容性网络。你创建的每个无障碍网站都让互联网变得更加友好。这真的很了不起！
+
+## 额外资源
+
+继续你的无障碍学习旅程，以下是必备资源：
+
+**📚 官方标准与指南：**
+- [WCAG 2.1 指南](https://www.w3.org/WAI/WCAG21/quickref/) - 官方无障碍标准及快速参考
+- [ARIA Authoring Practices Guide](https://w3c.github.io/aria-practices/) - 交互控件的全面模式
+- [WebAIM 指南](https://webaim.org/) - 实用、适合初学者的无障碍指导
+
+**🛠️ 工具与测试资源：**
+- [axe DevTools](https://www.deque.com/axe/devtools/) - 行业标准的无障碍测试工具
+- [A11y Project Checklist](https://www.a11yproject.com/checklist/) - 分步无障碍验证清单
+- [Accessibility Insights](https://accessibilityinsights.io/) - 微软全面的测试套件
+- [Color Oracle](https://colororacle.org/) - 色盲模拟器，辅助设计测试
+
+**🎓 学习与社区：**
+- [WebAIM 屏幕阅读器调查](https://webaim.org/projects/screenreadersurvey9/) - 真实用户偏好及行为
+- [Inclusive Components](https://inclusive-components.design/) - 现代无障碍组件模式
+- [A11y Coffee](https://a11y.coffee/) - 快速无障碍技巧与见解
+- [Web Accessibility Initiative (WAI)](https://www.w3.org/WAI/) - W3C 综合无障碍资源
+
+**🎥 实操学习：**
+- [Accessibility Developer Guide](https://www.accessibility-developer-guide.com/) - 实践实施指导
+- [Deque University](https://dequeuniversity.com/) - 专业无障碍培训课程
+
+## GitHub Copilot Agent 挑战 🚀
+
+使用 Agent 模式完成以下挑战：
+
+**描述：** 创建一个无障碍模态对话框组件，展示正确的焦点管理、ARIA 属性和键盘导航模式。
+
+**提示：** 构建一个完整的模态对话框组件，包含 HTML，CSS，JavaScript，具备正确的焦点锁定，ESC 键关闭，点击外部关闭，屏幕阅读器所需 ARIA 属性，可见焦点指示。模态内包含带正确标签和错误处理的表单。确保符合 WCAG 2.1 AA 标准。
+
+## 🚀 挑战
+
+请根据你学到的策略，用更无障碍的方式重写以下 HTML。
+
+```html
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Turtle Ipsum - The World's Premier Turtle Fan Club&lt;/title&gt;
+    &lt;link href='../assets/style.css' rel='stylesheet' type='text/css'&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;header class="site-header"&gt;
+      &lt;h1 class="site-title"&gt;Turtle Ipsum&lt;/h1&gt;
+      &lt;p class="site-subtitle"&gt;The World's Premier Turtle Fan Club&lt;/p&gt;
+    &lt;/header&gt;
+    
+    &lt;nav class="main-nav" aria-label="Main navigation"&gt;
+      &lt;h2 class="nav-header"&gt;Resources&lt;/h2&gt;
+      &lt;ul class="nav-list"&gt;
+        &lt;li&gt;&lt;a href="https://www.youtube.com/watch?v=CMNry4PE93Y"&gt;"I like turtles" video&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="https://en.wikipedia.org/wiki/Turtle"&gt;Basic turtle information&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="https://en.wikipedia.org/wiki/Turtles_(chocolate)"&gt;Chocolate turtles candy&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
+    
+    &lt;main class="main-content"&gt;
+      &lt;article&gt;
+        &lt;h1&gt;Welcome to Turtle Ipsum&lt;/h1&gt;
+        &lt;p class="intro"&gt;
+          &lt;a href="/about"&gt;Learn more about our turtle community&lt;/a&gt; and discover fascinating facts about these amazing creatures.
+        &lt;/p&gt;
+        &lt;p class="article-text"&gt;
+          Turtle ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+        &lt;/p&gt;
+      &lt;/article&gt;
+    &lt;/main&gt;
+    
+    &lt;footer class="footer"&gt;
+      &lt;section class="newsletter-signup"&gt;
+        &lt;h2&gt;Stay Updated&lt;/h2&gt;
+        &lt;button type="button" onclick="showNewsletterForm()"&gt;Sign up for turtle news&lt;/button&gt;
+      &lt;/section&gt;
+      
+      &lt;nav class="footer-nav" aria-label="Footer navigation"&gt;
+        &lt;h2&gt;Site Pages&lt;/h2&gt;
+        &lt;ul&gt;
+          &lt;li&gt;&lt;a href="../"&gt;Home&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="../semantic"&gt;Semantic HTML example&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/nav&gt;
+      
+      &lt;p class="footer-copyright"&gt;&amp;copy; 2024 Instrument. All rights reserved.&lt;/p&gt;
+    &lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+```
+
+**主要改进点：**
+- 添加了正确的语义 HTML 结构
+- 修正了标题层级（单一 h1，逻辑递进）
+- 替换了“点击这里”为有意义的链接文本
+- 添加了适当的导航 ARIA 标签
+- 添加了 lang 属性和合适的 meta 标签
+- 互动元素使用 button 元素
+- 底部内容结构采用正确的地标元素
+
+## 课后测验
+
+[课后测验](https://ff-quizzes.netlify.app/web/en/)
+
+## 复习与自学
+
+许多政府对无障碍有法律要求。请阅读你所在国家的无障碍法律，了解覆盖内容和不涉及的部分。一个例子是 [这个政府网站](https://accessibility.blog.gov.uk/)。
+
+## 作业
+
+</pre><nav><a href="c-webdev.3-p2.html">上一段</a><a href="c-webdev.3-p4.html">下一段</a><a href="c-webdev.3.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

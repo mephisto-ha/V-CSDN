@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/base.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/base.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/base.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/base.js">原始文件</a></p><small>SHA-256　9bafc0f21b013519add0936d685fa1146fd82766249ddd379ce15267367b2a82</small><small>第 15 / 75 段　起始行 L2893</small><nav><a href="s-base.js-p14.html">上一段</a><a href="s-base.js-p16.html">下一段</a><a href="s-base.js.html">回到开头</a></nav><pre class="">          super(...arguments), this.led1 = false, this.ledPower = false, this.pinInfo = [{ name: "VIN", x: 5, y: 158.5, signals: [{ type: "power", signal: "VCC" }] }, { name: "GND.2", x: 5, y: 149, signals: [{ type: "power", signal: "GND" }] }, { name: "D13", x: 5, y: 139.5, signals: [ce("MOSI", 0), { type: "pwm" }] }, { name: "D12", x: 5, y: 130.4, signals: [ce("MISO", 0), { type: "pwm" }] }, { name: "D14", x: 5, y: 120, signals: [ce("SCK", 0), { type: "pwm" }] }, { name: "D27", x: 5, y: 110.8, signals: [{ type: "pwm" }] }, { name: "D26", x: 5, y: 101, signals: [{ type: "pwm" }] }, { name: "D25", x: 5, y: 91.3, signals: [{ type: "pwm" }] }, { name: "D33", x: 5, y: 81.7, signals: [{ type: "pwm" }] }, { name: "D32", x: 5, y: 72.2, signals: [{ type: "pwm" }] }, { name: "D35", x: 5, y: 62.9, signals: [] }, { name: "D34", x: 5, y: 53.1, signals: [] }, { name: "VN", x: 5, y: 44, signals: [] }, { name: "VP", x: 5, y: 34, signals: [] }, { name: "EN", x: 5, y: 24, signals: [] }, { name: "3V3", x: 101.3, y: 158.5, signals: [{ type: "power", signal: "VCC", voltage: 3.3 }] }, { name: "GND.1", x: 101.3, y: 149, signals: [{ type: "power", signal: "GND" }] }, { name: "D15", x: 101.3, y: 139.5, signals: [ce("SS", 0), { type: "pwm" }] }, { name: "D2", x: 101.3, y: 130.4, signals: [{ type: "pwm" }] }, { name: "D4", x: 101.3, y: 120, signals: [{ type: "pwm" }] }, { name: "RX2", x: 101.3, y: 110.8, signals: [Te("RX", 2), { type: "pwm" }] }, { name: "TX2", x: 101.3, y: 101, signals: [Te("TX", 2), { type: "pwm" }] }, { name: "D5", x: 101.3, y: 91.3, signals: [ce("SS", 1), { type: "pwm" }] }, { name: "D18", x: 101.3, y: 81.7, signals: [ce("SCK", 1), { type: "pwm" }] }, { name: "D19", x: 101.3, y: 72.2, signals: [ce("MISO", 1), { type: "pwm" }] }, { name: "D21", x: 101.3, y: 62.9, signals: [ve("SDA"), { type: "pwm" }] }, { name: "RX0", x: 101.3, y: 53.1, signals: [Te("RX", 0), { type: "pwm" }] }, { name: "TX0", x: 101.3, y: 44, signals: [Te("TX", 0), { type: "pwm" }] }, { name: "D22", x: 101.3, y: 34, signals: [ve("SCL"), { type: "pwm" }] }, { name: "D23", x: 101.3, y: 24, signals: [ce("MOSI", 1), { type: "pwm" }] }];
+        }
+        render() {
+          let { ledPower: t, led1: s } = this;
+          return O`
+      &lt;svg
+        width="28.2mm"
+        height="54.053mm"
+        version="1.1"
+        viewBox="0 0 107 201"
+        xmlns="http://www.w3.org/2000/svg"
+      &gt;
+        &lt;defs&gt;
+          &lt;pattern id="pin-pattern" height="4.6" width="5" patternUnits="userSpaceOnUse"&gt;
+            &lt;path
+              d="m3.5 2.85c0.268 1.82e-4 0.525-0.106 0.716-0.296 0.187-0.19 0.296-0.445 0.297-0.713l5.7e-4 -0.836c1.82e-4 -0.268-0.109-0.525-0.296-0.716-0.19-0.19-0.447-0.296-0.715-0.297l-3.5-0.0024-0.0019 2.85z"
+              fill="#d1c479"
+              stroke-width="3.11"
+            /&gt;
+          &lt;/pattern&gt;
+          &lt;pattern id="small-pin-pattern" height="4.6" width="2.5" patternUnits="userSpaceOnUse"&gt;
+            &lt;path
+              d="m1.4 1.32c0-0.138-0.0547-0.271-0.153-0.37-0.098-0.0965-0.23-0.153-0.368-0.153h-0.432c-0.138 0-0.271 0.0563-0.37 0.153-0.098 0.098-0.153 0.231-0.153 0.37v1.81h1.47z"
+              fill="#f5f9f0"
+              stroke-width="1.61"
+            /&gt;
+          &lt;/pattern&gt;
+          &lt;filter id="ledFilter" x="-0.8" y="-0.8" height="5.2" width="5.8"&gt;
+            &lt;feGaussianBlur stdDeviation="2" /&gt;
+          &lt;/filter&gt;
+        &lt;/defs&gt;
+
+        &lt;!-- Board --&gt;
+        &lt;path
+          d="m7.56 0c-4.19 0-7.56 3.37-7.56 7.56v181c0 4.19 3.37 7.56 7.56 7.56h91.5c4.19 0 7.56-3.37 7.56-7.56v-181c0-4.19-3.37-7.56-7.56-7.56zm1.11 2.5a6.24 6.24 0 0 1 6.24 6.24 6.24 6.24 0 0 1-6.24 6.24 6.24 6.24 0 0 1-6.24-6.24 6.24 6.24 0 0 1 6.24-6.24zm88.9 0.217a6.24 6.24 0 0 1 6.24 6.24 6.24 6.24 0 0 1-6.24 6.24 6.24 6.24 0 0 1-6.24-6.24 6.24 6.24 0 0 1 6.24-6.24zm3.75 15.8a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.5 0.438a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.6 9.15a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.8 0.344a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.8 9.7a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.6 0.27a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.6 9.24a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.6 0.0391a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm0.0762 9.58a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.6 0.0371a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm0 9.58a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.6 0.422a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm0 9.51a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.5 0.115a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.4 9.54a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.5 0.0391a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.5 9.7a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.5 0.346a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.7 9.35a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.7 0.154a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.6 9.43a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.7 0.23a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm0 9.58a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.7 0.23a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.7 9.35a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.7 0.152a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.8 9.51a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.7 0.154a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm96.7 9.43a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm-96.7 0.152a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-3.4 3.4 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4zm3.79 24.7a6.24 6.24 0 0 1 6.24 6.24 6.24 6.24 0 0 1-6.24 6.24 6.24 6.24 0 0 1-6.24-6.24 6.24 6.24 0 0 1 6.24-6.24zm88.7 0.217a6.24 6.24 0 0 1 6.24 6.24 6.24 6.24 0 0 1-6.24 6.24 6.24 6.24 0 0 1-6.24-6.24 6.24 6.24 0 0 1 6.24-6.24z"
+          fill="#1a1a1a"
+          fill-rule="evenodd"
+        /&gt;
+
+        &lt;!-- ESP32 Chip --&gt;
+        &lt;rect transform="translate(85,34)" width="4.8" height="55" fill="url(#pin-pattern)"&gt;&lt;/rect&gt;
+        &lt;rect
+          transform="translate(20.5,87) rotate(180)"
+          width="4.8"
+          height="55"
+          fill="url(#pin-pattern)"
+        &gt;&lt;/rect&gt;
+        &lt;rect
+          transform="translate(80,98) rotate(90)"
+          width="4.8"
+          height="55"
+          fill="url(#pin-pattern)"
+        &gt;&lt;/rect&gt;
+        &lt;rect x="20" y="24.8" width="65.6" height="73.3" fill="#808080" fill-rule="evenodd" /&gt;
+
+        &lt;!-- Regulator --&gt;
+        &lt;g fill="#ececec" fill-rule="evenodd"&gt;
+          &lt;rect x="19.3" y="143" width="7.21" height="11.5" /&gt;
+          &lt;rect x="39.8" y="139" width="6.59" height="3.07" /&gt;
+          &lt;rect x="40" y="147" width="6.59" height="3.07" /&gt;
+          &lt;rect x="40.2" y="156" width="6.59" height="3.07" /&gt;
+        &lt;/g&gt;
+        &lt;rect x="26.3" y="137" width="14" height="24.7" fill="#4d4d4d" fill-rule="evenodd" /&gt;
+
+        &lt;!-- Buttons --&gt;
+        &lt;g stroke-width="1.24"&gt;
+          &lt;rect x="77.6" y="177" width="11.1" height="9.96" fill="#cecccb" /&gt;
+          &lt;circle cx="83.2" cy="182" r="3.48" fill="#ffdc8e" /&gt;
+          &lt;g fill="#cecccb"&gt;
+            &lt;path d="m80.7 190h-1.34v1.64c0 0.734 0.595 1.33 1.33 1.33h0.0099z" /&gt;
+            &lt;path d="m80.7 175h-1.34v-1.64c0-0.734 0.595-1.33 1.33-1.33h0.0099z" /&gt;
+            &lt;rect x="81" y="190" width="5.23" height="2.59" /&gt;
+            &lt;rect x="81" y="173" width="5.23" height="2.59" /&gt;
+            &lt;path
+              d="m84.5 175c0.062 0 0.122 0.0248 0.166 0.0682 0.0434 0.0446 0.0682 0.104 0.0682 0.167 0 0.134 0.0533 0.263 0.149 0.358 0.0955 0.0942 0.224 0.148 0.358 0.148h0.0236c0.141 0 0.277-0.0558 0.376-0.155s0.155-0.234 0.155-0.374v-0.564h2.16v3.09h-1.69v0.744h-2.16v-0.392h-1.87v0.392h-2.16v-0.744h-1.69v-3.09h2.16v0.564c0 0.14 0.0558 0.275 0.155 0.374s0.234 0.155 0.376 0.155h0.0236c0.135 0 0.263-0.0533 0.358-0.148 0.0955-0.0955 0.149-0.224 0.149-0.358 0-0.0632 0.0248-0.123 0.0682-0.167 0.0446-0.0434 0.104-0.0682 0.167-0.0682z"
+            /&gt;
+            &lt;path
+              d="m81.8 190c-0.0632 0-0.123-0.0248-0.167-0.0694-0.0434-0.0434-0.0682-0.103-0.0682-0.166 0-0.134-0.0533-0.263-0.149-0.358-0.0955-0.0955-0.223-0.149-0.358-0.149h-0.0236c-0.141 0-0.277 0.0558-0.376 0.156-0.0992 0.0992-0.155 0.234-0.155 0.374v0.564h-2.16v-3.09h1.69v-0.745h2.16v0.393h1.87v-0.393h2.16v0.745h1.69v3.09h-2.16v-0.564c0-0.14-0.0558-0.275-0.155-0.374-0.0992-0.1-0.234-0.156-0.376-0.156h-0.0236c-0.134 0-0.263 0.0533-0.358 0.149s-0.149 0.224-0.149 0.358c0 0.0632-0.0248 0.123-0.0682 0.166-0.0446 0.0446-0.104 0.0694-0.166 0.0694z"
+            /&gt;
+          &lt;/g&gt;
+        &lt;/g&gt;
+        &lt;g stroke-width="1.24"&gt;
+          &lt;rect x="17.7" y="177" width="11.1" height="9.96" fill="#cecccb" /&gt;
+          &lt;circle cx="23.3" cy="182" r="3.48" fill="#ffdc8e" /&gt;
+          &lt;g fill="#cecccb"&gt;
+            &lt;path d="m20.8 189h-1.34v1.64c0 0.734 0.595 1.33 1.33 1.33h0.0099z" /&gt;
+            &lt;path d="m20.8 175h-1.34v-1.64c0-0.734 0.595-1.33 1.33-1.33h0.0099z" /&gt;
+            &lt;rect x="21" y="189" width="5.23" height="2.59" /&gt;
+            &lt;rect x="21" y="172" width="5.23" height="2.59" /&gt;
+            &lt;path
+              d="m24.5 175c0.062 0 0.122 0.0248 0.166 0.0682 0.0434 0.0446 0.0682 0.104 0.0682 0.167 0 0.134 0.0533 0.263 0.149 0.358 0.0955 0.0942 0.224 0.148 0.358 0.148h0.0236c0.141 0 0.277-0.0558 0.376-0.155s0.155-0.234 0.155-0.374v-0.564h2.16v3.09h-1.69v0.744h-2.16v-0.392h-1.87v0.392h-2.16v-0.744h-1.69v-3.09h2.16v0.564c0 0.14 0.0558 0.275 0.155 0.374s0.234 0.155 0.376 0.155h0.0236c0.135 0 0.263-0.0533 0.358-0.148 0.0955-0.0955 0.149-0.224 0.149-0.358 0-0.0632 0.0248-0.123 0.0682-0.167 0.0446-0.0434 0.104-0.0682 0.167-0.0682z"
+            /&gt;
+            &lt;path
+              d="m21.9 189c-0.0632 0-0.123-0.0248-0.167-0.0694-0.0434-0.0434-0.0682-0.103-0.0682-0.166 0-0.134-0.0533-0.263-0.149-0.358-0.0955-0.0955-0.223-0.149-0.358-0.149h-0.0236c-0.141 0-0.277 0.0558-0.376 0.156-0.0992 0.0992-0.155 0.234-0.155 0.374v0.564h-2.16v-3.09h1.69v-0.745h2.16v0.393h1.87v-0.393h2.16v0.745h1.69v3.09h-2.16v-0.564c0-0.14-0.0558-0.275-0.155-0.374-0.0992-0.1-0.234-0.156-0.376-0.156h-0.0236c-0.134 0-0.263 0.0533-0.358 0.149s-0.149 0.224-0.149 0.358c0 0.0632-0.0248 0.123-0.0682 0.166-0.0446 0.0446-0.104 0.0694-0.166 0.0694z"
+</pre><nav><a href="s-base.js-p14.html">上一段</a><a href="s-base.js-p16.html">下一段</a><a href="s-base.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

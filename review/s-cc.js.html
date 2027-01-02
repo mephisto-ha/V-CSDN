@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>source/cc.js · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>source/cc.js</h1><p><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/source/cc.js">在 GitHub 查看</a>　<a href="https://raw.githubusercontent.com/mephisto-ha/V-CSDN/main/source/cc.js">原始文件</a></p><small>SHA-256　9d62cbc7899d0da35f5ae1412f905e86eee019676340b3ae108959105f985000</small><small>第 1 / 4 段　起始行 L1</small><nav><a href="s-cc.js-p2.html">下一段</a><a href="s-cc.js.html">回到开头</a></nav><pre class="">/* C 子集后端：生成 ATmega328P 指令、汇编、链接、导出 HEX。
+   寄存器约定和 avr-gcc 接近：16 位值放 r25:r24，32 位值放 r25:r22，r1 恒为 0，Y 指向栈帧。 */
+import { parse, cv, wrap, prom, arith, isPtr, CError, I16, U16, tname, VECTORS } from "./cc-front";
+export { CError };
+
+/* ---------- 指令编码 ---------- */
+const RR = { add: 0x0c00, adc: 0x1c00, sub: 0x1800, sbc: 0x0800, and: 0x2000, or: 0x2800, eor: 0x2400, cp: 0x1400, cpc: 0x0400, mov: 0x2c00, mul: 0x9c00 };
+const RI = { ldi: 0xe000, subi: 0x5000, sbci: 0x4000, andi: 0x7000, ori: 0x6000, cpi: 0x3000 };
+const R1 = { com: 0x9400, neg: 0x9401, inc: 0x9403, asr: 0x9405, lsr: 0x9406, ror: 0x9407, dec: 0x940a, push: 0x920f, pop: 0x900f };
+const ALIAS = { lsl: "add", rol: "adc", clr: "eor", tst: "and" };
+const BR = { brne: 0xf401, breq: 0xf001, brlo: 0xf000, brsh: 0xf400, brlt: 0xf004, brge: 0xf404, brmi: 0xf002, brpl: 0xf402 };
+const INV = { brne: "breq", breq: "brne", brlo: "brsh", brsh: "brlo", brlt: "brge", brge: "brlt", brmi: "brpl", brpl: "brmi" };
+const IOB = { sbi: 0x9a00, cbi: 0x9800, sbic: 0x9900, sbis: 0x9b00 };
+const Z0 = { ret: 0x9508, reti: 0x9518, sei: 0x9478, cli: 0x94f8, nop: 0 };
+function encode([o, a, b], pc, at) {
+  if (o in ALIAS) return [RR[ALIAS[o]] | ((a &amp; 16) &lt;&lt; 5) | (a &lt;&lt; 4) | (a &amp; 15)];
+  if (o in RR) return [RR[o] | ((b &amp; 16) &lt;&lt; 5) | (a &lt;&lt; 4) | (b &amp; 15)];
+  if (o in RI) return [RI[o] | ((b &amp; 0xf0) &lt;&lt; 4) | ((a - 16) &lt;&lt; 4) | (b &amp; 15)];
+  if (o in R1) return [R1[o] | (a &lt;&lt; 4)];
+  if (o in IOB) return [IOB[o] | (a &lt;&lt; 3) | b];
+  if (o in Z0) return [Z0[o]];
+  switch (o) {
+    case "adiw": case "sbiw": return [(o === "adiw" ? 0x9600 : 0x9700) | ((b &amp; 0x30) &lt;&lt; 2) | (((a - 24) / 2) &lt;&lt; 4) | (b &amp; 15)];
+    case "in": return [0xb000 | ((b &amp; 0x30) &lt;&lt; 5) | (a &lt;&lt; 4) | (b &amp; 15)];
+    case "out": return [0xb800 | ((a &amp; 0x30) &lt;&lt; 5) | (b &lt;&lt; 4) | (a &amp; 15)];
+    case "sbrc": case "sbrs": return [(o === "sbrc" ? 0xfc00 : 0xfe00) | (a &lt;&lt; 4) | b];
+    case "lds": return [0x9000 | (a &lt;&lt; 4), b];
+    case "sts": return [0x9200 | (b &lt;&lt; 4), a];
+    case "movw": return [0x0100 | ((a / 2) &lt;&lt; 4) | (b / 2)];
+    case "ldy": case "ldz": return [0x8000 | (o === "ldy" ? 8 : 0) | ((b &amp; 32) &lt;&lt; 8) | ((b &amp; 24) &lt;&lt; 7) | (a &lt;&lt; 4) | (b &amp; 7)];
+    case "sty": case "stz": return [0x8200 | (o === "sty" ? 8 : 0) | ((a &amp; 32) &lt;&lt; 8) | ((a &amp; 24) &lt;&lt; 7) | (b &lt;&lt; 4) | (a &amp; 7)];
+    case "lpm+": return [0x9005 | (a &lt;&lt; 4)];
+    case "stx+": return [0x920d | (a &lt;&lt; 4)];
+    case "rjmp": case "rcall": return [(o === "rjmp" ? 0xc000 : 0xd000) | ((at(a) - pc - 1) &amp; 0xfff)];
+    case "jmp": case "call": return [o === "jmp" ? 0x940c : 0x940e, at(a)];
+  }
+  if (o in BR) return [BR[o] | (((at(a) - pc - 1) &amp; 0x7f) &lt;&lt; 3)];
+  throw Error("编码不了 " + o);
+}
+const hx = (n, w = 2) =&gt; "0x" + n.toString(16).padStart(w, "0");
+function text([o, a, b]) {
+  const r = (n) =&gt; "r" + n;
+  if (o in ALIAS || o in R1) return `${o} ${r(a)}`;
+  if (o in RR || o === "movw") return `${o} ${r(a)}, ${r(b)}`;
+  if (o in RI) return `${o} ${r(a)}, ${hx(b &amp; 255)}`;
+  if (o in IOB) return `${o} ${hx(a)}, ${b}`;
+  if (o in Z0) return o;
+  if (o in BR || ["rjmp", "rcall", "jmp", "call"].includes(o)) return `${o} ${a}`;
+  return { adiw: () =&gt; `adiw ${r(a)}, ${b}`, sbiw: () =&gt; `sbiw ${r(a)}, ${b}`, in: () =&gt; `in ${r(a)}, ${hx(b)}`, out: () =&gt; `out ${hx(a)}, ${r(b)}`,
+    sbrc: () =&gt; `sbrc ${r(a)}, ${b}`, sbrs: () =&gt; `sbrs ${r(a)}, ${b}`, lds: () =&gt; `lds ${r(a)}, ${hx(b, 4)}`, sts: () =&gt; `sts ${hx(a, 4)}, ${r(b)}`,
+    ldy: () =&gt; `ldd ${r(a)}, Y+${b}`, ldz: () =&gt; (b ? `ldd ${r(a)}, Z+${b}` : `ld ${r(a)}, Z`), sty: () =&gt; `std Y+${a}, ${r(b)}`,
+    stz: () =&gt; (a ? `std Z+${a}, ${r(b)}` : `st Z, ${r(b)}`), "lpm+": () =&gt; `lpm ${r(a)}, Z+`, "stx+": () =&gt; `st X+, ${r(a)}` }[o]();
+}
+
+/* ---------- 随用随带的运行库 ---------- */
+const RT = {
+  __udivmodhi4: "sub 20 20;sub 21 21;ldi 26 17;rjmp ep;1:;rol 20;rol 21;cp 20 18;cpc 21 19;brlo ep;sub 20 18;sbc 21 19;ep:;rol 24;rol 25;dec 26;brne 1;com 24;com 25;ret",
+  __divmodhi4: "mov 27 25;eor 27 19;mov 0 25;sbrs 25 7;rjmp a;neg 25;neg 24;sbci 25 0;a:;sbrs 19 7;rjmp b;neg 19;neg 18;sbci 19 0;b:;rcall !__udivmodhi4;sbrs 27 7;rjmp c;neg 25;neg 24;sbci 25 0;c:;sbrs 0 7;ret;neg 21;neg 20;sbci 21 0;ret",
+  __mulsi3: "ldi 16 0;mul 22 18;movw 26 0;mul 23 19;movw 30 0;mul 22 20;add 30 0;adc 31 1;mul 24 18;add 30 0;adc 31 1;mul 23 18;add 27 0;adc 30 1;adc 31 16;mul 22 19;add 27 0;adc 30 1;adc 31 16;mul 22 21;add 31 0;mul 25 18;add 31 0;mul 23 20;add 31 0;mul 24 19;add 31 0;clr 1;movw 22 26;movw 24 30;ret",
+  __udivmodsi4: "ldi 16 33;sub 26 26;sub 27 27;movw 30 26;rjmp ep;1:;rol 26;rol 27;rol 30;rol 31;cp 26 18;cpc 27 19;cpc 30 20;cpc 31 21;brlo ep;sub 26 18;sbc 27 19;sbc 30 20;sbc 31 21;ep:;rol 22;rol 23;rol 24;rol 25;dec 16;brne 1;com 22;com 23;com 24;com 25;ret",
+  __divmodsi4: "mov 17 25;eor 17 21;mov 0 25;sbrs 25 7;rjmp a;rcall !__negsi2;a:;sbrs 21 7;rjmp b;com 21;com 20;com 19;neg 18;sbci 19 255;sbci 20 255;sbci 21 255;b:;rcall !__udivmodsi4;sbrs 17 7;rjmp c;rcall !__negsi2;c:;sbrs 0 7;ret;com 31;com 30;com 27;neg 26;sbci 27 255;sbci 30 255;sbci 31 255;ret",
+  __negsi2: "com 25;com 24;com 23;neg 22;sbci 23 255;sbci 24 255;sbci 25 255;ret",
+};
+const DEPS = { __divmodhi4: ["__udivmodhi4"], __divmodsi4: ["__negsi2", "__udivmodsi4"] };
+/* 用到才编译进来的 C 库函数 */
+const LIB = {
+  strlen: ["string.h", "uint16_t strlen(char *s) { uint16_t n = 0; while (*s) { s++; n++; } return n; }"],
+  utoa: ["stdlib.h", "char *utoa(uint16_t v, char *b, uint8_t base) { char t[17]; uint8_t i = 0; uint8_t j = 0; do { uint8_t d = v % base; t[i++] = d &lt; 10 ? '0' + d : 'a' + d - 10; v /= base; } while (v); while (i) b[j++] = t[--i]; b[j] = 0; return b; }"],
+  itoa: ["stdlib.h", "char *utoa(uint16_t v, char *b, uint8_t base); char *itoa(int v, char *b, uint8_t base) { if (v &lt; 0) { b[0] = '-'; utoa(0 - (uint16_t)v, b + 1, base); } else utoa(v, b, base); return b; }"],
+  abs: ["stdlib.h", "int abs(int v) { return v &lt; 0 ? -v : v; }"],
+};
+
+/* ---------- 代码生成 ---------- */
+function codegen(ast) {
+  const out = [], rt = new Set();
+  let ln = 0, nl = 0, fr = 0, fn = null, brk = [], cont = [];
+  const E = (o, a, b) =&gt; out.push({ i: [o, a, b], ln });
+  const L = (l) =&gt; out.push({ l });
+  const lab = () =&gt; ".L" + ++nl;
+  const lo = (v) =&gt; v &amp; 255, hi = (v) =&gt; (v &gt;&gt; 8) &amp; 255;
+  const call = (n) =&gt; { rt.add(n); (DEPS[n] || []).forEach((x) =&gt; rt.add(x)); if (/si/.test(n)) fn.hi = true; E("rcall", n); };
+
+  /* 静态地址：全局变量、寄存器、数组里的固定元素 */
+  const place = (e) =&gt; {
+    if (e.k === "reg") return { a: e.a, io: true };
+    if (e.k === "var") return e.s.kind === "glob" ? { a: e.s.a } : { y: e.s.y };
+    if (e.k === "deref") {
+      const q = base(e.e);
+      if (q) return q;
+    }
+    return null;
+  };
+  const base = (e) =&gt; {
+    if (e.k === "var" &amp;&amp; e.t.k === "arr") return e.s.kind === "glob" ? { a: e.s.a } : { y: e.s.y };
+    if (e.k === "addr") return e.s.kind === "glob" ? { a: e.s.a } : { y: e.s.y };
+    if (e.k === "bin" &amp;&amp; (e.op === "+" || e.op === "-") &amp;&amp; cv(e.b) !== null) {
+      const q = base(e.a), d = e.op === "+" ? cv(e.b) : -cv(e.b);
+      if (q) return q.a !== undefined ? { a: q.a + d } : { y: q.y + d };
+    }
+    if (e.k === "num" &amp;&amp; e.t.k !== "arr") return { a: e.v };
+    return null;
+  };
+  const far = (q, n) =&gt; q.y !== undefined &amp;&amp; (q.y + n &gt; 63 || q.y &lt; 1);
+  const ld = (r, q, i) =&gt; {
+    if (q.z) E("ldz", r, i);
+    else if (q.y !== undefined) E("ldy", r, q.y + i);
+    else if (q.a + i &gt;= 0x20 &amp;&amp; q.a + i &lt; 0x60) E("in", r, q.a + i - 0x20);
+    else E("lds", r, q.a + i);
+  };
+  const st = (r, q, i) =&gt; {
+    if (q.z) E("stz", i, r);
+    else if (q.y !== undefined) E("sty", q.y + i, r);
+    else if (q.a + i &gt;= 0x20 &amp;&amp; q.a + i &lt; 0x60) E("out", q.a + i - 0x20, r);
+    else E("sts", q.a + i, r);
+  };
+  const regA = (n) =&gt; (n === 4 ? 22 : 24);
+  /* 取 n 个字节到从 r 开始的寄存器，再按类型扩展到 w 字节。先读低字节，定时器的 16 位寄存器要求这样 */
+  const load = (q, t, r, w) =&gt; {
+    const n = Math.min(t.size, w);
+    if (q.z &amp;&amp; r === 30 &amp;&amp; n &gt; 1) { ld(0, q, 0); ld(31, q, 1); E("mov", 30, 0); return; }
+    for (let i = 0; i &lt; n; i++) ld(r + i, q, i);
+    ext(t, r, n, w);
+  };
+  const ext = (t, r, n, w) =&gt; {
+    if (w &lt;= n) return;
+    if (t.u || t.k !== "int") for (let i = n; i &lt; w; i++) r + i &gt;= 16 ? E("ldi", r + i, 0) : E("clr", r + i);
+    else {
+      E("mov", 0, r + n - 1); E("lsl", 0);
+      for (let i = n; i &lt; w; i++) E("sbc", r + i, r + i);
+    }
+  };
+  const imm = (v, r, w) =&gt; { for (let i = 0; i &lt; w; i++) E("ldi", r + i, Number((BigInt(v) &gt;&gt; BigInt(8 * i)) &amp; 255n)); };
+  const simple = (e) =&gt; e.k === "num" || e.k === "str" || (e.t.k !== "arr" &amp;&amp; ["var", "reg", "deref"].includes(e.k) &amp;&amp; place(e) &amp;&amp; !far(place(e), e.t.size)) || (base(e) &amp;&amp; base(e).a !== undefined &amp;&amp; isPtr(e.t));
+  /* 把简单的值直接装进指定寄存器，不影响其他寄存器 */
+  const into = (e, r, w) =&gt; {
+    if (e.k === "num") return imm(e.v, r, w);
+    if (e.k === "str") return imm(ast.strs[e.id].a, r, w);
+    if (e.t.k === "arr" || e.k === "addr" || (e.k === "bin" &amp;&amp; isPtr(e.t))) return imm(base(e).a, r, w);
+    load(place(e), e.t, r, w);
+  };
+  /* 地址 → Z */
+  const zaddr = (e) =&gt; {
+    const p0 = e.k === "deref" ? e.e : { k: "addr", s: e.s, t: U16 };
+    if (simple(p0)) into(p0, 30, 2);
+    else { gen(p0, 2); E("movw", 30, 24); }
+  };
+  const loc = (e) =&gt; { const q = place(e); if (q &amp;&amp; !far(q, e.t.size)) return q; zaddr(e); return { z: true }; };
+
+  /* 求值到 A，占 w 字节；w=1 时只保证 r24 */
+  function gen(e, w = Math.max(2, prom(e.t).size)) {
+    const A = regA(w);
+    if (e.ln) ln = e.ln;
+    if (e.t.k === "arr" &amp;&amp; e.k !== "str") { const q = base(e); if (q) return addrOf(q); return gen(e.e, 2); }
+    switch (e.k) {
+      case "num": case "str": return into(e, A, w);
+      case "addr": return addrOf(base(e));
+      case "var": case "reg": case "deref": return load(loc(e), e.t, A, w);
+      case "asg": return assign(e, w, true);
+      case "inc": return incdec(e, w, true);
+      case "comma": stmtE(e.a); return gen(e.b, w);
+      case "call": callF(e); return fix(e.t, w);
+      case "cast": {
+        const sz = Math.min(e.t.size, w);
+        gen(e.e, sz === 1 ? 1 : Math.max(2, sz));
+        if (e.t.size &lt; w || (e.t.size === 1 &amp;&amp; w &gt; 1)) { if (w === 4 &amp;&amp; sz &lt;= 2) E("movw", 22, 24); ext(e.t, A, sz, w); }
+        return;
+      }
+      case "log": case "un": case "bin": case "cond": break;
+      default: throw new CError("这里不能写" + e.k, e.ln);
+    }
+    if (e.k === "cond") {
+      const a = lab(), b = lab();
+      br(e.c, a, false); gen(e.a, w); E("rjmp", b); L(a); gen(e.b, w); L(b);
+      return;
+    }
+    if (e.k === "log" || (e.k === "un" &amp;&amp; e.op === "!") || (e.k === "bin" &amp;&amp; CMP[e.op])) {
+      const t = lab(), d = lab();
+      br(e, t, true); E("ldi", A, 0); E("rjmp", d); L(t); E("ldi", A, 1); L(d);
+      for (let i = 1; i &lt; w; i++) E("ldi", A + i, 0);
+      return;
+    }
+    const full = e.t.size === 4 ? 4 : 2, narrow = w === 1 &amp;&amp; full === 2 &amp;&amp; (e.k === "un" || ["+", "-", "&amp;", "|", "^", "*"].includes(e.op) || (e.op === "&lt;&lt;" &amp;&amp; cv(e.b) !== null &amp;&amp; cv(e.b) &lt; 8));
+    if (e.k === "un") {
+      const n = narrow ? 1 : full, r = regA(n);
+      gen(e.e, n);
+      if (e.op === "~") for (let i = 0; i &lt; n; i++) E("com", r + i);
+      else if (n === 1) E("neg", r);
+      else if (n === 2) { E("neg", 25); E("neg", 24); E("sbci", 25, 0); }
+      else call("__negsi2");
+      return fixN(e.t, n, w);
+    }
+    const n = narrow ? 1 : full;
+    binop(e.op, e.a, e.b, n, e.ct, w);
+    fixN(e.t, n, w);
+  }
+  const CMP = { "&lt;": 1, "&gt;": 1, "&lt;=": 1, "&gt;=": 1, "==": 1, "!=": 1 };
+  const addrOf = (q) =&gt; {
+    if (q.a !== undefined) return imm(q.a, 24, 2);
+    E("movw", 24, 28);
+</pre><nav><a href="s-cc.js-p2.html">下一段</a><a href="s-cc.js.html">回到开头</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

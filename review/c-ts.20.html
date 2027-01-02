@@ -1,0 +1,607 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>TypeScript 类型工具 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>TypeScript 类型工具</h1><p>课号　ts.20　<a href="../ai/l/ts-68b39b.md">原始 Markdown</a>　<a href="../#l-ts.20">交互版课程</a></p><p>来源与许可　CC BY-SA 4.0</p><small>第 1 / 2 段</small><nav><a href="c-ts.20-p2.html">下一段</a></nav><pre class="text"># TypeScript 类型工具
+
+- 课号：ts.20
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-ts.20
+- 来源：TypeScript 教程（阮一峰，网道） https://github.com/wangdoc/typescript-tutorial/blob/main/docs/utility.md
+- 许可：CC BY-SA 4.0
+
+---
+
+**站内导读**　如何从异步函数结果中提取值类型？
+
+TypeScript 提供了一些内置的类型工具，用来方便地处理各种类型，以及生成新的类型。
+
+这些类型工具都是语言本身提供的，可以直接使用。
+
+## Awaited&lt;Type&gt;
+
+`Awaited&lt;Type&gt;`用来取出 Promise 的返回值类型，适合用在描述`then()`方法和 await 命令的参数类型。
+
+```typescript
+// string
+type A = Awaited&lt;Promise&lt;string&gt;&gt;;
+```
+
+上面示例中，`Awaited&lt;Type&gt;`会返回 Promise 的返回值类型（string）。
+
+它也可以返回多重 Promise 的返回值类型。
+
+```typescript
+// number
+type B = Awaited&lt;Promise&lt;Promise&lt;number&gt;&gt;&gt;;
+```
+
+如果它的类型参数不是 Promise 类型，那么就会原样返回。
+
+```typescript
+// number | boolean
+type C = Awaited&lt;boolean | Promise&lt;number&gt;&gt;;
+```
+
+上面示例中，类型参数是一个联合类型，其中的`boolean`会原样返回，所以最终返回的是`number|boolean`。
+
+`Awaited&lt;Type&gt;`的实现如下。
+
+```typescript
+type Awaited&lt;T&gt; =
+  T extends null | undefined ? T :
+  T extends object &amp; {
+    then(
+      onfulfilled: infer F,
+      ...args: infer _
+    ): any;
+  } ? F extends (
+    value: infer V,
+    ...args: infer _
+  ) =&gt; any ? Awaited&lt;V&gt; : never:
+  T;
+```
+
+## ConstructorParameters&lt;Type&gt;
+
+`ConstructorParameters&lt;Type&gt;`提取构造方法`Type`的参数类型，组成一个元组类型返回。
+
+```typescript
+type T1 = ConstructorParameters&lt;
+  new (x: string, y: number) =&gt; object
+&gt;; // [x: string, y: number]
+
+type T2 = ConstructorParameters&lt;
+  new (x?: string) =&gt; object
+&gt;; // [x?: string | undefined]
+```
+
+它可以返回一些内置构造方法的参数类型。
+
+```typescript
+type T1 = ConstructorParameters&lt;
+  ErrorConstructor
+&gt;; // [message?: string]
+
+type T2 = ConstructorParameters&lt;
+  FunctionConstructor
+&gt;; // string[]
+
+type T3 = ConstructorParameters&lt;
+  RegExpConstructor
+&gt;; // [pattern:string|RegExp, flags?:string]
+```
+
+如果参数类型不是构造方法，就会报错。
+
+```typescript
+type T1 = ConstructorParameters&lt;string&gt;; // 报错
+
+type T2 = ConstructorParameters&lt;Function&gt;; // 报错
+```
+
+`any`类型和`never`类型是两个特殊值，分别返回`unknown[]`和`never`。
+
+```typescript
+type T1 = ConstructorParameters&lt;any&gt;;  // unknown[]
+
+type T2 = ConstructorParameters&lt;never&gt;; // never
+```
+
+`ConstructorParameters&lt;Type&gt;`的实现如下。
+
+```typescript
+type ConstructorParameters&lt;
+  T extends abstract new (...args: any) =&gt; any
+&gt; = T extends abstract new (...args: infer P) 
+  =&gt; any ? P : never
+```
+
+## Exclude&lt;UnionType, ExcludedMembers&gt;
+
+`Exclude&lt;UnionType, ExcludedMembers&gt;`用来从联合类型`UnionType`里面，删除某些类型`ExcludedMembers`，组成一个新的类型返回。
+
+```typescript
+type T1 = Exclude&lt;'a'|'b'|'c', 'a'&gt;; // 'b'|'c'
+type T2 = Exclude&lt;'a'|'b'|'c', 'a'|'b'&gt;; // 'c'
+type T3 = Exclude&lt;string|(() =&gt; void), Function&gt;; // string
+type T4 = Exclude&lt;string | string[], any[]&gt;; // string
+type T5 = Exclude&lt;(() =&gt; void) | null, Function&gt;; // null
+type T6 = Exclude&lt;200 | 400, 200 | 201&gt;; // 400
+type T7 = Exclude&lt;number, boolean&gt;; // number
+```
+
+`Exclude&lt;UnionType, ExcludedMembers&gt;`的实现如下。
+
+```typescript
+type Exclude&lt;T, U&gt; = T extends U ? never : T;
+```
+
+上面代码中，等号右边的部分，表示先判断`T`是否兼容`U`，如果是的就返回`never`类型，否则返回当前类型`T`。由于`never`类型是任何其他类型的子类型，它跟其他类型组成联合类型时，可以直接将`never`类型从联合类型中“消掉”，因此`Exclude&lt;T, U&gt;`就相当于删除兼容的类型，剩下不兼容的类型。
+
+## Extract&lt;UnionType, Union&gt;
+
+`Extract&lt;UnionType, Union&gt;`用来从联合类型`UnionType`之中，提取指定类型`Union`，组成一个新类型返回。它与`Exclude&lt;T, U&gt;`正好相反。
+
+```typescript
+type T1 = Extract&lt;'a'|'b'|'c', 'a'&gt;; // 'a'
+type T2 = Extract&lt;'a'|'b'|'c', 'a'|'b'&gt;; // 'a'|'b'
+type T3 = Extract&lt;'a'|'b'|'c', 'a'|'d'&gt;; // 'a'
+type T4 = Extract&lt;string | string[], any[]&gt;; // string[]
+type T5 = Extract&lt;(() =&gt; void) | null, Function&gt;; // () =&gt; void
+type T6 = Extract&lt;200 | 400, 200 | 201&gt;; // 200
+```
+
+如果参数类型`Union`不包含在联合类型`UnionType`之中，则返回`never`类型。
+
+```typescript
+type T = Extract&lt;string|number, boolean&gt;; // never
+```
+
+`Extract&lt;UnionType, Union&gt;`的实现如下。
+
+```typescript
+type Extract&lt;T, U&gt; = T extends U ? T : never;
+```
+
+## InstanceType&lt;Type&gt;
+
+`InstanceType&lt;Type&gt;`提取构造函数的返回值的类型（即实例类型），参数`Type`是一个构造函数，等同于构造函数的`ReturnType&lt;Type&gt;`。
+
+```typescript
+type T = InstanceType&lt;
+  new () =&gt; object
+&gt;; // object
+```
+
+上面示例中，类型参数是一个构造函数`new () =&gt; object`，返回值是该构造函数的实例类型（`object`）。
+
+下面是一些例子。
+
+```typescript
+type A = InstanceType&lt;ErrorConstructor&gt;; // Error
+type B = InstanceType&lt;FunctionConstructor&gt;; // Function
+type C = InstanceType&lt;RegExpConstructor&gt;; // RegExp
+```
+
+上面示例中，`InstanceType&lt;T&gt;`的参数都是 TypeScript 内置的原生对象的构造函数类型，`InstanceType&lt;T&gt;`的返回值就是这些构造函数的实例类型。
+
+由于 Class 作为类型，代表实例类型。要获取它的构造方法，必须把它当成值，然后用`typeof`运算符获取它的构造方法类型。
+
+```typescript
+class C {
+  x = 0;
+  y = 0;
+}
+
+type T = InstanceType&lt;typeof C&gt;; // C
+```
+
+上面示例中，`typeof C`是`C`的构造方法类型，然后 InstanceType 就能获得实例类型，即`C`本身。
+
+如果类型参数不是构造方法，就会报错。
+
+```typescript
+type T1 = InstanceType&lt;string&gt;; // 报错
+
+type T2 = InstanceType&lt;Function&gt;; // 报错
+```
+
+如果类型参数是`any`或`never`两个特殊值，分别返回`any`和`never`。
+
+```typescript
+type T1 = InstanceType&lt;any&gt;; // any
+
+type T2 = InstanceType&lt;never&gt;; // never
+```
+
+`InstanceType&lt;Type&gt;`的实现如下。
+
+```typescript
+type InstanceType&lt;
+  T extends abstract new (...args:any) =&gt; any
+&gt; = T extends abstract new (...args: any) =&gt; infer R ? R :
+  any;
+```
+
+## NonNullable&lt;Type&gt;
+
+`NonNullable&lt;Type&gt;`用来从联合类型`Type`删除`null`类型和`undefined`类型，组成一个新类型返回，也就是返回`Type`的非空类型版本。
+
+```typescript
+// string|number
+type T1 = NonNullable&lt;string|number|undefined&gt;;
+
+// string[]
+type T2 = NonNullable&lt;string[]|null|undefined&gt;;
+
+type T3 = NonNullable&lt;boolean&gt;; // boolean
+type T4 = NonNullable&lt;number|null&gt;; // number
+type T5 = NonNullable&lt;string|undefined&gt;; // string
+type T6 = NonNullable&lt;null|undefined&gt;; // never
+```
+
+`NonNullable&lt;Type&gt;`的实现如下。
+
+```typescript
+type NonNullable&lt;T&gt; = T &amp; {}
+```
+
+上面代码中，`T &amp; {}`等同于求`T &amp; Object`的交叉类型。由于 TypeScript 的非空值都属于`Object`的子类型，所以会返回自身；而`null`和`undefined`不属于`Object`，会返回`never`类型。
+
+## Omit&lt;Type, Keys&gt;
+
+`Omit&lt;Type, Keys&gt;`用来从对象类型`Type`中，删除指定的属性`Keys`，组成一个新的对象类型返回。
+
+```typescript
+interface A {
+  x: number;
+  y: number;
+}
+
+type T1 = Omit&lt;A, 'x'&gt;;       // { y: number }
+type T2 = Omit&lt;A, 'y'&gt;;       // { x: number }
+type T3 = Omit&lt;A, 'x' | 'y'&gt;; // { }
+```
+
+上面示例中，`Omit&lt;Type, Keys&gt;`从对象类型`A`里面删除指定属性，返回剩下的属性。
+
+指定删除的键名`Keys`可以是对象类型`Type`中不存在的属性，但必须兼容`string|number|symbol`。
+
+```typescript
+interface A {
+  x: number;
+  y: number;
+}
+
+type T = Omit&lt;A, 'z'&gt;; // { x: number; y: number }
+```
+
+上面示例中，对象类型`A`中不存在属性`z`，所以就原样返回了。
+
+`Omit&lt;Type, Keys&gt;`的实现如下。
+
+```typescript
+type Omit&lt;T, K extends keyof any&gt; 
+  = Pick&lt;T, Exclude&lt;keyof T, K&gt;&gt;;
+```
+
+## OmitThisParameter&lt;Type&gt;
+
+`OmitThisParameter&lt;Type&gt;`从函数类型中移除 this 参数。
+
+```typescript
+function toHex(this: number) {
+  return this.toString(16);
+}
+
+type T = OmitThisParameter&lt;typeof toHex&gt;; // () =&gt; string
+```
+
+上面示例中，`OmitThisParameter&lt;T&gt;`给出了函数`toHex()`的类型，并将其中的`this`参数删除。
+
+如果函数没有 this 参数，则返回原始函数类型。
+
+`OmitThisParameter&lt;Type&gt;`的实现如下。
+
+```typescript
+type OmitThisParameter&lt;T&gt; =
+  unknown extends ThisParameterType&lt;T&gt; ? T :
+  T extends (...args: infer A) =&gt; infer R ?
+  (...args: A) =&gt; R : T;
+```
+
+## Parameters&lt;Type&gt;
+
+`Parameters&lt;Type&gt;`从函数类型`Type`里面提取参数类型，组成一个元组返回。
+
+```typescript
+type T1 = Parameters&lt;() =&gt; string&gt;; // []
+
+type T2 = Parameters&lt;(s:string) =&gt; void&gt;; // [s:string]
+
+type T3 = Parameters&lt;&lt;T&gt;(arg: T) =&gt; T&gt;;    // [arg: unknown]
+
+type T4 = Parameters&lt;
+  (x:{ a: number; b: string }) =&gt; void
+&gt;; // [x: { a: number, b: string }]
+
+type T5 = Parameters&lt;
+  (a:number, b:number) =&gt; number
+&gt;; // [a:number, b:number]
+```
+
+上面示例中，`Parameters&lt;Type&gt;`的返回值会包括函数的参数名，这一点需要注意。
+
+如果参数类型`Type`不是带有参数的函数形式，会报错。
+
+```typescript
+// 报错
+type T1 = Parameters&lt;string&gt;;
+
+// 报错
+type T2 = Parameters&lt;Function&gt;;
+```
+
+由于`any`和`never`是两个特殊值，会返回`unknown[]`和`never`。
+
+```typescript
+type T1 = Parameters&lt;any&gt;; // unknown[]
+
+type T2 = Parameters&lt;never&gt;; // never
+```
+
+`Parameters&lt;Type&gt;`主要用于从外部模块提供的函数类型中，获取参数类型。
+
+```typescript
+interface SecretName {
+  first: string;
+  last: string;
+}
+
+interface SecretSanta {
+  name: SecretName;
+  gift: string;
+}
+
+export function getGift(
+  name: SecretName,
+  gift: string
+): SecretSanta {
+ // ...
+}
+```
+
+上面示例中，模块只输出了函数`getGift()`，没有输出参数`SecretName`和返回值`SecretSanta`。这时就可以通过`Parameters&lt;T&gt;`和`ReturnType&lt;T&gt;`拿到这两个接口类型。
+
+```typescript
+type ParaT = Parameters&lt;typeof getGift&gt;[0]; // SecretName
+
+type ReturnT = ReturnType&lt;typeof getGift&gt;; // SecretSanta
+```
+
+`Parameters&lt;Type&gt;`的实现如下。
+
+```typescript
+type Parameters&lt;T extends (...args: any) =&gt; any&gt; = 
+  T extends (...args: infer P)
+  =&gt; any ? P : never
+```
+
+## Partial&lt;Type&gt;
+
+`Partial&lt;Type&gt;`返回一个新类型，将参数类型`Type`的所有属性变为可选属性。
+
+```typescript
+interface A {
+  x: number;
+  y: number;
+}
+
+type T = Partial&lt;A&gt;; // { x?: number; y?: number; }
+```
+
+`Partial&lt;Type&gt;`的实现如下。
+
+```typescript
+type Partial&lt;T&gt; = {
+  [P in keyof T]?: T[P];
+};
+```
+
+## Pick&lt;Type, Keys&gt;
+
+`Pick&lt;Type, Keys&gt;`返回一个新的对象类型，第一个参数`Type`是一个对象类型，第二个参数`Keys`是`Type`里面被选定的键名。
+
+```typescript
+interface A {
+  x: number;
+  y: number;
+}
+
+type T1 = Pick&lt;A, 'x'&gt;; // { x: number }
+type T2 = Pick&lt;A, 'y'&gt;; // { y: number }
+type T3 = Pick&lt;A, 'x'|'y'&gt;;  // { x: number; y: number }
+```
+
+上面示例中，`Pick&lt;Type, Keys&gt;`会从对象类型`A`里面挑出指定的键名，组成一个新的对象类型。
+
+指定的键名`Keys`必须是对象类型`Type`里面已经存在的键名，否则会报错。
+
+```typescript
+interface A {
+  x: number;
+  y: number;
+}
+
+type T = Pick&lt;A, 'z'&gt;; // 报错
+```
+
+上面示例中，对象类型`A`不存在键名`z`，所以报错了。
+
+`Pick&lt;Type, Keys&gt;`的实现如下。
+
+```typescript
+type Pick&lt;T, K extends keyof T&gt; = {
+  [P in K]: T[P];
+};
+```
+
+## Readonly&lt;Type&gt;
+
+`Readonly&lt;Type&gt;`返回一个新类型，将参数类型`Type`的所有属性变为只读属性。
+
+```typescript
+interface A {
+  x: number;
+  y?: number;
+}
+
+// { readonly x: number; readonly y?: number; }
+type T = Readonly&lt;A&gt;;
+```
+
+上面示例中，`y`是可选属性，`Readonly&lt;Type&gt;`不会改变这一点，只会让`y`变成只读。
+
+`Readonly&lt;Type&gt;`的实现如下。
+
+```typescript
+type Readonly&lt;T&gt; = {
+  readonly [P in keyof T]: T[P];
+};
+```
+
+我们可以自定义类型工具`Mutable&lt;Type&gt;`，将参数类型的所有属性变成可变属性。
+
+```typescript
+type Mutable&lt;T&gt; = {
+  -readonly [P in keyof T]: T[P];
+};
+```
+
+上面代码中，`-readonly`表示去除属性的只读标志。
+
+相应地，`+readonly`就表示增加只读标志，等同于`readonly`。因此，`Readonly&lt;Type&gt;`的实现也可以写成下面这样。
+
+```typescript
+type Readonly&lt;T&gt; = {
+  +readonly [P in keyof T]: T[P];
+};
+```
+
+`Readonly&lt;Type&gt;`可以与`Partial&lt;Type&gt;`结合使用，将所有属性变成只读的可选属性。
+
+```typescript
+interface Person {
+  name: string;
+  age: number;
+}
+
+const worker: Readonly&lt;Partial&lt;Person&gt;&gt;
+  = { name: '张三' };
+
+worker.name = '李四'; // 报错
+```
+
+## Record&lt;Keys, Type&gt;
+
+`Record&lt;Keys, Type&gt;`返回一个对象类型，参数`Keys`用作键名，参数`Type`用作键值类型。
+
+```typescript
+// { a: number }
+type T = Record&lt;'a', number&gt;;
+```
+
+上面示例中，`Record&lt;Keys, Type&gt;`的第一个参数`a`，用作对象的键名，第二个参数`number`是`a`的键值类型。
+
+参数`Keys`可以是联合类型，这时会依次展开为多个键。
+
+```typescript
+// { a: number, b: number }
+type T = Record&lt;'a'|'b', number&gt;;
+```
+
+上面示例中，第一个参数是联合类型`'a'|'b'`，展开成两个键名`a`和`b`。
+
+如果参数`Type`是联合类型，就表明键值是联合类型。
+
+```typescript
+// { a: number|string }
+type T = Record&lt;'a', number|string&gt;;
+```
+
+参数`Keys`的类型必须兼容`string|number|symbol`，否则不能用作键名，会报错。
+
+`Record&lt;Keys, Type&gt;`的实现如下。
+
+```typescript
+type Record&lt;K extends string|number|symbol, T&gt;
+  = { [P in K]: T; }
+```
+
+## Required&lt;Type&gt;
+
+`Required&lt;Type&gt;`返回一个新类型，将参数类型`Type`的所有属性变为必选属性。它与`Partial&lt;Type&gt;`的作用正好相反。
+
+```typescript
+interface A {
+  x?: number;
+  y: number;
+}
+
+type T = Required&lt;A&gt;; // { x: number; y: number; }
+```
+
+`Required&lt;Type&gt;`的实现如下。
+
+```typescript
+type Required&lt;T&gt; = {
+  [P in keyof T]-?: T[P];
+};
+```
+
+上面代码中，符号`-?`表示去除可选属性的“问号”，使其变成必选属性。
+
+相对应地，符号`+?`表示增加可选属性的“问号”，等同于`?`。因此，前面的`Partial&lt;Type&gt;`的定义也可以写成下面这样。
+
+```typescript
+type Partial&lt;T&gt; = {
+  [P in keyof T]+?: T[P];
+};
+```
+
+## ReadonlyArray&lt;Type&gt;
+
+`ReadonlyArray&lt;Type&gt;`用来生成一个只读数组类型，类型参数`Type`表示数组成员的类型。
+
+```typescript
+const values: ReadonlyArray&lt;string&gt; 
+  = ['a', 'b', 'c'];
+
+values[0] = 'x'; // 报错
+values.push('x'); // 报错
+values.pop(); // 报错
+values.splice(1, 1); // 报错
+```
+
+上面示例中，变量`values`的类型是一个只读数组，所以修改成员会报错，并且那些会修改源数组的方法`push()`、`pop()`、`splice()`等都不存在。
+
+`ReadonlyArray&lt;Type&gt;`的实现如下。
+
+```typescript
+interface ReadonlyArray&lt;T&gt; {
+  readonly length: number;
+
+  readonly [n: number]: T;
+
+  // ...
+}
+```
+
+## ReturnType&lt;Type&gt;
+
+`ReturnType&lt;Type&gt;`提取函数类型`Type`的返回值类型，作为一个新类型返回。
+
+```typescript
+</pre><nav><a href="c-ts.20-p2.html">下一段</a></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>

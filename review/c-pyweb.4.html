@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>快速安装指南 · V-CSDN</title><style>body{margin:0 auto 54px;padding:0 5%;max-width:1040px;color:#20252c;background:#fff;font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+header,footer{font-size:14px;padding:16px 0;border-bottom:1px solid #e0e4e8}footer{margin-top:2em;border-top:1px solid #ddd;border-bottom:0}
+header b{color:#c43720}header a,footer a{margin-left:16px}a{color:#1155a0;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.35;margin:30px 0 12px}h2{font-size:21px;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+small,.muted{font-size:14px;color:#576674}pre{font:14px/1.72 Consolas,'Microsoft YaHei',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border-left:3px solid #c2d2e4;background:#f6f8fb;padding:12px 18px}pre.text{font:inherit}
+ul,ol{padding-left:1.3em}li{margin:6px 0}ul.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;padding:0}ul.grid li{border-bottom:1px solid #eee;padding:4px 0}
+nav{margin:1em 0;line-height:2.2}nav a{margin-right:20px}blockquote{margin:12px 0;border-left:3px solid #cf442d;padding:8px 16px;background:#fff7f4}</style></head><body><header><b>V-CSDN</b><a href="index.html">审阅首页</a><a href="courses.html">课程目录</a><a href="source.html">源码目录</a><a href="https://github.com/mephisto-ha/V-CSDN">GitHub</a></header><main><h1>快速安装指南</h1><p>课号　pyweb.4　<a href="../ai/l/dj-85512a.md">原始 Markdown</a>　<a href="../#l-pyweb.4">交互版课程</a></p><p>来源与许可　BSD-3-Clause</p><small>第 1 / 1 段</small><nav></nav><pre class="text"># 快速安装指南
+
+- 课号：pyweb.4
+- 网页：https://mephisto-ha.github.io/V-CSDN/#l-pyweb.4
+- 来源：Django 官方教程（中文） https://docs.djangoproject.com/zh-hans/6.0/intro/install/
+- 许可：BSD-3-Clause
+
+---
+
+**站内导读**　安装后怎样确认解释器能导入 Django？
+
+开始用 Django 前，需要先进行安装。我们写了 完整安装指南 罗列了各种安装方法和情况；它会指导你完成一个简易安装，只要你按照指示操作，就可以运行得起来。
+
+## 安装 Python
+
+作为一个 Python 网络框架，Django 需要 Python。更多细节请参见 faq-python-version-support。Python 包含了一个名为 [SQLite](https://www.sqlite.org/) 的轻量级数据库，所以你暂时不必自行设置一个数据库。
+
+最新版本的 Python 可以通过访问 [https://www.python.org/downloads/](https://www.python.org/downloads/) 或者操作系统的包管理工具获取。
+
+你可以通过在shell中键入``python``来验证Python是否已安装；你应该看见如下输出：
+
+```pycon
+Python 3.x.y
+[GCC 4.x] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+&gt;&gt;&gt;
+```
+
+## 设置数据库
+
+此步骤仅在你打算使用诸如 PostgreSQL、MariaDB、MySQL 或者 Oracle 这些大型数据库引擎时需要。要安装这种数据库, 请参考 数据库安装信息。
+
+## 安装 Django
+
+安装 Django有以下三种方式：
+
+- 安装正式版本 适合大部分用户。
+
+- 安装 Django 由你的操作系统发行版提供。
+
+- 安装最新的开发版本 这个选择是针对那些想要体验最新和最好的特性的爱好者们，并不怕运行全新代码。你在开发版中可能会遇到新的 bug，可以报告给社区团队帮助 Django 开发。此外，第三方发行的软件包也可能不与开发版进行兼容。
+
+**请始终参考与你所使用的版本对应的 Django 文档！**
+
+The main documentation site at [docs.djangoproject.com](https://docs.djangoproject.com/) shows the latest
+stable release by default. If you've installed a different Django version,
+be sure to switch to the correct documentation using the version picker at
+the bottom. Keep an eye out for "added/changed/deprecated in version ..."
+notes which flag features that may be different from the version you're
+using.
+
+## 验证
+
+若要验证 Django 是否能被 Python 识别，可以在 shell 中输入 `python`。 然后在 Python 提示符下，尝试导入 Django：
+
+```
+&gt;&gt;&gt; import django
+&gt;&gt;&gt; print(django.get_version())
+```
+
+当然了，你也可能安装的是其它版本的 Django。
+
+## 搞定！
+
+搞定，现在你可以 [进入教程](https://docs.djangoproject.com/zh-hans/6.0/intro/install/tutorial01.html)。
+</pre><nav></nav></main><footer>V-CSDN 9.3.1<a href="../">打开网站</a><a href="../SOURCES.md">项目来源</a><a href="../LICENSES.txt">第三方许可</a><a href="https://github.com/mephisto-ha/V-CSDN/blob/main/docs/credits.md">课程署名</a></footer></body></html>
